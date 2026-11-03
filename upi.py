@@ -230,7 +230,7 @@ def cleanup(st=None):
 # ---------------- admin auth ----------------
 COOKIE = "kv3_admin"
 SESSION_TTL = 12 * 3600
-def admin_ready(): return len(_env("ADMIN_PASSWORD")) >= 10
+def admin_ready(): return len(_env("ADMIN_PASSWORD")) >= 8
 def _akey(): return hashlib.sha256(b"kv3-admin|" + _env("ADMIN_PASSWORD").encode() + b"|" + _env("UNLOCK_TOKEN_SECRET").encode()).digest()
 def make_session():
     exp = int(_now()) + SESSION_TTL; n = secrets.token_hex(8)
@@ -304,7 +304,7 @@ def _page(title, body):
 def login_page(msg=""):
     m = f'<div class="msg">{E(msg)}</div>' if msg else ""
     if not admin_ready():
-        return _page("Admin", '<div class="glass login" style="max-width:460px;margin:12vh auto;padding:26px"><h1>Admin is not set up</h1><p>Set the <b>ADMIN_PASSWORD</b> environment variable (at least 10 characters) in Vercel and redeploy.</p></div>')
+        return _page("Admin", '<div class="glass login" style="max-width:460px;margin:12vh auto;padding:26px"><h1>Admin is not set up</h1><p>Set the <b>ADMIN_PASSWORD</b> environment variable (at least 8 characters) in Vercel and redeploy.</p></div>')
     return _page("Sign in", f'<form class="glass login" method="post" action="/admin/login"><h1 style="margin:0">KundaliV3 admin</h1>{m}'
                  '<input type="password" name="password" placeholder="Admin password" autocomplete="current-password" required autofocus>'
                  '<button class="btn" type="submit">Sign in</button></form>')
