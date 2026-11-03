@@ -246,21 +246,70 @@ def status(rid):
 
 def decide(rid, decision):
     """Idempotent (d.json is create-only). Approving also takes the create-only kv3/utrused/<utr> marker, so one UTR
-    can unlock exactly one request even if two admins click at once. There is no override."""
+    can unlock exactly one request even if two admins click at once. There is no override.
+    A limited coupon is re-checked on approval: its use is counted first, then recounted, and the approval is
+    refused (marker rolled back) if that would go past the limit. Returns (result, info)."""
     st = store()
     rec, d, _ = _decision(st, rid)
-    if not rec: return "missing"
-    if d: return "already"
+    if not rec: return "missing", None
+    if d: return "already", None
+    cref = None
     if decision == "approved":
         owner = (st.get(f"kv3/utrclaim/{_uk(rec['utr'])}") or b"").decode()
-        if owner and owner != rid: return "duplicate"
-        if not owner and len(dup_ids(st, rec["utr"])) > 1: return "duplicate"     # requests made before the claim existed
+        if owner and owner != rid: return "duplicate", None
+        if not owner and len(dup_ids(st, rec["utr"])) > 1: return "duplicate", None     # requests made before the claim existed
+        if rec.get("coupon"):
+            res = _take_coupon_use(st, rec["coupon"]["code"], "upi_" + rid)
+            if res is not True: return "limit", res
+            cref = (norm_code(rec["coupon"]["code"]), "upi_" + rid)
         uk = f"kv3/utrused/{_uk(rec['utr'])}"
-        if not st.put(uk, rid.encode(), "text/plain") and (st.get(uk) or b"").decode() != rid: return "duplicate"
+        if not st.put(uk, rid.encode(), "text/plain") and (st.get(uk) or b"").decode() != rid:
+            _drop_use(st, cref); return "duplicate", None
     ok = st.put(f"kv3/req/{rid}/d.json", json.dumps({"decision": decision, "ts": int(_now())}).encode(), "application/json")
-    if ok and decision == "approved" and rec.get("coupon"):
-        record_use(rec["coupon"]["code"], "upi_" + rid)
-    return "ok" if ok else "already"
+    if not ok and cref:                     # someone decided it at the same moment: keep the use only if that was an approval
+        dj = st.get(f"kv3/req/{rid}/d.json")
+        if not dj or json.loads(dj).get("decision") != "approved": _drop_use(st, cref)
+    return ("ok" if ok else "already"), None
+
+def _drop_use(st, cref):
+    if cref: st.delete(st.list(f"kv3/cuse/{cref[0]}/{cref[1]}"))
+def _take_coupon_use(st, code, ref):
+    """Count one use of a coupon for ref. True, or {code, uses, max} when the coupon is already at its limit.
+    Coupons with no limit (or deleted since the request was made) are counted exactly as before."""
+    code = norm_code(code)
+    c = get_coupon(code, st)
+    mu = int(c["max_uses"]) if c and c.get("max_uses") else None
+    mine = f"kv3/cuse/{code}/{ref}"
+    if mu is not None:
+        used = st.list(f"kv3/cuse/{code}/")
+        if any(b["pathname"] == mine for b in used): return True          # already counted for this request
+        if len(used) >= mu: return {"code": code, "uses": len(used), "max": mu}
+    try: st.put(mine, b"1", "text/plain")
+    except Exception:
+        if mu is not None: raise
+        return True
+    if mu is not None:
+        n = coupon_uses(code, st)
+        if n > mu:
+            st.delete(st.list(mine)); return {"code": code, "uses": min(n - 1, mu), "max": mu}
+    return True
+def coupon_limits(st, recs):
+    """{CODE: (uses, max)} for limited coupons on pending requests that are already at their limit."""
+    out = {}
+    codes = {norm_code(r["coupon"]["code"]) for r in recs if r.get("coupon") and not r.get("decision")}
+    for code in codes:
+        try:
+            c = get_coupon(code, st)
+            if c and c.get("max_uses"):
+                n = coupon_uses(code, st)
+                if n >= int(c["max_uses"]): out[code] = (n, int(c["max_uses"]))
+        except Exception:
+            pass
+    return out
+def limit_msg(info, rec_paise=None):
+    diff = f"the remaining ₹{amt(PRICE_P - int(rec_paise))} (full price ₹{PRICE})" if rec_paise is not None else f"the full price ₹{PRICE}"
+    return (f"Not approved: coupon {info['code']} has reached its use limit ({info['uses']}/{info['max']}). "
+            f"Ask the customer to pay {diff}, or reject this request.")
 
 def dup_ids(st, utr): return [b["pathname"].rsplit("/", 1)[-1] for b in st.list(f"kv3/utr/{utr}/")]
 
@@ -427,7 +476,8 @@ def login_page(msg=""):
                  '<input type="password" name="password" placeholder="Admin password" autocomplete="current-password" required autofocus>'
                  '<button class="btn" type="submit">Sign in</button></form>')
 def _ist(ts): return dt.datetime.fromtimestamp(ts, IST).strftime("%d %b %Y, %I:%M %p IST")
-def list_page(recs, f="pending", msg=""):
+def list_page(recs, f="pending", msg="", limits=None):
+    limits = limits or {}
     tabs = "".join(f'<a href="/admin?f={k}"{" class=on" if k == f else ""}>{v}</a>' for k, v in
                    (("pending", "Pending"), ("approved", "Approved"), ("rejected", "Rejected"), ("all", "All")))
     def state(r): return (r["decision"] or {}).get("decision", "pending")
@@ -445,6 +495,11 @@ def list_page(recs, f="pending", msg=""):
         if r.get("coupon"):
             c = r["coupon"]
             cp = f' (coupon {E(c["code"])}: {c["value"]}{"%" if c["type"] == "percent" else " ₹"} off ₹{r.get("list_price", PRICE)})'
+        lim = ""
+        if s == "pending" and r.get("coupon") and norm_code(r["coupon"]["code"]) in limits:
+            u, mx = limits[norm_code(r["coupon"]["code"])]
+            lim = (f'<div class="dup">⚠ Coupon {E(r["coupon"]["code"])} is at its use limit ({u}/{mx}). Approve will be refused: '
+                   f'ask for the remaining ₹{amt(PRICE_P - int(r.get("paise", PRICE_P)))} or reject.</div>')
         chk = f'<div class="chk">Check UTR {E(r["utr"])} and ₹{r["amount"]} in your bank/UPI app before approving.</div>' if s == "pending" else ""
         d = r["decision"]
         dec = f'<div class="kv"><b>Decision</b><span>{E(s)} · {_ist(d["ts"])}</span></div>' if d else ""
@@ -455,7 +510,7 @@ def list_page(recs, f="pending", msg=""):
                     f'<button class="btn ok" name="action" value="approve">Approve</button><button class="btn no" name="action" value="reject">Reject</button>{ov}</form>')
         cards.append(f'<article class="glass req">{shot}<div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="utr">UTR {E(r["utr"])}</span><span class="tag t-{s}">{s}</span></div>'
                      f'<div class="kv"><b>Received</b><span>{_ist(r["ts"])}</span><b>Amount</b><span>₹{r["amount"]}{cp}</span><b>Name</b><span>{E(r["name"])}</span>'
-                     f'<b>Contact</b><span>{E(r["contact"]) or "—"}</span><b>Request</b><span>{E(r["id"][:10])}…</span></div>{dec}{dup}{chk}</div>{acts}</article>')
+                     f'<b>Contact</b><span>{E(r["contact"]) or "—"}</span><b>Request</b><span>{E(r["id"][:10])}…</span></div>{dec}{dup}{lim}{chk}</div>{acts}</article>')
     m = f'<div class="msg">{E(msg)}</div>' if msg else ""
     empty = '<div class="glass empty">No ' + E(f if f != "all" else "") + ' requests.</div>'
     body = (f'<header class="glass"><h1>KundaliV3 · UPI requests</h1>{_nav("req")}<div class="pill">{tabs}</div><span class="sp"></span>'
@@ -640,7 +695,7 @@ def coupons_page(cs, msg=""):
             '<label>Max total uses (optional)<input name="max_uses" type="number" min="1" placeholder="no limit"></label>'
             '<label class="wide">Note (optional)<input name="note" maxlength="200" placeholder="for your reference only"></label>'
             f'<p class="wide hint">Codes are case-insensitive. List price ₹{PRICE}; the price never goes below ₹0, and a 100%-off coupon unlocks without payment. '
-            'An expiry date is valid until 23:59 IST that day. Uses count when you approve a UPI request with the coupon, or when a 100%-off coupon unlocks.</p>'
+            'An expiry date is valid until 23:59 IST that day. Uses count when you approve a UPI request with the coupon, or when a 100%-off coupon unlocks. Once a limited coupon is used up, approving another request with it is refused.</p>'
             '<button class="btn wide" type="submit">Create coupon</button></form>')
     empty = '<div class="glass empty">No coupons yet.</div>'
     body = (f'<header class="glass"><h1>KundaliV3 · Coupons</h1>{_nav("cpn")}<span class="sp"></span>'

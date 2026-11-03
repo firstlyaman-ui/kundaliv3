@@ -496,7 +496,7 @@ def admin_home(request: Request, f: str = "pending", m: str = ""):
     try: upi.cleanup(st)
     except Exception: logging.getLogger("kv3.upi").warning("cleanup failed")
     recs, _ = upi.all_requests(st)
-    return _adm_html(request, upi.list_page(recs, f if f in ("pending", "approved", "rejected", "all") else "pending", m[:200]))
+    return _adm_html(request, upi.list_page(recs, f if f in ("pending", "approved", "rejected", "all") else "pending", m[:300], upi.coupon_limits(st, recs)))
 
 @app.post("/admin/login")
 async def admin_login(request: Request):
@@ -528,10 +528,14 @@ async def admin_decide(request: Request):
     if not upi.ID_RE.match(rid): raise HTTPException(400)
     act = {"approve": "approved", "reject": "rejected"}.get(f.get("action"))
     if not act: raise HTTPException(400)
-    res = upi.decide(rid, act)
+    res, info = upi.decide(rid, act)
     upi.audit("approve" if act == "approved" else "reject", rid, _ip(request), res)
-    msg = {"ok": f"Request {rid[:8]}… {act}.", "already": "That request was already decided.", "missing": "Request not found.",
-           "duplicate": "Not approved: this UTR is already used by another request. One UTR can unlock only one report."}[res]
+    if res == "limit":
+        rec = upi.store().get(f"kv3/req/{rid}/r.json")
+        msg = upi.limit_msg(info, _json.loads(rec).get("paise") if rec else None)
+    else:
+        msg = {"ok": f"Request {rid[:8]}… {act}.", "already": "That request was already decided.", "missing": "Request not found.",
+               "duplicate": "Not approved: this UTR is already used by another request. One UTR can unlock only one report."}[res]
     return _redir("/admin?" + _up.urlencode({"f": f.get("f", "pending"), "m": msg}))
 
 @app.get("/admin/shot/{rid}")
