@@ -22,7 +22,10 @@ def _secret():
     if s: return s.encode()
     if key_secret():  # derived, so tokens survive cold starts even before UNLOCK_TOKEN_SECRET is set
         return hashlib.sha256(b"kv3-unlock|" + key_secret().encode()).digest()
-    return b"kv3-demo-only-not-secret"  # demo mode: nothing is sold, so no real secret is protected
+    if os.environ.get("VERCEL_ENV") == "production":
+        return _FALLBACK   # never sign with a public constant in production: random per instance (tokens just won't survive restarts)
+    return b"kv3-demo-only-not-secret"  # local demo only: nothing is sold, so no real secret is protected
+_FALLBACK = secrets.token_bytes(32)
 
 def _b64(b): return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 def _unb64(s): return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))

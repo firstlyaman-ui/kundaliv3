@@ -18,7 +18,7 @@
  <form class="card mat" id="form" novalidate autocomplete="off">
   <h2>Birth details</h2>
   <div class="grid">
-   <div class="f w12"><label for="name">Full name</label><input id="name" required maxlength="80" placeholder="e.g. Vaibhav Kedia" autocomplete="off"></div>
+   <div class="f w12"><label for="name">Full name</label><input id="name" required maxlength="80" placeholder="e.g. Rohit Agarwal" autocomplete="off"></div>
    <div class="f w4"><span class="lbl" id="gl">Gender</span>
     <div class="seg" role="radiogroup" aria-labelledby="gl" data-seg="gender" style="display:grid"><span class="thumb"></span>
      <button type="button" role="radio" aria-checked="true" data-v="M">Male</button><button type="button" role="radio" aria-checked="false" data-v="F">Female</button></div></div>
@@ -59,7 +59,7 @@
 </main>
 <footer class="mat">
  <b>Privacy.</b> Your birth details are used only to compute this report in memory and are discarded as soon as it is sent back. They are never stored: there is no account, no cookies and no analytics. If you pay by UPI, we keep only what is needed to check your payment: your name, a one-way fingerprint of the birth details (not the details themselves), the UTR, the screenshot and the optional phone or email. Screenshots are deleted 7 days after we decide, and requests are deleted after 14 days if still pending or 90 days after a decision. Place search is sent to Open-Meteo's public geocoder.<br>
- Report by <b>Shubham Kedia, Astrologer</b>. Astrology is a traditional guide, not a guarantee. It is not medical, legal or financial advice. Calculations use PyJHora and the Swiss Ephemeris (AGPL-3.0). <a href="/api/source">Download this app's source</a>.
+ Report by <b>Shubham Kedia</b>. Astrology is a traditional guide, not a guarantee. It is not medical, legal or financial advice. <b>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</b> Calculations use PyJHora and the Swiss Ephemeris (AGPL-3.0). <a href="/api/source">Download this app's source</a>.
  <span class="legal"><a href="/terms">Terms</a><a href="/refund">Refund policy</a><a href="/contact">Contact</a></span>
 </footer>
 <div class="load" id="load" aria-live="polite"><div class="box glass"><div class="orb"></div><div class="t1">Casting your chart…</div><div class="t2" id="loadt">Planets, dashas and vargas</div></div></div>
@@ -103,7 +103,7 @@
   <button class="btn primary" id="paygo">Unlock full report · ₹251</button>
   <button class="btn demo" id="paydemo" hidden>Demo payment (test mode, no money charged)</button>
   <button class="btn ghost" id="paycancel">Not now</button></div>
- <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a></p>
+ <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. By paying you agree to the <a href="/terms">Terms</a> and <a href="/refund">No-Refund policy</a>. <b>Purchase at your own risk.</b> For important life decisions, please consult a qualified astrologer.</p>
 </section>
 <div class="toast glass" id="toast" role="status"></div>
 <audio id="aud" hidden></audio>

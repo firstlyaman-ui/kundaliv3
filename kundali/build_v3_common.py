@@ -60,7 +60,7 @@ class Report:
 <div class="cv-badges"><span class="cv-pill">संस्करण 3 · केवल हिंदी</span><span class="v3badge">V3<small>संस्करण</small></span><span class="cv-pill">{P.get("badge2","संस्करण 2.1 के मानों से मिलान")}</span></div>
 <div class="cv-chart" style="width:92mm">{north_chart_v3(b,it,300,300,fs=16,numfs=12)}</div>
 <div class="cap" style="margin-top:0">{P["cover_line"]}</div>
-<div class="cv-saujanya"><div class="s">सौजन्य</div><div class="b1">शुभम केडिया, ज्योतिषी</div><div class="b2">Shubham Kedia, Astrologer</div>
+<div class="cv-saujanya"><div class="s">सौजन्य</div><div class="b1">शुभम केडिया</div><div class="b2">Shubham Kedia</div>
 <div class="cv-date">दिनांक: {d_hi(s.PREPARED)}</div><div class="cv-private">PRIVATE · निजी पत्रिका</div></div>
 </div></div>'''
     def mangalacharan(s):
@@ -112,7 +112,7 @@ class Report:
               '<b>षड्बल, भाव बल, अष्टकवर्ग एवं योगिनी दशा:</b> पायजेहोरा से; भाव चलित श्रीपति पद्धति से; राशि-परिवर्तन की तिथियाँ सटीक मूल-खोज (सेकंड-स्तर) से; विंशोत्तरी दशा वास्तविक नाक्षत्र सौर वर्ष से।',
               *meth_extra,
               '<b>नैतिकता:</b> इस पत्रिका में भय उत्पन्न करने वाले शब्द, आयु-संबंधी कथन, तांत्रिक अनुष्ठान अथवा महँगे उपाय जानबूझकर नहीं दिए गए हैं; निर्माण के समय स्वचालित शब्द-जाँच की गई है।']
-        o+=s.sec(3,'paddhati','गणना पद्धति एवं अस्वीकरण','<ul class="pts">'+''.join(f'<li>{m}</li>' for m in meth)+'</ul>'+caution('<b>अस्वीकरण:</b> '+CAUTION['disclaimer'])+'<p class="small" style="text-align:center;margin-top:4mm">शुभम केडिया, ज्योतिषी · निजी पत्रिका, संस्करण 3 · तैयार: '+d_hi(s.PREPARED)+'</p><div class="shubh">॥ शुभमस्तु ॥</div><div class="shubh2">'+s.P.get('closing_wish','आपका जीवन मंगलमय हो।')+'</div>')
+        o+=s.sec(3,'paddhati','गणना पद्धति एवं अस्वीकरण','<ul class="pts">'+''.join(f'<li>{m}</li>' for m in meth)+'</ul>'+caution('<b>अस्वीकरण:</b> '+CAUTION['disclaimer'])+'<div class="caution"><p style="margin:0"><b>यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।</b></p><p style="margin:0"><b>खरीदारी अपने जोखिम पर करें।</b></p></div>'+'<p class="small" style="text-align:center;margin-top:4mm">शुभम केडिया · निजी पत्रिका, संस्करण 3 · तैयार: '+d_hi(s.PREPARED)+'</p><div class="shubh">॥ शुभमस्तु ॥</div><div class="shubh2">'+s.P.get('closing_wish','आपका जीवन मंगलमय हो।')+'</div>')
         return o+'</div>'
     KH={1:'खंड 1 · जन्म पत्रिका',2:'खंड 2 · कुंडली फल',3:'खंड 3 · तकनीकी परिशिष्ट'}
     def tocpage(s,pages):

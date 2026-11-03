@@ -12,7 +12,7 @@ if (ROOT / "lib.zip").exists() and not (ROOT / "kundali").exists():
     if not (LIB / "kundali" / "report.py").exists():
         zipfile.ZipFile(ROOT / "lib.zip").extractall(LIB)
 sys.path.insert(0, str(LIB / "vendor")); sys.path.insert(0, str(LIB))
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Query
 sys.path.insert(0, str(ROOT))
 import pay, legal
 from fastapi.responses import HTMLResponse, Response, JSONResponse, StreamingResponse
@@ -24,22 +24,99 @@ from kundali.report import build_html, compute, norm_input
 app = FastAPI(title="KundaliV3", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
 
+# ---------------- security: headers, CSP, body caps, rate limits, no stack traces ----------------
+import hashlib as _hl, base64 as _b64m, time as _t, threading as _th
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as _StarHTTP
+INDEX_HTML = (ROOT / "web" / "index.html").read_text()
+def _h256(s): return "'sha256-" + _b64m.b64encode(_hl.sha256(s.encode()).digest()).decode() + "'"
+_RZP = "https://checkout.razorpay.com https://api.razorpay.com https://*.razorpay.com"
+CSP_APP = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in re.findall(r"<script>(.*?)</script>", INDEX_HTML, re.S))
+           + f" {_RZP}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; "
+           f"img-src 'self' data: blob: {_RZP}; media-src 'self' blob:; connect-src 'self' https://geocoding-api.open-meteo.com {_RZP}; "
+           f"frame-src 'self' {_RZP}; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' {_RZP}; "
+           "frame-ancestors 'none'; upgrade-insecure-requests")
+CSP_DEFAULT = ("default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; "
+               "img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+SEC = {"Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+       "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
+       "Referrer-Policy": "same-origin",
+       "Permissions-Policy": "geolocation=(), camera=(), microphone=(), usb=(), serial=(), bluetooth=(), hid=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=()",
+       "Cross-Origin-Opener-Policy": "same-origin-allow-popups",   # Razorpay checkout may open a popup
+       "Cross-Origin-Resource-Policy": "same-origin", "X-Permitted-Cross-Domain-Policies": "none"}
+# body caps: the screenshot upload is the only big body
+BODY_CAP = {"/api/upi/request": 5_000_000}
+BODY_DEFAULT = 64_000
+# per-IP limits per instance: (requests, seconds)
+RATE = {"/api/report": (30, 60), "/api/pdf": (10, 60), "/api/tts": (20, 60), "/api/upi/request": (6, 600),
+        "/api/upi/status": (60, 60), "/api/coupon/": (20, 60), "/api/pay/": (30, 60), "/admin/login": (10, 60)}
+_hits, _hlock = {}, _th.Lock()
+def _rate_key(path):
+    for k in RATE:
+        if path == k or (k.endswith("/") and path.startswith(k)): return k
+    return None
+def _limited(ip, key):
+    n, win = RATE[key]; now = _t.time()
+    with _hlock:
+        if len(_hits) > 20000: _hits.clear()
+        a = [x for x in _hits.get((key, ip), []) if now - x < win]
+        a.append(now); _hits[(key, ip)] = a[-(n + 5):]
+        return len(a) > n
+
+@app.middleware("http")
+async def _security(request: Request, call_next):
+    path = request.url.path
+    if request.method in ("POST", "PUT", "PATCH"):
+        try: cl = int(request.headers.get("content-length") or 0)
+        except ValueError: cl = 10**9
+        if cl > BODY_CAP.get(path, BODY_DEFAULT):
+            resp = JSONResponse({"error": "too_large", "detail": "Request too large."}, 413, headers=NOSTORE)
+            return _secure(resp, path)
+    k = _rate_key(path) if request.method == "POST" or path.startswith("/api/upi/status") else None
+    if k and _limited(_ip(request), k):
+        resp = JSONResponse({"error": "slow_down", "detail": "Too many requests. Please wait a minute and try again.",
+                             "message": "Too many tries. Please wait a minute."}, 429, headers={**NOSTORE, "Retry-After": str(RATE[k][1])})
+        return _secure(resp, path)
+    try:
+        resp = await call_next(request)
+    except Exception:
+        logging.getLogger("kv3").exception("unhandled error")   # server log only, never sent to the client
+        resp = JSONResponse({"error": "server_error", "detail": "Something went wrong. Please try again."}, 500, headers=NOSTORE)
+    return _secure(resp, path)
+def _secure(resp, path):
+    for k, v in SEC.items(): resp.headers.setdefault(k, v)
+    resp.headers.setdefault("Content-Security-Policy", CSP_APP if path == "/" else
+                            ("default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; script-src " + upi.ADMIN_JS_HASH +
+                             "; form-action 'self'; base-uri 'none'; frame-ancestors 'none'") if path.startswith("/admin") else CSP_DEFAULT)
+    if path.startswith("/admin") or path.startswith("/api/"): resp.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
+    if "server" in resp.headers: del resp.headers["server"]
+    return resp
+
+@app.exception_handler(RequestValidationError)
+async def _bad_input(request: Request, exc: RequestValidationError):
+    """422 with field names and messages only: the submitted values (birth data) are never echoed back."""
+    return JSONResponse({"detail": [{"loc": list(e.get("loc", ())), "msg": str(e.get("msg", ""))[:120]} for e in exc.errors()][:20]}, 422, headers=NOSTORE)
+@app.exception_handler(Exception)
+async def _oops(request: Request, exc: Exception):
+    logging.getLogger("kv3").exception("unhandled error")
+    return JSONResponse({"error": "server_error", "detail": "Something went wrong. Please try again."}, 500, headers=NOSTORE)
+
 class Person(BaseModel):
     name: str = Field(min_length=1, max_length=80)
-    gender: str = "M"            # M / F
-    date: str                    # YYYY-MM-DD
-    time: str                    # HH:MM or HH:MM:SS (local clock time at birthplace)
+    gender: str = Field(default="M", max_length=8)                 # M / F
+    date: str = Field(max_length=10, pattern=r"^\d{4}-\d{2}-\d{2}$")                # YYYY-MM-DD
+    time: str = Field(max_length=8, pattern=r"^\d{1,2}:\d{2}(:\d{2})?$")          # HH:MM or HH:MM:SS (local clock time at birthplace)
     place: str = Field(default="", max_length=160)
     lat: float = Field(ge=-90, le=90)
     lon: float = Field(ge=-180, le=180)
-    tz: float | None = None      # hours east of UTC; if absent, derived from tz_name
-    tz_name: str | None = None   # IANA zone, e.g. Asia/Kolkata
-    country: str | None = None
+    tz: float | None = Field(default=None, ge=-14, le=14)          # hours east of UTC; if absent, derived from tz_name
+    tz_name: str | None = Field(default=None, max_length=64)       # IANA zone, e.g. Asia/Kolkata
+    country: str | None = Field(default=None, max_length=80)
     name_hi: str | None = Field(default=None, max_length=80)
     place_hi: str | None = Field(default=None, max_length=160)
 
 class ReportReq(Person):
-    lang: str = "en"             # en / hi / bi
+    lang: str = Field(default="en", max_length=3)   # en / hi / bi
     partner: Person | None = None
 
 def _inp(p: Person):
@@ -71,11 +148,11 @@ def _build(r: ReportReq, pages=None):
     comp = compute(inp, now)
     return inp, L, now, comp
 
-PRINT_FIX = """<style>@media screen{html{background:#e9e4dc}body{box-sizing:content-box;width:178mm;margin:24px auto 64px;padding:0 16mm 16mm;background:#FFFDF6;box-shadow:0 12px 40px -8px rgba(60,40,20,.25);border-radius:4px}body>.cover{margin:0 -16mm 12mm}}</style>"""
+PRINT_FIX = """<style>@media screen{html{background:#e9e4dc}body{box-sizing:content-box;width:178mm;margin:24px auto 64px;padding:0 16mm 16mm;background:#FFFDF6;box-shadow:0 12px 40px -8px rgba(60,40,20,.25);border-radius:4px}body>.cover{margin:0 -16mm 12mm}}@media screen and (max-width:640px){html{background:#FFFDF6}body{width:auto;margin:0;padding:0 clamp(12px,4vw,24px) 24px;box-shadow:none;border-radius:0;font-size:clamp(14px,3.9vw,15.5px);line-height:1.6;overflow-x:hidden}body>.cover{margin:0 calc(-1*clamp(12px,4vw,24px)) 8mm}h1.khand{font-size:clamp(21px,6.2vw,28px)}h2.h{font-size:clamp(16.5px,4.8vw,19.5px)}h3.s,h3.dl{font-size:clamp(15px,4.3vw,16.5px)}.formal,.saral,.sujhav,.phase p,.qa .a,.vt .card,.versus .box{font-size:clamp(14px,3.9vw,15.5px)}table.d,table.g,.kvt.wide{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}table.d.wide{table-layout:auto;font-size:12px}table.d.wide td,table.d.wide th{overflow-wrap:normal;white-space:nowrap}.kv,.versus,.glance,.toc .cols{grid-template-columns:1fr!important}.charts.c3,.charts.c4,.grid5,.gk{grid-template-columns:1fr 1fr!important}.grid3{grid-template-columns:1fr 1fr!important}.gl{columns:1}.shloka-box{width:auto}.cv-saujanya{width:auto}.kvt td.k{white-space:normal}.orn{margin-left:8mm;margin-right:8mm}.lifebar{font-size:11px}.legend span{white-space:normal}.lifebar div{font-size:6.4pt;overflow-wrap:anywhere;padding:0 1px}}</style>"""
 
 def _tokens(req: Request):
     raw = req.headers.get("x-unlock-token", "")
-    return [t for t in raw.replace(" ", "").split(",") if t][:8]
+    return [t for t in raw[:4000].replace(" ", "").split(",") if t and len(t) <= 600][:8]
 def _unlocked(req: Request, r=None):
     bh = pay.bind_hash(r) if r is not None else None
     return any(pay.check_unlock(t, bh) for t in _tokens(req))
@@ -97,8 +174,11 @@ TEASE_CSS = """<style>.kv3lock{margin:10mm 0 6mm;padding:9mm 8mm;border-radius:2
 .kv3lock ol{columns:2;column-gap:8mm;margin:0;padding-left:5mm;filter:blur(3.5px);opacity:.75;user-select:none;pointer-events:none}.kv3lock li{break-inside:avoid;margin:0 0 1.2mm;color:#3a2a1a}
 .kv3lock .cta{position:sticky;bottom:12px;margin:6mm auto 0;display:flex;justify-content:center}
 .kv3lock button{font:700 13pt -apple-system,system-ui,sans-serif;border:0;border-radius:999px;padding:12px 26px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff9a3c,#ff6a3d);box-shadow:0 10px 26px -8px rgba(255,106,61,.65)}
-@media print{.kv3lock .cta{display:none}}</style>"""
+.kv3lock .kv3note{margin:6mm 0 0;font-size:10.5pt;color:#5b4a40;text-align:center;line-height:1.5}@media print{.kv3lock .cta{display:none}}</style>"""
 
+_CONSULT = {"en": '<p class="kv3note">This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</p>',
+            "hi": '<p class="kv3note">यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।</p>',
+            "bi": '<p class="kv3note">यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।<br>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</p>'}
 def _preview(html, L):
     """Free preview: cover (with the lagna chart), At a glance, and 1.1 birth details. The rest is
     replaced by a blurred list of section titles; locked text is never sent."""
@@ -116,7 +196,7 @@ def _preview(html, L):
          "bi": ("पूरी पत्रिका लॉक है · The full report is locked", f"{len(titles)} more sections, PDF and audio · हिंदी, English, द्विभाषी")}[L]
     tease = (f'<div class="kv3lock" id="kv3lock"><h3>🔒 {t[0]}</h3><p class="sub">{t[1]}</p><ol aria-hidden="true">'
              + "".join(f"<li>{x}</li>" for x in titles) + '</ol><div class="cta"><button type="button" '
-             'onclick="parent.postMessage({kv3:\'unlock\'},location.origin===\'null\'?\'*\':location.origin)">Unlock full report · ₹251</button></div></div>')
+             'data-kv3="unlock">Unlock full report · ₹251</button></div>' + _CONSULT[L] + '</div>')
     return head.replace("</head>", TEASE_CSS + "</head>", 1) + "<body>" + "".join(parts) + tease + "</body></html>"
 
 @app.post("/api/report", response_class=HTMLResponse)
@@ -154,7 +234,7 @@ def pdf(r: ReportReq, request: Request):
 
 class TTSReq(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
-    lang: str = "en"
+    lang: str = Field(default="en", max_length=3)
 
 @app.post("/api/tts")
 async def tts(t: TTSReq, request: Request):
@@ -207,7 +287,7 @@ def pay_config():
                          "amount": pay.PRICE_PAISE, "currency": "INR", "label": "Unlock full report · ₹251"}, headers=NOSTORE)
 
 @app.post("/api/pay/order")
-def pay_order(r: ReportReq, coupon: str = ""):
+def pay_order(r: ReportReq, coupon: str = Query("", max_length=40)):
     if pay.demo_mode():
         return JSONResponse({"error": "demo_mode"}, 409, headers=NOSTORE)
     if not upi.methods()["razorpay"]:
@@ -261,7 +341,7 @@ async def pay_webhook(request: Request):
     return {"ok": True}
 
 # ---- manual UPI payments, coupons and the owner admin (see upi.py) ----
-import upi, asyncio, base64 as _b64, json as _json, time as _time, urllib.parse as _up
+import upi, asyncio, hmac as _hm, base64 as _b64, json as _json, time as _time, urllib.parse as _up
 
 def _ip(req: Request):
     return (req.headers.get("x-real-ip") or (req.headers.get("x-forwarded-for") or "").split(",")[0].strip()
@@ -305,7 +385,7 @@ def coupon_free(f: FreeReq, request: Request):
     return JSONResponse({"token": tok, "exp": exp, "coupon": terms["code"]}, headers=NOSTORE)
 
 @app.get("/api/upi/qr.svg")
-def upi_qr(coupon: str = ""):
+def upi_qr(coupon: str = Query("", max_length=40)):
     p, terms, err = _priced(coupon) if coupon else (upi.PRICE_P, None, None)
     if err: p = upi.PRICE_P
     if p == 0: return Response(status_code=204, headers=NOSTORE)
@@ -331,8 +411,11 @@ def upi_request(u: UpiReq, request: Request):
         return JSONResponse({"error": "bad_contact", "detail": "Enter a phone number or an email address, or leave it blank."}, 422, headers=NOSTORE)
     try: img = _b64.b64decode(u.shot.split(",", 1)[-1], validate=True)
     except Exception: return JSONResponse({"error": "bad_image"}, 422, headers=NOSTORE)
-    if len(img) > upi.MAX_SHOT or not upi.sniff(img):
+    img = upi.strip_meta(img) if len(img) <= upi.MAX_SHOT else None   # magic bytes + structure check; EXIF/GPS removed
+    if not img:
         return JSONResponse({"error": "bad_image", "detail": "Upload a JPG, PNG or WebP screenshot under 3 MB."}, 422, headers=NOSTORE)
+    if upi.upi_rate_limited(_ip(request)):
+        return JSONResponse({"error": "slow_down", "detail": "Too many payment submissions from this network. Please try again in an hour."}, 429, headers=NOSTORE)
     p, terms, err = _priced(u.coupon) if u.coupon.strip() else (upi.PRICE_P, None, None)
     if err: return JSONResponse({"error": "coupon_" + err, "detail": CP_MSG.get(err)}, 400, headers=NOSTORE)
     if p == 0: return JSONResponse({"error": "free", "detail": "This coupon unlocks without payment."}, 400, headers=NOSTORE)
@@ -350,46 +433,63 @@ def cron_cleanup(request: Request):
     return JSONResponse(upi.cleanup(), headers=NOSTORE)
 
 ADM = {**NOSTORE, "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin"}
-def _is_admin(req: Request): return upi.check_session(req.cookies.get(upi.COOKIE))
+def _sid(req: Request): return upi.session_id(req.cookies.get(upi.COOKIE))
+def _is_admin(req: Request): return _sid(req) is not None
 def _origin_ok(req: Request):
-    o = req.headers.get("origin")
-    return not o or _up.urlparse(o).netloc == req.headers.get("host")
+    """Admin POSTs must come from this site: Origin (or, failing that, Referer) has to match the Host."""
+    o = req.headers.get("origin") or req.headers.get("referer")
+    return bool(o) and _up.urlparse(o).netloc == req.headers.get("host")
 async def _form(req: Request):
     return {k: v[-1] for k, v in _up.parse_qs((await req.body()).decode("utf-8", "replace")[:5000]).items()}
+async def _admin_post(req: Request):
+    """Signed-in + same origin + valid CSRF token, or 403. Returns the parsed form."""
+    sid = _sid(req)
+    if not sid or not _origin_ok(req): raise HTTPException(403)
+    f = await _form(req)
+    if not _hm.compare_digest(f.get("csrf", ""), upi.csrf_token(sid)): raise HTTPException(403)
+    return f
+def _adm_html(req: Request, page, status=200):
+    sid = _sid(req)
+    page = upi.add_csrf(page, upi.csrf_token(sid) if sid else upi.login_csrf())
+    return HTMLResponse(page, status, headers=ADM)
 def _redir(to): return Response(status_code=303, headers={**ADM, "Location": to})
 
 @app.get("/admin", response_class=HTMLResponse)
 def admin_home(request: Request, f: str = "pending", m: str = ""):
-    if not _is_admin(request): return HTMLResponse(upi.login_page(), headers=ADM)
+    if not _is_admin(request): return _adm_html(request, upi.login_page())
     st = upi.store()
-    if not st: return HTMLResponse(upi._page("Admin", '<div class="glass" style="padding:24px">Storage is not connected (BLOB_READ_WRITE_TOKEN missing).</div>'), headers=ADM)
+    if not st: return _adm_html(request, upi._page("Admin", '<div class="glass" style="padding:24px">Storage is not connected (BLOB_READ_WRITE_TOKEN missing).</div>'))
     try: upi.cleanup(st)
     except Exception: logging.getLogger("kv3.upi").warning("cleanup failed")
     recs, _ = upi.all_requests(st)
-    return HTMLResponse(upi.list_page(recs, f if f in ("pending", "approved", "rejected", "all") else "pending", m[:200]), headers=ADM)
+    return _adm_html(request, upi.list_page(recs, f if f in ("pending", "approved", "rejected", "all") else "pending", m[:200]))
 
 @app.post("/admin/login")
 async def admin_login(request: Request):
     if not _origin_ok(request): raise HTTPException(403)
     ip = _ip(request)
     if upi.throttled(ip):
-        return HTMLResponse(upi.login_page("Too many wrong attempts. Try again in 15 minutes."), 429, headers=ADM)
-    if not upi.check_password((await _form(request)).get("password", "")):
+        return _adm_html(request, upi.login_page("Too many wrong attempts. Try again later."), 429)
+    f = await _form(request)
+    if not upi.check_login_csrf(f.get("csrf", "")):
+        return _adm_html(request, upi.login_page("This sign-in form expired. Please try again."), 403)
+    if not upi.check_password(f.get("password", "")):
         upi.record_fail(ip); await asyncio.sleep(1.5)
-        return HTMLResponse(upi.login_page("Wrong password."), 401, headers=ADM)
+        return _adm_html(request, upi.login_page("Wrong password."), 401)
     r = _redir("/admin")
     r.set_cookie(upi.COOKIE, upi.make_session(), max_age=upi.SESSION_TTL, httponly=True, samesite="strict", path="/admin",
                  secure=bool(os.environ.get("VERCEL")) or request.url.scheme == "https")
     return r
 
 @app.post("/admin/logout")
-def admin_logout(request: Request):
+async def admin_logout(request: Request):
+    if _sid(request): await _admin_post(request)        # a live session needs the CSRF token to sign out
+    upi.end_session(request.cookies.get(upi.COOKIE))     # server-side: the old cookie stops working everywhere
     r = _redir("/admin"); r.delete_cookie(upi.COOKIE, path="/admin"); return r
 
 @app.post("/admin/decide")
 async def admin_decide(request: Request):
-    if not _is_admin(request) or not _origin_ok(request): raise HTTPException(403)
-    f = await _form(request); rid = f.get("id", "")
+    f = await _admin_post(request); rid = f.get("id", "")
     if not upi.ID_RE.match(rid): raise HTTPException(400)
     act = {"approve": "approved", "reject": "rejected"}.get(f.get("action"))
     if not act: raise HTTPException(400)
@@ -407,19 +507,19 @@ def admin_shot(rid: str, request: Request):
         ext = b["pathname"].rsplit(".", 1)[-1]
         data = st.get(b["pathname"])
         if data: return Response(data, media_type={"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}.get(ext, "application/octet-stream"),
-                                 headers={**ADM, "Content-Security-Policy": "default-src 'none'; img-src 'self'"})
+                                 headers={**ADM, "Content-Security-Policy": "default-src 'none'; img-src 'self'; sandbox",
+                                          "Content-Disposition": f'inline; filename="screenshot.{ext}"'})
     raise HTTPException(404)
 
 @app.get("/admin/coupons", response_class=HTMLResponse)
 def admin_coupons(request: Request, m: str = ""):
-    if not _is_admin(request): return HTMLResponse(upi.login_page(), headers=ADM)
+    if not _is_admin(request): return _adm_html(request, upi.login_page())
     if not upi.store(): return _redir("/admin")
-    return HTMLResponse(upi.coupons_page(upi.all_coupons(), m[:200]), headers=ADM)
+    return _adm_html(request, upi.coupons_page(upi.all_coupons(), m[:200]))
 
 @app.post("/admin/coupons/new")
 async def admin_coupon_new(request: Request):
-    if not _is_admin(request) or not _origin_ok(request): raise HTTPException(403)
-    f = await _form(request)
+    f = await _admin_post(request)
     res = upi.save_coupon(f.get("code", ""), f.get("type", ""), f.get("value", ""), f.get("expires") or None, f.get("max_uses"), f.get("note", ""))
     msg = {"ok": f"Coupon {upi.norm_code(f.get('code'))} created.", "exists": "A coupon with that code already exists.",
            "bad_code": "Code must be 3–24 letters, digits, - or _.", "bad_type": "Pick percent or flat.",
@@ -429,8 +529,7 @@ async def admin_coupon_new(request: Request):
 
 @app.post("/admin/coupons/act")
 async def admin_coupon_act(request: Request):
-    if not _is_admin(request) or not _origin_ok(request): raise HTTPException(403)
-    f = await _form(request); code = upi.norm_code(f.get("code"))
+    f = await _admin_post(request); code = upi.norm_code(f.get("code"))
     if not upi.CODE_RE.match(code): raise HTTPException(400)
     a = f.get("action")
     if a == "delete": upi.delete_coupon(code); msg = f"Coupon {code} deleted."
@@ -438,6 +537,10 @@ async def admin_coupon_act(request: Request):
         res = upi.set_enabled(code, a == "enable"); msg = f"Coupon {code} {a}d." if res == "ok" else "Coupon not found."
     else: raise HTTPException(400)
     return _redir("/admin/coupons?" + _up.urlencode({"m": msg}))
+
+@app.get("/robots.txt")
+def robots():
+    return Response("User-agent: *\nDisallow: /admin\nDisallow: /api/\n", media_type="text/plain", headers={"Cache-Control": "public, max-age=3600"})
 
 @app.get("/{slug}", response_class=HTMLResponse)
 def legal_page(slug: str):
@@ -447,4 +550,4 @@ def legal_page(slug: str):
 
 @app.get("/", response_class=HTMLResponse)
 def index():
-    return HTMLResponse((ROOT / "web" / "index.html").read_text(), headers={"Cache-Control": "public, max-age=300"})
+    return HTMLResponse(INDEX_HTML, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_APP})

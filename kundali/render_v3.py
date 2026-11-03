@@ -1,6 +1,6 @@
 """Report Version 3 design layer (reusable): janam-patri look.
 Red rounded frame + gold hairline on every page (via @page background SVG), ॐ medallion header (margin box),
-named pages per खंड for the running section title, footer with astrologer / page / V3 / PRIVATE.
+named pages per खंड for the running section title, footer with brand name / page / V3 / PRIVATE.
 Fixed planet colours, North-Indian chart with degrees and (व)/(अ) markers, Sudarshan wheel, key-value lists."""
 import subprocess, re, math, urllib.parse
 from pathlib import Path
@@ -17,7 +17,7 @@ def _frame_uri():
          f'<line x1="14" y1="279.5" x2="196" y2="279.5" stroke="{GOLD}" stroke-width="0.3"/></svg>')
     return 'data:image/svg+xml;utf8,'+urllib.parse.quote(svg)
 PAGES={'front':'आरंभ','jp':'खंड 1 · जन्म पत्रिका','phal':'खंड 2 · कुंडली फल','tech':'खंड 3 · तकनीकी परिशिष्ट'}
-def css(person_hdr,brand_hi='शुभम केडिया, ज्योतिषी'):
+def css(person_hdr,brand_hi='शुभम केडिया'):
     side=lambda txt:f'content:"{txt}"; font:600 9.6pt Martel, serif; color:{RED}; vertical-align:bottom; padding-bottom:4.2mm;'
     named=''.join(f'@page {k} {{ @top-right {{ {side(v)} }} }}\n' for k,v in PAGES.items())
     return f"""
@@ -169,6 +169,17 @@ table.g.pd{{font-size:7.6pt}} table.g.pd td,table.g.pd th{{padding:0.2mm 0.4mm}}
 .gl{{columns:2;column-gap:7mm;font-family:Mukta,sans-serif;font-size:9.8pt;line-height:1.42}}
 .gl div{{break-inside:avoid;margin-bottom:1mm}} .gl b{{color:{MAROON}}}
 .ok{{color:#1d7a46;font-weight:700}} .warn{{color:#b0580f;font-weight:700}}
+/* fit-to-page (layout fixes) */
+p,li,.saral,.sujhav,.caution,.verdict,.phase,.gbox,.box,.card,.closing,.howto,.qa,.gl div,.kvt td.v,table.d td.l,table.d th{{overflow-wrap:break-word;word-break:normal;min-width:0}}
+.kv>*,.charts>*,.grid3>*,.grid5>*,.glance>*,.versus>*,.toc .cols>*,.gk>*{{min-width:0}}
+table.d,table.g{{max-width:100%}} table.d th{{white-space:normal;hyphens:auto}}
+table.d.wide{{table-layout:auto;font-size:8.2pt;line-height:1.25}} table.d.wide th,table.d.wide td{{padding-left:0.5mm!important;padding-right:0.5mm!important;overflow-wrap:anywhere}}
+
+.charts svg,.cv-chart svg{{max-width:100%;height:auto}}
+h1.khand,h2.h,h3,h4,.kvh,.cap,.capline,.khandsub{{break-after:avoid;page-break-after:avoid}}
+h2.h+*,h3+*,.kvh+*{{break-before:avoid}}
+.lifebar div.nar{{font-size:0}}
+.qa,.shloka-box,.cv-saujanya{{max-width:100%}} .lifeaxis span{{width:max-content;display:block}} .lifeaxis span span{{display:inline;position:static;transform:none!important;width:auto}}
 """
 def esc(s): return s
 def table(head,rows,cls='d',first_left=True,rowcls=None,colstyle=None):
@@ -177,6 +188,7 @@ def table(head,rows,cls='d',first_left=True,rowcls=None,colstyle=None):
     for i,r in enumerate(rows):
         rc=f' class="{rowcls[i]}"' if rowcls and rowcls[i] else ''
         b+=f'<tr{rc}>'+''.join(f'<td{" class=l" if (j==0 and first_left) else ""}>{x}</td>' for j,x in enumerate(r))+'</tr>'
+    if cls=='d' and len(head)>=10: cls='d wide'
     return f'<table class="{cls}">{h}{b}</table>'
 def kv(rows,title=None,red=()):
     o=f'<div class="kvh">{title}</div>' if title else ''
@@ -199,6 +211,18 @@ def legend_planets(AB_HI,PL_HI,extra=''):
 # ---------------- North-Indian chart ----------------
 ITEMPOS={1:(150,62),2:(75,24),3:(26,75),4:(75,150),5:(26,225),6:(75,272),7:(150,236),8:(225,272),9:(274,225),10:(225,150),11:(274,75),12:(225,24)}
 NUMPOS={1:(150,134),2:(75,64),3:(62,79),4:(134,154),5:(62,229),6:(75,246),7:(150,176),8:(225,246),9:(238,229),10:(166,154),11:(238,79),12:(225,64)}
+def _tw(t):
+    """Rough advance width of a label in em (Mukta bold): Devanagari marks count less."""
+    import unicodedata as _u
+    w=0.0
+    for ch in str(t):
+        if _u.category(ch) in ('Mn','Mc'): w+=0.12
+        elif ch==' ': w+=0.26
+        elif '\u0900'<=ch<='\u097f': w+=0.62
+        elif ch in '()': w+=0.3
+        elif ch.isupper(): w+=0.64
+        else: w+=0.52
+    return w
 def north_chart_v3(lagna_sign,items,w=300,h=300,deg=False,fs=None,numfs=None,stroke=1.0):
     """items: {house:[(label,colour,degstr_or_None)]}. Drawn on a 300x300 grid scaled to w x h (PL-style wide rectangle allowed)."""
     sx=w/300; sy=h/300; X=lambda x:x*sx; Y=lambda y:y*sy
@@ -221,6 +245,12 @@ def north_chart_v3(lagna_sign,items,w=300,h=300,deg=False,fs=None,numfs=None,str
             y0=Y(y)-(n-1)*lh/2+f*0.36
             if hs in (2,12): y0=Y(y)-(n-1)*lh*0.2+f*0.36
             if hs in (6,8): y0=Y(y)-(n-1)*lh*0.8+f*0.36
+            maxw={3:52,5:52,9:52,11:52,2:96,12:96,6:96,8:96}.get(hs,124)*sx
+            est=max(_tw(lab)+(_tw(dg)*0.74 if dg else 0)+0.15 for lab,_,dg in it)*f
+            if est>maxw:
+                f=max(f*0.62,f*maxw/est); lh=f*1.12; y0=Y(y)-(n-1)*lh/2+f*0.36
+                if hs in (2,12): y0=Y(y)-(n-1)*lh*0.2+f*0.36
+                if hs in (6,8): y0=Y(y)-(n-1)*lh*0.8+f*0.36
             for i,(lab,col,dg) in enumerate(it):
                 t=f'<tspan font-weight="800" fill="{col}">{lab}</tspan>'+(f'<tspan font-size="{f*0.74:.1f}" fill="#4a3a2c" dx="2">{dg}</tspan>' if dg else '')
                 s+=f'<text x="{X(x):.1f}" y="{y0+i*lh:.1f}" font-size="{f:.1f}" text-anchor="middle" font-family="Mukta, Noto Sans Devanagari" {halo}>{t}</text>'
@@ -232,6 +262,13 @@ def north_chart_v3(lagna_sign,items,w=300,h=300,deg=False,fs=None,numfs=None,str
             if side: x={3:32,5:32,9:268,11:268}[hs]
             if hs in (2,12) and n>1: y0=Y(13)+f0*0.36
             if hs in (6,8) and n>1: y0=Y(287)-(n-1)*lh+f0*0.36
+            maxw={3:52,5:52,9:52,11:52,2:96,12:96,6:96,8:96}.get(hs,124)*sx
+            est=max(_tw(' '.join(lab for lab,_,_ in ln)) for ln in lines)*f0
+            if est>maxw: f0=max(f0*0.6,f0*maxw/est); lh=f0*1.12; y0=Y(y)-(n-1)*lh/2+f0*0.36
+            if hs in (2,12) and n>=1: y0=max(y0,Y(9)+f0*0.95) if n==1 else Y(9)+f0*0.95
+            if hs in (6,8) and n>1: y0=Y(289)-(n-1)*lh-f0*0.25
+            if side:
+                w_=est if est<=maxw else maxw; x=max(x,(7+w_/2)/sx) if hs in (3,5) else min(x,(w-7-w_/2)/sx)
             for li,ln in enumerate(lines):
                 t=' '.join(f'<tspan fill="{col}">{lab}</tspan>' for lab,col,_ in ln)
                 s+=f'<text x="{X(x):.1f}" y="{y0+li*lh:.1f}" font-size="{f0:.1f}" font-weight="800" text-anchor="middle" font-family="Mukta, Noto Sans Devanagari" {halo}>{t}</text>'
@@ -284,9 +321,10 @@ def lifebar(segs,a0,a1,now,ticks,names):
     tot=a1-a0; o='<div class="lifebar">'
     for k,a,b,s in segs:
         a=max(a,a0); b=min(b,a1); w=(b-a)/tot*100
-        o+=f'<div style="width:{w:.2f}%;background:{COL[s]}">{names[k]}<br>{f"{int(a)}–{int(b)}" if w>9 else ""}</div>'
-    o+='</div><div class="lifeaxis">'+''.join(f'<span style="left:{max(0,(y-a0)/tot*100):.2f}%{";transform:none" if y-a0<1.5 else ""}">{y}</span>' for y in ticks)
-    o+=f'<span style="left:{(now-a0)/tot*100:.2f}%;top:-20mm;color:{MAROON};font-weight:800">▼ अभी</span></div>'
+        o+=f'<div{' class="nar"' if w<4 else ''} title="{re.sub(r'<[^>]+>',' ',names[k]).strip().replace('"','')}" style="width:{w:.2f}%;background:{COL[s]}">{names[k]}<br>{f"{int(a)}–{int(b)}" if w>9 else ""}</div>'
+    o+='</div><div class="lifeaxis">'+''.join(f'<span style="left:{min(100,max(0,(y-a0)/tot*100)):.2f}%{";transform:none" if y-a0<1.5 else (";transform:translateX(-100%)" if a1-y<1.5 else "")}">{y}</span>' for y in ticks)
+    _p=min(100,max(0,(now-a0)/tot*100)); _tx="0" if _p<6 else ("-100%" if _p>94 else "-50%")
+    o+=f'<span style="left:{_p:.2f}%;transform:translateX({_tx});top:-20mm;color:{MAROON};font-weight:800">▼ अभी</span></div>'
     o+=f'<div class="legend"><span><i class="ldot" style="background:{PAST}"></i>भूत</span><span><i class="ldot" style="background:{PRES}"></i>वर्तमान · अभी</span><span><i class="ldot" style="background:{FUT}"></i>भविष्य</span></div>'
     return '<div class="lifewrap">'+o+'</div>'
 def vt(items):

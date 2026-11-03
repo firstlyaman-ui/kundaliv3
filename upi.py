@@ -6,6 +6,8 @@ What is stored (Vercel Blob, private store; local folder when developing):
   kv3/req/<id>/d.json    owner decision, written once
   kv3/utr/<utr>/<id>     duplicate-UTR index
   kv3/fail/<ip-hash>/<ts> failed admin logins (throttling, kept 1 day)
+  kv3/rl/<ip-hash>/<ts>   UPI submissions per IP (rate limit, kept 1 day)
+  kv3/sess/<id>          live admin sessions (deleted on sign-out; expire after 2 hours)
 Never stored: date, time or place of birth, or any other birth detail.
 Retention: pending requests 14 days; screenshots 7 days after the decision; decided requests 90 days."""
 import os, re, json, time, hmac, hashlib, secrets, html, urllib.parse, datetime as dt
@@ -135,11 +137,66 @@ def sniff(b):
         if b.startswith(sig) and (sig != b"RIFF" or b[8:12] == b"WEBP"): return v
     return None
 
+import struct, zlib
+_PNG_KEEP = {b"IHDR", b"PLTE", b"IDAT", b"IEND", b"tRNS", b"gAMA", b"cHRM", b"sRGB", b"iCCP", b"sBIT", b"pHYs", b"bKGD"}
+def _png_clean(b):
+    out, i = [b[:8]], 8
+    while i + 12 <= len(b):
+        n, t = struct.unpack(">I4s", b[i:i + 8])
+        if n > len(b) - i - 12: return None
+        if t in _PNG_KEEP:
+            if zlib.crc32(b[i + 4:i + 8 + n]) & 0xffffffff != struct.unpack(">I", b[i + 8 + n:i + 12 + n])[0]: return None
+            out.append(b[i:i + 12 + n])
+        i += 12 + n
+        if t == b"IEND": return b"".join(out)          # anything appended after IEND is dropped
+    return None
+def _jpg_clean(b):
+    out, i = [b"\xff\xd8"], 2
+    while i + 4 <= len(b):
+        if b[i] != 0xFF: return None
+        m = b[i + 1]
+        if m == 0xFF: i += 1; continue
+        if m == 0xD9: return b"".join(out) + b"\xff\xd9"
+        if 0xD0 <= m <= 0xD7 or m == 0x01: out.append(b[i:i + 2]); i += 2; continue
+        n = struct.unpack(">H", b[i + 2:i + 4])[0]
+        if n < 2 or i + 2 + n > len(b): return None
+        if m == 0xDA:                                    # start of scan: keep the image data up to the last EOI
+            end = b.rfind(b"\xff\xd9")
+            if end <= i: return None
+            out.append(b[i:end]); return b"".join(out) + b"\xff\xd9"
+        if not (0xE1 <= m <= 0xEF and m != 0xEE or m == 0xFE):   # drop APP1-APP15 (EXIF/XMP/GPS...) and comments
+            out.append(b[i:i + 2 + n])
+        i += 2 + n
+    return None
+def _webp_clean(b):
+    if len(b) < 20: return None
+    size = struct.unpack("<I", b[4:8])[0]
+    if size + 8 > len(b) or size < 12: return None
+    out, i, end = [], 12, 8 + size
+    while i + 8 <= end:
+        t, n = b[i:i + 4], struct.unpack("<I", b[i + 4:i + 8])[0]
+        if i + 8 + n > end: return None
+        c = b[i:i + 8 + n + (n & 1)]
+        if t == b"VP8X" and n >= 10: c = c[:8] + bytes([c[8] & ~0x0C]) + c[9:]   # clear the EXIF/XMP flags
+        if t not in (b"EXIF", b"XMP "): out.append(c)
+        i += 8 + n + (n & 1)
+    if not out: return None
+    body = b"WEBP" + b"".join(out)
+    return b"RIFF" + struct.pack("<I", len(body)) + body
+def strip_meta(b):
+    """Re-write a screenshot without EXIF/XMP/GPS/comments or trailing data. None = not a well-formed PNG/JPEG/WebP."""
+    k = sniff(b or b"")
+    if not k: return None
+    try: c = {"png": _png_clean, "jpg": _jpg_clean, "webp": _webp_clean}[k[0]](b)
+    except Exception: return None
+    return c if c and sniff(c) == k else None
+
 def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=None):
     """amount and coupon come from price() on the server; the coupon's terms are frozen into the request."""
     st = store()
-    kind = sniff(shot)
-    if not kind: raise ValueError("image")
+    shot = strip_meta(shot)
+    kind = sniff(shot or b"")
+    if not shot or not kind: raise ValueError("image")
     rid = new_id()
     rec = {"id": rid, "ts": int(_now()), "h": bh, "name": name[:80], "utr": utr, "contact": (contact or "")[:120],
            "amount": amt(paise), "paise": int(paise), "list_price": PRICE, "coupon": coupon, "shot": kind[0]}
@@ -223,30 +280,60 @@ def cleanup(st=None):
             gone += [b for k, b in n.items() if k.startswith("shot.")]
     for rid, n in by.items():   # half-written requests (no r.json) older than a day
         if "r.json" not in n and all(now - b["ts"] > 86400 for b in n.values()): gone += list(n.values())
-    gone += [b for b in st.list("kv3/fail/") if now - b["ts"] > 86400]
+    gone += [b for b in st.list("kv3/fail/") + st.list("kv3/rl/") if now - b["ts"] > 86400]
+    gone += [b for b in st.list("kv3/sess/") if now - b["ts"] > SESSION_TTL]
     if gone: st.delete(gone)
     return {"deleted": len(gone)}
 
 # ---------------- admin auth ----------------
 COOKIE = "kv3_admin"
-SESSION_TTL = 12 * 3600
+SESSION_TTL = 2 * 3600            # admin sessions last 2 hours
 def admin_ready(): return len(_env("ADMIN_PASSWORD")) >= 8
 def _akey(): return hashlib.sha256(b"kv3-admin|" + _env("ADMIN_PASSWORD").encode() + b"|" + _env("UNLOCK_TOKEN_SECRET").encode()).digest()
+def _mac(s, n=64): return hmac.new(_akey(), s.encode(), hashlib.sha256).hexdigest()[:n]
+_SID_RE = re.compile(r"^[0-9a-f]{32}$")
 def make_session():
-    exp = int(_now()) + SESSION_TTL; n = secrets.token_hex(8)
-    body = f"{exp}.{n}"
-    return body + "." + hmac.new(_akey(), body.encode(), hashlib.sha256).hexdigest()
-def check_session(c):
+    """Signed cookie <exp>.<sid>.<mac>; the sid must also exist server-side (kv3/sess/<sid>), so sign-out really ends it."""
+    exp = int(_now()) + SESSION_TTL; sid = secrets.token_hex(16)
+    st = store()
+    if st: st.put(f"kv3/sess/{sid}", str(exp).encode(), "text/plain")
+    body = f"{exp}.{sid}"
+    return body + "." + _mac(body)
+def session_id(c):
+    """The live session id for a cookie, or None (bad signature, expired, or signed out)."""
     try:
-        exp, n, mac = (c or "").split(".")
-        want = hmac.new(_akey(), f"{exp}.{n}".encode(), hashlib.sha256).hexdigest()
-        return admin_ready() and hmac.compare_digest(want, mac) and int(exp) > _now()
+        exp, sid, mac = (c or "").split(".")
+        if not (admin_ready() and _SID_RE.match(sid) and hmac.compare_digest(_mac(f"{exp}.{sid}"), mac) and int(exp) > _now()): return None
+        st = store()
+        if st is None: return None
+        return sid if st.get(f"kv3/sess/{sid}") is not None else None
+    except Exception:
+        return None
+def check_session(c): return session_id(c) is not None
+def end_session(c):
+    try:
+        exp, sid, mac = (c or "").split(".")
+        if _SID_RE.match(sid) and hmac.compare_digest(_mac(f"{exp}.{sid}"), mac):
+            st = store(); st and st.delete(st.list(f"kv3/sess/{sid}"))
+    except Exception:
+        pass
+def csrf_token(sid): return _mac("csrf|" + sid, 40)
+def login_csrf():
+    t = str(int(_now())); return t + "." + _mac("login|" + t, 40)
+def check_login_csrf(v):
+    try:
+        t, m = (v or "").split(".")
+        return hmac.compare_digest(_mac("login|" + t, 40), m) and 0 <= _now() - int(t) < 3600
     except Exception:
         return False
+_FORM_RE = re.compile(r'(<form\b[^>]*method="post"[^>]*>)')
+def add_csrf(page, token):
+    """Put the CSRF token into every POST form of an admin page."""
+    return _FORM_RE.sub(lambda m: m.group(1) + f'<input type="hidden" name="csrf" value="{E(token)}">', page)
 def check_password(p): return admin_ready() and hmac.compare_digest(hashlib.sha256((p or "").encode()).digest(), hashlib.sha256(_env("ADMIN_PASSWORD").encode()).digest())
 
 _mem_fail = {}
-FAIL_WINDOW, FAIL_MAX, FAIL_GLOBAL = 15 * 60, 5, 30
+FAIL_WINDOW, FAIL_MAX, FAIL_GLOBAL, FAIL_DAY = 15 * 60, 5, 30, 20
 def _iph(ip): return hmac.new(_akey(), (ip or "?").encode(), hashlib.sha256).hexdigest()[:16]
 def throttled(ip):
     """True when this IP has >=5 failures in 15 min, or >=30 failures overall in 15 min (shared across instances via the store)."""
@@ -255,9 +342,11 @@ def throttled(ip):
     st = store()
     if st:
         try:
-            fails = [b for b in st.list("kv3/fail/") if now - b["ts"] < FAIL_WINDOW]
+            allf = st.list("kv3/fail/")
+            fails = [b for b in allf if now - b["ts"] < FAIL_WINDOW]
             mine = max(len(mine), sum(1 for b in fails if b["pathname"].split("/")[2] == h))
             if len(fails) >= FAIL_GLOBAL: return True
+            if sum(1 for b in allf if b["pathname"].split("/")[2] == h and now - b["ts"] < 86400) >= FAIL_DAY: return True
         except Exception:
             mine = len(mine)
     else:
@@ -298,9 +387,11 @@ form.login{max-width:380px;margin:12vh auto 0;padding:26px;display:grid;gap:12px
 @media(prefers-color-scheme:dark){.cform input,.cform select,input[type=password]{background:rgba(0,0,0,.25);color:var(--ink)}}
 .chk{margin-top:8px;font-size:13px;font-weight:700}
 @media(max-width:720px){.req.cpn{grid-template-columns:1fr}.req{grid-template-columns:1fr}.req img{width:100%;height:auto;max-height:340px;object-fit:contain}.acts{grid-template-columns:1fr 1fr}.acts label{grid-column:1/-1}}"""
+ADMIN_JS = "document.addEventListener('submit',function(e){var b=e.submitter;if(b&&b.dataset.confirm&&!confirm(b.dataset.confirm))e.preventDefault()});"
+ADMIN_JS_HASH = "'sha256-" + __import__("base64").b64encode(hashlib.sha256(ADMIN_JS.encode()).digest()).decode() + "'"
 def _page(title, body):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<meta name="robots" content="noindex,nofollow"><title>{E(title)} · KundaliV3 admin</title><style>{CSS}</style></head><body><main>{body}</main></body></html>')
+            f'<meta name="robots" content="noindex,nofollow"><title>{E(title)} · KundaliV3 admin</title><style>{CSS}</style><script>{ADMIN_JS}</script></head><body><main>{body}</main></body></html>')
 def login_page(msg=""):
     m = f'<div class="msg">{E(msg)}</div>' if msg else ""
     if not admin_ready():
@@ -434,6 +525,18 @@ def all_coupons():
     for c in cs: c["uses"] = uses.get(c["code"], 0)
     return sorted(cs, key=lambda c: -c.get("created", 0))
 
+UPI_RL_MAX, UPI_RL_WINDOW = 5, 3600
+def upi_rate_limited(ip):
+    """At most 5 UPI submissions per IP per hour, shared across instances via the store."""
+    st = store(); h = _iph(ip)
+    if not st: return False
+    try:
+        if sum(1 for b in st.list(f"kv3/rl/{h}/") if _now() - b["ts"] < UPI_RL_WINDOW) >= UPI_RL_MAX: return True
+        st.put(f"kv3/rl/{h}/{int(_now()*1000)}-{secrets.token_hex(3)}", b"1", "text/plain")
+    except Exception:
+        pass
+    return False
+
 _chk = {}
 def coupon_throttled(ip):
     """In-memory, per instance: 20 coupon checks per minute per IP (slows code guessing)."""
@@ -459,7 +562,7 @@ def coupons_page(cs, msg=""):
                     f'<b>Uses</b><span>{uses}</span><b>Note</b><span>{E(c.get("note") or "—")}</span><b>Created</b><span>{_ist(c.get("created", 0))}</span></div></div>'
                     f'<form class="acts" method="post" action="/admin/coupons/act"><input type="hidden" name="code" value="{E(c["code"])}">'
                     f'<button class="btn ghost" name="action" value="{act}">{act.title()}</button>'
-                    f'<button class="btn no" name="action" value="delete" onclick="return confirm(\'Delete coupon {E(c["code"])}?\')">Delete</button></form></article>')
+                    f'<button class="btn no" name="action" value="delete" data-confirm="Delete coupon {E(c["code"])}?">Delete</button></form></article>')
     m = f'<div class="msg">{E(msg)}</div>' if msg else ""
     form = ('<form class="glass cform" method="post" action="/admin/coupons/new"><h2>New coupon</h2>'
             '<label>Code<input name="code" required pattern="[A-Za-z0-9_\\-]{3,24}" placeholder="e.g. DIWALI20" autocomplete="off"></label>'

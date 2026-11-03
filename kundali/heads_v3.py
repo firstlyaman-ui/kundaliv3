@@ -327,7 +327,7 @@ def sudarshan_block(c):
             items.setdefault(h,[]).append((lab,PCOL[p]))
         if ref==c.lagna: items.setdefault(1,[]).insert(0,('ल',MAROON))
         rings.append((ref,items))
-    return f'<div style="width:118mm;margin:0 auto">{sudarshan_wheel(rings)}</div>'
+    return f'<div style="width:118mm;max-width:100%;margin:0 auto">{sudarshan_wheel(rings)}</div>'
 # ------------------------------------------------------------------ खंड 3 tables
 def maitri_table(c):
     P7=PL[:7]; hd=['ग्रह →']+[f'<span style="color:{PCOL[q]}">{AB_HI[q]}</span>' for q in P7]

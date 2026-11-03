@@ -290,6 +290,8 @@ D60 · षष्ट्यंश	D60 · Shashtyamsha
 नैतिकता:	Ethics:
 इस पत्रिका में भय उत्पन्न करने वाले शब्द, आयु-संबंधी कथन, तांत्रिक अनुष्ठान अथवा महँगे उपाय जानबूझकर नहीं दिए गए हैं; निर्माण के समय स्वचालित शब्द-जाँच की गई है।	This report deliberately contains no fear-inducing words, no statements about lifespan, no tantric rituals and no expensive remedies; an automatic word check was run when it was generated.
 अस्वीकरण:	Disclaimer:
+यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।	This is a computer-generated report. For important life decisions, please consult a qualified astrologer.
+खरीदारी अपने जोखिम पर करें।	Purchase at your own risk.
 यह पत्रिका ज्योतिषीय गणना एवं परंपरागत सिद्धांतों पर आधारित मार्गदर्शन है; किसी चिकित्सकीय, कानूनी या आर्थिक निर्णय का आधार न बनाएँ।	This report is guidance based on astrological calculation and traditional principles; do not base any medical, legal or financial decision on it.
 कोई भी ग्रह भाव नहीं बदलता; राशि कुंडली और भाव चलित कुंडली एक जैसी हैं।	No planet changes house; the Rashi chart and the Bhava Chalit chart are the same.
 दशा तिथियों पर टिप्पणी (±1 दिन)	Note on dasha dates (±1 day)

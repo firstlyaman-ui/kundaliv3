@@ -33,7 +33,7 @@ function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'
  $('paydemo').hidden=!demo||free;
  $('payfine').innerHTML=(demo?'Test mode: '+(m.upi&&!ok?'the UPI ID is not set yet, so ':'')+'the demo button charges nothing. ':'')+
   (m.upi&&st.ptab==='upi'?'UPI payments are verified by hand before the report unlocks. Your birth details are never shared. ':'Secure checkout by Razorpay. Your birth details are not sent to Razorpay. ')+
-  'The unlock lasts 24 hours on this device. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a>'}
+  'The unlock lasts 24 hours on this device. By paying you agree to the <a href="/terms">Terms</a> and <a href="/refund">No-Refund policy</a>. <b>Purchase at your own risk.</b> For important life decisions, please consult a qualified astrologer.'}
 $('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){st.ptab=b.dataset.m;payUI()}};
 $('cpnf').onsubmit=async e=>{e.preventDefault();const code=$('cpn').value.trim(),msg=$('cpnmsg'),b=$('cpnapply');msg.className='cpnmsg';
  if(!code){st.cp=null;msg.textContent='';payUI();return}busy(b,true);
