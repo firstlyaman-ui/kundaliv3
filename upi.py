@@ -472,7 +472,7 @@ def price(code):
     if _expired(c): return PRICE_P, None, "expired"
     if c.get("max_uses") and coupon_uses(code, st) >= int(c["max_uses"]): return PRICE_P, None, "exhausted"
     d = discount_of(c)
-    return PRICE_P - d, {"code": code, "type": c["type"], "value": c["value"], "discount_paise": d}, None
+    return PRICE_P - d, {"code": code, "type": c["type"], "value": c["value"], "discount_paise": d, "expires": c.get("expires")}, None
 def record_use(code, ref):
     st = store()
     if st:

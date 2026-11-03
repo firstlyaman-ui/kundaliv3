@@ -118,16 +118,14 @@ def make_P(F,R,lg,inp):
     P=dict(hdr=lg.plain(hdr_hi,hdr_en),hdr_html=g(t(hdr_hi,hdr_en)),gender=g(t(gen_hi,gen_en)),time_t=g(t(time_hi,time_en)),
         place_hi=g(t(ph,pe)),country_hi=g(t(inp['country_hi'],inp['country_en'])),family=None,
         strip=g(t(strip_hi,strip_en)),cover_line=g(t(cl_hi,cl_en)),
-        badge2=g(t('द्वि-इंजन सत्यापित (स्विस एफ़ेमेरिस + पायजेहोरा)','Dual-engine verified (Swiss Ephemeris + PyJHora)')),
         d9_note=g(t('आंतरिक बल, भविष्य में जीवनसाथी','inner strength; spouse in future') if child else t('जीवनसाथी, धर्म एवं आंतरिक बल','spouse, dharma and inner strength')),
         pl_ratio=None,adpd_mds=mds,
-        ver_title=t('सत्यापन: पायजेहोरा एवं स्वतंत्र पंचांग इंजन से मिलान','Verification: cross-check with PyJHora'),
         closing_wish=g(t('आपका एवं आपके परिवार का जीवन मंगलमय हो।','Wishing you and your family a happy and auspicious life.') if not child else t('बालक का जीवन स्वस्थ, सुखी एवं मंगलमय हो।','Wishing the child a healthy, happy and auspicious life.')),
         notes=notes,invocation=True,_per=per,_ph=ph,_pe=pe)
     return P
 
 # ------------------------------------------------------------------ report
-PILL={'hi':'संस्करण 3 · केवल हिंदी','en':'Version 3 · English','bi':'संस्करण 3 · हिंदी + English'}
+PILL={'hi':'केवल हिंदी','en':'English','bi':'हिंदी + English'}
 class WebReport(_Base):
     def __init__(s,c,pj,tr,P,now,prepared,lg,X,F):
         super().__init__(c,pj,tr,P,now,prepared)
@@ -160,7 +158,7 @@ class WebReport(_Base):
 <div class="cv-ganesh">॥ श्री गणेशाय नमः ॥</div><div class="cv-om">{om_ornament(78)}</div>
 <div class="cv-jp">{T("जन्म पत्रिका","Janma Patrika · Birth Chart")}</div><div class="cv-name">{P["hdr_html"]}</div>
 <div class="cv-strip">{P["strip"]}</div>
-<div class="cv-badges"><span class="cv-pill">{s.lg.g(PILL[L])}</span><span class="v3badge">V3<small>{T("संस्करण","Version")}</small></span><span class="cv-pill">{P["badge2"]}</span></div>
+<div class="cv-badges"><span class="cv-pill">{s.lg.g(PILL[L])}</span></div>
 <div class="cv-chart" style="width:92mm">{north_chart_v3(b,it,300,300,fs=16,numfs=12)}</div>
 <div class="cap" style="margin-top:0">{P["cover_line"]}</div>
 <div class="cv-saujanya"><div class="s">{T("सौजन्य","Courtesy")}</div>{b1}<div class="b2">Shubham Kedia</div>
@@ -368,36 +366,19 @@ def guna_sec(R):
     body+=sujhav(g(t('अंक कम हों तो चिंता न करें; दोनों की पूरी कुंडलियाँ (सप्तम भाव, शुक्र एवं गुरु) साथ देखकर अनुभवी ज्योतिषी से बात करें, और आपस में खुलकर बात करें।','If the score is low, do not worry; have an experienced astrologer read both full charts together (7th house, Venus and Jupiter), and talk openly with each other.')))
     return title,body
 
-# ------------------------------------------------------------------ खंड 3 arguments (live verification against PyJHora)
+# ------------------------------------------------------------------ खंड 3 arguments
 def _arcsec(a,b): d=abs((a-b+180)%360-180); return d*3600
 def k3args(R):
     c,pj,lg,P=R.c,R.pj,R.lg,R.P; T=R.T_; g=lg.g; t=lg.t
     rs={r[0]:r[1][0]*30+r[1][1] for r in pj['rasi']}
     ok=lambda txt:f'<span class="ok">{txt}</span>'; warn=lambda txt:f'<span class="warn">{txt}</span>'
-    rows=[]
-    d=_arcsec(c.asc,rs['L'])
-    rows.append([T('लग्न','Ascendant'),f'{g(lg.sg(c.lagna))} {dms(c.asc%30)}',f'{g(lg.sg(int(rs["L"]//30)))} {dms(rs["L"]%30)}',ok(T('एक जैसा','same')) if d<60 else warn(f'{d:.0f}″')])
-    order=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn']
-    diffs=[]
-    for i,p in enumerate(order):
-        if str(i) in rs: diffs.append((p,_arcsec(c.pos[p],rs[str(i)]),int(rs[str(i)]//30)==c.sign(p)))
-    for p,dd,same in diffs:
-        rows.append([g(lg.pl(p)),f'{g(lg.sg(c.sign(p)))} {dms(c.pos[p]%30)}',f'{g(lg.sg(int(rs[str(order.index(p))]//30)))} {dms(rs[str(order.index(p))]%30)}',ok(f'{dd:.1f}″') if dd<60 and same else warn(f'{dd:.0f}″')])
-    if '7' in rs:
-        dd=_arcsec(c.pos['Rahu'],rs['7'])
-        rows.append([T('राहु (मध्यम नोड)','Rahu (mean node)'),f'{g(lg.sg(c.sign("Rahu")))} {dms(c.pos["Rahu"]%30)}',f'{g(lg.sg(int(rs["7"]//30)))} {dms(rs["7"]%30)}',ok(f'{dd:.1f}″') if dd<120 else warn(T(f'{dd:.0f}″ · नोड मॉडल',f'{dd:.0f}″ · node model'))])
-    sav=sum(pj['sav']); rows.append([T('अष्टकवर्ग','Ashtakavarga'),T(f'सर्वाष्टक {sav}',f'SAV {sav}'),T(f'सर्वाष्टक {sav}',f'SAV {sav}'),ok(T('मेल','match')) if sav==337 else warn(str(sav))])
-    rows.append([T('षड्बल','Shadbala'),'—',T('पायजेहोरा से','from PyJHora'),ok(T('पायजेहोरा के मान दिखाए','PyJHora values shown'))])
-    rows.append([T('विंशोत्तरी दशा','Vimshottari dasha'),T('वास्तविक नाक्षत्र वर्ष','true sidereal year'),'—',ok(T('±1 दिन सामान्य','±1 day is normal'))])
-    body=table([T('विषय','Item'),T('हमारी गणना (स्विस एफ़ेमेरिस)','Our calculation (Swiss Ephemeris)'),T('पायजेहोरा मिलान','PyJHora cross-check'),T('परिणाम','Result')],rows,'d')
-    body+=f'<p class="fn">{T("इस पत्रिका के लग्न एवं ग्रह-अंश दो स्वतंत्र ज्योतिषीय इंजनों (स्विस एफ़ेमेरिस एवं पायजेहोरा) से उसी समय गणना करके मिलाए गए हैं; अंतर ऊपर कोणीय सेकंड (″) में है।","The ascendant and planet degrees in this chart were computed at request time by two independent engines (Swiss Ephemeris and PyJHora) and compared; differences above are in arc-seconds (″).")}</p>'
+    body=''   # no cross-check table in the printed report
     k=R.F.cur_ad
-    dn=(f'<p class="formal">{T("विंशोत्तरी दशा की तिथियाँ अलग-अलग सॉफ़्टवेयर में प्रायः ±1 दिन (कभी-कभी प्रत्यंतर में 2–4 दिन) भिन्न आती हैं, क्योंकि वे वर्ष की लंबाई (365.25 दिन, 360 दिन अथवा वास्तविक नाक्षत्र सौर वर्ष 365.25636 दिन) एवं चंद्रमा की सेकंड-स्तर की स्थिति अलग-अलग लेते हैं। इस पत्रिका का नियम: वास्तविक नाक्षत्र सौर वर्ष (जगन्नाथ होरा का मानक)।","Vimshottari dates often differ by ±1 day between programs (sometimes 2–4 days for pratyantars), because they use different year lengths (365.25 days, 360 days or the true sidereal solar year of 365.25636 days) and slightly different Moon positions. This chart uses the true sidereal solar year (the Jagannatha Hora standard).")}</p>'
+    dn=(f'<p class="formal">{T("विंशोत्तरी दशा की तिथियाँ अलग-अलग सॉफ़्टवेयर में प्रायः ±1 दिन (कभी-कभी प्रत्यंतर में 2–4 दिन) भिन्न आती हैं, क्योंकि वे वर्ष की लंबाई (365.25 दिन, 360 दिन अथवा वास्तविक नाक्षत्र सौर वर्ष 365.25636 दिन) एवं चंद्रमा की सेकंड-स्तर की स्थिति अलग-अलग लेते हैं। इस पत्रिका का नियम: वास्तविक नाक्षत्र सौर वर्ष।","Vimshottari dates often differ by ±1 day between programs (sometimes 2–4 days for pratyantars), because they use different year lengths (365.25 days, 360 days or the true sidereal solar year of 365.25636 days) and slightly different Moon positions. This chart uses the true sidereal solar year.")}</p>'
         +f'<p class="formal">{g(t(f"उदाहरण: वर्तमान {PL_HI[k[0]]}–{PL_HI[k[1]]} अंतर्दशा हमारी गणना में {d_bi(R.T[k][0])} से {d_bi(R.T[k][1])} तक है; किसी अन्य वर्ष-मान वाले सॉफ़्टवेयर में यह एक दिन आगे-पीछे दिख सकती है। ग्रहों की राशि, नक्षत्र एवं फलादेश पर इसका कोई प्रभाव नहीं पड़ता।",f"Example: the current {k[0]}–{k[1]} antardasha runs from {d_bi(R.T[k][0])} to {d_bi(R.T[k][1])} in our calculation; software with another year length may show it a day earlier or later. This does not affect signs, nakshatras or readings."))}</p>'
         +saral(T('दशा की तारीख़ में एक दिन का फ़र्क़ सॉफ़्टवेयर के हिसाब-किताब का है, ग़लती नहीं।','A one-day difference in dasha dates comes from how the software counts, not from an error.')))
     loc=c.local; per=P['_per']
-    meth=[T('<b>द्वि-इंजन मिलान:</b> लग्न एवं नवग्रह स्पष्ट स्विस एफ़ेमेरिस और पायजेहोरा दोनों से स्वतंत्र रूप से जाँचे गए हैं (ऊपर सत्यापन तालिका)।','<b>Dual-engine check:</b> the ascendant and planet longitudes are checked independently with Swiss Ephemeris and PyJHora (verification table above).'),
-          g(t(f"<b>स्थान एवं समय:</b> {P['_ph']}, {coord(c.lat,'उ','द')}, {coord(c.lon,'पू','प')}; जन्म समय {per[0]} {hms(loc)} घंटे ({tz_label(c.tz)})।",f"<b>Place and time:</b> {P['_pe']}, {coord(c.lat,'N','S')}, {coord(c.lon,'E','W')}; birth time {hms(loc)} hrs ({per[1]}, UTC{'+' if c.tz>=0 else '−'}{int(abs(c.tz))}:{int(round(abs(c.tz)*60))%60:02d}).")),
+    meth=[g(t(f"<b>स्थान एवं समय:</b> {P['_ph']}, {coord(c.lat,'उ','द')}, {coord(c.lon,'पू','प')}; जन्म समय {per[0]} {hms(loc)} घंटे ({tz_label(c.tz)})।",f"<b>Place and time:</b> {P['_pe']}, {coord(c.lat,'N','S')}, {coord(c.lon,'E','W')}; birth time {hms(loc)} hrs ({per[1]}, UTC{'+' if c.tz>=0 else '−'}{int(abs(c.tz))}:{int(round(abs(c.tz)*60))%60:02d}).")),
           T('<b>गोपनीयता:</b> यह पत्रिका अनुरोध के समय बनाई गई है; जन्म-विवरण कहीं संग्रहीत नहीं किया गया।','<b>Privacy:</b> this chart was generated at request time; the birth details were not stored anywhere.')]
     return body,dn,meth
 
@@ -439,7 +420,7 @@ def build_html(inp,L='en',now=None,computed=None,pages=None):
     R.TOC.clear()
     k1=R.khand1(); k2=khand2(R); k3=R.khand3(*k3args(R))
     body=R.cover()+R.mangalacharan()+R.tocpage(pages or {})+ek_nazar(R)+k1+k2+k3
-    title={'hi':f'{R.P["hdr"]} · जन्म पत्रिका · संस्करण 3','en':f'{R.P["hdr"]} · Birth chart · Version 3','bi':f'{R.P["hdr"]} · जन्म पत्रिका · Birth chart · V3'}[L]
+    title={'hi':f'{R.P["hdr"]} · जन्म पत्रिका','en':f'{R.P["hdr"]} · Birth chart','bi':f'{R.P["hdr"]} · जन्म पत्रिका · Birth chart'}[L]
     html=(f'<!doctype html><html lang="{"en" if L=="en" else "hi"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
           f'<title>{title}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
           '<link href="https://fonts.googleapis.com/css2?family=Martel:wght@400;600;700;800&family=Mukta:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">'

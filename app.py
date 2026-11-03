@@ -259,19 +259,28 @@ def health():
 
 @app.get("/api/source")
 def source():
-    """AGPL: corresponding source of this app (PyJHora is AGPL-3.0)."""
-    buf = io.BytesIO()
+    """AGPL-3.0 corresponding source of this app (includes PyJHora and the build script)."""
+    buf = io.BytesIO(); seen = set()
+    def add(p, arc):
+        if arc not in seen and p.is_file(): z.write(p, arc); seen.add(arc)
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for base in ("app.py", "pay.py", "legal.py", "upi.py", "requirements.txt", "vercel.json", ".python-version", "web", "kundali", "vendor", "LICENSE-NOTES.md"):
-            r = LIB if base in ("kundali", "vendor", "pay.py", "legal.py", "upi.py") else ROOT
-            p = r / base
-            if not p.exists(): r = ROOT; p = r / base
-            if p.is_file(): z.write(p, base)
-            elif p.is_dir():
-                for f in p.rglob("*"):
-                    if f.is_file() and "__pycache__" not in f.parts and "parts" not in f.parts: z.write(f, str(f.relative_to(r)))
+        for base in ("LICENSE", "LICENSE-NOTES.md", "app.py", "pay.py", "legal.py", "upi.py", "requirements.txt", "vercel.json",
+                     ".python-version", "build_deploy.sh", "web", "kundali", "vendor"):
+            for r in (LIB, ROOT):
+                p = r / base
+                if p.is_file(): add(p, base)
+                elif p.is_dir():
+                    for f in sorted(p.rglob("*")):
+                        if "__pycache__" not in f.parts: add(f, str(f.relative_to(r)))
     return Response(buf.getvalue(), media_type="application/zip",
-                    headers={"Content-Disposition": 'attachment; filename="kundaliv3-source.zip"'})
+                    headers={"Content-Disposition": 'attachment; filename="kundaliv3-source.zip"', "X-Robots-Tag": "noindex, nofollow",
+                             "Cache-Control": "public, max-age=3600"})
+
+@app.get("/licence", response_class=HTMLResponse)
+@app.get("/license", response_class=HTMLResponse, include_in_schema=False)
+def licence():
+    return HTMLResponse(legal.page("licence", "Open-source licence", legal.licence_body(), noindex=True),
+                        headers={"Cache-Control": "public, max-age=300", "X-Robots-Tag": "noindex, nofollow"})
 
 # ---- payments (Razorpay; DEMO mode until keys are set) ----
 @app.get("/api/pay/config")
@@ -364,6 +373,7 @@ def coupon_check(c: CouponReq, request: Request):
                              "list": upi.amt(upi.PRICE_P), "final": upi.amt(upi.PRICE_P)}, headers=NOSTORE)
     return JSONResponse({"ok": True, "code": terms["code"], "list": upi.amt(upi.PRICE_P), "final": upi.amt(p), "paise": p,
                          "free": p == 0, "label": (f'{terms["value"]}% off' if terms["type"] == "percent" else f'₹{terms["value"]} off'),
+                         "expires": terms.get("expires"),
                          "upi_uri": upi.upi_uri(p) if p else None}, headers=NOSTORE)
 
 class FreeReq(BaseModel):
@@ -399,8 +409,11 @@ class UpiReq(BaseModel):
     contact: str = Field(default="", max_length=120)
     coupon: str = Field(default="", max_length=40)
     shot: str = Field(max_length=4_500_000)     # base64 image, <= 3 MB decoded
+    consent: bool = False                       # "I agree to the Terms, Privacy & No-Refund policy" box
 @app.post("/api/upi/request")
 def upi_request(u: UpiReq, request: Request):
+    if not u.consent:
+        return JSONResponse({"error": "consent", "detail": "Please tick the box to agree to the Terms, Privacy and No-Refund policy."}, 400, headers=NOSTORE)
     why = upi.status_info()
     if why != "ok" or not upi.methods()["upi"]:
         return JSONResponse({"error": "upi_unavailable", "detail": "UPI payments are not set up yet."}, 503, headers=NOSTORE)
@@ -540,7 +553,7 @@ async def admin_coupon_act(request: Request):
 
 @app.get("/robots.txt")
 def robots():
-    return Response("User-agent: *\nDisallow: /admin\nDisallow: /api/\n", media_type="text/plain", headers={"Cache-Control": "public, max-age=3600"})
+    return Response("User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /licence\nDisallow: /license\n", media_type="text/plain", headers={"Cache-Control": "public, max-age=3600"})
 
 @app.get("/{slug}", response_class=HTMLResponse)
 def legal_page(slug: str):

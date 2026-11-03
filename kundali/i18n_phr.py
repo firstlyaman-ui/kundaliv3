@@ -122,7 +122,7 @@ PHR='''
 विषय-सूची	Contents
 मंगलाचरण · यह पत्रिका कैसे पढ़ें	Invocation · How to read this report
 एक नज़र में	At a glance
-जन्म के समय की गणना, पंचांग, कुंडलियाँ एवं दशाएँ (पाराशर्स लाइट क्रम में)	Birth-time calculations, panchang, charts and dashas (in Parashara's Light order)
+जन्म के समय की गणना, पंचांग, कुंडलियाँ एवं दशाएँ	Birth-time calculations, panchang, charts and dashas
 जन्म विवरण एवं जन्मकालीन पंचांग	Birth details and birth-time panchang
 जन्म विवरण	Birth details
 लिंग	Gender
@@ -142,7 +142,6 @@ PHR='''
 स्थानीय समय	Local mean time
 सांपातिक काल	Sidereal time
 सायन सूर्य राशि	Tropical Sun sign
-अयनांश (चित्रपक्ष/लाहिड़ी)	Ayanamsha (Chitrapaksha/Lahiri)
 जन्मकालीन पंचांग	Birth-time panchang
 विक्रम संवत् (चैत्रादि)	Vikram Samvat (Chaitradi)
 विक्रम संवत् (कार्तिकादि)	Vikram Samvat (Kartikadi)
@@ -196,8 +195,8 @@ PHR='''
 मन की दृष्टि से	from the mind's point of view
 नवांश कुंडली (D9)	Navamsha chart (D9)
 भाव चलित कुंडली	Bhava Chalit chart
-श्रीपति पद्धति, अंशों से भाव	Sripati method, houses by degree
-भाव स्पष्ट (श्रीपति पद्धति)	House cusps (Sripati method)
+अंशों से भाव	houses by degree
+भाव स्पष्ट	House cusps
 षोडशवर्ग कुंडलियाँ	Shodashavarga charts
 शरीर एवं समग्र जीवन	body and life as a whole
 D2 · होरा	D2 · Hora
@@ -275,18 +274,17 @@ D60 · षष्ट्यंश	D60 · Shashtyamsha
 पंक्तियाँ: हर ग्रह एवं लग्न का भिन्नाष्टक; सर्वाष्टक का कुल सदा 337 होता है (जाँच सफल)। 28 से अधिक अंक वाले भाव गोचर में सहज माने जाते हैं।	Rows: the bhinnashtaka of each planet and the ascendant; the sarvashtaka total is always 337 (check passed). Houses with more than 28 points are considered easier for transits.
 षोडशवर्ग सारणी	Shodashavarga table
 षोडशवर्ग में शुभाशुभ (ग्रह-स्थिति)	Dignity in the Shodashavarga (planet status)
-उच्च · नीच · मूल. = मूलत्रिकोण · स्व = स्वराशि · अ.मि./मि./सम/श./अ.श. = अतिमित्र/मित्र/सम/शत्रु/अतिशत्रु (उसी वर्ग की स्थिति से पंचधा मैत्री; पाराशर्स लाइट की पद्धति)।	Exalt = exalted · Debil = debilitated · MT = moolatrikona · Own = own sign · GF/F/neutral/E/GE = great friend/friend/neutral/enemy/great enemy (five-fold friendship from the placement in that varga; Parashara's Light method).
+उच्च · नीच · मूल. = मूलत्रिकोण · स्व = स्वराशि · अ.मि./मि./सम/श./अ.श. = अतिमित्र/मित्र/सम/शत्रु/अतिशत्रु (उसी वर्ग की स्थिति से पंचधा मैत्री)।	Exalt = exalted · Debil = debilitated · MT = moolatrikona · Own = own sign · GF/F/neutral/E/GE = great friend/friend/neutral/enemy/great enemy (five-fold friendship from the placement in that varga).
 गोचर तालिका	Transit table
 आगामी राशि-परिवर्तन (सटीक गणना, भारतीय मानक समय)	Upcoming sign changes (exact calculation, IST)
 दिनांक-समय	Date-time
 राशि परिवर्तन	Sign change
 दशा तिथियों पर टिप्पणी (±1 दिन)	Note on dasha dates (±1 day)
 संक्षिप्त शब्दावली	Short glossary
-गणना पद्धति एवं अस्वीकरण	Method of calculation and disclaimer
+अस्वीकरण	Disclaimer
+© शुभम केडिया। सर्वाधिकार सुरक्षित (रिपोर्ट का पाठ एवं डिज़ाइन)।	© Shubham Kedia. All rights reserved (report text and design).
 गणना:	Calculation:
-स्विस एफ़ेमेरिस; लाहिड़ी (चित्रपक्ष) अयनांश, ट्रू (न्यूटेशन सहित); पूर्ण-राशि भाव; राहु-केतु मध्यम नोड (स्पष्ट नोड संदर्भ हेतु); वक्री गति-चिह्न से; अस्त शास्त्रीय सीमाओं से।	Swiss Ephemeris; Lahiri (Chitrapaksha) ayanamsha, true (with nutation); whole-sign houses; Rahu-Ketu mean node (true node for reference); retrogression from the sign of the speed; combustion from the classical limits.
 षड्बल, भाव बल, अष्टकवर्ग एवं योगिनी दशा:	Shadbala, Bhava bala, Ashtakavarga and Yogini dasha:
-पायजेहोरा से; भाव चलित श्रीपति पद्धति से; राशि-परिवर्तन की तिथियाँ सटीक मूल-खोज (सेकंड-स्तर) से; विंशोत्तरी दशा वास्तविक नाक्षत्र सौर वर्ष से।	from PyJHora; Bhava Chalit by the Sripati method; sign-change dates by exact root-finding (to the second); Vimshottari dasha by the true sidereal solar year.
 नैतिकता:	Ethics:
 इस पत्रिका में भय उत्पन्न करने वाले शब्द, आयु-संबंधी कथन, तांत्रिक अनुष्ठान अथवा महँगे उपाय जानबूझकर नहीं दिए गए हैं; निर्माण के समय स्वचालित शब्द-जाँच की गई है।	This report deliberately contains no fear-inducing words, no statements about lifespan, no tantric rituals and no expensive remedies; an automatic word check was run when it was generated.
 अस्वीकरण:	Disclaimer:
@@ -348,7 +346,6 @@ G='''
 इष्टकाल	Ishtakaal	time from sunrise to birth, in ghatis
 घटी / पल	Ghati / pal	1 ghati = 24 minutes; 1 pal = 24 seconds
 भयात / भभोग	Bhayat / Bhabhog	elapsed / total time of the birth nakshatra
-अयनांश	Ayanamsha	the difference between the tropical and sidereal zodiacs (Lahiri)
 अवकहड़ा चक्र	Avakahada chakra	identity table from the birth nakshatra: varna, vashya, yoni, gana, nadi etc.
 गण	Gana	Deva, Manushya or Rakshasa; one part of guna matching
 नाड़ी	Nadi	Adi, Madhya or Antya; one part of guna matching

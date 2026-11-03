@@ -57,7 +57,7 @@ class Report:
 {inv}<div class="cv-om">{om_ornament(78)}</div>
 <div class="cv-jp">जन्म पत्रिका</div><div class="cv-name">{P["hdr"]}</div>
 <div class="cv-strip">{P["strip"]}</div>
-<div class="cv-badges"><span class="cv-pill">संस्करण 3 · केवल हिंदी</span><span class="v3badge">V3<small>संस्करण</small></span><span class="cv-pill">{P.get("badge2","संस्करण 2.1 के मानों से मिलान")}</span></div>
+<div class="cv-badges"><span class="cv-pill">केवल हिंदी</span></div>
 <div class="cv-chart" style="width:92mm">{north_chart_v3(b,it,300,300,fs=16,numfs=12)}</div>
 <div class="cap" style="margin-top:0">{P["cover_line"]}</div>
 <div class="cv-saujanya"><div class="s">सौजन्य</div><div class="b1">शुभम केडिया</div><div class="b2">Shubham Kedia</div>
@@ -77,11 +77,11 @@ class Report:
     # ---------- खंड 1 ----------
     def khand1(s):
         c,P,N=s.c,s.P,s.P['notes']; T=s.T
-        o='<div class="pg-jp">'+khand('खंड 1 · जन्म पत्रिका','जन्म के समय की गणना, पंचांग, कुंडलियाँ एवं दशाएँ (पाराशर्स लाइट क्रम में)')
+        o='<div class="pg-jp">'+khand('खंड 1 · जन्म पत्रिका','जन्म के समय की गणना, पंचांग, कुंडलियाँ एवं दशाएँ')
         o+=s.sec(1,'janma','जन्म विवरण एवं जन्मकालीन पंचांग',kv2(birth_block(c,P),panchang_block(c))+f'<p class="fn">{N["janma_fn"]}</p>')
         o+=s.sec(1,'avak','अवकहड़ा चक्र एवं घात चक्र',kv2(avakahada_block(c,P.get('nak_paya')),ghaat_block(c)+'<div class="kvh">गुण-मिलान हेतु मुख्य बिंदु</div>'+f'<p class="small">{N["avak_note"]}</p>')+saral(N['avak_saral']),True)
         o+=s.sec(1,'graha','ग्रह स्पष्ट एवं जन्म कुंडली',planets_table(c,s.pj)+charts_page(c,P),True)
-        o+=s.sec(1,'charts','चंद्र, नवांश एवं भाव चलित कुंडली · भाव स्पष्ट',charts_small(c,P.get('d9_note','जीवनसाथी, आंतरिक बल'))+'<div class="kvh">भाव स्पष्ट (श्रीपति पद्धति)</div>'+bhava_table(c),True)
+        o+=s.sec(1,'charts','चंद्र, नवांश एवं भाव चलित कुंडली · भाव स्पष्ट',charts_small(c,P.get('d9_note','जीवनसाथी, आंतरिक बल'))+'<div class="kvh">भाव स्पष्ट</div>'+bhava_table(c),True)
         o+=s.sec(1,'shodash','षोडशवर्ग कुंडलियाँ',varga_minis(c)+f'<p class="fn">प्रत्येक वर्ग कुंडली का पहला घर उस वर्ग का लग्न है; (व) = वक्री। राशियों एवं शुभाशुभ की पूरी सारणी खंड 3 में है। {N.get("shodash_fn","")}</p>',True)
         o+=s.sec(1,'tara','तारा चक्र',tara_table(c),True)
         bal=c.dasha_balance_years; md0=VIM[int(c.pos["Moon"]/(40/3))%9]
@@ -105,14 +105,12 @@ class Report:
         o+=s.sec(3,'ashtak','अष्टकवर्ग · भिन्नाष्टक · सर्वाष्टक',ashtaka_table(c,s.pj))
         o+=s.sec(3,'sarani','षोडशवर्ग सारणी','<div class="tight">'+vargas_tables(c)+'</div>',True)
         o+=s.sec(3,'gtable','गोचर तालिका',gochar_table(c,s.NOW,s.ING),True)
-        o+=s.sec(3,'satyapan',s.P.get('ver_title','सत्यापन'),ver_html,True)
+        if ver_html: o+=s.sec(3,'satyapan',s.P.get('ver_title','सत्यापन'),ver_html,True)
         o+=s.sec(3,'dashanote','दशा तिथियों पर टिप्पणी (±1 दिन)',dashanote_html)
         o+=s.sec(3,'shabdavali','संक्षिप्त शब्दावली',glossary_html(),True)
-        meth=['<b>गणना:</b> स्विस एफ़ेमेरिस; लाहिड़ी (चित्रपक्ष) अयनांश, ट्रू (न्यूटेशन सहित); पूर्ण-राशि भाव; राहु-केतु मध्यम नोड (स्पष्ट नोड संदर्भ हेतु); वक्री गति-चिह्न से; अस्त शास्त्रीय सीमाओं से।',
-              '<b>षड्बल, भाव बल, अष्टकवर्ग एवं योगिनी दशा:</b> पायजेहोरा से; भाव चलित श्रीपति पद्धति से; राशि-परिवर्तन की तिथियाँ सटीक मूल-खोज (सेकंड-स्तर) से; विंशोत्तरी दशा वास्तविक नाक्षत्र सौर वर्ष से।',
-              *meth_extra,
+        meth=[*meth_extra,
               '<b>नैतिकता:</b> इस पत्रिका में भय उत्पन्न करने वाले शब्द, आयु-संबंधी कथन, तांत्रिक अनुष्ठान अथवा महँगे उपाय जानबूझकर नहीं दिए गए हैं; निर्माण के समय स्वचालित शब्द-जाँच की गई है।']
-        o+=s.sec(3,'paddhati','गणना पद्धति एवं अस्वीकरण','<ul class="pts">'+''.join(f'<li>{m}</li>' for m in meth)+'</ul>'+caution('<b>अस्वीकरण:</b> '+CAUTION['disclaimer'])+'<div class="caution"><p style="margin:0"><b>यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।</b></p><p style="margin:0"><b>खरीदारी अपने जोखिम पर करें।</b></p></div>'+'<p class="small" style="text-align:center;margin-top:4mm">शुभम केडिया · निजी पत्रिका, संस्करण 3 · तैयार: '+d_hi(s.PREPARED)+'</p><div class="shubh">॥ शुभमस्तु ॥</div><div class="shubh2">'+s.P.get('closing_wish','आपका जीवन मंगलमय हो।')+'</div>')
+        o+=s.sec(3,'paddhati','अस्वीकरण','<ul class="pts">'+''.join(f'<li>{m}</li>' for m in meth)+'</ul>'+caution('<b>अस्वीकरण:</b> '+CAUTION['disclaimer'])+'<div class="caution"><p style="margin:0"><b>यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।</b></p><p style="margin:0"><b>खरीदारी अपने जोखिम पर करें।</b></p></div>'+'<p class="small" style="text-align:center;margin-top:4mm">शुभम केडिया · निजी पत्रिका · तैयार: '+d_hi(s.PREPARED)+'</p><p class="small" style="text-align:center;margin:0">© शुभम केडिया। सर्वाधिकार सुरक्षित (रिपोर्ट का पाठ एवं डिज़ाइन)।</p><div class="shubh">॥ शुभमस्तु ॥</div><div class="shubh2">'+s.P.get('closing_wish','आपका जीवन मंगलमय हो।')+'</div>')
         return o+'</div>'
     KH={1:'खंड 1 · जन्म पत्रिका',2:'खंड 2 · कुंडली फल',3:'खंड 3 · तकनीकी परिशिष्ट'}
     def tocpage(s,pages):
@@ -127,7 +125,7 @@ class Report:
             s.TOC.clear()
             k1=s.khand1(); k2=khand2(s); k3=s.khand3(*khand3_args(s))
             body=s.cover()+s.mangalacharan()+s.tocpage(pages)+ek_nazar(s)+k1+k2+k3
-            html=f'<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>{s.P["hdr"]} · जन्म पत्रिका · संस्करण 3</title><style>{css(s.P["hdr"])}</style></head><body>{body}</body></html>'
+            html=f'<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>{s.P["hdr"]} · जन्म पत्रिका</title><style>{css(s.P["hdr"])}</style></head><body>{body}</body></html>'
             html_path.write_text(html); print_pdf(str(html_path),str(out_pdf)); return html
         html=one({})
         eth=ethics_lint(html); sp=spelling_lint(html)

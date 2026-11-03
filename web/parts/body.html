@@ -1,7 +1,7 @@
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header class="bar glass" id="bar">
- <div class="brand"><div class="om" aria-hidden="true">ॐ</div><div>KundaliV3<small>Vedic birth chart · Version 3</small></div><span class="tpill" id="tpill" hidden title="Payments are in test mode. No real money is charged.">TEST MODE</span></div>
+ <div class="brand"><div class="om" aria-hidden="true">ॐ</div><div>KundaliV3<small>Vedic birth chart</small></div><span class="tpill" id="tpill" hidden title="Payments are in test mode. No real money is charged.">TEST MODE</span></div>
  <div class="sp"></div>
  <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang">
   <span class="thumb"></span>
@@ -52,15 +52,16 @@
   </div>
  </form>
  <section class="feat">
-  <div class="mat"><b>Same V3 calculations</b>Swiss Ephemeris, Lahiri (true chitrapaksha) ayanamsha, whole-sign houses, mean nodes.</div>
+  <div class="mat"><b>Detailed Vedic chart</b>Birth and divisional charts, dashas, yogas, panchang and transits, with readings in plain words.</div>
   <div class="mat"><b>Three languages</b>English, हिंदी, or both side by side. The headings, tables and charts stay the same.</div>
   <div class="mat"><b>Print-ready</b>Download the full report as an A4 PDF with the classic red frame and North-Indian charts.</div>
  </section>
 </main>
 <footer class="mat">
- <b>Privacy.</b> Your birth details are used only to compute this report in memory and are discarded as soon as it is sent back. They are never stored: there is no account, no cookies and no analytics. If you pay by UPI, we keep only what is needed to check your payment: your name, a one-way fingerprint of the birth details (not the details themselves), the UTR, the screenshot and the optional phone or email. Screenshots are deleted 7 days after we decide, and requests are deleted after 14 days if still pending or 90 days after a decision. Place search is sent to Open-Meteo's public geocoder.<br>
- Report by <b>Shubham Kedia</b>. Astrology is a traditional guide, not a guarantee. It is not medical, legal or financial advice. <b>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</b> Calculations use PyJHora and the Swiss Ephemeris (AGPL-3.0). <a href="/api/source">Download this app's source</a>.
- <span class="legal"><a href="/terms">Terms</a><a href="/refund">Refund policy</a><a href="/contact">Contact</a></span>
+ <b>Privacy.</b> Your birth details are used only to compute this report in memory and are discarded as soon as it is sent back. They are never stored: there is no account, no cookies and no analytics. If you pay by UPI, we keep only what is needed to check your payment: your name, a one-way fingerprint of the birth details (not the details themselves), the UTR, the screenshot and the optional phone or email. Screenshots are deleted 7 days after we decide, and requests are deleted after 14 days if still pending or 90 days after a decision. Place search is sent to Open-Meteo's public geocoder. Full details: <a href="/privacy">Privacy policy</a>.<br>
+ Report by <b>Shubham Kedia</b>. Astrology is a traditional guide, not a guarantee. It is not medical, legal or financial advice. <b>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</b>
+ <span class="legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refund policy</a><a href="/contact">Contact</a><a href="/terms#grievance">Grievance Officer</a><a class="oss" href="/licence">Open-source licence</a></span>
+ <span class="copy">© Shubham Kedia. All rights reserved (report text and design).</span>
 </footer>
 <div class="load" id="load" aria-live="polite"><div class="box glass"><div class="orb"></div><div class="t1">Casting your chart…</div><div class="t2" id="loadt">Planets, dashas and vargas</div></div></div>
 <div class="sheet-bg" id="sbg"></div>
@@ -80,15 +81,17 @@
 <section class="pay" id="pay" role="dialog" aria-modal="true" aria-labelledby="payh">
  <button class="btn ic x" id="payx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  <h3 id="payh">Unlock the full report</h3>
- <div class="pp"><s id="ppold" hidden>₹251</s><b id="ppnow">₹251</b><span id="ppnote">one report · one-time</span></div>
+ <div class="pp"><s id="ppold" hidden>₹251</s><b id="ppnow">₹251</b><span id="ppnote">total for one report · incl. all taxes</span></div>
  <ul><li>All sections: readings, dashas, yogas, doshas, remedies and the technical appendix</li><li>English, हिंदी and Bilingual for the same birth details</li><li>Download PDF and listen to the audio summary</li></ul>
  <form class="cpn" id="cpnf" autocomplete="off"><input id="cpn" maxlength="24" placeholder="Coupon code" aria-label="Coupon code" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="cpnapply" type="submit">Apply</button></form>
  <p class="cpnmsg" id="cpnmsg" role="status"></p>
  <div class="ptabs" id="ptabs" hidden role="tablist"><button type="button" class="on" data-m="upi" role="tab">Pay via UPI</button><button type="button" data-m="rzp" role="tab">Card / other</button></div>
+ <label class="consent" id="consentl"><input type="checkbox" id="agree"> <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a>, <a href="/privacy" target="_blank" rel="noopener">Privacy</a> &amp; <a href="/refund" target="_blank" rel="noopener">No-Refund policy</a>, and confirm I am 18+ or have a parent’s or guardian’s consent.</span></label>
  <div class="upi" id="upibox" hidden>
   <div class="upitop"><div class="qr" id="qrwrap"><img id="upiqr" alt="UPI QR code" width="148" height="148"></div>
    <div class="upiinfo"><small>Pay <b id="upiamt">₹251</b> to</small><div class="upiid" id="upiid">[UPI ID to be set by owner]</div><small id="upinm"></small>
     <a class="btn primary" id="upiopen" href="#">Open UPI app</a><small class="tip">Or scan the QR with any UPI app.</small></div></div>
+  <p class="natip">Tick the box above to see the UPI QR and payment details.</p>
   <form id="upif" novalidate><p class="step">After paying, enter the details below. We check each payment by hand and unlock your report.</p>
    <label>UTR / UPI reference no. <input id="utr" inputmode="numeric" maxlength="14" pattern="[0-9]{12}" placeholder="12 digits" required></label>
    <label>Phone or email <i>(optional, only if we need to reach you)</i><input id="ucontact" maxlength="120" placeholder="Optional"></label>
@@ -103,7 +106,7 @@
   <button class="btn primary" id="paygo">Unlock full report · ₹251</button>
   <button class="btn demo" id="paydemo" hidden>Demo payment (test mode, no money charged)</button>
   <button class="btn ghost" id="paycancel">Not now</button></div>
- <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. By paying you agree to the <a href="/terms">Terms</a> and <a href="/refund">No-Refund policy</a>. <b>Purchase at your own risk.</b> For important life decisions, please consult a qualified astrologer.</p>
+ <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. By paying you agree to the <a href="/terms">Terms</a>, <a href="/privacy">Privacy policy</a> and <a href="/refund">No-Refund policy</a>. <b>Purchase at your own risk.</b> For important life decisions, please consult a qualified astrologer.</p>
 </section>
 <div class="toast glass" id="toast" role="status"></div>
 <audio id="aud" hidden></audio>
