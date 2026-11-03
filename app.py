@@ -383,6 +383,7 @@ def coupon_check(c: CouponReq, request: Request):
         return JSONResponse({"ok": False, "reason": "slow_down", "message": "Too many tries. Please wait a minute."}, 429, headers=NOSTORE)
     p, terms, err = _priced(c.code)
     if err or not terms:
+        if err == "unknown": upi.coupon_failed(_ip(request))
         return JSONResponse({"ok": False, "reason": err or "unknown", "message": CP_MSG.get(err or "unknown"),
                              "list": upi.amt(upi.PRICE_P), "final": upi.amt(upi.PRICE_P)}, headers=NOSTORE)
     return JSONResponse({"ok": True, "code": terms["code"], "list": upi.amt(upi.PRICE_P), "final": upi.amt(p), "paise": p,
@@ -401,6 +402,7 @@ def coupon_free(f: FreeReq, request: Request):
     if not upi.secret_ready() or upi.store() is None:
         return JSONResponse({"error": "not_configured"}, 503, headers=NOSTORE)
     p, terms, err = _priced(f.coupon)
+    if err == "unknown": upi.coupon_failed(_ip(request))
     if err or not terms: return JSONResponse({"error": err or "unknown", "message": CP_MSG.get(err or "unknown")}, 400, headers=NOSTORE)
     if p != 0: return JSONResponse({"error": "not_free", "final": upi.amt(p)}, 400, headers=NOSTORE)
     ref = "free_" + os.urandom(6).hex()
@@ -441,16 +443,21 @@ def upi_request(u: UpiReq, request: Request):
     img = upi.strip_meta(img) if len(img) <= upi.MAX_SHOT else None   # magic bytes + structure check; EXIF/GPS removed
     if not img:
         return JSONResponse({"error": "bad_image", "detail": "Upload a JPG, PNG or WebP screenshot under 3 MB."}, 422, headers=NOSTORE)
-    if upi.upi_rate_limited(_ip(request)):
+    if upi.submit_throttled(_ip(request)) or upi.upi_rate_limited(_ip(request)):
         return JSONResponse({"error": "slow_down", "detail": "Too many payment submissions from this network. Please try again in an hour."}, 429, headers=NOSTORE)
     p, terms, err = _priced(u.coupon) if u.coupon.strip() else (upi.PRICE_P, None, None)
-    if err: return JSONResponse({"error": "coupon_" + err, "detail": CP_MSG.get(err)}, 400, headers=NOSTORE)
+    if err:
+        if err == "unknown": upi.coupon_failed(_ip(request))
+        return JSONResponse({"error": "coupon_" + err, "detail": CP_MSG.get(err)}, 400, headers=NOSTORE)
     if p == 0: return JSONResponse({"error": "free", "detail": "This coupon unlocks without payment."}, 400, headers=NOSTORE)
-    rid = upi.create_request(pay.bind_hash(u.report), u.report.name.strip(), utr, c, img, p, terms)
+    try: rid = upi.create_request(pay.bind_hash(u.report), u.report.name.strip(), utr, c, img, p, terms)
+    except upi.UtrTaken:
+        return JSONResponse({"error": "utr_used", "detail": "This UTR has already been submitted. Each payment can unlock one report. If this is your payment, please wait for that request to be checked."}, 409, headers=NOSTORE)
     return JSONResponse({"id": rid, "status": "pending", "amount": upi.amt(p)}, headers=NOSTORE)
 
 @app.get("/api/upi/status")
-def upi_status(id: str = ""):
+def upi_status(request: Request, id: str = Query("", max_length=40)):
+    if upi.status_throttled(_ip(request)): return JSONResponse({"status": "slow_down"}, 429, headers={**NOSTORE, "Retry-After": "60"})
     return JSONResponse(upi.status(id), headers=NOSTORE)
 
 @app.get("/api/cron/cleanup")
@@ -501,8 +508,9 @@ async def admin_login(request: Request):
     if not upi.check_login_csrf(f.get("csrf", "")):
         return _adm_html(request, upi.login_page("This sign-in form expired. Please try again."), 403)
     if not upi.check_password(f.get("password", "")):
-        upi.record_fail(ip); await asyncio.sleep(1.5)
+        upi.record_fail(ip); upi.audit("login", "", ip, "fail"); await asyncio.sleep(1.5)
         return _adm_html(request, upi.login_page("Wrong password."), 401)
+    upi.audit("login", "", ip, "ok")
     r = _redir("/admin")
     r.set_cookie(upi.COOKIE, upi.make_session(), max_age=upi.SESSION_TTL, httponly=True, samesite="strict", path="/admin",
                  secure=bool(os.environ.get("VERCEL")) or request.url.scheme == "https")
@@ -520,9 +528,10 @@ async def admin_decide(request: Request):
     if not upi.ID_RE.match(rid): raise HTTPException(400)
     act = {"approve": "approved", "reject": "rejected"}.get(f.get("action"))
     if not act: raise HTTPException(400)
-    res = upi.decide(rid, act, override=f.get("override") == "1")
+    res = upi.decide(rid, act)
+    upi.audit("approve" if act == "approved" else "reject", rid, _ip(request), res)
     msg = {"ok": f"Request {rid[:8]}… {act}.", "already": "That request was already decided.", "missing": "Request not found.",
-           "duplicate": "Not approved: this UTR is a DUPLICATE. Tick “Approve anyway” only after checking your bank."}[res]
+           "duplicate": "Not approved: this UTR is already used by another request. One UTR can unlock only one report."}[res]
     return _redir("/admin?" + _up.urlencode({"f": f.get("f", "pending"), "m": msg}))
 
 @app.get("/admin/shot/{rid}")
@@ -538,6 +547,13 @@ def admin_shot(rid: str, request: Request):
                                           "Content-Disposition": f'inline; filename="screenshot.{ext}"'})
     raise HTTPException(404)
 
+@app.get("/admin/audit", response_class=HTMLResponse)
+def admin_audit(request: Request):
+    if not _is_admin(request): return _adm_html(request, upi.login_page())
+    st = upi.store()
+    if not st: return _redir("/admin")
+    return _adm_html(request, upi.audit_page(upi.audit_rows(st)))
+
 @app.get("/admin/coupons", response_class=HTMLResponse)
 def admin_coupons(request: Request, m: str = ""):
     if not _is_admin(request): return _adm_html(request, upi.login_page())
@@ -548,6 +564,7 @@ def admin_coupons(request: Request, m: str = ""):
 async def admin_coupon_new(request: Request):
     f = await _admin_post(request)
     res = upi.save_coupon(f.get("code", ""), f.get("type", ""), f.get("value", ""), f.get("expires") or None, f.get("max_uses"), f.get("note", ""))
+    upi.audit("coupon_new", upi.norm_code(f.get("code")), _ip(request), res)
     msg = {"ok": f"Coupon {upi.norm_code(f.get('code'))} created.", "exists": "A coupon with that code already exists.",
            "bad_code": "Code must be 3–24 letters, digits, - or _.", "bad_type": "Pick percent or flat.",
            "bad_value": "Value must be 1–100 for percent, or at least ₹1 for flat.", "bad_expiry": "Invalid expiry date.",
@@ -563,6 +580,7 @@ async def admin_coupon_act(request: Request):
     elif a in ("enable", "disable"):
         res = upi.set_enabled(code, a == "enable"); msg = f"Coupon {code} {a}d." if res == "ok" else "Coupon not found."
     else: raise HTTPException(400)
+    upi.audit("coupon_" + a, code, _ip(request), "ok")
     return _redir("/admin/coupons?" + _up.urlencode({"m": msg}))
 
 @app.get("/robots.txt")

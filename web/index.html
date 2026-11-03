@@ -221,6 +221,62 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 @media (prefers-color-scheme:dark){.pay .upitop,.pay .upiwait{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.1)}.pay .cpn input,.pay #upif input{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.14)}.pay .ptabs button.on{background:rgba(255,255,255,.9)}}
 @media (max-width:420px){.pay .upitop{flex-direction:column;text-align:center}.pay .upiinfo{justify-items:center;width:100%}.pay .upiinfo .btn{width:100%}}
 #upisend:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5);box-shadow:none}.pay .paidal{display:block;margin:10px 0 2px;font-size:13.5px;font-weight:600;color:var(--accent,#c2410c);text-decoration:underline;text-underline-offset:3px}.pay .paidal span{font-weight:500}
+
+/* ---- minimal layer: one accent, calm type, fewer borders, glass only on the header and dialogs ---- */
+:root{--accent:#5e5ce6;--bg0:#f7f6fb;--surface:#fff;--mat:var(--surface);--mat-b:transparent;--field:#f2f1f7;--hair:rgba(20,18,43,.07);
+ --shadow:0 1px 2px rgba(20,18,43,.04),0 8px 24px -12px rgba(20,18,43,.12);--r-card:22px}
+@media (prefers-color-scheme:dark){:root{--bg0:#0e0d18;--surface:#17162a;--field:rgba(255,255,255,.06);--shadow:0 1px 2px rgba(0,0,0,.3)}}
+body{background:var(--bg0)}
+.aurora{display:none}
+/* surfaces: flat, no border, no blur (glass stays on .bar, .pay, .load, .sug) */
+.mat{background:var(--surface);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow)}
+.mat::before{display:none}
+main{gap:28px;margin-top:40px}
+.hero{padding:8px 4px 4px}
+.hero h1{font-weight:650;font-size:clamp(28px,4.4vw,40px);line-height:1.12;letter-spacing:-.03em;margin-bottom:12px}
+.hero h1 span{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--accent)}
+.hero p{font-size:16px;color:var(--ink2)}
+.card{--pad:28px}
+.card h2{font-size:17px;font-weight:600;margin-bottom:18px}
+.grid{gap:16px}
+label,.lbl{font-weight:500}
+/* inputs: soft fill, no outline until focus */
+.f input,.f select{border:1px solid transparent;background:var(--field);box-shadow:none}
+.f input:focus,.f select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);outline:0}
+.seg{background:var(--field);border:0}
+.seg .thumb{box-shadow:0 1px 4px rgba(20,18,43,.12)}
+/* one accent: solid primary, no gradients or glows */
+.om{background:var(--accent);box-shadow:none}
+.btn.primary,.stool .btn.primary{background:var(--accent);color:#fff;box-shadow:none}
+.btn.primary:hover{box-shadow:none;filter:brightness(1.06)}
+.btn.unlock{background:var(--accent);box-shadow:none}
+.stool .btn.primary.locked{background:transparent;color:var(--ink2)}
+.tog[aria-checked=true]{background:var(--accent)}
+a{color:var(--accent)}
+/* feature row: plain text, no cards */
+.feat{gap:28px;padding:0 4px}
+.feat div{background:none;box-shadow:none;border:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.feat b{font-weight:600;font-size:14.5px}
+footer.mat{background:none;box-shadow:none;padding:8px 4px;border-top:1px solid var(--hair);border-radius:0;color:var(--ink3)}
+footer a{color:var(--ink2)}
+.tpill{background:var(--field);color:var(--ink2);border:0;box-shadow:none;font-weight:600;letter-spacing:.04em}
+.tpill::before{background:var(--accent);box-shadow:none}
+/* payment dialog */
+.pay .pp b{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink);font-weight:700}
+.pay ul{margin-bottom:18px}
+.pay li::before{content:"✓";background:none;color:var(--accent);width:auto;height:auto;font-size:14px}
+.pay .cpn input{background:var(--field);border:0;text-transform:none;letter-spacing:.02em;font-weight:500}
+.pay .cpn .btn{background:transparent;color:var(--accent);padding:0 10px}
+.pay .consent{background:none;padding:4px 2px}
+.pay .upitop{background:var(--field);border:0}
+.pay .upiinfo .btn.primary{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pay .paidal{color:var(--accent);text-decoration:none;font-weight:500}
+.pay .paidal:hover{text-decoration:underline}
+.pay .f input,.pay input:not([type=checkbox]):not([type=file]){border:1px solid transparent;background:var(--field)}
+.pay .ptabs{background:var(--field)}
+.pay .ptabs button.on{box-shadow:0 1px 4px rgba(20,18,43,.12)}
+.upiwait{background:var(--field)}
+@media (max-width:640px){.card{--pad:20px}main{margin-top:28px;gap:22px}.feat{gap:16px}}
 </style></head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -237,7 +293,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 <main>
  <section class="hero">
   <h1>Your full <span>janma patrika</span>, in the language you read.</h1>
-  <p>Enter birth details to get the complete V3 report: charts, panchang, dashas, yogas, a plain-language reading and simple remedies. Choose English, Hindi or Bilingual. You can switch any time.</p>
+  <p>Charts, dashas, yogas and simple remedies, in English, Hindi or both.</p>
  </section>
  <form class="card mat" id="form" novalidate autocomplete="off">
   <h2>Birth details</h2>
@@ -276,9 +332,9 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   </div>
  </form>
  <section class="feat">
-  <div class="mat"><b>Detailed Vedic chart</b>Birth and divisional charts, dashas, yogas, panchang and transits, with readings in plain words.</div>
-  <div class="mat"><b>Three languages</b>English, हिंदी, or both side by side. The headings, tables and charts stay the same.</div>
-  <div class="mat"><b>Print-ready</b>Download the full report as an A4 PDF with the classic red frame and North-Indian charts.</div>
+  <div class="mat"><b>Detailed Vedic chart</b>Birth and divisional charts, dashas and yogas, in plain words.</div>
+  <div class="mat"><b>Three languages</b>English, हिंदी, or both side by side.</div>
+  <div class="mat"><b>Print-ready</b>A4 PDF with the classic red frame.</div>
  </section>
 </main>
 <footer class="mat">
@@ -306,7 +362,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <button class="btn ic x" id="payx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  <h3 id="payh">Unlock the full report</h3>
  <div class="pp"><s id="ppold" hidden>₹251</s><b id="ppnow">₹251</b><span id="ppnote">total for one report · incl. all taxes</span></div>
- <ul><li>All sections: readings, dashas, yogas, doshas, remedies and the technical appendix</li><li>English, हिंदी and Bilingual for the same birth details</li><li>Download PDF and listen to the audio summary</li></ul>
+ <ul><li>Every section, all three languages, PDF and audio</li></ul>
  <form class="cpn" id="cpnf" autocomplete="off"><input id="cpn" maxlength="24" placeholder="Coupon code" aria-label="Coupon code" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="cpnapply" type="submit">Apply</button></form>
  <p class="cpnmsg" id="cpnmsg" role="status"></p>
  <div class="ptabs" id="ptabs" hidden role="tablist"><button type="button" class="on" data-m="upi" role="tab">Pay via UPI</button><button type="button" data-m="rzp" role="tab">Card / other</button></div>
@@ -500,7 +556,7 @@ async function upiPoll(){clearTimeout(upiT);const a=ureqs(),p=a.filter(x=>x.s===
   if(j.status==='approved'&&j.token){x.s='done';usave(a);saveTok(j.token,j.exp);closePay();toast('Payment approved. Full report unlocked.');if(st.last)await generate(true)}
   else if(j.status==='rejected'){x.s='rejected';usave(a);payUI();toast('We could not verify your UPI payment.')}
   else if(j.status==='unknown'||j.status==='expired'){x.s='gone';usave(a)}}catch(e){}}payUI()}
- upiT=setTimeout(upiPoll,15000)}
+ upiT=setTimeout(upiPoll,p.some(x=>Date.now()-x.ts<180000)?15000:45000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upiPoll()});
 let payFocus;
 function openPay(){if(!st.last)return;payFocus=document.activeElement;payUI();$('pay').classList.add('on');$('paybg').classList.add('on');

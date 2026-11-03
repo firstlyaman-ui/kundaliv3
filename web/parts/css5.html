@@ -1,0 +1,56 @@
+/* ---- minimal layer: one accent, calm type, fewer borders, glass only on the header and dialogs ---- */
+:root{--accent:#5e5ce6;--bg0:#f7f6fb;--surface:#fff;--mat:var(--surface);--mat-b:transparent;--field:#f2f1f7;--hair:rgba(20,18,43,.07);
+ --shadow:0 1px 2px rgba(20,18,43,.04),0 8px 24px -12px rgba(20,18,43,.12);--r-card:22px}
+@media (prefers-color-scheme:dark){:root{--bg0:#0e0d18;--surface:#17162a;--field:rgba(255,255,255,.06);--shadow:0 1px 2px rgba(0,0,0,.3)}}
+body{background:var(--bg0)}
+.aurora{display:none}
+/* surfaces: flat, no border, no blur (glass stays on .bar, .pay, .load, .sug) */
+.mat{background:var(--surface);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow)}
+.mat::before{display:none}
+main{gap:28px;margin-top:40px}
+.hero{padding:8px 4px 4px}
+.hero h1{font-weight:650;font-size:clamp(28px,4.4vw,40px);line-height:1.12;letter-spacing:-.03em;margin-bottom:12px}
+.hero h1 span{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--accent)}
+.hero p{font-size:16px;color:var(--ink2)}
+.card{--pad:28px}
+.card h2{font-size:17px;font-weight:600;margin-bottom:18px}
+.grid{gap:16px}
+label,.lbl{font-weight:500}
+/* inputs: soft fill, no outline until focus */
+.f input,.f select{border:1px solid transparent;background:var(--field);box-shadow:none}
+.f input:focus,.f select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);outline:0}
+.seg{background:var(--field);border:0}
+.seg .thumb{box-shadow:0 1px 4px rgba(20,18,43,.12)}
+/* one accent: solid primary, no gradients or glows */
+.om{background:var(--accent);box-shadow:none}
+.btn.primary,.stool .btn.primary{background:var(--accent);color:#fff;box-shadow:none}
+.btn.primary:hover{box-shadow:none;filter:brightness(1.06)}
+.btn.unlock{background:var(--accent);box-shadow:none}
+.stool .btn.primary.locked{background:transparent;color:var(--ink2)}
+.tog[aria-checked=true]{background:var(--accent)}
+a{color:var(--accent)}
+/* feature row: plain text, no cards */
+.feat{gap:28px;padding:0 4px}
+.feat div{background:none;box-shadow:none;border:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.feat b{font-weight:600;font-size:14.5px}
+footer.mat{background:none;box-shadow:none;padding:8px 4px;border-top:1px solid var(--hair);border-radius:0;color:var(--ink3)}
+footer a{color:var(--ink2)}
+.tpill{background:var(--field);color:var(--ink2);border:0;box-shadow:none;font-weight:600;letter-spacing:.04em}
+.tpill::before{background:var(--accent);box-shadow:none}
+/* payment dialog */
+.pay .pp b{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink);font-weight:700}
+.pay ul{margin-bottom:18px}
+.pay li::before{content:"✓";background:none;color:var(--accent);width:auto;height:auto;font-size:14px}
+.pay .cpn input{background:var(--field);border:0;text-transform:none;letter-spacing:.02em;font-weight:500}
+.pay .cpn .btn{background:transparent;color:var(--accent);padding:0 10px}
+.pay .consent{background:none;padding:4px 2px}
+.pay .upitop{background:var(--field);border:0}
+.pay .upiinfo .btn.primary{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pay .paidal{color:var(--accent);text-decoration:none;font-weight:500}
+.pay .paidal:hover{text-decoration:underline}
+.pay .f input,.pay input:not([type=checkbox]):not([type=file]){border:1px solid transparent;background:var(--field)}
+.pay .ptabs{background:var(--field)}
+.pay .ptabs button.on{box-shadow:0 1px 4px rgba(20,18,43,.12)}
+.upiwait{background:var(--field)}
+@media (max-width:640px){.card{--pad:20px}main{margin-top:28px;gap:22px}.feat{gap:16px}}
+</style></head>

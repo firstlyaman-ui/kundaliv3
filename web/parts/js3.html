@@ -74,7 +74,7 @@ async function upiPoll(){clearTimeout(upiT);const a=ureqs(),p=a.filter(x=>x.s===
   if(j.status==='approved'&&j.token){x.s='done';usave(a);saveTok(j.token,j.exp);closePay();toast('Payment approved. Full report unlocked.');if(st.last)await generate(true)}
   else if(j.status==='rejected'){x.s='rejected';usave(a);payUI();toast('We could not verify your UPI payment.')}
   else if(j.status==='unknown'||j.status==='expired'){x.s='gone';usave(a)}}catch(e){}}payUI()}
- upiT=setTimeout(upiPoll,15000)}
+ upiT=setTimeout(upiPoll,p.some(x=>Date.now()-x.ts<180000)?15000:45000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upiPoll()});
 let payFocus;
 function openPay(){if(!st.last)return;payFocus=document.activeElement;payUI();$('pay').classList.add('on');$('paybg').classList.add('on');

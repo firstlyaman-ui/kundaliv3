@@ -10,7 +10,7 @@ What is stored (Vercel Blob, private store; local folder when developing):
   kv3/sess/<id>          live admin sessions (deleted on sign-out; expire after 2 hours)
 Never stored: date, time or place of birth, or any other birth detail.
 Retention: pending requests 14 days; screenshots 7 days after the decision; decided requests 90 days."""
-import os, re, json, time, hmac, hashlib, secrets, html, urllib.parse, datetime as dt
+import os, re, json, time, hmac, hashlib, secrets, html, logging, urllib.parse, datetime as dt
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
@@ -198,6 +198,7 @@ def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=No
     kind = sniff(shot or b"")
     if not shot or not kind: raise ValueError("image")
     rid = new_id()
+    if not claim_utr(st, utr, rid): raise UtrTaken()
     rec = {"id": rid, "ts": int(_now()), "h": bh, "name": name[:80], "utr": utr, "contact": (contact or "")[:120],
            "amount": amt(paise), "paise": int(paise), "list_price": PRICE, "coupon": coupon, "shot": kind[0]}
     st.put(f"kv3/req/{rid}/shot.{kind[0]}", shot, kind[1])
@@ -212,12 +213,28 @@ def _decision(st, rid, items=None):
     d = st.get(f"kv3/req/{rid}/d.json") if "d.json" in names else None
     return json.loads(st.get(f"kv3/req/{rid}/r.json")), (json.loads(d) if d else None), names
 
+class UtrTaken(Exception): pass
+def _uk(utr): return hmac.new(_akey(), b"utr|" + utr.encode(), hashlib.sha256).hexdigest()[:32]   # no raw UTR in key names
+def claim_utr(st, utr, rid):
+    """Atomic: one live request per UTR. A UTR whose request was rejected (or deleted) can be submitted again."""
+    k = f"kv3/utrclaim/{_uk(utr)}"
+    if st.get(f"kv3/utrused/{_uk(utr)}"): return False          # already approved once, never again
+    if st.put(k, rid.encode(), "text/plain"): return True       # create-only write: the first submitter wins any race
+    owner = (st.get(k) or b"").decode()
+    if owner and owner != rid and st.get(f"kv3/req/{owner}/r.json"):
+        d = st.get(f"kv3/req/{owner}/d.json")
+        if not d or json.loads(d)["decision"] != "rejected": return False
+    st.put(k, rid.encode(), "text/plain", overwrite=True)
+    return True
+
 def status(rid):
+    """Public: reveals only pending/approved/rejected (plus the unlock token once approved). Two simple reads, no list."""
     st = store()
     if not st or not ID_RE.match(rid or ""): return {"status": "unknown"}
-    rec, d, _ = _decision(st, rid)
-    if not rec: return {"status": "unknown"}
-    out = {"status": "pending", "name": rec["name"], "ts": rec["ts"]}
+    r = st.get(f"kv3/req/{rid}/r.json")
+    if not r: return {"status": "unknown"}
+    rec = json.loads(r); dj = st.get(f"kv3/req/{rid}/d.json"); d = json.loads(dj) if dj else None
+    out = {"status": "pending"}
     if d:
         out["status"] = d["decision"]
         if d["decision"] == "approved":
@@ -227,13 +244,20 @@ def status(rid):
                 out.update(token=tok, exp=exp)
     return out
 
-def decide(rid, decision, override=False):
+def decide(rid, decision):
+    """Idempotent (d.json is create-only). Approving also takes the create-only kv3/utrused/<utr> marker, so one UTR
+    can unlock exactly one request even if two admins click at once. There is no override."""
     st = store()
     rec, d, _ = _decision(st, rid)
     if not rec: return "missing"
     if d: return "already"
-    if decision == "approved" and not override and len(dup_ids(st, rec["utr"])) > 1: return "duplicate"
-    ok = st.put(f"kv3/req/{rid}/d.json", json.dumps({"decision": decision, "ts": int(_now()), "override": bool(override)}).encode(), "application/json")
+    if decision == "approved":
+        owner = (st.get(f"kv3/utrclaim/{_uk(rec['utr'])}") or b"").decode()
+        if owner and owner != rid: return "duplicate"
+        if not owner and len(dup_ids(st, rec["utr"])) > 1: return "duplicate"     # requests made before the claim existed
+        uk = f"kv3/utrused/{_uk(rec['utr'])}"
+        if not st.put(uk, rid.encode(), "text/plain") and (st.get(uk) or b"").decode() != rid: return "duplicate"
+    ok = st.put(f"kv3/req/{rid}/d.json", json.dumps({"decision": decision, "ts": int(_now())}).encode(), "application/json")
     if ok and decision == "approved" and rec.get("coupon"):
         record_use(rec["coupon"]["code"], "upi_" + rid)
     return "ok" if ok else "already"
@@ -276,12 +300,14 @@ def cleanup(st=None):
         n, d = r["files"], r["decision"]
         if d is None and now - r["ts"] > PENDING_TTL or d and now - d["ts"] > DECIDED_TTL:
             gone += list(n.values()) + [b for b in st.list(f"kv3/utr/{r['utr']}/{r['id']}")]
+            if d is None or d["decision"] == "rejected": gone += st.list(f"kv3/utrclaim/{_uk(r['utr'])}")
         elif d and now - d["ts"] > SHOT_TTL:
             gone += [b for k, b in n.items() if k.startswith("shot.")]
     for rid, n in by.items():   # half-written requests (no r.json) older than a day
         if "r.json" not in n and all(now - b["ts"] > 86400 for b in n.values()): gone += list(n.values())
     gone += [b for b in st.list("kv3/fail/") + st.list("kv3/rl/") if now - b["ts"] > 86400]
     gone += [b for b in st.list("kv3/sess/") if now - b["ts"] > SESSION_TTL]
+    gone += [b for b in st.list("kv3/audit/") if now - b["ts"] > AUDIT_TTL]
     if gone: st.delete(gone)
     return {"deleted": len(gone)}
 
@@ -339,6 +365,7 @@ def throttled(ip):
     """True when this IP has >=5 failures in 15 min, or >=30 failures overall in 15 min (shared across instances via the store)."""
     now = _now(); h = _iph(ip)
     mine = [t for t in _mem_fail.get(h, []) if now - t < FAIL_WINDOW]
+    if len(mine) >= FAIL_MAX or mem_limited("login", "*", 60, FAIL_WINDOW): return True   # no storage reads while under attack
     st = store()
     if st:
         try:
@@ -420,10 +447,10 @@ def list_page(recs, f="pending", msg=""):
             cp = f' (coupon {E(c["code"])}: {c["value"]}{"%" if c["type"] == "percent" else " ₹"} off ₹{r.get("list_price", PRICE)})'
         chk = f'<div class="chk">Check UTR {E(r["utr"])} and ₹{r["amount"]} in your bank/UPI app before approving.</div>' if s == "pending" else ""
         d = r["decision"]
-        dec = f'<div class="kv"><b>Decision</b><span>{E(s)} · {_ist(d["ts"])}{" · duplicate override" if d.get("override") else ""}</span></div>' if d else ""
+        dec = f'<div class="kv"><b>Decision</b><span>{E(s)} · {_ist(d["ts"])}</span></div>' if d else ""
         acts = ""
         if s == "pending":
-            ov = '<label><input type="checkbox" name="override" value="1"> Approve anyway (I checked this duplicate UTR)</label>' if r["dup_status"] else ""
+            ov = '<span class="mut">Duplicate UTR: only one request can ever be approved for it.</span>' if r["dup_status"] else ""
             acts = (f'<form class="acts" method="post" action="/admin/decide"><input type="hidden" name="id" value="{E(r["id"])}"><input type="hidden" name="f" value="{E(f)}">'
                     f'<button class="btn ok" name="action" value="approve">Approve</button><button class="btn no" name="action" value="reject">Reject</button>{ov}</form>')
         cards.append(f'<article class="glass req">{shot}<div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="utr">UTR {E(r["utr"])}</span><span class="tag t-{s}">{s}</span></div>'
@@ -537,15 +564,56 @@ def upi_rate_limited(ip):
         pass
     return False
 
-_chk = {}
+_mem = {}
+def mem_limited(bucket, key, limit, window, add=True):
+    """In-memory sliding window (per server instance, no storage cost). True = over the limit."""
+    now = _now(); k = (bucket, key); a = [t for t in _mem.get(k, ()) if now - t < window]
+    if add: a.append(now)
+    _mem[k] = a[-(limit + 5):]
+    if len(_mem) > 20000: _mem.clear()
+    return len(a) > limit
+CP_FAIL_MAX, CP_FAIL_WIN, CP_GLOBAL_FAIL = 8, 15 * 60, 150
 def coupon_throttled(ip):
-    """In-memory, per instance: 20 coupon checks per minute per IP (slows code guessing)."""
-    now = _now(); a = [t for t in _chk.get(ip, []) if now - t < 60]; a.append(now); _chk[ip] = a[-40:]
-    return len(a) > 20
+    """20 checks/min per IP; 8 wrong codes in 15 min locks that IP for 15 min; 150 wrong codes on one instance
+    in 15 min pauses coupon checks there (stops guessing and protects the storage quota)."""
+    h = _iph(ip)
+    if mem_limited("cpfail", h, CP_FAIL_MAX - 1, CP_FAIL_WIN, add=False): return True
+    if mem_limited("cpfail", "*", CP_GLOBAL_FAIL, CP_FAIL_WIN, add=False): return True
+    return mem_limited("cp", h, 20, 60)
+def coupon_failed(ip):
+    mem_limited("cpfail", _iph(ip), CP_FAIL_MAX, CP_FAIL_WIN); mem_limited("cpfail", "*", CP_GLOBAL_FAIL, CP_FAIL_WIN)
+def status_throttled(ip):
+    return mem_limited("st", _iph(ip), 30, 60) or mem_limited("st", "*", 900, 60)
+def submit_throttled(ip):
+    return mem_limited("sub", _iph(ip), 5, 3600) or mem_limited("sub", "*", 60, 3600)
+
+AUDIT_TTL = 180 * 86400
+_AUD_RE = re.compile(r"^kv3/audit/(\d+)\.([a-z_]+)\.([a-z_]+)\.([A-Za-z0-9_-]*)\.([0-9a-f]+)\.[0-9a-f]+$")
+def audit(action, rid, ip, result):
+    """Append-only admin log. Everything is in the file name: time, action, result, request id, hashed admin IP."""
+    st = store()
+    if not st: return
+    a = re.sub(r"[^a-z_]", "", action)[:20] or "x"; r = re.sub(r"[^a-z_]", "", result)[:20] or "x"
+    i = rid if ID_RE.match(rid or "") or CODE_RE.match(rid or "") else ""
+    try: st.put(f"kv3/audit/{int(_now()*1000)}.{a}.{r}.{i}.{_iph(ip)}.{secrets.token_hex(3)}", b"", "text/plain")
+    except Exception: logging.getLogger("kv3.upi").warning("audit write failed")
+def audit_rows(st, n=200):
+    rows = []
+    for b in st.list("kv3/audit/"):
+        m = _AUD_RE.match(b["pathname"])
+        if m: rows.append({"ts": int(m[1]) / 1000, "action": m[2], "result": m[3], "id": m[4], "iph": m[5]})
+    return sorted(rows, key=lambda x: -x["ts"])[:n]
 
 def _nav(on):
     return (f'<div class="pill"><a href="/admin"{" class=on" if on == "req" else ""}>Requests</a>'
-            f'<a href="/admin/coupons"{" class=on" if on == "cpn" else ""}>Coupons</a></div>')
+            f'<a href="/admin/coupons"{" class=on" if on == "cpn" else ""}>Coupons</a>'
+            f'<a href="/admin/audit"{" class=on" if on == "aud" else ""}>Audit log</a></div>')
+def audit_page(rows):
+    tr = "".join(f'<tr><td>{_ist(r["ts"])}</td><td>{E(r["action"])}</td><td>{E(r["result"])}</td><td><code>{E(r["id"][:12])}</code></td><td><code>{E(r["iph"])}</code></td></tr>' for r in rows)
+    return _page("Audit log", _nav("aud") + '<div class="glass" style="padding:20px;overflow:auto"><h2>Audit log</h2>'
+                 '<p class="mut">Newest first. IPs are stored only as a keyed hash. Kept 180 days.</p>'
+                 '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th align=left>Time</th><th align=left>Action</th><th align=left>Result</th><th align=left>Request / code</th><th align=left>Admin IP hash</th></tr>'
+                 + (tr or '<tr><td colspan=5>No entries yet.</td></tr>') + '</table></div>')
 def coupons_page(cs, msg=""):
     rows = []
     for c in cs:
