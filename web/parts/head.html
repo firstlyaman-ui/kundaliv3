@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#1b1640">
+<title>KundaliV3 · Vedic birth chart</title>
+<meta name="description" content="KundaliV3: a full Vedic birth chart (janma patrika) in English, Hindi or bilingual. Nothing you enter is stored.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23f59e0b'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white'>ॐ</text></svg>">
+<style>
+:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--bg0:#f3f1fb;--ink:#14122b;--ink2:rgba(20,18,43,.62);--ink3:rgba(20,18,43,.42);
+--mat:rgba(255,255,255,.55);--mat-b:rgba(255,255,255,.7);--glass:rgba(255,255,255,.28);--glass-b:rgba(255,255,255,.55);
+--hair:rgba(20,18,43,.10);--field:rgba(255,255,255,.62);--tint:#ff9f0a;--tint2:#f57c00;--accent:#5e5ce6;
+--spec:rgba(255,255,255,.9);--shadow:0 10px 40px -12px rgba(40,30,110,.35),0 2px 8px rgba(40,30,110,.08);
+--r-sheet:28px;--pad:20px;--r-card:28px;--r-in:calc(var(--r-card) - var(--pad) + 6px);
+--spring:cubic-bezier(.34,1.36,.64,1);--ease:cubic-bezier(.22,.8,.25,1)}
+@media (prefers-color-scheme:dark){:root{--bg0:#0b0a1a;--ink:#f4f2ff;--ink2:rgba(244,242,255,.66);--ink3:rgba(244,242,255,.42);
+--mat:rgba(30,27,62,.55);--mat-b:rgba(255,255,255,.12);--glass:rgba(255,255,255,.08);--glass-b:rgba(255,255,255,.22);
+--hair:rgba(255,255,255,.10);--field:rgba(255,255,255,.07);--spec:rgba(255,255,255,.35);--shadow:0 14px 50px -10px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.3)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:var(--font);color:var(--ink);background:var(--bg0);-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+body{min-height:100dvh;overflow-x:hidden}
+/* aurora background (content shines through the glass) */
+.aurora{position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;filter:blur(60px) saturate(140%);opacity:.95}
+.aurora i{position:absolute;border-radius:50%;mix-blend-mode:normal;animation:drift 28s var(--ease) infinite alternate}
+.aurora i:nth-child(1){width:60vmax;height:60vmax;left:5%;top:0;background:radial-gradient(closest-side,#6366f1,transparent)}
+.aurora i:nth-child(2){width:55vmax;height:55vmax;right:0;top:10%;background:radial-gradient(closest-side,#a855f7,transparent);animation-duration:34s}
+.aurora i:nth-child(3){width:45vmax;height:45vmax;left:30%;bottom:0;background:radial-gradient(closest-side,#ff9f0a,transparent);opacity:.75;animation-duration:40s}
+.aurora i:nth-child(4){width:30vmax;height:30vmax;right:20%;bottom:10%;background:radial-gradient(closest-side,#f43f5e,transparent);opacity:.45;animation-duration:31s}
+@media (prefers-color-scheme:dark){.aurora{opacity:.7}}
+@keyframes drift{to{transform:translate3d(6vmax,-4vmax,0) scale(1.12)}}
+/* Liquid Glass: only for the functional layer (toolbar, segmented control, buttons, sheet chrome) */
+.glass{position:relative;background:var(--glass);border:1px solid var(--glass-b);
+ -webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.06);backdrop-filter:blur(18px) saturate(190%) brightness(1.06);
+ box-shadow:var(--shadow),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 18px rgba(255,255,255,.08)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(135deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.22) 100%);
+ mask:linear-gradient(#000,#000) content-box exclude,linear-gradient(#000,#000);-webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;padding:1px}
+/* standard material for the content layer */
+.mat{background:var(--mat);border:1px solid var(--mat-b);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);box-shadow:var(--shadow)}

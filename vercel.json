@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "memory": 2048,
+      "excludeFiles": "{samples/**,screens/**,web/parts/**,**/__pycache__/**,.git/**}"
+    }
+  },
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "Permissions-Policy", "value": "geolocation=(), camera=(), microphone=()" }
+    ]}
+  ]
+}
