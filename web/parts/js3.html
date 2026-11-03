@@ -6,12 +6,72 @@ function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.len
 const locked=()=>st.access!=='full';
 function setLock(){const L=locked();$('unlock').hidden=!L;['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});
  $('pdf').title=L?'Unlock to download the PDF':'';$('listen').title=L?'Unlock to listen':'Listen to summary'}
-st.pay={mode:'demo',test:true};
-fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;payUI()}).catch(()=>payUI());
-function payUI(){const demo=st.pay.mode==='demo';$('tpill').hidden=!st.pay.test;$('paygo').hidden=demo;$('paydemo').hidden=!demo;
- if(demo)$('payfine').innerHTML='Demo mode: payments are not connected yet, so no money is charged. Your birth details are never sent to a payment provider. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a>'}
+st.pay={mode:'demo',test:true,methods:{upi:true,razorpay:false},demo:true,upi:{configured:false,ready:false},coupons:false};st.cp=null;st.ptab=null;
+fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;payUI();upiPoll()}).catch(()=>payUI());
+const UK='kv3_upi';  /* UPI request ids only; no birth data */
+function ureqs(){try{return JSON.parse(localStorage.getItem(UK)||'[]').filter(x=>x&&x.id&&Date.now()-x.ts<31*864e5)}catch(e){return[]}}
+function usave(a){try{localStorage.setItem(UK,JSON.stringify(a.slice(0,6)))}catch(e){}}
+const rs=v=>'₹'+v;
+function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'},demo=c.demo!=null?c.demo:c.mode==='demo',cp=st.cp,free=!!(cp&&cp.free);
+ const fin=cp?cp.final:'251';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
+ $('tpill').hidden=!c.test;$('cpnf').hidden=!c.coupons;$('cpnmsg').hidden=!c.coupons;
+ $('ppold').hidden=!cp||fin==='251';$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':cp?'with coupon '+cp.code:'one report · one-time';
+ $('ptabs').hidden=!(m.upi&&m.razorpay)||free;$('ptabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.ptab));
+ const w=ureqs().find(x=>x.s==='pending'||x.s==='rejected'),upiOn=m.upi&&st.ptab==='upi'&&!free;
+ $('upiwait').hidden=!(upiOn&&w);$('upibox').hidden=!upiOn||!!w;if(upiOn&&w){$('cpnf').hidden=true;$('cpnmsg').hidden=true}
+ if(w){$('upiwait').classList.toggle('rej',w.s==='rejected');$('uwt').textContent=w.s==='rejected'?'Payment not verified':'Waiting for approval';
+  $('uwp').innerHTML=w.s==='rejected'?'Sorry, we could not match this payment with our UPI account, so the report was not unlocked. Please check the UTR and submit again. If money left your account, write to us through the <a href="/contact">Contact</a> page with the UTR.'
+   :'We have your payment details. Each UPI payment is checked by hand. Keep this tab open, or come back later on this device: the report unlocks automatically once it is approved.';
+  $('uwid').textContent='Request '+w.id.slice(0,8)+'…'+(w.s==='pending'?' · checking every 15 s':'');$('uwnew').textContent=w.s==='rejected'?'Submit again':'Submit a different payment'}
+ const u=c.upi||{},ok=!!u.configured;$('upiid').textContent=ok?u.id:'[UPI ID to be set by owner]';$('upiid').classList.toggle('ph',!ok);$('upinm').textContent=ok&&u.name?u.name:'';
+ $('upiamt').textContent=rs(fin);$('qrwrap').classList.toggle('none',!ok);
+ if(ok){const q='/api/upi/qr.svg'+(cp&&!free?'?coupon='+encodeURIComponent(cp.code):'');if(!$('upiqr').src.endsWith(q))$('upiqr').src=q;$('upiqr').hidden=false;$('qrwrap').firstChild.nodeType===3&&$('qrwrap').firstChild.remove()}
+ else{$('upiqr').hidden=true;if($('qrwrap').firstChild.nodeType!==3)$('qrwrap').prepend('QR appears once the owner sets the UPI ID')}
+ const uri=ok?((cp&&cp.upi_uri)||u.uri):null;$('upiopen').href=uri||'#';$('upiopen').setAttribute('aria-disabled',uri?'false':'true');$('upiopen').textContent='Open UPI app · '+rs(fin);
+ $('upisend').disabled=!(ok&&u.ready);$('upisend').title=ok&&u.ready?'':'UPI payments are not set up yet';
+ $('payfree').hidden=!free;$('paygo').hidden=free||!(m.razorpay&&st.ptab==='rzp');$('paygo').textContent='Pay '+rs(fin)+' · card, UPI, netbanking';
+ $('paydemo').hidden=!demo||free;
+ $('payfine').innerHTML=(demo?'Test mode: '+(m.upi&&!ok?'the UPI ID is not set yet, so ':'')+'the demo button charges nothing. ':'')+
+  (m.upi&&st.ptab==='upi'?'UPI payments are verified by hand before the report unlocks. Your birth details are never shared. ':'Secure checkout by Razorpay. Your birth details are not sent to Razorpay. ')+
+  'The unlock lasts 24 hours on this device. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a>'}
+$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){st.ptab=b.dataset.m;payUI()}};
+$('cpnf').onsubmit=async e=>{e.preventDefault();const code=$('cpn').value.trim(),msg=$('cpnmsg'),b=$('cpnapply');msg.className='cpnmsg';
+ if(!code){st.cp=null;msg.textContent='';payUI();return}busy(b,true);
+ try{const r=await fetch('/api/coupon/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json();
+  if(j.ok){st.cp=j;msg.classList.add('ok');msg.textContent='Coupon '+j.code+' applied: '+j.label+(j.free?'. Your report is free.':'.')}
+  else{st.cp=null;msg.classList.add('bad');msg.textContent=j.message||'This coupon code is not valid.'}}
+ catch(x){msg.classList.add('bad');msg.textContent='Could not check the coupon. Please try again.'}finally{busy(b,false);payUI()}};
+$('payfree').onclick=async()=>{const b=$('payfree');busy(b,true);
+ try{const r=await fetch('/api/coupon/free',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:st.last,coupon:st.cp.code})});const j=await r.json();
+  if(!r.ok||!j.token){$('cpnmsg').className='cpnmsg bad';$('cpnmsg').textContent=j.message||'This coupon could not be used.';st.cp=null;payUI();return}
+  await unlocked(j.token,j.exp,'Coupon applied. Full report unlocked.')}catch(e){toast('Could not apply the coupon. Please try again.')}finally{busy(b,false)}};
+function shrink(file){return new Promise((ok,no)=>{if(!/^image\//.test(file.type||''))return no('type');const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(url);let W=im.naturalWidth,Hh=im.naturalHeight,k=Math.min(1,1600/Math.max(W,Hh)),q=.82,out;const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+  for(let i=0;i<6;i++){cv.width=Math.round(W*k);cv.height=Math.round(Hh*k);cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
+   out=cv.toDataURL('image/jpeg',q);if(out.length*.75<2.8e6)return ok(out);q-=.12;k*=.8}no('big')};
+ im.onerror=()=>{URL.revokeObjectURL(url);no('decode')};im.src=url})}
+$('utr').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,12)};
+$('upif').onsubmit=async e=>{e.preventDefault();const er=$('uerr'),b=$('upisend');er.textContent='';
+ const utr=$('utr').value.replace(/\D/g,''),f=$('ushot').files[0];
+ if(utr.length!==12){er.textContent='Enter the 12-digit UTR (UPI reference number) from your UPI app.';$('utr').focus();return}
+ if(!f){er.textContent='Add a screenshot of the payment.';return}
+ busy(b,true);let shot;try{shot=await shrink(f)}catch(x){er.textContent=x==='type'?'Please choose an image file.':'Could not read that image. Try a JPG or PNG screenshot.';busy(b,false);return}
+ try{const r=await fetch('/api/upi/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:st.last,utr,contact:$('ucontact').value.trim(),coupon:st.cp&&!st.cp.free?st.cp.code:'',shot})});
+  const j=await r.json();if(!r.ok||!j.id){er.textContent=j.detail||'Could not submit. Please try again.';return}
+  usave([{id:j.id,ts:Date.now(),s:'pending'},...ureqs().filter(x=>x.s!=='rejected')]);$('upif').reset();payUI();upiPoll()}
+ catch(x){er.textContent='Network problem. Please try again.'}finally{busy(b,false)}};
+$('uwnew').onclick=()=>{usave(ureqs().filter(x=>x.s!=='pending'&&x.s!=='rejected'));payUI()};
+let upiT=null;
+async function upiPoll(){clearTimeout(upiT);const a=ureqs(),p=a.filter(x=>x.s==='pending');if(!p.length)return;
+ if(!document.hidden){for(const x of p){try{const j=await(await fetch('/api/upi/status?id='+encodeURIComponent(x.id),{cache:'no-store'})).json();
+  if(j.status==='approved'&&j.token){x.s='done';usave(a);saveTok(j.token,j.exp);closePay();toast('Payment approved. Full report unlocked.');if(st.last)await generate(true)}
+  else if(j.status==='rejected'){x.s='rejected';usave(a);payUI();toast('We could not verify your UPI payment.')}
+  else if(j.status==='unknown'||j.status==='expired'){x.s='gone';usave(a)}}catch(e){}}payUI()}
+ upiT=setTimeout(upiPoll,15000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)upiPoll()});
 let payFocus;
-function openPay(){if(!st.last)return;payFocus=document.activeElement;$('pay').classList.add('on');$('paybg').classList.add('on');setTimeout(()=>($(st.pay.mode==='demo'?'paydemo':'paygo')).focus(),60)}
+function openPay(){if(!st.last)return;payFocus=document.activeElement;payUI();$('pay').classList.add('on');$('paybg').classList.add('on');
+ setTimeout(()=>{const f=['payfree','paygo','paydemo','utr','paycancel'].map($).find(x=>x&&x.offsetParent);f&&f.focus({preventScroll:true})},60)}
 function closePay(){$('pay').classList.remove('on');$('paybg').classList.remove('on');payFocus&&payFocus.focus()}
 $('payx').onclick=closePay;$('paycancel').onclick=closePay;$('paybg').onclick=closePay;$('unlock').onclick=openPay;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pay').classList.contains('on')){e.stopImmediatePropagation();closePay()}},true);
@@ -25,7 +85,7 @@ $('paydemo').onclick=async()=>{const b=$('paydemo');busy(b,true);
  catch(e){toast('Demo unlock failed. Please try again.')}finally{busy(b,false)}};
 function rzpLoad(){return window.Razorpay?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 $('paygo').onclick=async()=>{const b=$('paygo');busy(b,true);
- try{await rzpLoad();const r=await fetch('/api/pay/order',{method:'POST',headers:H(),body:JSON.stringify(st.last)});const o=await r.json();if(!r.ok)throw 0;
+ try{await rzpLoad();const r=await fetch('/api/pay/order'+(st.cp&&!st.cp.free?'?coupon='+encodeURIComponent(st.cp.code):''),{method:'POST',headers:H(),body:JSON.stringify(st.last)});const o=await r.json();if(!r.ok)throw 0;
   const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'KundaliV3',description:'Full report · all languages',
    theme:{color:'#5e5ce6',backdrop_color:'rgba(10,8,30,.45)'},modal:{ondismiss:()=>busy(b,false)},
    handler:async p=>{try{const v=await fetch('/api/pay/verify',{method:'POST',headers:H(),body:JSON.stringify({...p,order_token:o.order_token,report:st.last})});const j=await v.json();

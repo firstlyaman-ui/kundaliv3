@@ -182,8 +182,8 @@ def source():
     """AGPL: corresponding source of this app (PyJHora is AGPL-3.0)."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for base in ("app.py", "pay.py", "legal.py", "requirements.txt", "vercel.json", ".python-version", "web", "kundali", "vendor", "LICENSE-NOTES.md"):
-            r = LIB if base in ("kundali", "vendor", "pay.py", "legal.py") else ROOT
+        for base in ("app.py", "pay.py", "legal.py", "upi.py", "requirements.txt", "vercel.json", ".python-version", "web", "kundali", "vendor", "LICENSE-NOTES.md"):
+            r = LIB if base in ("kundali", "vendor", "pay.py", "legal.py", "upi.py") else ROOT
             p = r / base
             if not p.exists(): r = ROOT; p = r / base
             if p.is_file(): z.write(p, base)
@@ -196,15 +196,26 @@ def source():
 # ---- payments (Razorpay; DEMO mode until keys are set) ----
 @app.get("/api/pay/config")
 def pay_config():
-    m = pay.mode()
-    return JSONResponse({"mode": m, "test": m in ("demo", "test"), "key_id": pay.key_id() if m != "demo" else None,
+    m = pay.mode(); meth = upi.methods(); demo = upi.demo_allowed()
+    return JSONResponse({"mode": m if meth["razorpay"] else ("demo" if demo else "upi"),
+                         "test": demo or (meth["razorpay"] and m == "test"),
+                         "key_id": pay.key_id() if meth["razorpay"] else None,
+                         "payment_mode": upi.payment_mode(), "methods": meth, "demo": demo,
+                         "upi": {"configured": upi.upi_ready(), "ready": upi.status_info() == "ok", "id": upi.upi_id() or None,
+                                 "name": upi.payee() or None, "uri": upi.upi_uri()},
+                         "coupons": upi.store() is not None,
                          "amount": pay.PRICE_PAISE, "currency": "INR", "label": "Unlock full report · ₹251"}, headers=NOSTORE)
 
 @app.post("/api/pay/order")
-def pay_order(r: ReportReq):
+def pay_order(r: ReportReq, coupon: str = ""):
     if pay.demo_mode():
         return JSONResponse({"error": "demo_mode"}, 409, headers=NOSTORE)
-    o = pay.create_order(pay.bind_hash(r))
+    if not upi.methods()["razorpay"]:
+        return JSONResponse({"error": "razorpay_disabled"}, 409, headers=NOSTORE)
+    p, terms, err = upi.price(coupon) if coupon.strip() else (pay.PRICE_PAISE, None, None)   # amount always from the server
+    if err: return JSONResponse({"error": "coupon_" + err}, 400, headers=NOSTORE)
+    if p == 0: return JSONResponse({"error": "free"}, 400, headers=NOSTORE)
+    o = pay.create_order(pay.bind_hash(r), p, terms["code"] if terms else "")
     if not o: return JSONResponse({"error": "order_failed"}, 502, headers=NOSTORE)
     return JSONResponse(o, headers=NOSTORE)
 
@@ -223,12 +234,14 @@ def pay_verify(v: VerifyReq):
     if not pay.verify_payment(v.razorpay_order_id, v.razorpay_payment_id, v.razorpay_signature, v.order_token, bh):
         return JSONResponse({"error": "bad_signature"}, 400, headers=NOSTORE)
     tok, exp = pay.issue_unlock(bh, v.razorpay_payment_id)
+    cp = pay.order_coupon(v.order_token)
+    if cp: upi.record_use(cp, "rzp_" + re.sub(r"[^A-Za-z0-9_]", "", v.razorpay_payment_id))
     return JSONResponse({"token": tok, "exp": exp}, headers=NOSTORE)
 
 @app.post("/api/pay/demo")
 def pay_demo(r: ReportReq):
     """DEMO only (no Razorpay keys configured): no money is charged. Disabled once keys exist."""
-    if not pay.demo_mode():
+    if not upi.demo_allowed():
         return JSONResponse({"error": "not_demo"}, 403, headers=NOSTORE)
     tok, exp = pay.issue_unlock(pay.bind_hash(r), "demo_" + os.urandom(6).hex())
     return JSONResponse({"token": tok, "exp": exp, "demo": True}, headers=NOSTORE)
@@ -246,6 +259,185 @@ async def pay_webhook(request: Request):
     except Exception:
         pass
     return {"ok": True}
+
+# ---- manual UPI payments, coupons and the owner admin (see upi.py) ----
+import upi, asyncio, base64 as _b64, json as _json, time as _time, urllib.parse as _up
+
+def _ip(req: Request):
+    return (req.headers.get("x-real-ip") or (req.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+            or (req.client.host if req.client else "?"))
+def _priced(code):
+    p, terms, err = upi.price(code)
+    return p, terms, err
+CP_MSG = {"unknown": "This coupon code is not valid.", "expired": "This coupon has expired.",
+          "exhausted": "This coupon has been fully used.", "disabled": "This coupon is not active right now."}
+
+class CouponReq(BaseModel):
+    code: str = Field(max_length=40)
+@app.post("/api/coupon/check")
+def coupon_check(c: CouponReq, request: Request):
+    if upi.coupon_throttled(_ip(request)):
+        return JSONResponse({"ok": False, "reason": "slow_down", "message": "Too many tries. Please wait a minute."}, 429, headers=NOSTORE)
+    p, terms, err = _priced(c.code)
+    if err or not terms:
+        return JSONResponse({"ok": False, "reason": err or "unknown", "message": CP_MSG.get(err or "unknown"),
+                             "list": upi.amt(upi.PRICE_P), "final": upi.amt(upi.PRICE_P)}, headers=NOSTORE)
+    return JSONResponse({"ok": True, "code": terms["code"], "list": upi.amt(upi.PRICE_P), "final": upi.amt(p), "paise": p,
+                         "free": p == 0, "label": (f'{terms["value"]}% off' if terms["type"] == "percent" else f'₹{terms["value"]} off'),
+                         "upi_uri": upi.upi_uri(p) if p else None}, headers=NOSTORE)
+
+class FreeReq(BaseModel):
+    report: ReportReq
+    coupon: str = Field(max_length=40)
+@app.post("/api/coupon/free")
+def coupon_free(f: FreeReq, request: Request):
+    """100%-off coupon: unlock with a signed token and no payment."""
+    if upi.coupon_throttled(_ip(request)):
+        return JSONResponse({"error": "slow_down"}, 429, headers=NOSTORE)
+    if not upi.secret_ready() or upi.store() is None:
+        return JSONResponse({"error": "not_configured"}, 503, headers=NOSTORE)
+    p, terms, err = _priced(f.coupon)
+    if err or not terms: return JSONResponse({"error": err or "unknown", "message": CP_MSG.get(err or "unknown")}, 400, headers=NOSTORE)
+    if p != 0: return JSONResponse({"error": "not_free", "final": upi.amt(p)}, 400, headers=NOSTORE)
+    ref = "free_" + os.urandom(6).hex()
+    if not upi.claim_free(terms["code"], ref): return JSONResponse({"error": "exhausted", "message": CP_MSG["exhausted"]}, 400, headers=NOSTORE)
+    tok, exp = pay.issue_unlock(pay.bind_hash(f.report), ref)
+    return JSONResponse({"token": tok, "exp": exp, "coupon": terms["code"]}, headers=NOSTORE)
+
+@app.get("/api/upi/qr.svg")
+def upi_qr(coupon: str = ""):
+    p, terms, err = _priced(coupon) if coupon else (upi.PRICE_P, None, None)
+    if err: p = upi.PRICE_P
+    if p == 0: return Response(status_code=204, headers=NOSTORE)
+    svg = upi.qr_svg(p)
+    if not svg: return JSONResponse({"error": "upi_not_configured"}, 404, headers=NOSTORE)
+    return Response(svg, media_type="image/svg+xml", headers={**NOSTORE, "X-UPI-Amount": upi.amt(p)})
+
+class UpiReq(BaseModel):
+    report: ReportReq
+    utr: str = Field(max_length=40)
+    contact: str = Field(default="", max_length=120)
+    coupon: str = Field(default="", max_length=40)
+    shot: str = Field(max_length=4_500_000)     # base64 image, <= 3 MB decoded
+@app.post("/api/upi/request")
+def upi_request(u: UpiReq, request: Request):
+    why = upi.status_info()
+    if why != "ok" or not upi.methods()["upi"]:
+        return JSONResponse({"error": "upi_unavailable", "detail": "UPI payments are not set up yet."}, 503, headers=NOSTORE)
+    utr = re.sub(r"\s", "", u.utr)
+    if not upi.UTR_RE.match(utr): return JSONResponse({"error": "bad_utr", "detail": "The UTR must be exactly 12 digits."}, 422, headers=NOSTORE)
+    c = u.contact.strip()
+    if c and not (re.fullmatch(r"\+?[\d\s-]{8,16}", c) or re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,100}\.[A-Za-z]{2,}", c)):
+        return JSONResponse({"error": "bad_contact", "detail": "Enter a phone number or an email address, or leave it blank."}, 422, headers=NOSTORE)
+    try: img = _b64.b64decode(u.shot.split(",", 1)[-1], validate=True)
+    except Exception: return JSONResponse({"error": "bad_image"}, 422, headers=NOSTORE)
+    if len(img) > upi.MAX_SHOT or not upi.sniff(img):
+        return JSONResponse({"error": "bad_image", "detail": "Upload a JPG, PNG or WebP screenshot under 3 MB."}, 422, headers=NOSTORE)
+    p, terms, err = _priced(u.coupon) if u.coupon.strip() else (upi.PRICE_P, None, None)
+    if err: return JSONResponse({"error": "coupon_" + err, "detail": CP_MSG.get(err)}, 400, headers=NOSTORE)
+    if p == 0: return JSONResponse({"error": "free", "detail": "This coupon unlocks without payment."}, 400, headers=NOSTORE)
+    rid = upi.create_request(pay.bind_hash(u.report), u.report.name.strip(), utr, c, img, p, terms)
+    return JSONResponse({"id": rid, "status": "pending", "amount": upi.amt(p)}, headers=NOSTORE)
+
+@app.get("/api/upi/status")
+def upi_status(id: str = ""):
+    return JSONResponse(upi.status(id), headers=NOSTORE)
+
+@app.get("/api/cron/cleanup")
+def cron_cleanup(request: Request):
+    sec = pay._env("CRON_SECRET")
+    if not sec or request.headers.get("authorization") != f"Bearer {sec}": raise HTTPException(401)
+    return JSONResponse(upi.cleanup(), headers=NOSTORE)
+
+ADM = {**NOSTORE, "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin"}
+def _is_admin(req: Request): return upi.check_session(req.cookies.get(upi.COOKIE))
+def _origin_ok(req: Request):
+    o = req.headers.get("origin")
+    return not o or _up.urlparse(o).netloc == req.headers.get("host")
+async def _form(req: Request):
+    return {k: v[-1] for k, v in _up.parse_qs((await req.body()).decode("utf-8", "replace")[:5000]).items()}
+def _redir(to): return Response(status_code=303, headers={**ADM, "Location": to})
+
+@app.get("/admin", response_class=HTMLResponse)
+def admin_home(request: Request, f: str = "pending", m: str = ""):
+    if not _is_admin(request): return HTMLResponse(upi.login_page(), headers=ADM)
+    st = upi.store()
+    if not st: return HTMLResponse(upi._page("Admin", '<div class="glass" style="padding:24px">Storage is not connected (BLOB_READ_WRITE_TOKEN missing).</div>'), headers=ADM)
+    try: upi.cleanup(st)
+    except Exception: logging.getLogger("kv3.upi").warning("cleanup failed")
+    recs, _ = upi.all_requests(st)
+    return HTMLResponse(upi.list_page(recs, f if f in ("pending", "approved", "rejected", "all") else "pending", m[:200]), headers=ADM)
+
+@app.post("/admin/login")
+async def admin_login(request: Request):
+    if not _origin_ok(request): raise HTTPException(403)
+    ip = _ip(request)
+    if upi.throttled(ip):
+        return HTMLResponse(upi.login_page("Too many wrong attempts. Try again in 15 minutes."), 429, headers=ADM)
+    if not upi.check_password((await _form(request)).get("password", "")):
+        upi.record_fail(ip); await asyncio.sleep(1.5)
+        return HTMLResponse(upi.login_page("Wrong password."), 401, headers=ADM)
+    r = _redir("/admin")
+    r.set_cookie(upi.COOKIE, upi.make_session(), max_age=upi.SESSION_TTL, httponly=True, samesite="strict", path="/admin",
+                 secure=bool(os.environ.get("VERCEL")) or request.url.scheme == "https")
+    return r
+
+@app.post("/admin/logout")
+def admin_logout(request: Request):
+    r = _redir("/admin"); r.delete_cookie(upi.COOKIE, path="/admin"); return r
+
+@app.post("/admin/decide")
+async def admin_decide(request: Request):
+    if not _is_admin(request) or not _origin_ok(request): raise HTTPException(403)
+    f = await _form(request); rid = f.get("id", "")
+    if not upi.ID_RE.match(rid): raise HTTPException(400)
+    act = {"approve": "approved", "reject": "rejected"}.get(f.get("action"))
+    if not act: raise HTTPException(400)
+    res = upi.decide(rid, act, override=f.get("override") == "1")
+    msg = {"ok": f"Request {rid[:8]}… {act}.", "already": "That request was already decided.", "missing": "Request not found.",
+           "duplicate": "Not approved: this UTR is a DUPLICATE. Tick “Approve anyway” only after checking your bank."}[res]
+    return _redir("/admin?" + _up.urlencode({"f": f.get("f", "pending"), "m": msg}))
+
+@app.get("/admin/shot/{rid}")
+def admin_shot(rid: str, request: Request):
+    if not _is_admin(request): raise HTTPException(403)
+    st = upi.store()
+    if not upi.ID_RE.match(rid) or not st: raise HTTPException(404)
+    for b in st.list(f"kv3/req/{rid}/shot."):
+        ext = b["pathname"].rsplit(".", 1)[-1]
+        data = st.get(b["pathname"])
+        if data: return Response(data, media_type={"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}.get(ext, "application/octet-stream"),
+                                 headers={**ADM, "Content-Security-Policy": "default-src 'none'; img-src 'self'"})
+    raise HTTPException(404)
+
+@app.get("/admin/coupons", response_class=HTMLResponse)
+def admin_coupons(request: Request, m: str = ""):
+    if not _is_admin(request): return HTMLResponse(upi.login_page(), headers=ADM)
+    if not upi.store(): return _redir("/admin")
+    return HTMLResponse(upi.coupons_page(upi.all_coupons(), m[:200]), headers=ADM)
+
+@app.post("/admin/coupons/new")
+async def admin_coupon_new(request: Request):
+    if not _is_admin(request) or not _origin_ok(request): raise HTTPException(403)
+    f = await _form(request)
+    res = upi.save_coupon(f.get("code", ""), f.get("type", ""), f.get("value", ""), f.get("expires") or None, f.get("max_uses"), f.get("note", ""))
+    msg = {"ok": f"Coupon {upi.norm_code(f.get('code'))} created.", "exists": "A coupon with that code already exists.",
+           "bad_code": "Code must be 3–24 letters, digits, - or _.", "bad_type": "Pick percent or flat.",
+           "bad_value": "Value must be 1–100 for percent, or at least ₹1 for flat.", "bad_expiry": "Invalid expiry date.",
+           "bad_max": "Max uses must be 1 or more (or blank)."}[res]
+    return _redir("/admin/coupons?" + _up.urlencode({"m": msg}))
+
+@app.post("/admin/coupons/act")
+async def admin_coupon_act(request: Request):
+    if not _is_admin(request) or not _origin_ok(request): raise HTTPException(403)
+    f = await _form(request); code = upi.norm_code(f.get("code"))
+    if not upi.CODE_RE.match(code): raise HTTPException(400)
+    a = f.get("action")
+    if a == "delete": upi.delete_coupon(code); msg = f"Coupon {code} deleted."
+    elif a in ("enable", "disable"):
+        res = upi.set_enabled(code, a == "enable"); msg = f"Coupon {code} {a}d." if res == "ok" else "Coupon not found."
+    else: raise HTTPException(400)
+    return _redir("/admin/coupons?" + _up.urlencode({"m": msg}))
 
 @app.get("/{slug}", response_class=HTMLResponse)
 def legal_page(slug: str):

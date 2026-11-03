@@ -27,4 +27,31 @@
 @media (max-width:720px){.pay{top:auto;bottom:10px;transform:translate(-50%,30px);border-radius:30px}.pay.on{transform:translate(-50%,0)}.tpill{margin-left:6px;height:22px;padding:0 8px;font-size:10px}
  .stool .btn.unlock .lbl-u,.stool .btn.unlock .lbl-a{display:none}.stool .btn.unlock::before{content:"🔓";margin-right:4px}.stool .btn.unlock{padding:0 12px;font-size:14px}.stool{gap:5px;padding:5px}.stool .seg button{padding:9px 9px;font-size:13px}.stool .btn.ic{width:38px;min-width:38px}}
 @media (max-width:480px){.bar{gap:8px;padding-left:10px}.brand:has(.tpill:not([hidden])) small{display:none}.bar .tpill{font-size:0;gap:4px;padding:0 7px;margin-left:2px}.bar .tpill::after{content:"TEST";font-size:9.5px;letter-spacing:.06em}.bar .seg button{padding:9px 10px}.bar .seg button[data-v=en],.bar .seg button[data-v=bi]{font-size:0}.bar .seg button[data-v=en]::after{content:"EN";font-size:13.5px}.bar .seg button[data-v=bi]::after{content:"Both";font-size:13.5px}}
+
+.pay{max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain}
+.pay .pp s{font:600 20px/1 var(--font);color:var(--ink3);text-decoration-thickness:2px}
+.pay .cpn{display:flex;gap:8px;margin:0 0 4px}.pay .cpn input{flex:1;min-width:0;height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(120,120,170,.28);background:rgba(255,255,255,.55);font:600 15px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.pay .cpn input::placeholder{text-transform:none;letter-spacing:0;font-weight:500}
+.pay .cpn .btn{width:auto;height:44px;min-height:44px;padding:0 18px;font-size:15px;background:rgba(94,92,230,.12);color:#5e5ce6}
+.pay .cpnmsg{margin:0 4px 12px;min-height:16px;font-size:13px;font-weight:600;color:var(--ink2)}.pay .cpnmsg.ok{color:#1f9e48}.pay .cpnmsg.bad{color:#d4351c}
+.pay .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:rgba(120,120,170,.16);margin:0 0 12px}
+.pay .ptabs button{border:0;background:transparent;border-radius:999px;height:36px;font:600 14px/1 var(--font);color:var(--ink2);cursor:pointer}.pay .ptabs button.on{background:#fff;color:#1d1b2e;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.pay .upi{margin:0 0 12px}.pay .upitop{display:flex;gap:14px;align-items:center;padding:12px;border-radius:22px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.6)}
+.pay .qr{flex:none;width:148px;height:148px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden}.pay .qr img{width:148px;height:148px;display:block}
+.pay .qr.none{background:repeating-linear-gradient(45deg,rgba(120,120,170,.12) 0 8px,transparent 8px 16px);font-size:12px;color:var(--ink3);text-align:center;padding:10px}
+.pay .upiinfo{display:grid;gap:4px;min-width:0}.pay .upiinfo small{color:var(--ink2);font-size:12.5px}.pay .upiinfo .tip{color:var(--ink3)}
+.pay .upiid{font:700 16px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}.pay .upiid.ph{font:600 13.5px/1.3 var(--font);color:#b35c00}
+.pay .upiinfo .btn{height:42px;min-height:42px;font-size:15px;margin-top:4px;text-decoration:none}.pay .upiinfo .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.pay #upif{display:grid;gap:10px;margin-top:12px}.pay #upif .step{margin:0;font-size:13px;color:var(--ink2)}
+.pay #upif label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--ink2)}.pay #upif label i{font-weight:400;font-style:normal;color:var(--ink3)}
+.pay #upif input{height:44px;padding:0 14px;border-radius:14px;border:1px solid rgba(120,120,170,.28);background:rgba(255,255,255,.55);font:500 15px/1 var(--font);color:var(--ink)}
+.pay #upif input[type=file]{padding:10px 12px;height:auto;font-size:13px}.pay #utr{letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.pay .ferr{margin:0;min-height:0;font-size:13px;font-weight:600;color:#d4351c}.pay .ferr:empty{display:none}
+.pay .upiwait{text-align:center;padding:14px 8px 6px;margin-bottom:10px;border-radius:22px;background:rgba(255,255,255,.45)}.pay .upiwait h4{margin:10px 0 6px;font:700 18px/1.2 var(--font)}
+.pay .upiwait p{margin:0 0 8px;font-size:13.5px;color:var(--ink2)}.pay .upiwait small{display:block;color:var(--ink3);font-size:12px;margin-bottom:6px}
+.pay .spin{width:34px;height:34px;margin:4px auto 0;border-radius:50%;border:3px solid rgba(94,92,230,.2);border-top-color:#5e5ce6;animation:kvspin 1s linear infinite}
+.pay .upiwait.rej .spin{animation:none;border-color:#ff3b30;display:grid;place-items:center}.pay .upiwait.rej .spin::after{content:"!";font:800 18px/1 var(--font);color:#ff3b30}
+@keyframes kvspin{to{transform:rotate(360deg)}}
+@media (prefers-color-scheme:dark){.pay .upitop,.pay .upiwait{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.1)}.pay .cpn input,.pay #upif input{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.14)}.pay .ptabs button.on{background:rgba(255,255,255,.9)}}
+@media (max-width:420px){.pay .upitop{flex-direction:column;text-align:center}.pay .upiinfo{justify-items:center;width:100%}.pay .upiinfo .btn{width:100%}}
 </style></head>

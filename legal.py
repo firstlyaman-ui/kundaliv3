@@ -20,19 +20,22 @@ def page(slug, title, body):
             f'<p class="u">Last updated: {PH}</p></div></main></body></html>')
 TERMS = f"""<p>These terms apply to the KundaliV3 website (the “Service”), operated by {BIZ}.</p>
 <h2>What you get</h2><p>A free short preview of a Vedic birth chart report. For <b>₹251 per report</b> you can unlock the full report, PDF download and audio for one set of birth details, in English, Hindi and Bilingual, for 24 hours on the device used to pay.</p>
+<h2>Paying by UPI (manual verification)</h2><p>If you pay by UPI, you send the amount shown to our UPI ID and then submit the UPI reference number (UTR) and a screenshot of the payment. Each UPI payment is checked by hand against our UPI account before the full report unlocks, so the unlock is not instant. Usual verification time: {PH}. If a payment cannot be matched, the request is declined and the report stays locked. Approved UPI requests can be reopened on the same device for 30 days.</p>
+<h2>Coupons</h2><p>Coupon codes give the discount shown at checkout, only while the coupon is active, unexpired and within any usage limit. One coupon per report. A coupon that makes the price ₹0 unlocks the report without payment. Coupons have no cash value.</p>
 <h2>Nature of the report</h2><p>Astrology is a traditional guide, not a guarantee. The report is not medical, legal, financial or psychological advice. Please do not make important decisions on the report alone.</p>
-<h2>Your data</h2><p>Birth details are processed in memory for each request and then discarded. We keep no database of birth details, and birth details are not sent to the payment provider. Payments are processed by Razorpay under its own terms and privacy policy.</p>
+<h2>Your data</h2><p>Birth details are processed in memory for each request and then discarded. We never store birth details, and they are not sent to any payment provider. For a UPI payment we store only what is needed to verify it: your name, a one-way fingerprint of the birth details (not the details themselves), the UTR, the payment screenshot, the optional phone or email, the amount and any coupon code. Screenshots are deleted 7 days after the payment is approved or declined; pending requests are deleted after 14 days and decided requests after 90 days. Card and other online payments, when offered, are processed by Razorpay under its own terms and privacy policy.</p>
 <h2>Accuracy</h2><p>Calculations use PyJHora and the Swiss Ephemeris. Results depend on the accuracy of the birth time and place you enter.</p>
 <h2>Liability</h2><p>To the extent allowed by law, the Service is provided “as is” and our liability is limited to the amount you paid for the report.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of India. Courts at {PH} (city) have jurisdiction.</p>
 <h2>Contact</h2><p>See the <a href="/contact">Contact</a> page.</p>"""
 REFUND = f"""<p>This policy applies to purchases on KundaliV3, operated by {BIZ}.</p>
 <h2>Digital product</h2><p>The full report is a digital product delivered immediately after payment.</p>
-<h2>When we refund</h2><ul><li>You were charged but the full report did not unlock and we cannot fix it.</li><li>You were charged twice for the same report.</li></ul>
-<h2>How to ask</h2><p>Email {PH} within {PH} days of payment with the Razorpay payment id (it starts with <b>pay_</b>). Please do not send birth details by email.</p>
+<h2>When we refund</h2><ul><li>You were charged but the full report did not unlock and we cannot fix it.</li><li>You were charged twice for the same report.</li><li>You paid by UPI, your payment is confirmed in our UPI account, but the request was declined by mistake.</li></ul>
+<h2>UPI payments</h2><p>UPI payments are verified by hand. Until a UPI payment is approved, the report stays locked; a pending request is not a refusal. If your UPI request was declined but money left your account, contact us with the UTR so we can check it.</p>
+<h2>How to ask</h2><p>Email {PH} within {PH} days of payment with the Razorpay payment id (it starts with <b>pay_</b>) or, for UPI, the 12-digit UTR. Please do not send birth details by email.</p>
 <h2>Timing</h2><p>Approved refunds are made to the original payment method within {PH} working days. Your bank may take longer to show it.</p>
 <h2>Cancellations</h2><p>Because the report is delivered at once, orders cannot be cancelled after payment, except as above.</p>"""
 CONTACT = f"""<p>For payments, refunds or questions about KundaliV3:</p><ul>
 <li><b>Business name:</b> {PH}</li><li><b>Registered address:</b> {PH}</li><li><b>Email:</b> {PH}</li><li><b>Phone:</b> {PH}</li><li><b>Support hours:</b> {PH}</li></ul>
-<p>When writing about a payment, include only the Razorpay payment id. Please do not send birth details.</p>"""
+<p>When writing about a payment, include only the Razorpay payment id or the UPI UTR. Please do not send birth details.</p>"""
 PAGES = {"terms": ("Terms of use", TERMS), "refund": ("Refund policy", REFUND), "contact": ("Contact us", CONTACT)}

@@ -59,17 +59,23 @@ def check_unlock(tok: str, bh: str | None = None):
     if not p: return False
     return bh is None or hmac.compare_digest(p.get("h", ""), bh)
 
-def create_order(bh: str):
+def create_order(bh: str, amount_paise: int = PRICE_PAISE, coupon: str = ""):
+    """amount_paise is always computed on the server (coupon applied there), never taken from the client."""
     receipt = "kv3_" + secrets.token_hex(10)
+    notes = {"product": "KundaliV3 full report"}
+    if coupon: notes["coupon"] = coupon
     r = requests.post("https://api.razorpay.com/v1/orders", auth=(key_id(), key_secret()), timeout=15,
-                      json={"amount": PRICE_PAISE, "currency": "INR", "receipt": receipt,
-                            "notes": {"product": "KundaliV3 full report"}})
+                      json={"amount": int(amount_paise), "currency": "INR", "receipt": receipt, "notes": notes})
     if r.status_code >= 300:
         log.warning("razorpay order failed: %s", r.status_code)
         return None
     o = r.json()
-    ot = _sign({"o": o["id"], "h": bh, "exp": int(time.time()) + ORDER_TTL}, "order")
+    ot = _sign({"o": o["id"], "h": bh, "c": coupon or "", "exp": int(time.time()) + ORDER_TTL}, "order")
     return {"order_id": o["id"], "amount": o["amount"], "currency": o["currency"], "key_id": key_id(), "order_token": ot}
+
+def order_coupon(order_token):
+    ot = _open(order_token, "order")
+    return (ot or {}).get("c", "")
 
 def verify_payment(order_id, payment_id, signature, order_token, bh):
     ot = _open(order_token, "order")

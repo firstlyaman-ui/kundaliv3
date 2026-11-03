@@ -1,0 +1,478 @@
+"""KundaliV3 manual UPI payments + owner admin.
+
+What is stored (Vercel Blob, private store; local folder when developing):
+  kv3/req/<id>/r.json    {id, ts, h (keyed hash of the birth input, not reversible), name, utr, contact, amount}
+  kv3/req/<id>/shot.<ext> payment screenshot (deleted 7 days after the decision)
+  kv3/req/<id>/d.json    owner decision, written once
+  kv3/utr/<utr>/<id>     duplicate-UTR index
+  kv3/fail/<ip-hash>/<ts> failed admin logins (throttling, kept 1 day)
+Never stored: date, time or place of birth, or any other birth detail.
+Retention: pending requests 14 days; screenshots 7 days after the decision; decided requests 90 days."""
+import os, re, json, time, hmac, hashlib, secrets, html, urllib.parse, datetime as dt
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from zoneinfo import ZoneInfo
+import requests
+import pay
+
+PRICE = 251                      # list price, rupees
+PRICE_P = PRICE * 100            # list price, paise (all money maths is in paise)
+def amt(p):
+    """Paise -> rupee string for UPI/display: 25100 -> '251', 22590 -> '225.90'."""
+    p = int(p); return str(p // 100) if p % 100 == 0 else f"{p // 100}.{p % 100:02d}"
+SHOT_TTL, PENDING_TTL, DECIDED_TTL, REISSUE_TTL = 7 * 86400, 14 * 86400, 90 * 86400, 30 * 86400
+MAX_SHOT = 3 * 1024 * 1024
+IST = ZoneInfo("Asia/Kolkata")
+UTR_RE = re.compile(r"^\d{12}$")
+ID_RE = re.compile(r"^[A-Za-z0-9_-]{16,40}$")
+_env = pay._env
+
+# ---------------- settings ----------------
+def upi_id():
+    v = _env("UPI_ID")
+    return v if re.fullmatch(r"[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}", v) else ""
+def payee(): return _env("UPI_PAYEE_NAME")[:60]
+def upi_ready(): return bool(upi_id())
+def payment_mode():
+    m = _env("PAYMENT_MODE").lower()
+    return m if m in ("upi", "razorpay", "demo", "both") else "upi"   # default: manual UPI
+def methods():
+    m = payment_mode()
+    return {"upi": m in ("upi", "both"), "razorpay": m in ("razorpay", "both") and not pay.demo_mode()}
+def demo_allowed():
+    """The free demo unlock exists only while nothing real is configured for the chosen mode."""
+    m = payment_mode()
+    if m == "demo": return True
+    if m == "upi": return not upi_ready()
+    if m == "razorpay": return pay.demo_mode()
+    return not upi_ready() and pay.demo_mode()
+def secret_ready(): return bool(_env("UNLOCK_TOKEN_SECRET"))
+def upi_uri(paise=PRICE_P):
+    if not upi_ready(): return None
+    q = urllib.parse.urlencode({"pa": upi_id(), "pn": payee() or upi_id(), "am": amt(paise), "cu": "INR", "tn": "KundaliV3 report"},
+                               quote_via=lambda v, *a: urllib.parse.quote(v, safe="@"))
+    return "upi://pay?" + q
+def qr_svg(paise=PRICE_P):
+    import segno
+    u = upi_uri(paise)
+    if not u: return None
+    import io
+    b = io.BytesIO(); segno.make(u, error="m").save(b, kind="svg", scale=6, border=2, dark="#1d1b2e", light="#ffffff", xmldecl=False)
+    return b.getvalue()
+
+# ---------------- storage ----------------
+class BlobStore:
+    API = "https://vercel.com/api/blob"
+    kind = "vercel-blob"
+    def __init__(s, tok):
+        s.tok = tok; s.store = tok.split("_")[3]
+    def _h(s, **k): return {"authorization": f"Bearer {s.tok}", "x-api-version": "13", **k}
+    def put(s, path, data, ctype, overwrite=False):
+        r = requests.put(s.API + "/?" + urllib.parse.urlencode({"pathname": path}), data=data, timeout=25,
+                         headers=s._h(**{"x-vercel-blob-access": "private", "x-add-random-suffix": "0",
+                                         "x-allow-overwrite": "1" if overwrite else "0", "x-content-type": ctype}))
+        if r.status_code < 300: return True
+        if not overwrite and any(b["pathname"] == path for b in s.list(path)): return False   # already exists
+        raise RuntimeError(f"blob put {r.status_code}")
+    def list(s, prefix):
+        out, cur = [], None
+        while True:
+            q = {"prefix": prefix, "limit": "1000"}
+            if cur: q["cursor"] = cur
+            r = requests.get(s.API + "/?" + urllib.parse.urlencode(q), headers=s._h(), timeout=20); r.raise_for_status()
+            j = r.json()
+            out += [{"pathname": b["pathname"], "url": b["url"], "size": b.get("size", 0),
+                     "ts": dt.datetime.fromisoformat(b["uploadedAt"].replace("Z", "+00:00")).timestamp()} for b in j.get("blobs", [])]
+            if not j.get("hasMore"): return out
+            cur = j.get("cursor")
+    def get(s, path):
+        r = requests.get(f"https://{s.store}.private.blob.vercel-storage.com/{urllib.parse.quote(path)}?cache=0",
+                         headers={"authorization": f"Bearer {s.tok}"}, timeout=20)
+        if r.status_code == 404: return None
+        r.raise_for_status(); return r.content
+    def delete(s, items):
+        urls = [b["url"] for b in items]
+        for i in range(0, len(urls), 100):
+            requests.post(s.API + "/delete", json={"urls": urls[i:i + 100]}, headers=s._h(**{"content-type": "application/json"}), timeout=20).raise_for_status()
+
+class LocalStore:
+    """Development only (no BLOB_READ_WRITE_TOKEN and not on Vercel)."""
+    kind = "local"
+    def __init__(s, root): s.root = Path(root); s.root.mkdir(parents=True, exist_ok=True)
+    def put(s, path, data, ctype, overwrite=False):
+        p = s.root / path; p.parent.mkdir(parents=True, exist_ok=True)
+        if p.exists() and not overwrite: return False
+        with open(p, "wb" if overwrite else "xb") as f: f.write(data if isinstance(data, bytes) else data.encode())
+        return True
+    def list(s, prefix):
+        return [{"pathname": str(p.relative_to(s.root)), "url": str(p), "size": p.stat().st_size, "ts": p.stat().st_mtime}
+                for p in sorted(s.root.rglob("*")) if p.is_file() and str(p.relative_to(s.root)).startswith(prefix)]
+    def get(s, path):
+        p = s.root / path
+        return p.read_bytes() if p.is_file() else None
+    def delete(s, items):
+        for b in items: Path(b["url"]).unlink(missing_ok=True)
+
+def store():
+    t = _env("BLOB_READ_WRITE_TOKEN")
+    if t: return BlobStore(t)
+    if os.environ.get("VERCEL"): return None   # never fall back to ephemeral disk in production
+    return LocalStore(_env("KV3_LOCAL_STORE") or "/tmp/kv3store")
+
+def status_info():
+    """Why UPI submission is or isn't possible (shown to customer only as a generic message)."""
+    if not upi_ready(): return "upi_id_missing"
+    if not secret_ready(): return "secret_missing"
+    if store() is None: return "storage_missing"
+    return "ok"
+
+# ---------------- requests ----------------
+def _now(): return time.time()
+def new_id(): return secrets.token_urlsafe(18)
+IMG = {b"\xff\xd8\xff": ("jpg", "image/jpeg"), b"\x89PNG": ("png", "image/png"), b"RIFF": ("webp", "image/webp")}
+def sniff(b):
+    for sig, v in IMG.items():
+        if b.startswith(sig) and (sig != b"RIFF" or b[8:12] == b"WEBP"): return v
+    return None
+
+def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=None):
+    """amount and coupon come from price() on the server; the coupon's terms are frozen into the request."""
+    st = store()
+    kind = sniff(shot)
+    if not kind: raise ValueError("image")
+    rid = new_id()
+    rec = {"id": rid, "ts": int(_now()), "h": bh, "name": name[:80], "utr": utr, "contact": (contact or "")[:120],
+           "amount": amt(paise), "paise": int(paise), "list_price": PRICE, "coupon": coupon, "shot": kind[0]}
+    st.put(f"kv3/req/{rid}/shot.{kind[0]}", shot, kind[1])
+    st.put(f"kv3/req/{rid}/r.json", json.dumps(rec).encode(), "application/json")
+    st.put(f"kv3/utr/{utr}/{rid}", b"1", "text/plain")
+    return rid
+
+def _decision(st, rid, items=None):
+    items = items if items is not None else st.list(f"kv3/req/{rid}/")
+    names = {b["pathname"].rsplit("/", 1)[-1]: b for b in items}
+    if "r.json" not in names: return None, None, names
+    d = st.get(f"kv3/req/{rid}/d.json") if "d.json" in names else None
+    return json.loads(st.get(f"kv3/req/{rid}/r.json")), (json.loads(d) if d else None), names
+
+def status(rid):
+    st = store()
+    if not st or not ID_RE.match(rid or ""): return {"status": "unknown"}
+    rec, d, _ = _decision(st, rid)
+    if not rec: return {"status": "unknown"}
+    out = {"status": "pending", "name": rec["name"], "ts": rec["ts"]}
+    if d:
+        out["status"] = d["decision"]
+        if d["decision"] == "approved":
+            if _now() - d["ts"] > REISSUE_TTL: out["status"] = "expired"
+            else:
+                tok, exp = pay.issue_unlock(rec["h"], "upi_" + rid[:10])
+                out.update(token=tok, exp=exp)
+    return out
+
+def decide(rid, decision, override=False):
+    st = store()
+    rec, d, _ = _decision(st, rid)
+    if not rec: return "missing"
+    if d: return "already"
+    if decision == "approved" and not override and len(dup_ids(st, rec["utr"])) > 1: return "duplicate"
+    ok = st.put(f"kv3/req/{rid}/d.json", json.dumps({"decision": decision, "ts": int(_now()), "override": bool(override)}).encode(), "application/json")
+    if ok and decision == "approved" and rec.get("coupon"):
+        record_use(rec["coupon"]["code"], "upi_" + rid)
+    return "ok" if ok else "already"
+
+def dup_ids(st, utr): return [b["pathname"].rsplit("/", 1)[-1] for b in st.list(f"kv3/utr/{utr}/")]
+
+def all_requests(st):
+    blobs = st.list("kv3/req/")
+    by = {}
+    for b in blobs:
+        parts = b["pathname"].split("/")
+        if len(parts) == 4: by.setdefault(parts[2], {})[parts[3]] = b
+    utr = {}
+    for b in st.list("kv3/utr/"):
+        p = b["pathname"].split("/")
+        if len(p) == 4: utr.setdefault(p[2], []).append(p[3])
+    def load(rid):
+        n = by[rid]
+        if "r.json" not in n: return None
+        try:
+            rec = json.loads(st.get(n["r.json"]["pathname"]))
+            d = json.loads(st.get(n["d.json"]["pathname"])) if "d.json" in n else None
+        except Exception:
+            return None
+        rec["decision"] = d; rec["files"] = n; rec["dups"] = [x for x in utr.get(rec["utr"], []) if x != rid]
+        return rec
+    with ThreadPoolExecutor(8) as ex: recs = [r for r in ex.map(load, list(by)) if r]
+    st_by_id = {r["id"]: r for r in recs}
+    for r in recs:
+        r["dup_status"] = [(x, (st_by_id.get(x, {}).get("decision") or {}).get("decision", "pending")) for x in r["dups"]]
+    return sorted(recs, key=lambda r: -r["ts"]), by
+
+def cleanup(st=None):
+    """Lazy retention: screenshot 7d after decision, pending 14d, decided 90d, failed-login markers 1d."""
+    st = st or store()
+    if not st: return {}
+    now, gone = _now(), []
+    recs, by = all_requests(st)
+    for r in recs:
+        n, d = r["files"], r["decision"]
+        if d is None and now - r["ts"] > PENDING_TTL or d and now - d["ts"] > DECIDED_TTL:
+            gone += list(n.values()) + [b for b in st.list(f"kv3/utr/{r['utr']}/{r['id']}")]
+        elif d and now - d["ts"] > SHOT_TTL:
+            gone += [b for k, b in n.items() if k.startswith("shot.")]
+    for rid, n in by.items():   # half-written requests (no r.json) older than a day
+        if "r.json" not in n and all(now - b["ts"] > 86400 for b in n.values()): gone += list(n.values())
+    gone += [b for b in st.list("kv3/fail/") if now - b["ts"] > 86400]
+    if gone: st.delete(gone)
+    return {"deleted": len(gone)}
+
+# ---------------- admin auth ----------------
+COOKIE = "kv3_admin"
+SESSION_TTL = 12 * 3600
+def admin_ready(): return len(_env("ADMIN_PASSWORD")) >= 10
+def _akey(): return hashlib.sha256(b"kv3-admin|" + _env("ADMIN_PASSWORD").encode() + b"|" + _env("UNLOCK_TOKEN_SECRET").encode()).digest()
+def make_session():
+    exp = int(_now()) + SESSION_TTL; n = secrets.token_hex(8)
+    body = f"{exp}.{n}"
+    return body + "." + hmac.new(_akey(), body.encode(), hashlib.sha256).hexdigest()
+def check_session(c):
+    try:
+        exp, n, mac = (c or "").split(".")
+        want = hmac.new(_akey(), f"{exp}.{n}".encode(), hashlib.sha256).hexdigest()
+        return admin_ready() and hmac.compare_digest(want, mac) and int(exp) > _now()
+    except Exception:
+        return False
+def check_password(p): return admin_ready() and hmac.compare_digest(hashlib.sha256((p or "").encode()).digest(), hashlib.sha256(_env("ADMIN_PASSWORD").encode()).digest())
+
+_mem_fail = {}
+FAIL_WINDOW, FAIL_MAX, FAIL_GLOBAL = 15 * 60, 5, 30
+def _iph(ip): return hmac.new(_akey(), (ip or "?").encode(), hashlib.sha256).hexdigest()[:16]
+def throttled(ip):
+    """True when this IP has >=5 failures in 15 min, or >=30 failures overall in 15 min (shared across instances via the store)."""
+    now = _now(); h = _iph(ip)
+    mine = [t for t in _mem_fail.get(h, []) if now - t < FAIL_WINDOW]
+    st = store()
+    if st:
+        try:
+            fails = [b for b in st.list("kv3/fail/") if now - b["ts"] < FAIL_WINDOW]
+            mine = max(len(mine), sum(1 for b in fails if b["pathname"].split("/")[2] == h))
+            if len(fails) >= FAIL_GLOBAL: return True
+        except Exception:
+            mine = len(mine)
+    else:
+        mine = len(mine)
+    return mine >= FAIL_MAX
+def record_fail(ip):
+    h = _iph(ip); _mem_fail.setdefault(h, []).append(_now())
+    st = store()
+    if st:
+        try: st.put(f"kv3/fail/{h}/{int(_now()*1000)}-{secrets.token_hex(3)}", b"1", "text/plain")
+        except Exception: pass
+
+# ---------------- admin pages ----------------
+E = html.escape
+CSS = """:root{color-scheme:light dark;--ink:#1d1b2e;--mut:#5d5a72;--card:rgba(255,255,255,.66);--bd:rgba(255,255,255,.8)}
+@media(prefers-color-scheme:dark){:root{--ink:#f1eefc;--mut:#b3aecb;--card:rgba(40,36,66,.6);--bd:rgba(255,255,255,.14)}body{background:linear-gradient(160deg,#151327,#211a2c)!important}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+background:radial-gradient(1100px 600px at 10% -10%,#c9b8ff66,transparent),radial-gradient(900px 500px at 110% 10%,#ffc48a55,transparent),linear-gradient(160deg,#f3efff,#fff4ea)}
+main{max-width:1100px;margin:0 auto;padding:22px 16px 60px}.glass{background:var(--card);border:1px solid var(--bd);border-radius:26px;-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:0 18px 50px -22px rgba(40,20,90,.3)}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px 12px 18px;border-radius:999px;margin-bottom:14px}header h1{font-size:18px;margin:0;letter-spacing:-.02em}.sp{flex:1}
+.pill{display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:rgba(120,120,160,.16)}.pill a{padding:7px 13px;border-radius:999px;color:inherit;text-decoration:none;font-weight:600;font-size:13.5px}
+.pill a.on{background:#fff;color:#1d1b2e;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.btn{border:0;border-radius:999px;padding:10px 16px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;color:#fff;background:linear-gradient(135deg,#7d6bff,#5e5ce6)}
+.btn.ok{background:linear-gradient(135deg,#34c759,#1f9e48)}.btn.no{background:linear-gradient(135deg,#ff6b6b,#e0383e)}.btn.ghost{background:rgba(120,120,160,.18);color:inherit}
+.warn{padding:12px 16px;border-radius:18px;margin-bottom:14px;background:rgba(255,204,0,.22);border:1px solid rgba(200,150,0,.4);font-weight:600}
+.list{display:grid;gap:12px}.req{display:grid;grid-template-columns:150px 1fr auto;gap:16px;padding:14px;align-items:start}
+.req img{width:150px;height:190px;object-fit:cover;border-radius:16px;background:#0001;display:block}.noshot{width:150px;height:90px;border-radius:16px;display:grid;place-items:center;color:var(--mut);background:#0000000d;font-size:12px;text-align:center;padding:8px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:14px}.kv b{font-weight:600;color:var(--mut)}.utr{font:700 17px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}.t-pending{background:#ffd60a44}.t-approved{background:#34c75944}.t-rejected{background:#ff3b3044}
+.dup{margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(255,59,48,.16);border:2px solid #ff3b30;color:#b00020;font-weight:800}
+@media(prefers-color-scheme:dark){.dup{color:#ff8a80}}
+.acts{display:grid;gap:8px;min-width:170px}.acts label{font-size:12.5px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.empty{padding:30px;text-align:center;color:var(--mut)}.msg{padding:10px 14px;border-radius:14px;margin-bottom:12px;background:rgba(94,92,230,.14);font-weight:600}
+form.login{max-width:380px;margin:12vh auto 0;padding:26px;display:grid;gap:12px}input[type=password]{font:inherit;padding:12px 14px;border-radius:14px;border:1px solid rgba(120,120,160,.35);background:rgba(255,255,255,.7)}
+.req.cpn{grid-template-columns:1fr auto}.cform{padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}.cform h2{grid-column:1/-1;margin:0;font-size:17px}
+.cform label{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--mut)}.cform .wide{grid-column:1/-1}.hint{margin:0;font-size:12.5px;color:var(--mut)}
+.cform input,.cform select{font:inherit;font-size:15px;color:var(--ink);padding:10px 12px;border-radius:12px;border:1px solid rgba(120,120,160,.35);background:rgba(255,255,255,.6);width:100%;box-sizing:border-box;min-width:0}
+@media(prefers-color-scheme:dark){.cform input,.cform select,input[type=password]{background:rgba(0,0,0,.25);color:var(--ink)}}
+.chk{margin-top:8px;font-size:13px;font-weight:700}
+@media(max-width:720px){.req.cpn{grid-template-columns:1fr}.req{grid-template-columns:1fr}.req img{width:100%;height:auto;max-height:340px;object-fit:contain}.acts{grid-template-columns:1fr 1fr}.acts label{grid-column:1/-1}}"""
+def _page(title, body):
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<meta name="robots" content="noindex,nofollow"><title>{E(title)} · KundaliV3 admin</title><style>{CSS}</style></head><body><main>{body}</main></body></html>')
+def login_page(msg=""):
+    m = f'<div class="msg">{E(msg)}</div>' if msg else ""
+    if not admin_ready():
+        return _page("Admin", '<div class="glass login" style="max-width:460px;margin:12vh auto;padding:26px"><h1>Admin is not set up</h1><p>Set the <b>ADMIN_PASSWORD</b> environment variable (at least 10 characters) in Vercel and redeploy.</p></div>')
+    return _page("Sign in", f'<form class="glass login" method="post" action="/admin/login"><h1 style="margin:0">KundaliV3 admin</h1>{m}'
+                 '<input type="password" name="password" placeholder="Admin password" autocomplete="current-password" required autofocus>'
+                 '<button class="btn" type="submit">Sign in</button></form>')
+def _ist(ts): return dt.datetime.fromtimestamp(ts, IST).strftime("%d %b %Y, %I:%M %p IST")
+def list_page(recs, f="pending", msg=""):
+    tabs = "".join(f'<a href="/admin?f={k}"{" class=on" if k == f else ""}>{v}</a>' for k, v in
+                   (("pending", "Pending"), ("approved", "Approved"), ("rejected", "Rejected"), ("all", "All")))
+    def state(r): return (r["decision"] or {}).get("decision", "pending")
+    rows = [r for r in recs if f == "all" or state(r) == f]
+    cards = []
+    for r in rows:
+        s = state(r)
+        shot = (f'<a href="/admin/shot/{E(r["id"])}" target="_blank" rel="noopener"><img src="/admin/shot/{E(r["id"])}" alt="Payment screenshot" loading="lazy"></a>'
+                if any(k.startswith("shot.") for k in r["files"]) else '<div class="noshot">Screenshot deleted (7 days after decision)</div>')
+        dup = ""
+        if r["dup_status"]:
+            others = ", ".join(f'{E(x[:8])}… ({E(y)})' for x, y in r["dup_status"])
+            dup = f'<div class="dup">⚠ DUPLICATE UTR: this UTR was also submitted in {len(r["dup_status"])} other request(s): {others}</div>'
+        cp = ""
+        if r.get("coupon"):
+            c = r["coupon"]
+            cp = f' (coupon {E(c["code"])}: {c["value"]}{"%" if c["type"] == "percent" else " ₹"} off ₹{r.get("list_price", PRICE)})'
+        chk = f'<div class="chk">Check UTR {E(r["utr"])} and ₹{r["amount"]} in your bank/UPI app before approving.</div>' if s == "pending" else ""
+        d = r["decision"]
+        dec = f'<div class="kv"><b>Decision</b><span>{E(s)} · {_ist(d["ts"])}{" · duplicate override" if d.get("override") else ""}</span></div>' if d else ""
+        acts = ""
+        if s == "pending":
+            ov = '<label><input type="checkbox" name="override" value="1"> Approve anyway (I checked this duplicate UTR)</label>' if r["dup_status"] else ""
+            acts = (f'<form class="acts" method="post" action="/admin/decide"><input type="hidden" name="id" value="{E(r["id"])}"><input type="hidden" name="f" value="{E(f)}">'
+                    f'<button class="btn ok" name="action" value="approve">Approve</button><button class="btn no" name="action" value="reject">Reject</button>{ov}</form>')
+        cards.append(f'<article class="glass req">{shot}<div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="utr">UTR {E(r["utr"])}</span><span class="tag t-{s}">{s}</span></div>'
+                     f'<div class="kv"><b>Received</b><span>{_ist(r["ts"])}</span><b>Amount</b><span>₹{r["amount"]}{cp}</span><b>Name</b><span>{E(r["name"])}</span>'
+                     f'<b>Contact</b><span>{E(r["contact"]) or "—"}</span><b>Request</b><span>{E(r["id"][:10])}…</span></div>{dec}{dup}{chk}</div>{acts}</article>')
+    m = f'<div class="msg">{E(msg)}</div>' if msg else ""
+    empty = '<div class="glass empty">No ' + E(f if f != "all" else "") + ' requests.</div>'
+    body = (f'<header class="glass"><h1>KundaliV3 · UPI requests</h1>{_nav("req")}<div class="pill">{tabs}</div><span class="sp"></span>'
+            f'<form method="post" action="/admin/logout"><button class="btn ghost">Sign out</button></form></header>'
+            f'<div class="warn">Check this UTR and ₹{PRICE} in your bank/UPI app before approving. If a coupon was used, check the amount shown on that request.</div>{m}'
+            f'<div class="list">{"".join(cards) or empty}</div>')
+    return _page("Requests", body)
+
+# ---------------- coupons ----------------
+# kv3/coupon/<CODE>.json  {code, type: percent|flat, value, expires (YYYY-MM-DD, valid to 23:59:59 IST that day) | null,
+#                          max_uses | null, note, enabled, created}
+# kv3/cuse/<CODE>/<ref>   one marker per counted use (UPI request approved, Razorpay payment verified, or 100%-off unlock)
+CODE_RE = re.compile(r"^[A-Z0-9_-]{3,24}$")
+def norm_code(c): return (c or "").strip().upper()
+def get_coupon(code, st=None):
+    st = st or store(); code = norm_code(code)
+    if not st or not CODE_RE.match(code): return None
+    b = st.get(f"kv3/coupon/{code}.json")
+    return json.loads(b) if b else None
+def coupon_uses(code, st=None):
+    st = st or store()
+    return len(st.list(f"kv3/cuse/{norm_code(code)}/")) if st else 0
+def discount_of(c):
+    """Discount in paise. Percent: rounded to the nearest paisa. Flat: value is in rupees."""
+    v = c["value"]
+    d = round(PRICE_P * v / 100) if c["type"] == "percent" else int(v) * 100
+    return max(0, min(PRICE_P, d))
+def _expired(c):
+    if not c.get("expires"): return False
+    try: end = dt.datetime.combine(dt.date.fromisoformat(c["expires"]), dt.time(23, 59, 59), IST)
+    except Exception: return True
+    return _now() > end.timestamp()
+def price(code):
+    """Server-side price. Returns (paise, coupon_terms|None, error|None). A bad code gives the full price plus an error."""
+    code = norm_code(code)
+    if not code: return PRICE_P, None, None
+    st = store()
+    c = get_coupon(code, st) if st else None
+    if not c: return PRICE_P, None, "unknown"
+    if not c.get("enabled", True): return PRICE_P, None, "disabled"
+    if _expired(c): return PRICE_P, None, "expired"
+    if c.get("max_uses") and coupon_uses(code, st) >= int(c["max_uses"]): return PRICE_P, None, "exhausted"
+    d = discount_of(c)
+    return PRICE_P - d, {"code": code, "type": c["type"], "value": c["value"], "discount_paise": d}, None
+def record_use(code, ref):
+    st = store()
+    if st:
+        try: st.put(f"kv3/cuse/{norm_code(code)}/{ref}", b"1", "text/plain")
+        except Exception: pass
+def claim_free(code, ref):
+    """100%-off coupons: count the use first, then re-check the limit (best effort against races)."""
+    st = store(); code = norm_code(code)
+    c = get_coupon(code, st)
+    if not c: return False
+    st.put(f"kv3/cuse/{code}/{ref}", b"1", "text/plain")
+    if c.get("max_uses") and coupon_uses(code, st) > int(c["max_uses"]):
+        st.delete(st.list(f"kv3/cuse/{code}/{ref}")); return False
+    return True
+def save_coupon(code, ctype, value, expires=None, max_uses=None, note="", enabled=True, overwrite=False, created=None):
+    st = store(); code = norm_code(code)
+    if not CODE_RE.match(code): return "bad_code"
+    if ctype not in ("percent", "flat"): return "bad_type"
+    try: value = int(value)
+    except Exception: return "bad_value"
+    if value < 1 or (ctype == "percent" and value > 100) or (ctype == "flat" and value > 100000): return "bad_value"
+    if expires:
+        try: dt.date.fromisoformat(expires)
+        except Exception: return "bad_expiry"
+    try: mu = int(max_uses) if str(max_uses or "").strip() else None
+    except Exception: return "bad_max"
+    if mu is not None and mu < 1: return "bad_max"
+    rec = {"code": code, "type": ctype, "value": value, "expires": expires or None, "max_uses": mu,
+           "note": (note or "")[:200], "enabled": bool(enabled), "created": created or int(_now())}
+    ok = st.put(f"kv3/coupon/{code}.json", json.dumps(rec).encode(), "application/json", overwrite=overwrite)
+    return "ok" if ok else "exists"
+def set_enabled(code, on):
+    c = get_coupon(code)
+    if not c: return "missing"
+    return save_coupon(c["code"], c["type"], c["value"], c.get("expires"), c.get("max_uses"), c.get("note", ""), on, overwrite=True, created=c.get("created"))
+def delete_coupon(code):
+    st = store(); code = norm_code(code)
+    st.delete(st.list(f"kv3/coupon/{code}.json") + st.list(f"kv3/cuse/{code}/"))
+def all_coupons():
+    st = store()
+    names = [b["pathname"] for b in st.list("kv3/coupon/") if b["pathname"].endswith(".json")]
+    uses = {}
+    for b in st.list("kv3/cuse/"):
+        p = b["pathname"].split("/")
+        if len(p) == 4: uses[p[2]] = uses.get(p[2], 0) + 1
+    def load(n):
+        try: return json.loads(st.get(n))
+        except Exception: return None
+    with ThreadPoolExecutor(8) as ex: cs = [c for c in ex.map(load, names) if c]
+    for c in cs: c["uses"] = uses.get(c["code"], 0)
+    return sorted(cs, key=lambda c: -c.get("created", 0))
+
+_chk = {}
+def coupon_throttled(ip):
+    """In-memory, per instance: 20 coupon checks per minute per IP (slows code guessing)."""
+    now = _now(); a = [t for t in _chk.get(ip, []) if now - t < 60]; a.append(now); _chk[ip] = a[-40:]
+    return len(a) > 20
+
+def _nav(on):
+    return (f'<div class="pill"><a href="/admin"{" class=on" if on == "req" else ""}>Requests</a>'
+            f'<a href="/admin/coupons"{" class=on" if on == "cpn" else ""}>Coupons</a></div>')
+def coupons_page(cs, msg=""):
+    rows = []
+    for c in cs:
+        val = f'{c["value"]}% off' if c["type"] == "percent" else f'₹{c["value"]} off'
+        final = PRICE_P - discount_of(c)
+        state = ("disabled" if not c.get("enabled", True) else "expired" if _expired(c)
+                 else "used up" if c.get("max_uses") and c["uses"] >= c["max_uses"] else "active")
+        tag = {"active": "t-approved", "disabled": "t-rejected", "expired": "t-pending", "used up": "t-pending"}[state]
+        uses = f'{c["uses"]} / {c["max_uses"]}' if c.get("max_uses") else f'{c["uses"]} / no limit'
+        exp = f'end of {c["expires"]} (IST)' if c.get("expires") else "never"
+        act = "disable" if c.get("enabled", True) else "enable"
+        rows.append(f'<article class="glass req cpn"><div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="utr">{E(c["code"])}</span><span class="tag {tag}">{state}</span></div>'
+                    f'<div class="kv"><b>Discount</b><span>{val} → customer pays ₹{amt(final)}</span><b>Expires</b><span>{E(exp)}</span>'
+                    f'<b>Uses</b><span>{uses}</span><b>Note</b><span>{E(c.get("note") or "—")}</span><b>Created</b><span>{_ist(c.get("created", 0))}</span></div></div>'
+                    f'<form class="acts" method="post" action="/admin/coupons/act"><input type="hidden" name="code" value="{E(c["code"])}">'
+                    f'<button class="btn ghost" name="action" value="{act}">{act.title()}</button>'
+                    f'<button class="btn no" name="action" value="delete" onclick="return confirm(\'Delete coupon {E(c["code"])}?\')">Delete</button></form></article>')
+    m = f'<div class="msg">{E(msg)}</div>' if msg else ""
+    form = ('<form class="glass cform" method="post" action="/admin/coupons/new"><h2>New coupon</h2>'
+            '<label>Code<input name="code" required pattern="[A-Za-z0-9_\\-]{3,24}" placeholder="e.g. DIWALI20" autocomplete="off"></label>'
+            '<label>Type<select name="type"><option value="percent">Percent off</option><option value="flat">Flat ₹ off</option></select></label>'
+            '<label>Value<input name="value" type="number" min="1" max="100000" required placeholder="e.g. 20"></label>'
+            '<label>Expires after (optional)<input name="expires" type="date"></label>'
+            '<label>Max total uses (optional)<input name="max_uses" type="number" min="1" placeholder="no limit"></label>'
+            '<label class="wide">Note (optional)<input name="note" maxlength="200" placeholder="for your reference only"></label>'
+            f'<p class="wide hint">Codes are case-insensitive. List price ₹{PRICE}; the price never goes below ₹0, and a 100%-off coupon unlocks without payment. '
+            'An expiry date is valid until 23:59 IST that day. Uses count when you approve a UPI request with the coupon, or when a 100%-off coupon unlocks.</p>'
+            '<button class="btn wide" type="submit">Create coupon</button></form>')
+    empty = '<div class="glass empty">No coupons yet.</div>'
+    body = (f'<header class="glass"><h1>KundaliV3 · Coupons</h1>{_nav("cpn")}<span class="sp"></span>'
+            f'<form method="post" action="/admin/logout"><button class="btn ghost">Sign out</button></form></header>{m}{form}'
+            f'<div class="list" style="margin-top:14px">{"".join(rows) or empty}</div>')
+    return _page("Coupons", body)

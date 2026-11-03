@@ -190,6 +190,33 @@ iframe{width:100%;height:100%;border:0;background:#ece7df;display:block}
 @media (max-width:720px){.pay{top:auto;bottom:10px;transform:translate(-50%,30px);border-radius:30px}.pay.on{transform:translate(-50%,0)}.tpill{margin-left:6px;height:22px;padding:0 8px;font-size:10px}
  .stool .btn.unlock .lbl-u,.stool .btn.unlock .lbl-a{display:none}.stool .btn.unlock::before{content:"🔓";margin-right:4px}.stool .btn.unlock{padding:0 12px;font-size:14px}.stool{gap:5px;padding:5px}.stool .seg button{padding:9px 9px;font-size:13px}.stool .btn.ic{width:38px;min-width:38px}}
 @media (max-width:480px){.bar{gap:8px;padding-left:10px}.brand:has(.tpill:not([hidden])) small{display:none}.bar .tpill{font-size:0;gap:4px;padding:0 7px;margin-left:2px}.bar .tpill::after{content:"TEST";font-size:9.5px;letter-spacing:.06em}.bar .seg button{padding:9px 10px}.bar .seg button[data-v=en],.bar .seg button[data-v=bi]{font-size:0}.bar .seg button[data-v=en]::after{content:"EN";font-size:13.5px}.bar .seg button[data-v=bi]::after{content:"Both";font-size:13.5px}}
+
+.pay{max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain}
+.pay .pp s{font:600 20px/1 var(--font);color:var(--ink3);text-decoration-thickness:2px}
+.pay .cpn{display:flex;gap:8px;margin:0 0 4px}.pay .cpn input{flex:1;min-width:0;height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(120,120,170,.28);background:rgba(255,255,255,.55);font:600 15px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.pay .cpn input::placeholder{text-transform:none;letter-spacing:0;font-weight:500}
+.pay .cpn .btn{width:auto;height:44px;min-height:44px;padding:0 18px;font-size:15px;background:rgba(94,92,230,.12);color:#5e5ce6}
+.pay .cpnmsg{margin:0 4px 12px;min-height:16px;font-size:13px;font-weight:600;color:var(--ink2)}.pay .cpnmsg.ok{color:#1f9e48}.pay .cpnmsg.bad{color:#d4351c}
+.pay .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:rgba(120,120,170,.16);margin:0 0 12px}
+.pay .ptabs button{border:0;background:transparent;border-radius:999px;height:36px;font:600 14px/1 var(--font);color:var(--ink2);cursor:pointer}.pay .ptabs button.on{background:#fff;color:#1d1b2e;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.pay .upi{margin:0 0 12px}.pay .upitop{display:flex;gap:14px;align-items:center;padding:12px;border-radius:22px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.6)}
+.pay .qr{flex:none;width:148px;height:148px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden}.pay .qr img{width:148px;height:148px;display:block}
+.pay .qr.none{background:repeating-linear-gradient(45deg,rgba(120,120,170,.12) 0 8px,transparent 8px 16px);font-size:12px;color:var(--ink3);text-align:center;padding:10px}
+.pay .upiinfo{display:grid;gap:4px;min-width:0}.pay .upiinfo small{color:var(--ink2);font-size:12.5px}.pay .upiinfo .tip{color:var(--ink3)}
+.pay .upiid{font:700 16px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}.pay .upiid.ph{font:600 13.5px/1.3 var(--font);color:#b35c00}
+.pay .upiinfo .btn{height:42px;min-height:42px;font-size:15px;margin-top:4px;text-decoration:none}.pay .upiinfo .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.pay #upif{display:grid;gap:10px;margin-top:12px}.pay #upif .step{margin:0;font-size:13px;color:var(--ink2)}
+.pay #upif label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--ink2)}.pay #upif label i{font-weight:400;font-style:normal;color:var(--ink3)}
+.pay #upif input{height:44px;padding:0 14px;border-radius:14px;border:1px solid rgba(120,120,170,.28);background:rgba(255,255,255,.55);font:500 15px/1 var(--font);color:var(--ink)}
+.pay #upif input[type=file]{padding:10px 12px;height:auto;font-size:13px}.pay #utr{letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.pay .ferr{margin:0;min-height:0;font-size:13px;font-weight:600;color:#d4351c}.pay .ferr:empty{display:none}
+.pay .upiwait{text-align:center;padding:14px 8px 6px;margin-bottom:10px;border-radius:22px;background:rgba(255,255,255,.45)}.pay .upiwait h4{margin:10px 0 6px;font:700 18px/1.2 var(--font)}
+.pay .upiwait p{margin:0 0 8px;font-size:13.5px;color:var(--ink2)}.pay .upiwait small{display:block;color:var(--ink3);font-size:12px;margin-bottom:6px}
+.pay .spin{width:34px;height:34px;margin:4px auto 0;border-radius:50%;border:3px solid rgba(94,92,230,.2);border-top-color:#5e5ce6;animation:kvspin 1s linear infinite}
+.pay .upiwait.rej .spin{animation:none;border-color:#ff3b30;display:grid;place-items:center}.pay .upiwait.rej .spin::after{content:"!";font:800 18px/1 var(--font);color:#ff3b30}
+@keyframes kvspin{to{transform:rotate(360deg)}}
+@media (prefers-color-scheme:dark){.pay .upitop,.pay .upiwait{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.1)}.pay .cpn input,.pay #upif input{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.14)}.pay .ptabs button.on{background:rgba(255,255,255,.9)}}
+@media (max-width:420px){.pay .upitop{flex-direction:column;text-align:center}.pay .upiinfo{justify-items:center;width:100%}.pay .upiinfo .btn{width:100%}}
 </style></head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -251,7 +278,7 @@ iframe{width:100%;height:100%;border:0;background:#ece7df;display:block}
  </section>
 </main>
 <footer class="mat">
- <b>Privacy.</b> Your name and birth details are used only to compute this report in memory and are discarded as soon as it is sent back. There is no database, no account, no cookies and no analytics, and nothing you enter is logged or stored. Place search is sent to Open-Meteo's public geocoder.<br>
+ <b>Privacy.</b> Your birth details are used only to compute this report in memory and are discarded as soon as it is sent back. They are never stored: there is no account, no cookies and no analytics. If you pay by UPI, we keep only what is needed to check your payment: your name, a one-way fingerprint of the birth details (not the details themselves), the UTR, the screenshot and the optional phone or email. Screenshots are deleted 7 days after we decide, and requests are deleted after 14 days if still pending or 90 days after a decision. Place search is sent to Open-Meteo's public geocoder.<br>
  Report by <b>Shubham Kedia, Astrologer</b>. Astrology is a traditional guide, not a guarantee. It is not medical, legal or financial advice. Calculations use PyJHora and the Swiss Ephemeris (AGPL-3.0). <a href="/api/source">Download this app's source</a>.
  <span class="legal"><a href="/terms">Terms</a><a href="/refund">Refund policy</a><a href="/contact">Contact</a></span>
 </footer>
@@ -273,9 +300,27 @@ iframe{width:100%;height:100%;border:0;background:#ece7df;display:block}
 <section class="pay" id="pay" role="dialog" aria-modal="true" aria-labelledby="payh">
  <button class="btn ic x" id="payx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  <h3 id="payh">Unlock the full report</h3>
- <div class="pp"><b>₹251</b><span>one report · one-time</span></div>
+ <div class="pp"><s id="ppold" hidden>₹251</s><b id="ppnow">₹251</b><span id="ppnote">one report · one-time</span></div>
  <ul><li>All sections: readings, dashas, yogas, doshas, remedies and the technical appendix</li><li>English, हिंदी and Bilingual for the same birth details</li><li>Download PDF and listen to the audio summary</li></ul>
- <div class="acts"><button class="btn primary" id="paygo">Unlock full report · ₹251</button>
+ <form class="cpn" id="cpnf" autocomplete="off"><input id="cpn" maxlength="24" placeholder="Coupon code" aria-label="Coupon code" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="cpnapply" type="submit">Apply</button></form>
+ <p class="cpnmsg" id="cpnmsg" role="status"></p>
+ <div class="ptabs" id="ptabs" hidden role="tablist"><button type="button" class="on" data-m="upi" role="tab">Pay via UPI</button><button type="button" data-m="rzp" role="tab">Card / other</button></div>
+ <div class="upi" id="upibox" hidden>
+  <div class="upitop"><div class="qr" id="qrwrap"><img id="upiqr" alt="UPI QR code" width="148" height="148"></div>
+   <div class="upiinfo"><small>Pay <b id="upiamt">₹251</b> to</small><div class="upiid" id="upiid">[UPI ID to be set by owner]</div><small id="upinm"></small>
+    <a class="btn primary" id="upiopen" href="#">Open UPI app</a><small class="tip">Or scan the QR with any UPI app.</small></div></div>
+  <form id="upif" novalidate><p class="step">After paying, enter the details below. We check each payment by hand and unlock your report.</p>
+   <label>UTR / UPI reference no. <input id="utr" inputmode="numeric" maxlength="14" pattern="[0-9]{12}" placeholder="12 digits" required></label>
+   <label>Phone or email <i>(optional, only if we need to reach you)</i><input id="ucontact" maxlength="120" placeholder="Optional"></label>
+   <label>Payment screenshot<input id="ushot" type="file" accept="image/*" required></label>
+   <p class="ferr" id="uerr" role="alert"></p>
+   <button class="btn primary" id="upisend" type="submit">Submit for approval</button></form>
+ </div>
+ <div class="upiwait" id="upiwait" hidden><div class="spin" aria-hidden="true"></div><h4 id="uwt">Waiting for approval</h4>
+  <p id="uwp">We have your payment details. We check each UPI payment by hand, usually within a few hours. Keep this tab open, or come back later on this device: the report unlocks automatically once approved.</p>
+  <small id="uwid"></small><button class="btn ghost" id="uwnew" type="button">Submit a different payment</button></div>
+ <div class="acts"><button class="btn primary" id="payfree" hidden>Unlock free with coupon</button>
+  <button class="btn primary" id="paygo">Unlock full report · ₹251</button>
   <button class="btn demo" id="paydemo" hidden>Demo payment (test mode, no money charged)</button>
   <button class="btn ghost" id="paycancel">Not now</button></div>
  <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a></p>
@@ -379,12 +424,72 @@ function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.len
 const locked=()=>st.access!=='full';
 function setLock(){const L=locked();$('unlock').hidden=!L;['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});
  $('pdf').title=L?'Unlock to download the PDF':'';$('listen').title=L?'Unlock to listen':'Listen to summary'}
-st.pay={mode:'demo',test:true};
-fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;payUI()}).catch(()=>payUI());
-function payUI(){const demo=st.pay.mode==='demo';$('tpill').hidden=!st.pay.test;$('paygo').hidden=demo;$('paydemo').hidden=!demo;
- if(demo)$('payfine').innerHTML='Demo mode: payments are not connected yet, so no money is charged. Your birth details are never sent to a payment provider. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a>'}
+st.pay={mode:'demo',test:true,methods:{upi:true,razorpay:false},demo:true,upi:{configured:false,ready:false},coupons:false};st.cp=null;st.ptab=null;
+fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;payUI();upiPoll()}).catch(()=>payUI());
+const UK='kv3_upi';  /* UPI request ids only; no birth data */
+function ureqs(){try{return JSON.parse(localStorage.getItem(UK)||'[]').filter(x=>x&&x.id&&Date.now()-x.ts<31*864e5)}catch(e){return[]}}
+function usave(a){try{localStorage.setItem(UK,JSON.stringify(a.slice(0,6)))}catch(e){}}
+const rs=v=>'₹'+v;
+function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'},demo=c.demo!=null?c.demo:c.mode==='demo',cp=st.cp,free=!!(cp&&cp.free);
+ const fin=cp?cp.final:'251';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
+ $('tpill').hidden=!c.test;$('cpnf').hidden=!c.coupons;$('cpnmsg').hidden=!c.coupons;
+ $('ppold').hidden=!cp||fin==='251';$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':cp?'with coupon '+cp.code:'one report · one-time';
+ $('ptabs').hidden=!(m.upi&&m.razorpay)||free;$('ptabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.ptab));
+ const w=ureqs().find(x=>x.s==='pending'||x.s==='rejected'),upiOn=m.upi&&st.ptab==='upi'&&!free;
+ $('upiwait').hidden=!(upiOn&&w);$('upibox').hidden=!upiOn||!!w;if(upiOn&&w){$('cpnf').hidden=true;$('cpnmsg').hidden=true}
+ if(w){$('upiwait').classList.toggle('rej',w.s==='rejected');$('uwt').textContent=w.s==='rejected'?'Payment not verified':'Waiting for approval';
+  $('uwp').innerHTML=w.s==='rejected'?'Sorry, we could not match this payment with our UPI account, so the report was not unlocked. Please check the UTR and submit again. If money left your account, write to us through the <a href="/contact">Contact</a> page with the UTR.'
+   :'We have your payment details. Each UPI payment is checked by hand. Keep this tab open, or come back later on this device: the report unlocks automatically once it is approved.';
+  $('uwid').textContent='Request '+w.id.slice(0,8)+'…'+(w.s==='pending'?' · checking every 15 s':'');$('uwnew').textContent=w.s==='rejected'?'Submit again':'Submit a different payment'}
+ const u=c.upi||{},ok=!!u.configured;$('upiid').textContent=ok?u.id:'[UPI ID to be set by owner]';$('upiid').classList.toggle('ph',!ok);$('upinm').textContent=ok&&u.name?u.name:'';
+ $('upiamt').textContent=rs(fin);$('qrwrap').classList.toggle('none',!ok);
+ if(ok){const q='/api/upi/qr.svg'+(cp&&!free?'?coupon='+encodeURIComponent(cp.code):'');if(!$('upiqr').src.endsWith(q))$('upiqr').src=q;$('upiqr').hidden=false;$('qrwrap').firstChild.nodeType===3&&$('qrwrap').firstChild.remove()}
+ else{$('upiqr').hidden=true;if($('qrwrap').firstChild.nodeType!==3)$('qrwrap').prepend('QR appears once the owner sets the UPI ID')}
+ const uri=ok?((cp&&cp.upi_uri)||u.uri):null;$('upiopen').href=uri||'#';$('upiopen').setAttribute('aria-disabled',uri?'false':'true');$('upiopen').textContent='Open UPI app · '+rs(fin);
+ $('upisend').disabled=!(ok&&u.ready);$('upisend').title=ok&&u.ready?'':'UPI payments are not set up yet';
+ $('payfree').hidden=!free;$('paygo').hidden=free||!(m.razorpay&&st.ptab==='rzp');$('paygo').textContent='Pay '+rs(fin)+' · card, UPI, netbanking';
+ $('paydemo').hidden=!demo||free;
+ $('payfine').innerHTML=(demo?'Test mode: '+(m.upi&&!ok?'the UPI ID is not set yet, so ':'')+'the demo button charges nothing. ':'')+
+  (m.upi&&st.ptab==='upi'?'UPI payments are verified by hand before the report unlocks. Your birth details are never shared. ':'Secure checkout by Razorpay. Your birth details are not sent to Razorpay. ')+
+  'The unlock lasts 24 hours on this device. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a>'}
+$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){st.ptab=b.dataset.m;payUI()}};
+$('cpnf').onsubmit=async e=>{e.preventDefault();const code=$('cpn').value.trim(),msg=$('cpnmsg'),b=$('cpnapply');msg.className='cpnmsg';
+ if(!code){st.cp=null;msg.textContent='';payUI();return}busy(b,true);
+ try{const r=await fetch('/api/coupon/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json();
+  if(j.ok){st.cp=j;msg.classList.add('ok');msg.textContent='Coupon '+j.code+' applied: '+j.label+(j.free?'. Your report is free.':'.')}
+  else{st.cp=null;msg.classList.add('bad');msg.textContent=j.message||'This coupon code is not valid.'}}
+ catch(x){msg.classList.add('bad');msg.textContent='Could not check the coupon. Please try again.'}finally{busy(b,false);payUI()}};
+$('payfree').onclick=async()=>{const b=$('payfree');busy(b,true);
+ try{const r=await fetch('/api/coupon/free',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:st.last,coupon:st.cp.code})});const j=await r.json();
+  if(!r.ok||!j.token){$('cpnmsg').className='cpnmsg bad';$('cpnmsg').textContent=j.message||'This coupon could not be used.';st.cp=null;payUI();return}
+  await unlocked(j.token,j.exp,'Coupon applied. Full report unlocked.')}catch(e){toast('Could not apply the coupon. Please try again.')}finally{busy(b,false)}};
+function shrink(file){return new Promise((ok,no)=>{if(!/^image\//.test(file.type||''))return no('type');const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(url);let W=im.naturalWidth,Hh=im.naturalHeight,k=Math.min(1,1600/Math.max(W,Hh)),q=.82,out;const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+  for(let i=0;i<6;i++){cv.width=Math.round(W*k);cv.height=Math.round(Hh*k);cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
+   out=cv.toDataURL('image/jpeg',q);if(out.length*.75<2.8e6)return ok(out);q-=.12;k*=.8}no('big')};
+ im.onerror=()=>{URL.revokeObjectURL(url);no('decode')};im.src=url})}
+$('utr').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,12)};
+$('upif').onsubmit=async e=>{e.preventDefault();const er=$('uerr'),b=$('upisend');er.textContent='';
+ const utr=$('utr').value.replace(/\D/g,''),f=$('ushot').files[0];
+ if(utr.length!==12){er.textContent='Enter the 12-digit UTR (UPI reference number) from your UPI app.';$('utr').focus();return}
+ if(!f){er.textContent='Add a screenshot of the payment.';return}
+ busy(b,true);let shot;try{shot=await shrink(f)}catch(x){er.textContent=x==='type'?'Please choose an image file.':'Could not read that image. Try a JPG or PNG screenshot.';busy(b,false);return}
+ try{const r=await fetch('/api/upi/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:st.last,utr,contact:$('ucontact').value.trim(),coupon:st.cp&&!st.cp.free?st.cp.code:'',shot})});
+  const j=await r.json();if(!r.ok||!j.id){er.textContent=j.detail||'Could not submit. Please try again.';return}
+  usave([{id:j.id,ts:Date.now(),s:'pending'},...ureqs().filter(x=>x.s!=='rejected')]);$('upif').reset();payUI();upiPoll()}
+ catch(x){er.textContent='Network problem. Please try again.'}finally{busy(b,false)}};
+$('uwnew').onclick=()=>{usave(ureqs().filter(x=>x.s!=='pending'&&x.s!=='rejected'));payUI()};
+let upiT=null;
+async function upiPoll(){clearTimeout(upiT);const a=ureqs(),p=a.filter(x=>x.s==='pending');if(!p.length)return;
+ if(!document.hidden){for(const x of p){try{const j=await(await fetch('/api/upi/status?id='+encodeURIComponent(x.id),{cache:'no-store'})).json();
+  if(j.status==='approved'&&j.token){x.s='done';usave(a);saveTok(j.token,j.exp);closePay();toast('Payment approved. Full report unlocked.');if(st.last)await generate(true)}
+  else if(j.status==='rejected'){x.s='rejected';usave(a);payUI();toast('We could not verify your UPI payment.')}
+  else if(j.status==='unknown'||j.status==='expired'){x.s='gone';usave(a)}}catch(e){}}payUI()}
+ upiT=setTimeout(upiPoll,15000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)upiPoll()});
 let payFocus;
-function openPay(){if(!st.last)return;payFocus=document.activeElement;$('pay').classList.add('on');$('paybg').classList.add('on');setTimeout(()=>($(st.pay.mode==='demo'?'paydemo':'paygo')).focus(),60)}
+function openPay(){if(!st.last)return;payFocus=document.activeElement;payUI();$('pay').classList.add('on');$('paybg').classList.add('on');
+ setTimeout(()=>{const f=['payfree','paygo','paydemo','utr','paycancel'].map($).find(x=>x&&x.offsetParent);f&&f.focus({preventScroll:true})},60)}
 function closePay(){$('pay').classList.remove('on');$('paybg').classList.remove('on');payFocus&&payFocus.focus()}
 $('payx').onclick=closePay;$('paycancel').onclick=closePay;$('paybg').onclick=closePay;$('unlock').onclick=openPay;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pay').classList.contains('on')){e.stopImmediatePropagation();closePay()}},true);
@@ -398,7 +503,7 @@ $('paydemo').onclick=async()=>{const b=$('paydemo');busy(b,true);
  catch(e){toast('Demo unlock failed. Please try again.')}finally{busy(b,false)}};
 function rzpLoad(){return window.Razorpay?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 $('paygo').onclick=async()=>{const b=$('paygo');busy(b,true);
- try{await rzpLoad();const r=await fetch('/api/pay/order',{method:'POST',headers:H(),body:JSON.stringify(st.last)});const o=await r.json();if(!r.ok)throw 0;
+ try{await rzpLoad();const r=await fetch('/api/pay/order'+(st.cp&&!st.cp.free?'?coupon='+encodeURIComponent(st.cp.code):''),{method:'POST',headers:H(),body:JSON.stringify(st.last)});const o=await r.json();if(!r.ok)throw 0;
   const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'KundaliV3',description:'Full report · all languages',
    theme:{color:'#5e5ce6',backdrop_color:'rgba(10,8,30,.45)'},modal:{ondismiss:()=>busy(b,false)},
    handler:async p=>{try{const v=await fetch('/api/pay/verify',{method:'POST',headers:H(),body:JSON.stringify({...p,order_token:o.order_token,report:st.last})});const j=await v.json();
