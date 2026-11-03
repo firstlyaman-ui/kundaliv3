@@ -1,7 +1,7 @@
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header class="bar glass" id="bar">
- <div class="brand"><div class="om" aria-hidden="true">ॐ</div><div>KundaliV3<small>Vedic birth chart · Version 3</small></div></div>
+ <div class="brand"><div class="om" aria-hidden="true">ॐ</div><div>KundaliV3<small>Vedic birth chart · Version 3</small></div><span class="tpill" id="tpill" hidden title="Payments are in test mode. No real money is charged.">TEST MODE</span></div>
  <div class="sp"></div>
  <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang">
   <span class="thumb"></span>
@@ -60,6 +60,7 @@
 <footer class="mat">
  <b>Privacy.</b> Your name and birth details are used only to compute this report in memory and are discarded as soon as it is sent back. There is no database, no account, no cookies and no analytics, and nothing you enter is logged or stored. Place search is sent to Open-Meteo's public geocoder.<br>
  Report by <b>Shubham Kedia, Astrologer</b>. Astrology is a traditional guide, not a guarantee. It is not medical, legal or financial advice. Calculations use PyJHora and the Swiss Ephemeris (AGPL-3.0). <a href="/api/source">Download this app's source</a>.
+ <span class="legal"><a href="/terms">Terms</a><a href="/refund">Refund policy</a><a href="/contact">Contact</a></span>
 </footer>
 <div class="load" id="load" aria-live="polite"><div class="box glass"><div class="orb"></div><div class="t1">Casting your chart…</div><div class="t2" id="loadt">Planets, dashas and vargas</div></div></div>
 <div class="sheet-bg" id="sbg"></div>
@@ -69,10 +70,22 @@
   <button class="btn ic" id="close" aria-label="Close report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang2"><span class="thumb"></span>
    <button type="button" role="radio" aria-checked="true" data-v="en">EN</button><button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिं</button><button type="button" role="radio" aria-checked="false" data-v="bi">Both</button></div>
+  <button class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹251"><span class="lbl-a">Unlock</span><span class="lbl-u"> full report</span><span class="lbl-a"> ·</span> ₹251</button>
   <button class="btn ic" id="listen" aria-label="Listen to summary" title="Listen to summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button class="btn primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="lbl-t">Download PDF</span></button>
  </div>
  <div class="frame"><iframe id="rep" title="Kundali report"></iframe></div>
+</section>
+<div class="pay-bg" id="paybg"></div>
+<section class="pay" id="pay" role="dialog" aria-modal="true" aria-labelledby="payh">
+ <button class="btn ic x" id="payx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ <h3 id="payh">Unlock the full report</h3>
+ <div class="pp"><b>₹251</b><span>one report · one-time</span></div>
+ <ul><li>All sections: readings, dashas, yogas, doshas, remedies and the technical appendix</li><li>English, हिंदी and Bilingual for the same birth details</li><li>Download PDF and listen to the audio summary</li></ul>
+ <div class="acts"><button class="btn primary" id="paygo">Unlock full report · ₹251</button>
+  <button class="btn demo" id="paydemo" hidden>Demo payment (test mode, no money charged)</button>
+  <button class="btn ghost" id="paycancel">Not now</button></div>
+ <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a></p>
 </section>
 <div class="toast glass" id="toast" role="status"></div>
 <audio id="aud" hidden></audio>

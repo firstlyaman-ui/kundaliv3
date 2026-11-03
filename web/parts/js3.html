@@ -1,0 +1,37 @@
+/* ---- paywall: tokens live only in this browser; they hold no birth data ---- */
+const TK='kv3_unlocks';
+function toks(){try{const n=Date.now()/1000;return JSON.parse(localStorage.getItem(TK)||'[]').filter(x=>x&&x.t&&x.exp>n+60)}catch(e){return[]}}
+function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);a.unshift({t,exp});localStorage.setItem(TK,JSON.stringify(a.slice(0,8)))}catch(e){}}
+function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.length)h['X-Unlock-Token']=a.map(x=>x.t).join(',');return h}
+const locked=()=>st.access!=='full';
+function setLock(){const L=locked();$('unlock').hidden=!L;['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});
+ $('pdf').title=L?'Unlock to download the PDF':'';$('listen').title=L?'Unlock to listen':'Listen to summary'}
+st.pay={mode:'demo',test:true};
+fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;payUI()}).catch(()=>payUI());
+function payUI(){const demo=st.pay.mode==='demo';$('tpill').hidden=!st.pay.test;$('paygo').hidden=demo;$('paydemo').hidden=!demo;
+ if(demo)$('payfine').innerHTML='Demo mode: payments are not connected yet, so no money is charged. Your birth details are never sent to a payment provider. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a>'}
+let payFocus;
+function openPay(){if(!st.last)return;payFocus=document.activeElement;$('pay').classList.add('on');$('paybg').classList.add('on');setTimeout(()=>($(st.pay.mode==='demo'?'paydemo':'paygo')).focus(),60)}
+function closePay(){$('pay').classList.remove('on');$('paybg').classList.remove('on');payFocus&&payFocus.focus()}
+$('payx').onclick=closePay;$('paycancel').onclick=closePay;$('paybg').onclick=closePay;$('unlock').onclick=openPay;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pay').classList.contains('on')){e.stopImmediatePropagation();closePay()}},true);
+addEventListener('message',e=>{if(e.source===$('rep').contentWindow&&e.data&&e.data.kv3==='unlock')openPay()});
+const _pdf=$('pdf').onclick,_listen=$('listen').onclick;
+$('pdf').onclick=e=>locked()?openPay():_pdf(e);$('listen').onclick=e=>locked()&&!speaking?openPay():_listen(e);
+async function unlocked(tok,exp,msg){saveTok(tok,exp);closePay();toast(msg);await generate(true)}
+function busy(b,on){b.classList.toggle('busy',on);b.disabled=on}
+$('paydemo').onclick=async()=>{const b=$('paydemo');busy(b,true);
+ try{const r=await fetch('/api/pay/demo',{method:'POST',headers:H(),body:JSON.stringify(st.last)});const j=await r.json();if(!r.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Unlocked (demo, no money charged)')}
+ catch(e){toast('Demo unlock failed. Please try again.')}finally{busy(b,false)}};
+function rzpLoad(){return window.Razorpay?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+$('paygo').onclick=async()=>{const b=$('paygo');busy(b,true);
+ try{await rzpLoad();const r=await fetch('/api/pay/order',{method:'POST',headers:H(),body:JSON.stringify(st.last)});const o=await r.json();if(!r.ok)throw 0;
+  const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'KundaliV3',description:'Full report · all languages',
+   theme:{color:'#5e5ce6',backdrop_color:'rgba(10,8,30,.45)'},modal:{ondismiss:()=>busy(b,false)},
+   handler:async p=>{try{const v=await fetch('/api/pay/verify',{method:'POST',headers:H(),body:JSON.stringify({...p,order_token:o.order_token,report:st.last})});const j=await v.json();
+    if(!v.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Payment received. Full report unlocked.')}catch(e){toast('Payment could not be verified. If you were charged, contact us with the payment id.')}finally{busy(b,false)}}});
+  rz.on('payment.failed',()=>{toast('Payment failed. No money was taken.');busy(b,false)});rz.open()}
+ catch(e){toast('Could not start the payment. Please try again.');busy(b,false)}};
+})();
+</script>
+</body></html>

@@ -1,0 +1,85 @@
+"""KundaliV3 payments (Razorpay) and stateless unlock tokens.
+No database: an unlock is a signed token held by the browser. It carries only an HMAC of the
+birth input (never the input itself), an expiry and the payment id. Nothing is written anywhere."""
+import os, hmac, hashlib, json, time, base64, secrets, logging
+import requests
+
+PRICE_PAISE = 25100
+TOKEN_TTL = 24 * 3600
+ORDER_TTL = 2 * 3600
+log = logging.getLogger("kv3.pay")
+
+def _env(k): return (os.environ.get(k) or "").strip()
+def key_id(): return _env("RAZORPAY_KEY_ID")
+def key_secret(): return _env("RAZORPAY_KEY_SECRET")
+def demo_mode(): return not (key_id() and key_secret())
+def mode():
+    if demo_mode(): return "demo"
+    return "test" if key_id().startswith("rzp_test_") else "live"
+
+def _secret():
+    s = _env("UNLOCK_TOKEN_SECRET")
+    if s: return s.encode()
+    if key_secret():  # derived, so tokens survive cold starts even before UNLOCK_TOKEN_SECRET is set
+        return hashlib.sha256(b"kv3-unlock|" + key_secret().encode()).digest()
+    return b"kv3-demo-only-not-secret"  # demo mode: nothing is sold, so no real secret is protected
+
+def _b64(b): return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+def _unb64(s): return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+def _sign(payload: dict, purpose: str):
+    body = _b64(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode())
+    mac = hmac.new(_secret(), (purpose + "." + body).encode(), hashlib.sha256).digest()
+    return body + "." + _b64(mac)
+def _open(tok: str, purpose: str):
+    try:
+        body, mac = (tok or "").strip().split(".")
+        want = hmac.new(_secret(), (purpose + "." + body).encode(), hashlib.sha256).digest()
+        if not hmac.compare_digest(want, _unb64(mac)): return None
+        p = json.loads(_unb64(body))
+        return p if p.get("exp", 0) > time.time() else None
+    except Exception:
+        return None
+
+def bind_hash(req) -> str:
+    """Keyed hash of the birth input (all languages share it). Not reversible without the server secret."""
+    d = req.model_dump(exclude={"lang"})
+    def canon(p):
+        if not p: return None
+        return {k: (round(v, 5) if isinstance(v, float) else (v.strip() if isinstance(v, str) else v))
+                for k, v in sorted(p.items()) if k != "partner"}
+    c = {"a": canon(d), "p": canon(d.get("partner"))}
+    return _b64(hmac.new(_secret(), b"bind|" + json.dumps(c, sort_keys=True, ensure_ascii=False).encode(), hashlib.sha256).digest()[:18])
+
+def issue_unlock(bh: str, pid: str):
+    exp = int(time.time()) + TOKEN_TTL
+    return _sign({"h": bh, "exp": exp, "langs": "en,hi,bi", "pid": pid}, "unlock"), exp
+
+def check_unlock(tok: str, bh: str | None = None):
+    p = _open(tok, "unlock")
+    if not p: return False
+    return bh is None or hmac.compare_digest(p.get("h", ""), bh)
+
+def create_order(bh: str):
+    receipt = "kv3_" + secrets.token_hex(10)
+    r = requests.post("https://api.razorpay.com/v1/orders", auth=(key_id(), key_secret()), timeout=15,
+                      json={"amount": PRICE_PAISE, "currency": "INR", "receipt": receipt,
+                            "notes": {"product": "KundaliV3 full report"}})
+    if r.status_code >= 300:
+        log.warning("razorpay order failed: %s", r.status_code)
+        return None
+    o = r.json()
+    ot = _sign({"o": o["id"], "h": bh, "exp": int(time.time()) + ORDER_TTL}, "order")
+    return {"order_id": o["id"], "amount": o["amount"], "currency": o["currency"], "key_id": key_id(), "order_token": ot}
+
+def verify_payment(order_id, payment_id, signature, order_token, bh):
+    ot = _open(order_token, "order")
+    if not ot or ot.get("o") != order_id or not hmac.compare_digest(ot.get("h", ""), bh):
+        return False
+    want = hmac.new(key_secret().encode(), f"{order_id}|{payment_id}".encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(want, signature or "")
+
+def verify_webhook(raw: bytes, sig: str):
+    s = _env("RAZORPAY_WEBHOOK_SECRET")
+    if not s: return None
+    want = hmac.new(s.encode(), raw, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(want, sig or "")

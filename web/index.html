@@ -161,11 +161,40 @@ iframe{width:100%;height:100%;border:0;background:#ece7df;display:block}
 [hidden]{display:none!important}
 .toast:not(.on){opacity:0;pointer-events:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ---- paywall (Liquid Glass) ---- */
+.tpill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:700 11px/1 var(--font);letter-spacing:.08em;color:#8a4b00;background:linear-gradient(180deg,rgba(255,214,140,.85),rgba(255,179,64,.75));border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 12px -4px rgba(245,124,0,.5);margin-left:10px;white-space:nowrap}
+.tpill::before{content:"";width:6px;height:6px;border-radius:50%;background:#f57c00;box-shadow:0 0 0 3px rgba(245,124,0,.2)}
+.btn.unlock{color:#fff;background:linear-gradient(135deg,#7d6bff,#5e5ce6 45%,#ff8a3d);box-shadow:0 10px 26px -8px rgba(94,92,230,.7),inset 0 1px 0 rgba(255,255,255,.5);font-weight:700}
+.btn.locked{opacity:.55}.btn.locked::after{content:"🔒";font-size:11px;margin-left:4px}
+.btn.ic.locked::after{position:absolute;right:2px;top:0}.btn.ic{position:relative}
+.pay-bg{position:fixed;inset:0;z-index:80;background:rgba(10,8,30,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.pay-bg.on{opacity:1;pointer-events:auto}
+.pay{position:fixed;z-index:81;left:50%;top:50%;width:min(440px,calc(100vw - 28px));transform:translate(-50%,-46%) scale(.94);opacity:0;pointer-events:none;
+ border-radius:34px;padding:26px 24px 20px;background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.52));border:1px solid rgba(255,255,255,.8);
+ -webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);box-shadow:0 30px 80px -20px rgba(40,30,110,.55),inset 0 1px 0 var(--spec);transition:transform .5s var(--spring),opacity .3s var(--ease)}
+.pay.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+@media (prefers-color-scheme:dark){.pay{background:linear-gradient(160deg,rgba(44,40,84,.86),rgba(28,25,58,.8));border-color:rgba(255,255,255,.16)}}
+.pay h3{margin:0;font:700 22px/1.2 var(--font);letter-spacing:-.02em}.pay .pp{display:flex;align-items:baseline;gap:8px;margin:8px 0 14px}
+.pay .pp b{font:800 40px/1 var(--font);letter-spacing:-.03em;background:linear-gradient(135deg,#5e5ce6,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pay .pp span{color:var(--ink2);font-size:14px}
+.pay ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}.pay li{display:flex;gap:10px;align-items:flex-start;color:var(--ink2);font-size:14.5px}
+.pay li::before{content:"✓";flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#34c759,#30b0c7)}
+.pay .acts{display:grid;gap:10px}.pay .btn{width:100%;height:50px;min-height:50px;font-size:16px;border-radius:999px;justify-content:center}
+.pay .btn.demo{color:#7a4300;background:linear-gradient(180deg,rgba(255,224,160,.95),rgba(255,190,90,.9));border:1px dashed rgba(160,90,0,.45);font-weight:700;height:auto;min-height:50px;padding:10px 16px;line-height:1.25}
+.pay .btn.ghost{background:transparent;color:var(--ink2);height:40px;min-height:40px}
+.pay .fine{margin:12px 2px 0;font-size:12px;line-height:1.45;color:var(--ink3);text-align:center}.pay .fine a{color:inherit}
+.pay .x{position:absolute;right:14px;top:14px;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%}
+.stool .btn{white-space:nowrap}
+.legal{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.legal a{color:inherit;font-weight:600}
+@media (prefers-reduced-motion:reduce){.pay,.pay-bg{transition:none}}
+@media (max-width:720px){.pay{top:auto;bottom:10px;transform:translate(-50%,30px);border-radius:30px}.pay.on{transform:translate(-50%,0)}.tpill{margin-left:6px;height:22px;padding:0 8px;font-size:10px}
+ .stool .btn.unlock .lbl-u,.stool .btn.unlock .lbl-a{display:none}.stool .btn.unlock::before{content:"🔓";margin-right:4px}.stool .btn.unlock{padding:0 12px;font-size:14px}.stool{gap:5px;padding:5px}.stool .seg button{padding:9px 9px;font-size:13px}.stool .btn.ic{width:38px;min-width:38px}}
+@media (max-width:480px){.bar{gap:8px;padding-left:10px}.brand:has(.tpill:not([hidden])) small{display:none}.bar .tpill{font-size:0;gap:4px;padding:0 7px;margin-left:2px}.bar .tpill::after{content:"TEST";font-size:9.5px;letter-spacing:.06em}.bar .seg button{padding:9px 10px}.bar .seg button[data-v=en],.bar .seg button[data-v=bi]{font-size:0}.bar .seg button[data-v=en]::after{content:"EN";font-size:13.5px}.bar .seg button[data-v=bi]::after{content:"Both";font-size:13.5px}}
 </style></head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header class="bar glass" id="bar">
- <div class="brand"><div class="om" aria-hidden="true">ॐ</div><div>KundaliV3<small>Vedic birth chart · Version 3</small></div></div>
+ <div class="brand"><div class="om" aria-hidden="true">ॐ</div><div>KundaliV3<small>Vedic birth chart · Version 3</small></div><span class="tpill" id="tpill" hidden title="Payments are in test mode. No real money is charged.">TEST MODE</span></div>
  <div class="sp"></div>
  <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang">
   <span class="thumb"></span>
@@ -224,6 +253,7 @@ iframe{width:100%;height:100%;border:0;background:#ece7df;display:block}
 <footer class="mat">
  <b>Privacy.</b> Your name and birth details are used only to compute this report in memory and are discarded as soon as it is sent back. There is no database, no account, no cookies and no analytics, and nothing you enter is logged or stored. Place search is sent to Open-Meteo's public geocoder.<br>
  Report by <b>Shubham Kedia, Astrologer</b>. Astrology is a traditional guide, not a guarantee. It is not medical, legal or financial advice. Calculations use PyJHora and the Swiss Ephemeris (AGPL-3.0). <a href="/api/source">Download this app's source</a>.
+ <span class="legal"><a href="/terms">Terms</a><a href="/refund">Refund policy</a><a href="/contact">Contact</a></span>
 </footer>
 <div class="load" id="load" aria-live="polite"><div class="box glass"><div class="orb"></div><div class="t1">Casting your chart…</div><div class="t2" id="loadt">Planets, dashas and vargas</div></div></div>
 <div class="sheet-bg" id="sbg"></div>
@@ -233,10 +263,22 @@ iframe{width:100%;height:100%;border:0;background:#ece7df;display:block}
   <button class="btn ic" id="close" aria-label="Close report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang2"><span class="thumb"></span>
    <button type="button" role="radio" aria-checked="true" data-v="en">EN</button><button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिं</button><button type="button" role="radio" aria-checked="false" data-v="bi">Both</button></div>
+  <button class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹251"><span class="lbl-a">Unlock</span><span class="lbl-u"> full report</span><span class="lbl-a"> ·</span> ₹251</button>
   <button class="btn ic" id="listen" aria-label="Listen to summary" title="Listen to summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button class="btn primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="lbl-t">Download PDF</span></button>
  </div>
  <div class="frame"><iframe id="rep" title="Kundali report"></iframe></div>
+</section>
+<div class="pay-bg" id="paybg"></div>
+<section class="pay" id="pay" role="dialog" aria-modal="true" aria-labelledby="payh">
+ <button class="btn ic x" id="payx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ <h3 id="payh">Unlock the full report</h3>
+ <div class="pp"><b>₹251</b><span>one report · one-time</span></div>
+ <ul><li>All sections: readings, dashas, yogas, doshas, remedies and the technical appendix</li><li>English, हिंदी and Bilingual for the same birth details</li><li>Download PDF and listen to the audio summary</li></ul>
+ <div class="acts"><button class="btn primary" id="paygo">Unlock full report · ₹251</button>
+  <button class="btn demo" id="paydemo" hidden>Demo payment (test mode, no money charged)</button>
+  <button class="btn ghost" id="paycancel">Not now</button></div>
+ <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a></p>
 </section>
 <div class="toast glass" id="toast" role="status"></div>
 <audio id="aud" hidden></audio>
@@ -293,9 +335,9 @@ const LT=['Planets, dashas and vargas','Panchang and yogas','Writing your readin
 async function generate(regen){if(st.busy)return;let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang};else{body={...person(''),lang:st.lang};if(st.partner)body.partner=person('p_')}}
  catch(m){err(m);return}
  st.busy=true;$('go').classList.add('busy');$('load').classList.add('on');let i=0;$('loadt').textContent=LT[0];const iv=setInterval(()=>{$('loadt').textContent=LT[++i%LT.length]},1600);
- try{const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ try{const r=await fetch('/api/report',{method:'POST',headers:H(),body:JSON.stringify(body)});
   if(!r.ok){let m='Could not create the report. Please check the details and try again.';try{const j=await r.json();if(j.detail&&typeof j.detail==='string')m=j.detail;else if(Array.isArray(j.detail))m='Please check: '+j.detail.map(d=>d.loc.slice(-1)[0]).join(', ')}catch(e){}throw m}
-  st.html=await r.text();st.last=body;openSheet()}
+  st.access=r.headers.get('X-KV3-Access')||'preview';st.html=await r.text();st.last=body;openSheet();setLock()}
  catch(m){err(typeof m==='string'?m:'Network error. Please try again.')}
  finally{clearInterval(iv);st.busy=false;$('go').classList.remove('busy');$('load').classList.remove('on')}}
 $('form').addEventListener('submit',e=>{e.preventDefault();generate(false)});
@@ -314,7 +356,7 @@ $('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keyd
 /* PDF: server render when available, else the browser's print to PDF */
 const fname=()=>`${(st.last&&st.last.name||'Kundali').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_KundaliV3_${st.lang.toUpperCase()}.pdf`;
 $('pdf').onclick=async()=>{if(!st.last)return;const b=$('pdf');b.classList.add('busy');b.disabled=true;
- try{const r=await fetch('/api/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...st.last,lang:st.lang})});
+ try{const r=await fetch('/api/pdf',{method:'POST',headers:H(),body:JSON.stringify({...st.last,lang:st.lang})});
   if(r.ok){const bl=await r.blob();const u=URL.createObjectURL(bl);const a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('PDF downloaded');return}
   toast('Choose “Save as PDF” in the print dialog');const w=$('rep').contentWindow;w.focus();w.print()}
  catch(e){toast('Choose “Save as PDF” in the print dialog');try{$('rep').contentWindow.print()}catch(_){}}
@@ -326,9 +368,43 @@ function summaryText(){try{const d=$('rep').contentDocument;const ps=[...d.query
  const want=st.lang==='hi'?/[\u0900-\u097F]/:/[A-Za-z]{3}/;let out='';for(const t of ps){if(!want.test(t))continue;if(out.length+t.length>1800)break;out+=t+' '}return out.trim()}catch(e){return''}}
 $('listen').onclick=async()=>{if(speaking){stopAudio();return}const text=summaryText();if(!text){toast('Nothing to read yet');return}
  speaking=true;$('listen').setAttribute('aria-pressed','true');const lang=st.lang==='hi'?'hi':'en';
- try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,lang})});
+ try{const r=await fetch('/api/tts',{method:'POST',headers:H(),body:JSON.stringify({text,lang})});
   if(r.ok){const u=URL.createObjectURL(await r.blob());const a=$('aud');a.src=u;a.onended=stopAudio;await a.play();return}}catch(e){}
  if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(text);u.lang=lang==='hi'?'hi-IN':'en-IN';u.onend=stopAudio;speechSynthesis.speak(u)}else{stopAudio();toast('Audio is not available here')}};
+/* ---- paywall: tokens live only in this browser; they hold no birth data ---- */
+const TK='kv3_unlocks';
+function toks(){try{const n=Date.now()/1000;return JSON.parse(localStorage.getItem(TK)||'[]').filter(x=>x&&x.t&&x.exp>n+60)}catch(e){return[]}}
+function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);a.unshift({t,exp});localStorage.setItem(TK,JSON.stringify(a.slice(0,8)))}catch(e){}}
+function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.length)h['X-Unlock-Token']=a.map(x=>x.t).join(',');return h}
+const locked=()=>st.access!=='full';
+function setLock(){const L=locked();$('unlock').hidden=!L;['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});
+ $('pdf').title=L?'Unlock to download the PDF':'';$('listen').title=L?'Unlock to listen':'Listen to summary'}
+st.pay={mode:'demo',test:true};
+fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;payUI()}).catch(()=>payUI());
+function payUI(){const demo=st.pay.mode==='demo';$('tpill').hidden=!st.pay.test;$('paygo').hidden=demo;$('paydemo').hidden=!demo;
+ if(demo)$('payfine').innerHTML='Demo mode: payments are not connected yet, so no money is charged. Your birth details are never sent to a payment provider. <a href="/terms">Terms</a> · <a href="/refund">Refunds</a>'}
+let payFocus;
+function openPay(){if(!st.last)return;payFocus=document.activeElement;$('pay').classList.add('on');$('paybg').classList.add('on');setTimeout(()=>($(st.pay.mode==='demo'?'paydemo':'paygo')).focus(),60)}
+function closePay(){$('pay').classList.remove('on');$('paybg').classList.remove('on');payFocus&&payFocus.focus()}
+$('payx').onclick=closePay;$('paycancel').onclick=closePay;$('paybg').onclick=closePay;$('unlock').onclick=openPay;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pay').classList.contains('on')){e.stopImmediatePropagation();closePay()}},true);
+addEventListener('message',e=>{if(e.source===$('rep').contentWindow&&e.data&&e.data.kv3==='unlock')openPay()});
+const _pdf=$('pdf').onclick,_listen=$('listen').onclick;
+$('pdf').onclick=e=>locked()?openPay():_pdf(e);$('listen').onclick=e=>locked()&&!speaking?openPay():_listen(e);
+async function unlocked(tok,exp,msg){saveTok(tok,exp);closePay();toast(msg);await generate(true)}
+function busy(b,on){b.classList.toggle('busy',on);b.disabled=on}
+$('paydemo').onclick=async()=>{const b=$('paydemo');busy(b,true);
+ try{const r=await fetch('/api/pay/demo',{method:'POST',headers:H(),body:JSON.stringify(st.last)});const j=await r.json();if(!r.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Unlocked (demo, no money charged)')}
+ catch(e){toast('Demo unlock failed. Please try again.')}finally{busy(b,false)}};
+function rzpLoad(){return window.Razorpay?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+$('paygo').onclick=async()=>{const b=$('paygo');busy(b,true);
+ try{await rzpLoad();const r=await fetch('/api/pay/order',{method:'POST',headers:H(),body:JSON.stringify(st.last)});const o=await r.json();if(!r.ok)throw 0;
+  const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'KundaliV3',description:'Full report · all languages',
+   theme:{color:'#5e5ce6',backdrop_color:'rgba(10,8,30,.45)'},modal:{ondismiss:()=>busy(b,false)},
+   handler:async p=>{try{const v=await fetch('/api/pay/verify',{method:'POST',headers:H(),body:JSON.stringify({...p,order_token:o.order_token,report:st.last})});const j=await v.json();
+    if(!v.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Payment received. Full report unlocked.')}catch(e){toast('Payment could not be verified. If you were charged, contact us with the payment id.')}finally{busy(b,false)}}});
+  rz.on('payment.failed',()=>{toast('Payment failed. No money was taken.');busy(b,false)});rz.open()}
+ catch(e){toast('Could not start the payment. Please try again.');busy(b,false)}};
 })();
 </script>
 </body></html>

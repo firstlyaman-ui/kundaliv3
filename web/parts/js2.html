@@ -4,9 +4,9 @@ const LT=['Planets, dashas and vargas','Panchang and yogas','Writing your readin
 async function generate(regen){if(st.busy)return;let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang};else{body={...person(''),lang:st.lang};if(st.partner)body.partner=person('p_')}}
  catch(m){err(m);return}
  st.busy=true;$('go').classList.add('busy');$('load').classList.add('on');let i=0;$('loadt').textContent=LT[0];const iv=setInterval(()=>{$('loadt').textContent=LT[++i%LT.length]},1600);
- try{const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ try{const r=await fetch('/api/report',{method:'POST',headers:H(),body:JSON.stringify(body)});
   if(!r.ok){let m='Could not create the report. Please check the details and try again.';try{const j=await r.json();if(j.detail&&typeof j.detail==='string')m=j.detail;else if(Array.isArray(j.detail))m='Please check: '+j.detail.map(d=>d.loc.slice(-1)[0]).join(', ')}catch(e){}throw m}
-  st.html=await r.text();st.last=body;openSheet()}
+  st.access=r.headers.get('X-KV3-Access')||'preview';st.html=await r.text();st.last=body;openSheet();setLock()}
  catch(m){err(typeof m==='string'?m:'Network error. Please try again.')}
  finally{clearInterval(iv);st.busy=false;$('go').classList.remove('busy');$('load').classList.remove('on')}}
 $('form').addEventListener('submit',e=>{e.preventDefault();generate(false)});
@@ -25,7 +25,7 @@ $('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keyd
 /* PDF: server render when available, else the browser's print to PDF */
 const fname=()=>`${(st.last&&st.last.name||'Kundali').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_KundaliV3_${st.lang.toUpperCase()}.pdf`;
 $('pdf').onclick=async()=>{if(!st.last)return;const b=$('pdf');b.classList.add('busy');b.disabled=true;
- try{const r=await fetch('/api/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...st.last,lang:st.lang})});
+ try{const r=await fetch('/api/pdf',{method:'POST',headers:H(),body:JSON.stringify({...st.last,lang:st.lang})});
   if(r.ok){const bl=await r.blob();const u=URL.createObjectURL(bl);const a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('PDF downloaded');return}
   toast('Choose “Save as PDF” in the print dialog');const w=$('rep').contentWindow;w.focus();w.print()}
  catch(e){toast('Choose “Save as PDF” in the print dialog');try{$('rep').contentWindow.print()}catch(_){}}
@@ -37,9 +37,6 @@ function summaryText(){try{const d=$('rep').contentDocument;const ps=[...d.query
  const want=st.lang==='hi'?/[\u0900-\u097F]/:/[A-Za-z]{3}/;let out='';for(const t of ps){if(!want.test(t))continue;if(out.length+t.length>1800)break;out+=t+' '}return out.trim()}catch(e){return''}}
 $('listen').onclick=async()=>{if(speaking){stopAudio();return}const text=summaryText();if(!text){toast('Nothing to read yet');return}
  speaking=true;$('listen').setAttribute('aria-pressed','true');const lang=st.lang==='hi'?'hi':'en';
- try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,lang})});
+ try{const r=await fetch('/api/tts',{method:'POST',headers:H(),body:JSON.stringify({text,lang})});
   if(r.ok){const u=URL.createObjectURL(await r.blob());const a=$('aud');a.src=u;a.onended=stopAudio;await a.play();return}}catch(e){}
  if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(text);u.lang=lang==='hi'?'hi-IN':'en-IN';u.onend=stopAudio;speechSynthesis.speak(u)}else{stopAudio();toast('Audio is not available here')}};
-})();
-</script>
-</body></html>
