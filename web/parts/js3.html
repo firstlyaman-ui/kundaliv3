@@ -100,5 +100,7 @@ $('paygo').onclick=async()=>{if(needAgree())return;const b=$('paygo');busy(b,tru
   rz.on('payment.failed',()=>{toast('Payment failed. No money was taken.');busy(b,false)});rz.open()}
  catch(e){toast('Could not start the payment. Please try again.');busy(b,false)}};
 })();
+
+document.getElementById('paidal').addEventListener('click',e=>{e.preventDefault();const u=document.getElementById('utr');u.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>u.focus({preventScroll:true}),250)});
 </script>
 </body></html>

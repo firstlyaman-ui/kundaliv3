@@ -150,6 +150,20 @@ def _build(r: ReportReq, pages=None):
 
 PRINT_FIX = """<style>@media screen{html{background:#e9e4dc}body{box-sizing:content-box;width:178mm;margin:24px auto 64px;padding:0 16mm 16mm;background:#FFFDF6;box-shadow:0 12px 40px -8px rgba(60,40,20,.25);border-radius:4px}body>.cover{margin:0 -16mm 12mm}}@media screen and (max-width:640px){html{background:#FFFDF6}body{width:auto;margin:0;padding:0 clamp(12px,4vw,24px) 24px;box-shadow:none;border-radius:0;font-size:clamp(14px,3.9vw,15.5px);line-height:1.6;overflow-x:hidden}body>.cover{margin:0 calc(-1*clamp(12px,4vw,24px)) 8mm}h1.khand{font-size:clamp(21px,6.2vw,28px)}h2.h{font-size:clamp(16.5px,4.8vw,19.5px)}h3.s,h3.dl{font-size:clamp(15px,4.3vw,16.5px)}.formal,.saral,.sujhav,.phase p,.qa .a,.vt .card,.versus .box{font-size:clamp(14px,3.9vw,15.5px)}table.d,table.g,.kvt.wide{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}table.d.wide{table-layout:auto;font-size:12px}table.d.wide td,table.d.wide th{overflow-wrap:normal;white-space:nowrap}.kv,.versus,.glance,.toc .cols{grid-template-columns:1fr!important}.charts.c3,.charts.c4,.grid5,.gk{grid-template-columns:1fr 1fr!important}.grid3{grid-template-columns:1fr 1fr!important}.gl{columns:1}.shloka-box{width:auto}.cv-saujanya{width:auto}.kvt td.k{white-space:normal}.orn{margin-left:8mm;margin-right:8mm}.lifebar{font-size:11px}.legend span{white-space:normal}.lifebar div{font-size:6.4pt;overflow-wrap:anywhere;padding:0 1px}}</style>"""
 
+# "SK" watermark: thin circle + letters, very faint, behind the text, on screen and on EVERY printed page
+# (position:fixed repeats on each page in print). Inline SVG data URI, no external asset.
+_WM_SVG = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E"
+           "%3Ccircle cx='100' cy='100' r='94' fill='none' stroke='%237A1F2B' stroke-width='2.2'/%3E"
+           "%3Ccircle cx='100' cy='100' r='86' fill='none' stroke='%237A1F2B' stroke-width='.8'/%3E"
+           "%3Ctext x='100' y='100' text-anchor='middle' dominant-baseline='central' font-family='Georgia,Times New Roman,serif' "
+           "font-size='88' font-weight='700' letter-spacing='4' fill='%237A1F2B'%3ESK%3C/text%3E%3C/svg%3E")
+WATERMARK = ("<style>body{isolation:isolate}body::after{content:'';position:fixed;left:50%;top:50%;"
+             "width:min(105mm,52vw);aspect-ratio:1;transform:translate(-50%,-50%);background:url(\"" + _WM_SVG + "\") center/contain no-repeat;"
+             "opacity:.05;pointer-events:none;user-select:none;z-index:-1}"
+             ".cover{isolation:isolate}.cover::after{content:'';position:absolute;left:50%;top:50%;width:52%;aspect-ratio:1;transform:translate(-50%,-50%);background:url(\"" + _WM_SVG + "\") center/contain no-repeat;opacity:.05;pointer-events:none;z-index:-1}"
+             "@media print{body::after{width:100mm;height:100mm;opacity:.05;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>")
+PRINT_FIX += WATERMARK
+
 def _tokens(req: Request):
     raw = req.headers.get("x-unlock-token", "")
     return [t for t in raw[:4000].replace(" ", "").split(",") if t and len(t) <= 600][:8]
