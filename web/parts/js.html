@@ -1,6 +1,12 @@
 <script>
 (()=>{const $=s=>document.getElementById(s);const st={lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false};
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
+/* light/dark theme (Nagrik family) */
+(()=>{const root=document.documentElement,meta=document.querySelector('meta[name=theme-color]');
+ const set=th=>{root.dataset.theme=th;try{localStorage.setItem('kv3-theme',th)}catch(e){};if(meta)meta.content=th==='dark'?'#13120F':'#F5EFE4'};
+ let th;try{th=localStorage.getItem('kv3-theme')}catch(e){th=null}
+ set(th||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+ document.getElementById('themeBtn').onclick=()=>set(root.dataset.theme==='dark'?'light':'dark')})();
 /* segmented controls with a sliding glass thumb */
 function segInit(seg){const k=seg.dataset.seg,th=seg.querySelector('.thumb'),bs=[...seg.querySelectorAll('button')];
  const place=()=>{const b=bs.find(x=>x.getAttribute('aria-checked')==='true')||bs[0];th.style.width=b.offsetWidth+'px';th.style.transform=`translateX(${b.offsetLeft-3}px)`;seg.style.setProperty('--tx',`translateX(${b.offsetLeft-3}px)`)};

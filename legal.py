@@ -2,16 +2,17 @@
 Bracketed items are placeholders the owner must fill in; nothing here is invented."""
 PH = '<mark>[to be filled by owner]</mark>'
 BIZ = f'{PH} (business / legal name)'
-CSS = """:root{color-scheme:light dark;--ink:#1d1b2e;--mut:#5d5a72;--bg1:#f3efff;--bg2:#fff4ea;--card:rgba(255,255,255,.62);--bd:rgba(255,255,255,.75)}
-@media(prefers-color-scheme:dark){:root{--ink:#f1eefc;--mut:#b3aecb;--bg1:#151327;--bg2:#211a2c;--card:rgba(40,36,66,.55);--bd:rgba(255,255,255,.14)}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;color:var(--ink);
-background:radial-gradient(1200px 600px at 10% -10%,#c9b8ff55,transparent),radial-gradient(900px 500px at 110% 10%,#ffc48a44,transparent),linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh}
+CSS = """:root{color-scheme:light dark;--ink:#1C1A16;--mut:#6E665A;--paper:#F5EFE4;--paper2:#EDE4D3;--card:#FFFBF4;--bd:rgba(28,26,22,.12);--acc:#D9542B;--shadow:0 1px 0 rgba(28,26,22,.06),0 10px 30px -12px rgba(60,40,10,.22);--serif:"Fraunces",Georgia,serif;--sans:"Bricolage Grotesque",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--ink:#F2EBDD;--mut:#A39A8A;--paper:#13120F;--paper2:#1A1916;--card:#211F1B;--bd:rgba(242,235,221,.1);--acc:#F0764A;--shadow:0 1px 0 rgba(0,0,0,.3),0 14px 34px -14px rgba(0,0,0,.7)}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 var(--sans);color:var(--ink);
+background:var(--paper);background-image:radial-gradient(1200px 500px at 85% -10%,color-mix(in oklab,var(--acc) 12%,transparent),transparent 60%);min-height:100vh}
 main{max-width:760px;margin:0 auto;padding:28px 18px 60px}nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
-nav a{padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);color:inherit;text-decoration:none;font-weight:600;font-size:14px}
-nav a.on{background:linear-gradient(135deg,#7b5cff,#ff8a3d);color:#fff;border-color:transparent}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:28px;padding:26px 24px;backdrop-filter:blur(28px) saturate(1.7);-webkit-backdrop-filter:blur(28px) saturate(1.7);box-shadow:0 20px 60px -20px rgba(40,20,90,.25)}
-h1{font-size:30px;letter-spacing:-.02em;margin:0 0 4px}h2{font-size:18px;margin:22px 0 6px}p,li{color:var(--mut)}b{color:var(--ink)}
-mark{background:#ffe08a;color:#3a2a00;border-radius:6px;padding:0 5px}.u{font-size:13px;color:var(--mut);margin-top:22px}"""
+nav a{padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--bd);color:inherit;text-decoration:none;font-weight:600;font-size:14px}
+nav a.on{background:var(--acc);color:#fff;border-color:transparent}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:26px 24px;box-shadow:var(--shadow)}
+h1{font:600 30px/1.15 var(--serif);letter-spacing:-.02em;margin:0 0 4px}h2{font:600 18px var(--serif);margin:22px 0 6px}p,li{color:var(--mut)}b{color:var(--ink)}
+mark{background:#F6E3BE;color:#8A5A0E;border-radius:6px;padding:0 5px}.u{font-size:13px;color:var(--mut);margin-top:22px}
+"""
 UPDATED = "3 November 2026"
 import os, html as _html
 from pathlib import Path as _Path

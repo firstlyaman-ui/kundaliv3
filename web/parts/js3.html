@@ -94,7 +94,7 @@ function rzpLoad(){return window.Razorpay?Promise.resolve():new Promise((ok,no)=
 $('paygo').onclick=async()=>{if(needAgree())return;const b=$('paygo');busy(b,true);
  try{await rzpLoad();const r=await fetch('/api/pay/order'+(st.cp&&!st.cp.free?'?coupon='+encodeURIComponent(st.cp.code):''),{method:'POST',headers:H(),body:JSON.stringify(st.last)});const o=await r.json();if(!r.ok)throw 0;
   const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'KundaliV3',description:'Full report · all languages',
-   theme:{color:'#5e5ce6',backdrop_color:'rgba(10,8,30,.45)'},modal:{ondismiss:()=>busy(b,false)},
+   theme:{color:'#D9542B',backdrop_color:'rgba(20,16,10,.45)'},modal:{ondismiss:()=>busy(b,false)},
    handler:async p=>{try{const v=await fetch('/api/pay/verify',{method:'POST',headers:H(),body:JSON.stringify({...p,order_token:o.order_token,report:st.last})});const j=await v.json();
     if(!v.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Payment received. Full report unlocked.')}catch(e){toast('Payment could not be verified. If you were charged, contact us with the payment id.')}finally{busy(b,false)}}});
   rz.on('payment.failed',()=>{toast('Payment failed. No money was taken.');busy(b,false)});rz.open()}
