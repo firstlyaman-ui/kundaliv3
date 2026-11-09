@@ -17,8 +17,10 @@ from zoneinfo import ZoneInfo
 import requests
 import pay
 
-PRICE = 251                      # list price, rupees
-PRICE_P = PRICE * 100            # list price, paise (all money maths is in paise)
+PRICE = 251                      # V3 list price, rupees (legacy name; the price table lives in pay.PRICES)
+PRICE_P = PRICE * 100            # V3 list price, paise (all money maths is in paise)
+PRODUCT_NAME = {"v3": "V3 report", "v4": "V4 report", "upg": "V3 → V4 upgrade"}
+def list_paise(product): return pay.PRICES[product]
 def amt(p):
     """Paise -> rupee string for UPI/display: 25100 -> '251', 22590 -> '225.90'."""
     p = int(p); return str(p // 100) if p % 100 == 0 else f"{p // 100}.{p % 100:02d}"
@@ -49,14 +51,15 @@ def demo_allowed():
     if m == "razorpay": return pay.demo_mode()
     return not upi_ready() and pay.demo_mode()
 def secret_ready(): return bool(_env("UNLOCK_TOKEN_SECRET"))
-def upi_uri(paise=PRICE_P):
+def upi_uri(paise=PRICE_P, product="v3"):
     if not upi_ready(): return None
-    q = urllib.parse.urlencode({"pa": upi_id(), "pn": payee() or upi_id(), "am": amt(paise), "cu": "INR", "tn": "KundaliV3 report"},
+    tn = {"v3": "KundaliV3 report", "v4": "Kundali V4 report", "upg": "Kundali V4 upgrade"}.get(product, "KundaliV3 report")
+    q = urllib.parse.urlencode({"pa": upi_id(), "pn": payee() or upi_id(), "am": amt(paise), "cu": "INR", "tn": tn},
                                quote_via=lambda v, *a: urllib.parse.quote(v, safe="@"))
     return "upi://pay?" + q
-def qr_svg(paise=PRICE_P):
+def qr_svg(paise=PRICE_P, product="v3"):
     import segno
-    u = upi_uri(paise)
+    u = upi_uri(paise, product)
     if not u: return None
     import io
     b = io.BytesIO(); segno.make(u, error="m").save(b, kind="svg", scale=6, border=2, dark="#1d1b2e", light="#ffffff", xmldecl=False)
@@ -191,8 +194,10 @@ def strip_meta(b):
     except Exception: return None
     return c if c and sniff(c) == k else None
 
-def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=None):
-    """amount and coupon come from price() on the server; the coupon's terms are frozen into the request."""
+def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=None, product="v3", upgrade_from=None):
+    """amount and coupon come from price() on the server; the coupon's terms are frozen into the request.
+    product (v3 | v4 | upg) and its list price are stored too, so approval issues the right unlock."""
+    if product not in pay.PRICES or not (0 < int(paise) <= pay.PRICES[product]): raise ValueError("product")
     st = store()
     shot = strip_meta(shot)
     kind = sniff(shot or b"")
@@ -200,7 +205,8 @@ def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=No
     rid = new_id()
     if not claim_utr(st, utr, rid): raise UtrTaken()
     rec = {"id": rid, "ts": int(_now()), "h": bh, "name": name[:80], "utr": utr, "contact": (contact or "")[:120],
-           "amount": amt(paise), "paise": int(paise), "list_price": PRICE, "coupon": coupon, "shot": kind[0]}
+           "amount": amt(paise), "paise": int(paise), "list_price": pay.PRICES[product] // 100, "coupon": coupon, "shot": kind[0],
+           "product": product, "grants": pay.GRANT[product], "upgrade_from": upgrade_from}
     st.put(f"kv3/req/{rid}/shot.{kind[0]}", shot, kind[1])
     st.put(f"kv3/req/{rid}/r.json", json.dumps(rec).encode(), "application/json")
     st.put(f"kv3/utr/{utr}/{rid}", b"1", "text/plain")
@@ -240,9 +246,19 @@ def status(rid):
         if d["decision"] == "approved":
             if _now() - d["ts"] > REISSUE_TTL: out["status"] = "expired"
             else:
-                tok, exp = pay.issue_unlock(rec["h"], "upi_" + rid[:10])
-                out.update(token=tok, exp=exp)
+                ver = pay.GRANT.get(rec.get("product", "v3"), "v3")      # records made before V4 are V3
+                tok, exp = pay.issue_unlock(rec["h"], "upi_" + rid[:10], ver)
+                out.update(token=tok, exp=exp, ver=ver)
     return out
+
+def approved_v3_for(rid, bh):
+    """Upgrade proof: an approved UPI request for the same chart fingerprint that unlocked V3 (or more)."""
+    st = store()
+    if not st or not ID_RE.match(rid or ""): return False
+    r = st.get(f"kv3/req/{rid}/r.json"); dj = st.get(f"kv3/req/{rid}/d.json")
+    if not r or not dj: return False
+    rec, d = json.loads(r), json.loads(dj)
+    return d.get("decision") == "approved" and hmac.compare_digest(str(rec.get("h", "")), bh) and rec.get("product", "v3") in pay.PRICES
 
 def decide(rid, decision):
     """Idempotent (d.json is create-only). Approving also takes the create-only kv3/utrused/<utr> marker, so one UTR
@@ -306,8 +322,8 @@ def coupon_limits(st, recs):
         except Exception:
             pass
     return out
-def limit_msg(info, rec_paise=None):
-    diff = f"the remaining ₹{amt(PRICE_P - int(rec_paise))} (full price ₹{PRICE})" if rec_paise is not None else f"the full price ₹{PRICE}"
+def limit_msg(info, rec_paise=None, list_p=PRICE_P):
+    diff = f"the remaining ₹{amt(list_p - int(rec_paise))} (full price ₹{amt(list_p)})" if rec_paise is not None else f"the full price ₹{amt(list_p)}"
     return (f"Not approved: coupon {info['code']} has reached its use limit ({info['uses']}/{info['max']}). "
             f"Ask the customer to pay {diff}, or reject this request.")
 
@@ -451,7 +467,7 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px
 .list{display:grid;gap:12px}.req{display:grid;grid-template-columns:150px 1fr auto;gap:16px;padding:14px;align-items:start}
 .req img{width:150px;height:190px;object-fit:cover;border-radius:16px;background:#0001;display:block}.noshot{width:150px;height:90px;border-radius:16px;display:grid;place-items:center;color:var(--mut);background:#0000000d;font-size:12px;text-align:center;padding:8px}
 .kv{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:14px}.kv b{font-weight:600;color:var(--mut)}.utr{font:700 17px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
-.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}.t-pending{background:#ffd60a44}.t-approved{background:#34c75944}.t-rejected{background:#ff3b3044}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}.t-pending{background:#ffd60a44}.t-approved{background:#34c75944}.t-rejected{background:#ff3b3044}.t-prod{background:#5e122422;color:inherit}
 .dup{margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(255,59,48,.16);border:2px solid #ff3b30;color:#b00020;font-weight:800}
 @media(prefers-color-scheme:dark){.dup{color:#ff8a80}}
 .acts{display:grid;gap:8px;min-width:170px}.acts label{font-size:12.5px;color:var(--mut);display:flex;gap:6px;align-items:center}
@@ -495,11 +511,13 @@ def list_page(recs, f="pending", msg="", limits=None):
         if r.get("coupon"):
             c = r["coupon"]
             cp = f' (coupon {E(c["code"])}: {c["value"]}{"%" if c["type"] == "percent" else " ₹"} off ₹{r.get("list_price", PRICE)})'
+        prod = r.get("product", "v3")
+        badge = f'<span class="tag t-prod">{E(PRODUCT_NAME.get(prod, prod))} · list ₹{r.get("list_price", PRICE)}</span>'
         lim = ""
         if s == "pending" and r.get("coupon") and norm_code(r["coupon"]["code"]) in limits:
             u, mx = limits[norm_code(r["coupon"]["code"])]
             lim = (f'<div class="dup">⚠ Coupon {E(r["coupon"]["code"])} is at its use limit ({u}/{mx}). Approve will be refused: '
-                   f'ask for the remaining ₹{amt(PRICE_P - int(r.get("paise", PRICE_P)))} or reject.</div>')
+                   f'ask for the remaining ₹{amt(r.get("list_price", PRICE) * 100 - int(r.get("paise", PRICE_P)))} or reject.</div>')
         chk = f'<div class="chk">Check UTR {E(r["utr"])} and ₹{r["amount"]} in your bank/UPI app before approving.</div>' if s == "pending" else ""
         d = r["decision"]
         dec = f'<div class="kv"><b>Decision</b><span>{E(s)} · {_ist(d["ts"])}</span></div>' if d else ""
@@ -508,14 +526,14 @@ def list_page(recs, f="pending", msg="", limits=None):
             ov = '<span class="mut">Duplicate UTR: only one request can ever be approved for it.</span>' if r["dup_status"] else ""
             acts = (f'<form class="acts" method="post" action="/admin/decide"><input type="hidden" name="id" value="{E(r["id"])}"><input type="hidden" name="f" value="{E(f)}">'
                     f'<button class="btn ok" name="action" value="approve">Approve</button><button class="btn no" name="action" value="reject">Reject</button>{ov}</form>')
-        cards.append(f'<article class="glass req">{shot}<div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="utr">UTR {E(r["utr"])}</span><span class="tag t-{s}">{s}</span></div>'
-                     f'<div class="kv"><b>Received</b><span>{_ist(r["ts"])}</span><b>Amount</b><span>₹{r["amount"]}{cp}</span><b>Name</b><span>{E(r["name"])}</span>'
+        cards.append(f'<article class="glass req">{shot}<div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="utr">UTR {E(r["utr"])}</span><span class="tag t-{s}">{s}</span>{badge}</div>'
+                     f'<div class="kv"><b>Received</b><span>{_ist(r["ts"])}</span><b>Product</b><span>{E(PRODUCT_NAME.get(prod, prod))} (unlocks {E(pay.GRANT.get(prod, "v3").upper())})</span><b>Expected amount</b><span>₹{r["amount"]}{cp}</span><b>Name</b><span>{E(r["name"])}</span>'
                      f'<b>Contact</b><span>{E(r["contact"]) or "—"}</span><b>Request</b><span>{E(r["id"][:10])}…</span></div>{dec}{dup}{lim}{chk}</div>{acts}</article>')
     m = f'<div class="msg">{E(msg)}</div>' if msg else ""
     empty = '<div class="glass empty">No ' + E(f if f != "all" else "") + ' requests.</div>'
     body = (f'<header class="glass"><h1>KundaliV3 · UPI requests</h1>{_nav("req")}<div class="pill">{tabs}</div><span class="sp"></span>'
             f'<form method="post" action="/admin/logout"><button class="btn ghost">Sign out</button></form></header>'
-            f'<div class="warn">Check this UTR and ₹{PRICE} in your bank/UPI app before approving. If a coupon was used, check the amount shown on that request.</div>{m}'
+            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (V3 ₹{amt(pay.PRICES["v3"])}, V4 ₹{amt(pay.PRICES["v4"])}, V3 → V4 upgrade ₹{amt(pay.PRICES["upg"])}, less any coupon).</div>{m}'
             f'<div class="list">{"".join(cards) or empty}</div>')
     return _page("Requests", body)
 
@@ -533,28 +551,31 @@ def get_coupon(code, st=None):
 def coupon_uses(code, st=None):
     st = st or store()
     return len(st.list(f"kv3/cuse/{norm_code(code)}/")) if st else 0
-def discount_of(c):
-    """Discount in paise. Percent: rounded to the nearest paisa. Flat: value is in rupees."""
-    v = c["value"]
-    d = round(PRICE_P * v / 100) if c["type"] == "percent" else int(v) * 100
-    return max(0, min(PRICE_P, d))
+def discount_of(c, base=PRICE_P):
+    """Discount in paise on a product's server price. Percent: rounded to whole rupees (half up), so the
+    final price is always whole rupees. Flat: value is in rupees. Never more than the price (final never below 0)."""
+    v = int(c["value"]); base = int(base)
+    d = ((base // 100) * v * 2 + 100) // 200 * 100 if c["type"] == "percent" else v * 100
+    return max(0, min(base, d))
 def _expired(c):
     if not c.get("expires"): return False
     try: end = dt.datetime.combine(dt.date.fromisoformat(c["expires"]), dt.time(23, 59, 59), IST)
     except Exception: return True
     return _now() > end.timestamp()
-def price(code):
-    """Server-side price. Returns (paise, coupon_terms|None, error|None). A bad code gives the full price plus an error."""
+def price(code, product="v3"):
+    """Server-side price of a product (v3 | v4 | upg) from pay.PRICES. Returns (paise, coupon_terms|None, error|None).
+    A bad code gives the product's full price plus an error."""
+    base = pay.PRICES[product]
     code = norm_code(code)
-    if not code: return PRICE_P, None, None
+    if not code: return base, None, None
     st = store()
     c = get_coupon(code, st) if st else None
-    if not c: return PRICE_P, None, "unknown"
-    if not c.get("enabled", True): return PRICE_P, None, "disabled"
-    if _expired(c): return PRICE_P, None, "expired"
-    if c.get("max_uses") and coupon_uses(code, st) >= int(c["max_uses"]): return PRICE_P, None, "exhausted"
-    d = discount_of(c)
-    return PRICE_P - d, {"code": code, "type": c["type"], "value": c["value"], "discount_paise": d, "expires": c.get("expires")}, None
+    if not c: return base, None, "unknown"
+    if not c.get("enabled", True): return base, None, "disabled"
+    if _expired(c): return base, None, "expired"
+    if c.get("max_uses") and coupon_uses(code, st) >= int(c["max_uses"]): return base, None, "exhausted"
+    d = discount_of(c, base)
+    return base - d, {"code": code, "type": c["type"], "value": c["value"], "discount_paise": d, "expires": c.get("expires"), "product": product}, None
 def record_use(code, ref):
     st = store()
     if st:

@@ -4,7 +4,11 @@ birth input (never the input itself), an expiry and the payment id. Nothing is w
 import os, hmac, hashlib, json, time, base64, secrets, logging
 import requests
 
-PRICE_PAISE = 25100
+# Server-side price table (paise). The client never sends an amount or a version that is trusted.
+PRICES = {"v3": 25100, "v4": 39900, "upg": 14800}       # upg = V3 -> V4 upgrade (price difference)
+GRANT = {"v3": "v3", "v4": "v4", "upg": "v4"}           # which report version each product unlocks
+LEVEL = {"v3": 1, "v4": 2}                              # a V4 token also unlocks V3; a V3 token never unlocks V4
+PRICE_PAISE = PRICES["v3"]
 TOKEN_TTL = 24 * 3600
 ORDER_TTL = 2 * 3600
 log = logging.getLogger("kv3.pay")
@@ -45,7 +49,7 @@ def _open(tok: str, purpose: str):
 
 def bind_hash(req) -> str:
     """Keyed hash of the birth input (all languages share it). Not reversible without the server secret."""
-    d = req.model_dump(exclude={"lang"})
+    d = req.model_dump(exclude={"lang", "ver"})       # the version is not part of the chart fingerprint
     def canon(p):
         if not p: return None
         return {k: (round(v, 5) if isinstance(v, float) else (v.strip() if isinstance(v, str) else v))
@@ -53,19 +57,33 @@ def bind_hash(req) -> str:
     c = {"a": canon(d), "p": canon(d.get("partner"))}
     return _b64(hmac.new(_secret(), b"bind|" + json.dumps(c, sort_keys=True, ensure_ascii=False).encode(), hashlib.sha256).digest()[:18])
 
-def issue_unlock(bh: str, pid: str):
+def issue_unlock(bh: str, pid: str, ver: str = "v3"):
+    if ver not in LEVEL: raise ValueError("ver")
     exp = int(time.time()) + TOKEN_TTL
-    return _sign({"h": bh, "exp": exp, "langs": "en,hi,bi", "pid": pid}, "unlock"), exp
+    return _sign({"h": bh, "exp": exp, "langs": "en,hi,bi", "pid": pid, "v": ver}, "unlock"), exp
 
-def check_unlock(tok: str, bh: str | None = None):
+def unlock_level(tok: str, bh: str | None = None) -> int:
+    """0 = not valid (or another chart), 1 = V3, 2 = V4. Tokens made before V4 carry no "v" and count as V3."""
     p = _open(tok, "unlock")
-    if not p: return False
-    return bh is None or hmac.compare_digest(p.get("h", ""), bh)
+    if not p: return 0
+    if bh is not None and not hmac.compare_digest(str(p.get("h", "")), bh): return 0
+    return LEVEL.get(p.get("v", "v3"), 0)
 
-def create_order(bh: str, amount_paise: int = PRICE_PAISE, coupon: str = ""):
+def check_unlock(tok: str, bh: str | None = None, need: str = "v3"):
+    return unlock_level(tok, bh) >= LEVEL[need]
+
+def sign_quote(product: str, paise: int, bh: str, coupon: str = ""):
+    """Short-lived signed price for the UPI QR image (an <img> cannot send headers). Amount always comes from the server."""
+    return _sign({"pr": product, "a": int(paise), "h": bh, "c": coupon or "", "exp": int(time.time()) + ORDER_TTL}, "quote")
+def open_quote(q: str):
+    p = _open(q, "quote")
+    return p if p and p.get("pr") in PRICES and isinstance(p.get("a"), int) and 0 < p["a"] <= PRICES[p["pr"]] else None
+
+def create_order(bh: str, amount_paise: int = PRICE_PAISE, coupon: str = "", product: str = "v3"):
     """amount_paise is always computed on the server (coupon applied there), never taken from the client."""
     receipt = "kv3_" + secrets.token_hex(10)
-    notes = {"product": "KundaliV3 full report"}
+    if product not in PRICES: raise ValueError("product")
+    notes = {"product": {"v3": "KundaliV3 full report", "v4": "Kundali V4 full report", "upg": "Kundali V3 to V4 upgrade"}[product]}
     if coupon: notes["coupon"] = coupon
     r = requests.post("https://api.razorpay.com/v1/orders", auth=(key_id(), key_secret()), timeout=15,
                       json={"amount": int(amount_paise), "currency": "INR", "receipt": receipt, "notes": notes})
@@ -73,12 +91,16 @@ def create_order(bh: str, amount_paise: int = PRICE_PAISE, coupon: str = ""):
         log.warning("razorpay order failed: %s", r.status_code)
         return None
     o = r.json()
-    ot = _sign({"o": o["id"], "h": bh, "c": coupon or "", "exp": int(time.time()) + ORDER_TTL}, "order")
+    ot = _sign({"o": o["id"], "h": bh, "c": coupon or "", "p": product, "exp": int(time.time()) + ORDER_TTL}, "order")
     return {"order_id": o["id"], "amount": o["amount"], "currency": o["currency"], "key_id": key_id(), "order_token": ot}
 
 def order_coupon(order_token):
     ot = _open(order_token, "order")
     return (ot or {}).get("c", "")
+def order_product(order_token):
+    ot = _open(order_token, "order") or {}
+    p = ot.get("p", "v3")                      # orders made before V4 were V3 orders
+    return p if p in PRICES else "v3"
 
 def verify_payment(order_id, payment_id, signature, order_token, bh):
     ot = _open(order_token, "order")

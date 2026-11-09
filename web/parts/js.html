@@ -1,5 +1,5 @@
 <script>
-(()=>{const $=s=>document.getElementById(s);const st={lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false};
+(()=>{const $=s=>document.getElementById(s);const st={ver:'v3',ver2:'v3',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false};
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
 /* light/dark theme (Nagrik family) */
 (()=>{const root=document.documentElement,meta=document.querySelector('meta[name=theme-color]');
@@ -18,6 +18,8 @@ function segInit(seg){const k=seg.dataset.seg,th=seg.querySelector('.thumb'),bs=
 const segs={};document.querySelectorAll('[data-seg]').forEach(s=>segs[s.dataset.seg]=segInit(s));
 segs.lang.addEventListener('change',e=>{segs.lang2._set(e.detail)});
 segs.lang2.addEventListener('change',e=>{segs.lang._set(e.detail);if(st.last)generate(true)});
+segs.ver.addEventListener('change',e=>{segs.ver2._set(e.detail)});
+segs.ver2.addEventListener('change',e=>{segs.ver._set(e.detail);if(st.last)generate(true)});
 /* toolbar shrinks on scroll */
 addEventListener('scroll',()=>$('bar').classList.toggle('small',scrollY>24),{passive:true});
 /* place search: Open-Meteo geocoder (English + Hindi names) */

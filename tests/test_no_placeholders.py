@@ -1,4 +1,4 @@
-"""Regression: V3 report HTML must not leak unformatted {identifier} placeholders.
+"""Regression: V3 and V4 report HTML must not leak unformatted {identifier} placeholders.
 Ignores CSS braces. Run: /workspace/kundali-venv/bin/python tests/test_no_placeholders.py
 """
 import os, sys, re, datetime as dt
@@ -50,5 +50,32 @@ for ch in CHARTS:
         for bad in ("{pl}", "{p}"):
             check(f"no {bad} · {label}", bad not in html)
 
-print(f"\n{len(fails)} failed" if fails else f"\nALL PASSED ({len(CHARTS)*len(LANGS)} reports)")
+# ---- V4: same checks, plus plain-language, no book refs, no engine names, brand and disclaimers ----
+from kundali.v4.report_v4 import build_html_v4, banned_in
+TAGS = re.compile(r"<[^>]+>"); SCRIPT = re.compile(r"<script\b.*?</script>", re.I | re.S)
+NO_REF = ("bphs", "brihat", "parashara", "phaladeepika", "phala deepika", "saravali", "jataka", "hora sara", "mantreswara",
+          "varahamihira", "kalyana", "verse", "shloka", "chapter", "श्लोक", "अध्याय", "पाराशर", "फलदीपिका", "सारावली", "जातक")
+ENGINE = ("jhora", "pyjhora", "swiss", "ephemeris", "swisseph", "engine", "algorithm", "lahiri", "ayanamsa", "python", "skyfield")
+for ch in CHARTS:
+    for L in LANGS:
+        html, R = build_html_v4(ch, L, NOW, None)
+        label = f"V4 {ch['name_en']}/{L}"
+        left = leftovers(html)
+        check(f"no placeholders · {label}", not left, ",".join("{"+x+"}" for x in left))
+        text = TAGS.sub(" ", SCRIPT.sub("", STYLE.sub("", html)))
+        low = text.lower()
+        b = banned_in(html)
+        check(f"no jargon · {label}", not b, str(b)[:200])
+        refs = [w for w in NO_REF if re.search(r"(?<![a-z\u0900-\u097f])" + re.escape(w) + r"(?![a-z])", low)]; check(f"no book refs · {label}", not refs, ",".join(refs))
+        eng = [w for w in ENGINE if w in low]; check(f"no engine names · {label}", not eng, ",".join(eng))
+        check(f"no footnotes · {label}", "<sup" not in html)
+        check(f"brand, no title · {label}", "Shubham Kedia" in html and not re.search(r"(astrologer|ज्योतिषाचार्य|ज्योतिषी)\s*Shubham", html, re.I))
+        check(f"om + frame · {label}", "ॐ" in html and "PRIVATE · V4" in html)
+        if L in ("en", "bi"):
+            check(f"EN disclaimer · {label}", "entertainment" in low and "no refunds" in low and "own risk" in low and low.count("consult a qualified astrologer") == 1)
+        if L in ("hi", "bi"):
+            check(f"HI disclaimer · {label}", "मनोरंजन" in text and "रिफ़ंड" in text and "जोखिम" in text and "कोई रिफ़ंड नहीं" in text and text.count("योग्य ज्योतिषी से परामर्श") == 1)
+        check(f"uses KB rules · {label}", len(set(R.used)) >= 30, str(len(set(R.used))))
+
+print(f"\n{len(fails)} failed" if fails else f"\nALL PASSED ({2*len(CHARTS)*len(LANGS)} reports)")
 sys.exit(1 if fails else 0)
