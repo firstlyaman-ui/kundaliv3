@@ -278,7 +278,7 @@ class Gen:
         return out
     # ====================================================== yogas
     def yogas(s):
-        F=s.F; Y=F.yogas(); sub=[]
+        F=s.F; Y=F.yogas(); sub=[]; sar=[]
         for key,d in Y:
             e=YOGA[key]; k={}
             for nm in ('a','b','p','by','n'):
@@ -293,7 +293,7 @@ class Gen:
             if key=='gajakesari' and not d.get('strong',True): body+=s.t(" (गुरु पर दबाव होने से फल मध्यम)"," (results moderate since Jupiter is under strain)")
             if key=='budhaditya' and d.get('combust'): body+=s.t(" बुध अस्त होने से फल प्रयास से खुलते हैं।"," Mercury is combust, so results open up with effort.")
             sub.append((name,body))
-        sar=[ _f(s.t(YOGA[k][4],YOGA[k][5])) for k,_ in Y]
+            if len(e)>=6: sar.append(_f(s.t(e[4],e[5]),**k))
         sar=list(dict.fromkeys(sar))[:3]
         h=dict(key='yoga',title=s.t('कुंडली के शुभ योग','Auspicious yogas in the chart'),
           formal=[s.t(f"इस कुंडली में शास्त्रीय नियमों से {len(Y)} योग पहचाने गए हैं। योग तभी पूर्ण फल देते हैं जब उनसे जुड़े ग्रहों की दशा चले और ग्रह बलवान हों।",f"{len(Y)} yogas were identified by classical rules. A yoga gives full results when the dasha of its planets runs and they are strong.") if Y else
