@@ -27,7 +27,7 @@ function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'
  const q=st.q,lst=q?q.list:PR[wantProd(st.paysel)],fin=q?q.final:lst;
  $('prod').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.p===st.paysel));
  const up=st.have==='v3';$('prod').querySelector('[data-p=v3]').disabled=st.have!=='none';
- $('p4b').textContent=up?'V4 · upgrade ₹'+PR.upg:'V4 · ₹'+PR.v4;$('p4s').innerHTML=up?'You have V3 for this chart; pay only the difference <span lang="hi">· V3 पहले से है, सिर्फ़ अंतर दें</span>':'More detailed, simpler language <span lang="hi">· ज़्यादा विस्तार, आसान भाषा</span>';
+ $('p4b').textContent=up?'V4 · upgrade ₹'+PR.upg:'V4 · ₹'+PR.v4;$('p4s').innerHTML=up?'You have V3 for this chart; pay only the difference <span lang="hi">· V3 पहले से है, सिर्फ़ अंतर दें</span>':'Clearer, checked, with a 5-year outlook <span lang="hi">· साफ़ भाषा, जाँची हुई जानकारी, आने वाले 5 साल</span>';
  $('payh').textContent=q&&q.product==='upg'?'Upgrade to V4 · V4 में अपग्रेड':st.paysel==='v4'?'Unlock the V4 report · V4 पत्रिका':'Unlock the full report · पूरी पत्रिका';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
  $('tpill').hidden=!c.test;$('cpnf').hidden=!c.coupons;$('cpnmsg').hidden=!c.coupons;
  $('ppold').hidden=fin===lst;$('ppold').textContent=rs(lst);$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':(cp?'total with coupon '+cp.code:q&&q.product==='upg'?'upgrade price for this chart':'total for one report')+' · incl. all taxes'+(q&&q.asked==='upg'&&q.product==='v4'?' · upgrade price needs your V3 unlock on this device':'');

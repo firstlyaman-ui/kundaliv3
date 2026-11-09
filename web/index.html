@@ -306,7 +306,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <div class="vpick"><span class="lbl" id="vl">Report version <span lang="hi">· रिपोर्ट संस्करण</span></span>
    <div class="seg" role="radiogroup" aria-labelledby="vl" data-seg="ver" style="display:grid"><span class="thumb"></span>
     <button type="button" role="radio" aria-checked="true" data-v="v3">V3 · ₹251</button><button type="button" role="radio" aria-checked="false" data-v="v4">V4 · ₹399</button></div>
-   <p class="vnote" id="vnote"><b>V4:</b> more detailed, simpler language. <span lang="hi">ज़्यादा विस्तार, आसान भाषा।</span> Free preview for both. <span lang="hi">दोनों का मुफ़्त नमूना।</span></p></div>
+   <p class="vnote" id="vnote"><b>V4:</b> clearer, checked, with a 5-year outlook. <span lang="hi">साफ़ भाषा, जाँची हुई जानकारी, आने वाले 5 साल।</span> Free preview for both. <span lang="hi">दोनों का मुफ़्त नमूना।</span></p></div>
   <div class="err" id="err" role="alert"></div>
   <div class="actions">
    <div class="note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Computed on the fly and discarded. Nothing is saved.</div>
@@ -314,7 +314,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   </div>
  </form>
  <section class="feat">
-  <div class="mat"><b>Detailed Vedic chart</b>Birth and divisional charts, dashas and yogas, in plain words. <b style="display:inline;font:inherit;font-weight:700">New: V4</b>, more detailed and in simpler language.</div>
+  <div class="mat"><b>Detailed Vedic chart</b>Birth and divisional charts, dashas and yogas, in plain words. <b style="display:inline;font:inherit;font-weight:700">New: V4</b>: clearer, checked, with a 5-year outlook.</div>
   <div class="mat"><b>Three languages</b>English, हिंदी, or both side by side.</div>
   <div class="mat"><b>Print-ready</b>A4 PDF with the classic red frame.</div>
  </section>
@@ -347,7 +347,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <h3 id="payh">Unlock the full report</h3>
  <div class="prod" id="prod" role="radiogroup" aria-label="Choose report">
   <button type="button" role="radio" aria-checked="true" data-p="v3"><b>V3 · ₹251</b><small>Full report <span lang="hi">· पूरी पत्रिका</span></small></button>
-  <button type="button" role="radio" aria-checked="false" data-p="v4"><b id="p4b">V4 · ₹399</b><small id="p4s">More detailed, simpler language <span lang="hi">· ज़्यादा विस्तार, आसान भाषा</span></small></button></div>
+  <button type="button" role="radio" aria-checked="false" data-p="v4"><b id="p4b">V4 · ₹399</b><small id="p4s">Clearer, checked, with a 5-year outlook <span lang="hi">· साफ़ भाषा, जाँची हुई जानकारी, आने वाले 5 साल</span></small></button></div>
  <div class="pp"><s id="ppold" hidden>₹251</s><b id="ppnow">₹251</b><span id="ppnote">total for one report · incl. all taxes</span></div>
  <ul><li id="ppinc"><span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span></li></ul>
  <form class="cpn" id="cpnf" autocomplete="off"><input id="cpn" maxlength="24" placeholder="Coupon code" aria-label="Coupon code" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="cpnapply" type="submit">Apply</button></form>
@@ -505,7 +505,7 @@ function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'
  const q=st.q,lst=q?q.list:PR[wantProd(st.paysel)],fin=q?q.final:lst;
  $('prod').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.p===st.paysel));
  const up=st.have==='v3';$('prod').querySelector('[data-p=v3]').disabled=st.have!=='none';
- $('p4b').textContent=up?'V4 · upgrade ₹'+PR.upg:'V4 · ₹'+PR.v4;$('p4s').innerHTML=up?'You have V3 for this chart; pay only the difference <span lang="hi">· V3 पहले से है, सिर्फ़ अंतर दें</span>':'More detailed, simpler language <span lang="hi">· ज़्यादा विस्तार, आसान भाषा</span>';
+ $('p4b').textContent=up?'V4 · upgrade ₹'+PR.upg:'V4 · ₹'+PR.v4;$('p4s').innerHTML=up?'You have V3 for this chart; pay only the difference <span lang="hi">· V3 पहले से है, सिर्फ़ अंतर दें</span>':'Clearer, checked, with a 5-year outlook <span lang="hi">· साफ़ भाषा, जाँची हुई जानकारी, आने वाले 5 साल</span>';
  $('payh').textContent=q&&q.product==='upg'?'Upgrade to V4 · V4 में अपग्रेड':st.paysel==='v4'?'Unlock the V4 report · V4 पत्रिका':'Unlock the full report · पूरी पत्रिका';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
  $('tpill').hidden=!c.test;$('cpnf').hidden=!c.coupons;$('cpnmsg').hidden=!c.coupons;
  $('ppold').hidden=fin===lst;$('ppold').textContent=rs(lst);$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':(cp?'total with coupon '+cp.code:q&&q.product==='upg'?'upgrade price for this chart':'total for one report')+' · incl. all taxes'+(q&&q.asked==='upg'&&q.product==='v4'?' · upgrade price needs your V3 unlock on this device':'');

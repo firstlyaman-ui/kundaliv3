@@ -901,7 +901,7 @@ def build_html_v4(inp, L='en', now=None, computed=None):
     # both languages in every version, kept out of the translator so each appears exactly once
     o += f'<div class="disc"><span class="gen" lang="hi">{DISC_HI}</span><br><span class="gen" lang="en">{DISC_EN}</span></div><p class="kv3note"><span class="gen" lang="hi">{CONSULT[0]}</span><br><span class="gen" lang="en">{CONSULT[1]}</span></p>'
     S14 = sec('निष्कर्ष', 'Conclusion', o, True)
-    phal = f'<div class="pg-phal">{khand(T("आपकी कुंडली · आसान भाषा में", "Your chart · in simple language"), T("V4 · और विस्तार से, आसान शब्दों में", "V4 · more detail, in simpler words"))}' + S1 + S2 + S3 + S4 + S5 + S6 + S7 + SB + S8 + S9 + S10 + S11 + S12 + S13 + S15 + S14 + '</div>'
+    phal = f'<div class="pg-phal">{khand(T("आपकी कुंडली · आसान भाषा में", "Your chart · in simple language"), T("V4 · साफ़ भाषा, जाँची हुई जानकारी, आने वाले 5 साल", "V4 · clearer, checked, with a 5-year outlook"))}' + S1 + S2 + S3 + S4 + S5 + S6 + S7 + SB + S8 + S9 + S10 + S11 + S12 + S13 + S15 + S14 + '</div>'
     body = cover + janma + phal
     hdr = R.P['hdr']
     title = {'hi': f'{hdr} · जन्म पत्रिका (V4)', 'en': f'{hdr} · Birth chart (V4)', 'bi': f'{hdr} · जन्म पत्रिका · Birth chart (V4)'}[L]
