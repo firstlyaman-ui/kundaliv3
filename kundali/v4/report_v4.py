@@ -5,6 +5,7 @@ said softly, disagreeing rules show both views in one line. Never-print rules ar
 import json, os, re, datetime as dt
 from ..report import Lg, compute, norm_input, make_P, WebReport, _fix_caution, PILL
 from ..interp.gen import build_X
+from .refguard import find_refs
 from ..render_v3 import css, h2, h3, saral, sujhav, caution, verdict, khand, kv, table, north_chart_v3, om_ornament, MAROON
 from ..heads_v3 import chart_items_v3
 from ..engine import PL, LORD, NAK_HI, SIGNS_HI, VY
@@ -32,12 +33,12 @@ GOOD_H = (1,4,5,7,9,10,11); HARD_H = (6,8,12); KEN = (1,4,7,10); TRI = (1,5,9)
 GENTLE = ('Jupiter','Venus','Mercury','Moon')
 
 # ------------------------------------------------------------------ banned words (README section 8.9, extended)
-BANNED_HI = ['लग्न','लग्नेश','दशम','सप्तम','अष्टम','षष्ठ','द्वादश','एकादश','नवम','पंचम','चतुर्थ','तृतीय','द्वितीय','अतः','संस्करण','पराशर','फलदीपिका',
-             'बृहज्जातक','केंद्र','त्रिकोण','भाव','भावेश','महादशा','अंतर्दशा','प्रत्यंतर','नवांश','उच्च','नीच','स्वराशि','कारक','योगकारक','मूलत्रिकोण',
+BANNED_HI = ['लग्न','लग्नेश','दशम','सप्तम','अष्टम','षष्ठ','द्वादश','एकादश','नवम','पंचम','चतुर्थ','तृतीय','द्वितीय','अतः','संस्करण',
+             'केंद्र','त्रिकोण','भाव','भावेश','महादशा','अंतर्दशा','प्रत्यंतर','नवांश','उच्च','नीच','स्वराशि','कारक','योगकारक','मूलत्रिकोण',
              'नक्षत्र','विंशोत्तरी','योगिनी','गोचर','वक्री','दुःस्थान','परिहार','श्लोक','अध्याय','ग्रंथ:','⚖','✓','शास्त्रीय']
 BANNED_EN = ['lagna','ascendant','mahadasha','antardasha','dasha','pratyantar','nakshatra','navamsha','navamsa','kendra','trikona','exalted','debilitat',
-             'moolatrikona','yogakaraka','karaka','bhava','malefic','benefic','retrograde','combust','vimshottari','yogini','transit','bphs','parashara',
-             'phaladeepika','brihat','jataka','saravali','santhanam','kapoor','verse','chapter','swiss','ephemeris','lahiri','jhora','pyjhora','dusthana','parihar']
+             'moolatrikona','yogakaraka','karaka','bhava','malefic','benefic','retrograde','combust','vimshottari','yogini','transit','verse','chapter',
+            'swiss','ephemeris','lahiri','jhora','pyjhora','dusthana','parihar']
 _DEV = '\u0900-\u097F'
 def banned_in(text):
     """Return the banned words found in plain text (HTML tags removed). Hindi words match on Devanagari word boundaries."""
@@ -49,6 +50,7 @@ def banned_in(text):
     low = t.lower()
     for w in BANNED_EN:
         if re.search(rf'\b{re.escape(w)}', low): hits.append(w)
+    hits += find_refs(t)                      # book / author / translator names and chapter-verse cites (hashed list)
     if '<sup' in text: hits.append('<sup')
     return hits
 FALLBACK_EXTRA = re.compile(r'\bhouses?\b|mahapurusha|महापुरुष|ashtakavarga|अष्टकवर्ग|सर्वाष्टक|\bguna milan\b', re.I)
@@ -76,13 +78,13 @@ class Rules:
         if IMPER.match(en):   # advice-style clause: keep it as advice
             if e['conf'] == 'conflicting':
                 return (f'पुराने ग्रंथों में इस पर दो राय हैं, पर एक राय के अनुसार यह स्थिति ध्यान माँगती है: {hi}।', f'The old texts hold two views on this, but by one view this placement calls for care: {en}.')
-            if e['conf'] == 'single-source' or e['use'] == 'soften':
+            if e['conf'] == 'single' or e['use'] == 'soften':
                 return (f'ऐसा माना जाता है कि यह स्थिति थोड़ा ध्यान माँगती है: {hi}।', f'It is believed that this placement calls for a little care: {en}.')
             return (f'पुराने ग्रंथों के अनुसार यह स्थिति ध्यान माँगती है: {hi}।', f'According to the old texts, this placement calls for care: {en}.')
         if e['conf'] == 'conflicting':
             return (f'पुराने ग्रंथों में इस पर दो राय हैं। एक राय के अनुसार {hi}; दूसरी राय इससे अलग फल बताती है। आपकी कुंडली में यह बात दोनों राय की शर्त पूरी करती है, इसलिए इसे पक्की बात न मानें।',
                     f'The old texts hold two views on this. By one view, {en}; the other view gives a different result. Your chart meets the condition in both views, so do not treat this as certain.')
-        if e['conf'] == 'single-source' or e['use'] == 'soften':
+        if e['conf'] == 'single' or e['use'] == 'soften':
             return (f'ऐसा माना जाता है कि {hi}।', f'It is believed that {en}.')
         return (f'पुराने ग्रंथ कहते हैं कि {hi}।', f'The old texts say that {en}.')
     def soft(s, i, hi, en):

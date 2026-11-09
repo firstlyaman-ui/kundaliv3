@@ -53,8 +53,7 @@ for ch in CHARTS:
 # ---- V4: same checks, plus plain-language, no book refs, no engine names, brand and disclaimers ----
 from kundali.v4.report_v4 import build_html_v4, banned_in
 TAGS = re.compile(r"<[^>]+>"); SCRIPT = re.compile(r"<script\b.*?</script>", re.I | re.S)
-NO_REF = ("bphs", "brihat", "parashara", "phaladeepika", "phala deepika", "saravali", "jataka", "hora sara", "mantreswara",
-          "varahamihira", "kalyana", "verse", "shloka", "chapter", "श्लोक", "अध्याय", "पाराशर", "फलदीपिका", "सारावली", "जातक")
+from kundali.v4.refguard import find_refs
 ENGINE = ("jhora", "pyjhora", "swiss", "ephemeris", "swisseph", "engine", "algorithm", "lahiri", "ayanamsa", "python", "skyfield")
 for ch in CHARTS:
     for L in LANGS:
@@ -66,7 +65,7 @@ for ch in CHARTS:
         low = text.lower()
         b = banned_in(html)
         check(f"no jargon · {label}", not b, str(b)[:200])
-        refs = [w for w in NO_REF if re.search(r"(?<![a-z\u0900-\u097f])" + re.escape(w) + r"(?![a-z])", low)]; check(f"no book refs · {label}", not refs, ",".join(refs))
+        refs = find_refs(text); check(f"no book refs · {label}", not refs, ",".join(refs))
         eng = [w for w in ENGINE if w in low]; check(f"no engine names · {label}", not eng, ",".join(eng))
         check(f"no footnotes · {label}", "<sup" not in html)
         check(f"brand, no title · {label}", "Shubham Kedia" in html and not re.search(r"(astrologer|ज्योतिषाचार्य|ज्योतिषी)\s*Shubham", html, re.I))

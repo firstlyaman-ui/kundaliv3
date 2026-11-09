@@ -22,7 +22,7 @@ EXALT = dict(Sun=0,Moon=1,Mars=9,Mercury=5,Jupiter=3,Venus=11,Saturn=6,Rahu=1,Ke
 DEBIL = {k:(v+6)%12 for k,v in EXALT.items()}
 OWN = dict(Sun=[4],Moon=[3],Mars=[0,7],Mercury=[2,5],Jupiter=[8,11],Venus=[1,6],Saturn=[9,10],Rahu=[10,5],Ketu=[])
 MT = dict(Sun=(4,0,20),Moon=(1,3,30),Mars=(0,0,12),Mercury=(5,15,20),Jupiter=(8,0,10),Venus=(6,0,15),Saturn=(10,0,20),Rahu=(2,0,30),Ketu=(8,0,30))
-# natural friendship (BPHS)
+# natural friendship (classical table)
 NF = {'Sun':(['Moon','Mars','Jupiter'],['Venus','Saturn']),'Moon':(['Sun','Mercury'],[]),'Mars':(['Sun','Moon','Jupiter'],['Mercury']),
 'Mercury':(['Sun','Venus'],['Moon']),'Jupiter':(['Sun','Moon','Mars'],['Mercury','Venus']),'Venus':(['Mercury','Saturn'],['Sun','Moon']),'Saturn':(['Mercury','Venus'],['Sun','Moon','Mars'])}
 COMBUST = dict(Moon=12,Mars=17,Mercury=14,Jupiter=11,Venus=10,Saturn=15)   # direct; Mercury 12 / Venus 8 when retrograde
@@ -352,5 +352,5 @@ def yogini(chart,levels=2,cycles=2,mode='truesid'):
         cur+=Y
     return [(k,to_local(chart._jd_for_years(a,mode),chart.tz),to_local(chart._jd_for_years(b,mode),chart.tz)) for k,(a,b) in out]
 
-# ---- Ghaat chakra by Moon sign. Only rows cross-checked against Parashara's Light are marked verified.
-GHAAT={7:dict(month=('आश्विन','Ashwin'),tithi='1/6/11',vara=('शुक्रवार','Friday'),nak=('रेवती','Revati'),yoga=('व्यतीपात','Vyatipata'),karana=('गर','Gara'),prahar=1,moon=('वृषभ','Taurus'),verified='Parashara\'s Light 6.1 (Prabhav)')}
+# ---- Ghaat chakra by Moon sign. Only rows cross-checked against a published reference are marked verified.
+GHAAT={7:dict(month=('आश्विन','Ashwin'),tithi='1/6/11',vara=('शुक्रवार','Friday'),nak=('रेवती','Revati'),yoga=('व्यतीपात','Vyatipata'),karana=('गर','Gara'),prahar=1,moon=('वृषभ','Taurus'),verified='published reference chart')}
