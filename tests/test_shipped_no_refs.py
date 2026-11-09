@@ -45,6 +45,6 @@ check("/api/source has no tests, samples, screens or secrets",
 check("/api/source has the V4 rule data", "kundali/v4/kb_v4.json" in names)
 
 # 3) the guard itself works (synthetic strings built at runtime, so no names are stored in this file)
-check("guard catches a chapter/verse cite", bool(find_refs("see ch. 12, " + "sl" + "oka 4")))
+check("guard catches a chapter/verse cite", bool(find_refs("see ch" + ". 12, " + "sl" + "oka 4")))
 check("guard ignores ordinary words", not find_refs("a big chapter of life · जातक ऊर्जावान होता है · V4 · ₹399"))
 print(f"\n{len(fails)} failed" if fails else "\nALL PASSED"); sys.exit(1 if fails else 0)

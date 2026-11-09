@@ -13,6 +13,7 @@ from ..lex import PL_EN, SIGN_EN, NAK_EN, MON_EN, ORD_EN
 from .. import i18n, guna as _guna
 from .plain_planets import P as PTXT
 from .plain_lords import P as LTXT
+from . import plain_v3 as PV
 from .plain_misc import YOGA, HSV, CHSU, NAK as NTXT, MD_FAV, MD_UNFAV, AD_JUP, AD_FROM
 
 KB = json.load(open(os.path.join(os.path.dirname(__file__), 'kb_v4.json')))
@@ -60,7 +61,7 @@ def plainify(s):
     if not s: return ''
     s = re.sub(r'\s*\(([^()]*)\)', lambda m: '' if _jargon(m.group(1)) else m.group(0), s)
     parts = re.split(r'(?<=[।.;!?])\s+', s)
-    keep = [re.sub(r'((?:\S+\s+){1,3})\1', r'\1', p) for p in parts if p.strip() and not _jargon(p)]
+    keep = [re.sub(r'(?<!\S)((?:\S+\s+){1,3})\1', r'\1', p) for p in parts if p.strip() and not _jargon(p)]
     return ' '.join(keep).strip()
 def plain_pair(hi, en):
     a, b = plainify(hi), plainify(en)
@@ -299,9 +300,28 @@ V4_CSS = """
 .disc{font:9.6pt Mukta,sans-serif;color:#3a2a20;border:0.8pt solid #B8902F;border-radius:2mm;padding:2.5mm 4mm;margin-top:5mm;line-height:1.5}
 .kv3note{font:600 10pt Mukta,sans-serif;color:#5E1224;text-align:center;margin-top:3mm}
 ul.v4{margin:1.5mm 0 2.5mm 5mm;padding:0} ul.v4 li{margin:0 0 1.6mm}
-.v4card{border:0.6pt solid #E3D3B0;border-radius:2mm;padding:2mm 3.5mm;margin:2.2mm 0;break-inside:avoid;background:#FFFDF8}
-.v4card h4{margin:0 0 1mm;font:700 11.2pt Martel,serif;color:#5E1224}
-.tone-good{color:#2E6B5E;font-weight:700}.tone-care{color:#A35A00;font-weight:700}.tone-mixed{color:#5b4a42;font-weight:700}
+.v4card{border:0.6pt solid #E3D3B0;border-radius:2mm;padding:1.6mm 3.2mm;margin:1.8mm 0;break-inside:auto;background:#FFFDF8}
+.v4card h4{break-after:avoid;margin:0 0 1mm;font:700 11.2pt Martel,serif;color:#5E1224}
+.tone-good{color:#2E6B5E;font-weight:700}
+.pg-phal{font-size:10.2pt;line-height:1.46}
+.pg-phal p.formal{margin:0 0 1.6mm}
+.pg-phal h2.h{margin-top:4mm;margin-bottom:2mm}
+.pg-phal h3.s{margin:2.4mm 0 1mm;font-size:11.2pt}
+.pg-phal .saral,.pg-phal .sujhav{margin:1.6mm 0;padding:1.4mm 3mm;font-size:10pt;line-height:1.45}
+.pg-phal .caution{margin:1.2mm 0 2mm}
+.cardlist .v4card{break-inside:auto;margin:0 0 1.8mm;padding:1.4mm 3mm}
+.cardlist .v4card h4{font-size:10.8pt;break-after:avoid}
+.v4card p.formal{margin:0 0 1.2mm}
+ul.v4.tight li{margin:0 0 0.8mm}
+.five .why{color:#7a6a5e;font-size:9pt}
+table.d.five td,table.d.five th{text-align:center;padding:0.8mm 1.2mm}
+table.d.five td:first-child,table.d.five td:nth-child(2){text-align:left;white-space:nowrap}
+.five .dt,table.d.five .dt{font-size:8.6pt;line-height:1.2}
+.legend5{font:9pt Mukta,sans-serif;color:#5b4a42;margin:0 0 2mm}
+p.wx{font-size:9.2pt;line-height:1.38;color:#3d3028}
+ul.heads{column-count:2;column-gap:6mm;font-size:9.6pt;line-height:1.38;margin-left:4mm}
+ul.heads li{break-inside:avoid}
+.v4card.five{break-inside:auto}.tone-care{color:#A35A00;font-weight:700}.tone-mixed{color:#5b4a42;font-weight:700}
 """
 DISC_HI = ('<b>ज़रूरी सूचना:</b> यह रिपोर्ट केवल मनोरंजन, मार्गदर्शन और आध्यात्मिक रुचि के लिए है। ज्योतिष एक पारंपरिक विश्वास-पद्धति है; इसके फल प्रमाणित नहीं किए जा सकते और किसी परिणाम की गारंटी नहीं दी जाती। '
            'यह चिकित्सा, कानूनी, वित्तीय या वैवाहिक सलाह नहीं है। उपाय केवल सुझाव हैं। रिपोर्ट ख़रीदना आपका अपना फ़ैसला और जोखिम है। कोई रिफ़ंड नहीं: किसी भी ख़रीद (अपग्रेड सहित) पर रिफ़ंड नहीं दिया जाता।')
@@ -323,7 +343,29 @@ def build_html_v4(inp, L='en', now=None, computed=None):
     pl = lambda p: t(P2[p], PL_EN[p])
     sgn = lambda i: t(SIGNS_HI[i], SIGN_EN[i])
     part = lambda h: t(f'{ORD_HI[h-1]} हिस्से ({AREA[h][0]})', f'{ORD_EN[h-1]} part ({AREA[h][1]})')
-    P_ = lambda pair: f'<p class="formal">{g(t(*pair))}</p>' if pair and pair[0] else ''
+    TRACE = []; mk = [0]; cur = ['front']; SEEN = set()
+    def cs_(n): cur[0] = n
+    def rec(src, text):
+        ids = RU.used[mk[0]:]; mk[0] = len(RU.used)
+        TRACE.append({'section': cur[0], 'source': src, 'kb': ids, 'text': re.sub(r'<[^>]+>', '', text)[:2000]})
+    def P_(pair, src='framing'):
+        if not (pair and pair[0]): return ''
+        rec(src, pair[1]); return f'<p class="formal">{g(t(*pair))}</p>'
+    def _w(fn):
+        def f(pair, *a, src='framing'):
+            rec(src, pair[1]); return fn(T(*pair), *a)
+        return f
+    saral_, sujhav_, caution_, verdict_ = _w(saral), _w(sujhav), _w(caution), _w(verdict)
+    def mat_(pair, src='framing'): rec(src, pair[1]); return '<div class="mat">' + T(*pair) + '</div>'
+    def v3p(h, e): return plain_pair(PV.hi(h or ''), PV.en(e or ''))
+    def v3para(lh, le, src, cls='formal'):
+        """V3 sentences rewritten in plain words; each sentence kept only if both languages stay plain."""
+        hs, es = [], []
+        for x, y in zip(lh, le):
+            a_, b_ = v3p(x, y)
+            if a_ and b_ not in SEEN: hs.append(a_); es.append(b_); SEEN.add(b_)
+        if not hs: return ''
+        rec(src, ' '.join(es)); return f'<p class="{cls}">{T(" ".join(hs), " ".join(es))}</p>'
     d_ = lambda d: f'{d.day:02d}-{d.month:02d}-{d.year}'
     fn_hi, fn_en = inp['name_hi'].split()[0], inp['name_en'].split()[0]
     a = c.avakahada(); nak = a['nak']
@@ -331,7 +373,7 @@ def build_html_v4(inp, L='en', now=None, computed=None):
     secn = [0]
     def sec(title_hi, title_en, body, pb=False):
         secn[0] += 1
-        return f'<div class="{"pb " if pb else ""}v4sec">{h2(T(title_hi, title_en), secn[0])}{body}</div>'
+        return f'<div class="v4sec">{h2(T(title_hi, title_en), secn[0])}{body}</div>'
     # ---------------- cover
     b, it = chart_items_v3(c, 1, 'Asc', markers=False)
     b1 = '' if L == 'en' else '<div class="b1">शुभम केडिया</div>'
@@ -363,12 +405,13 @@ def build_html_v4(inp, L='en', now=None, computed=None):
     gl.append((T('शुभ रंग','Good colours'), T(ek_hi['colors'], ek_en['colors'])))
     strengths = [plain_pair(x, y) for x, y in zip(ek_hi['strengths'], ek_en['strengths'])]
     cares = [plain_pair(x, y) for x, y in zip(ek_hi['cares'], ek_en['cares'])]
-    gb = kv(gl)
+    gb = kv(gl); rec('fact:engine (signs, star, periods) + KB:FUNC + V3:EK days/colours', 'at-a-glance table')
     if any(s_[0] for s_ in strengths): gb += f'<div class="kvh">{T("आपकी ताक़त","Your strengths")}</div><ul class="v4">' + ''.join(f'<li>{T(*s_)}</li>' for s_ in strengths if s_[0]) + '</ul>'
     if any(s_[0] for s_ in cares): gb += f'<div class="kvh">{T("ध्यान देने की बातें","Things to watch")}</div><ul class="v4">' + ''.join(f'<li>{T(*s_)}</li>' for s_ in cares if s_[0]) + '</ul>'
+    rec('V3:EK strengths/cares', ' | '.join(x[1] for x in strengths + cares if x[0]))
     ekp = plain_pair(ek_hi.get('saral', ''), ek_en.get('saral', ''))
-    if ekp[0]: gb += saral(T(*ekp))
-    glance = f'<div class="pg-front pb">{h2(T("एक नज़र में","At a glance"), center=True, id_="glance")}{gb}</div>'
+    if ekp[0]: gb += saral_(ekp, src='V3:EK.saral')
+    glance = f'<div class="v4sec">{h2(T("एक नज़र में","At a glance"), center=True, id_="glance")}{gb}</div>'
     # ---------------- birth details and charts
     rows = []
     for p in PL:
@@ -380,35 +423,44 @@ def build_html_v4(inp, L='en', now=None, computed=None):
     mb, mit = chart_items_v3(c, 1, 'Moon', markers=False)
     jbody += (f'<div class="kv"><div><div class="kvh">{T("जन्म कुंडली","Birth chart")}</div>{north_chart_v3(b, it, 300, 300, fs=16, numfs=12)}</div>'
               f'<div><div class="kvh">{T("चंद्र कुंडली","Moon chart")}</div>{north_chart_v3(mb, mit, 300, 300, fs=16, numfs=12)}</div></div>')
-    jbody += f'<p class="formal">{T("कुंडली के बारह खानों को यहाँ “हिस्से” कहा गया है। हर हिस्सा ज़िंदगी के कुछ विषय दिखाता है। ऊपर बीच वाला खाना पहला हिस्सा है, जो आप ख़ुद हैं।","The twelve boxes of the chart are called “parts” here. Each part shows some areas of life. The top middle box is the first part, which is you yourself.")}</p>'
+    jbody += P_(("कुंडली के बारह खानों को यहाँ “हिस्से” कहा गया है। हर हिस्सा ज़िंदगी के कुछ विषय दिखाता है। ऊपर बीच वाला खाना पहला हिस्सा है, जो आप ख़ुद हैं।","The twelve boxes of the chart are called “parts” here. Each part shows some areas of life. The top middle box is the first part, which is you yourself."))
     jbody += table([T('ग्रह','Planet'), T('राशि','Sign'), T('कुंडली में जगह','Place in chart'), T('हालत','State')], rows, 'd')
-    janma = f'<div class="pg-jp"><div class="v4sec">{h2(T("जन्म की जानकारी और कुंडली","Birth details and charts"), id_="janma")}{jbody}</div></div>'
+    rec('fact:engine planet table + charts', 'birth details'); cs_('nature')
+    janma = f'<div class="pg-jp">{glance}<div class="v4sec">{h2(T("जन्म की जानकारी और कुंडली","Birth details and charts"), id_="janma")}{jbody}</div></div>'
     # ---------------- 1 nature
     LL = V.lord(1); o = ''
     o += P_((f'आपका जन्म {SIGNS_HI[c.lagna]} राशि के उगते समय हुआ। आपकी कुंडली का मुख्य ग्रह {P2[LL]} है, जो कुंडली के {ORD_HI[V.hh(LL)-1]} हिस्से ({AREA[V.hh(LL)][0]}) में बैठा है।',
              f'You were born while {SIGN_EN[c.lagna]} was rising. The main planet of your chart is {PL_EN[LL]}, which sits in the {ORD_EN[V.hh(LL)-1]} part ({AREA[V.hh(LL)][1]}).'))
     lid = f'LORD-01-IN-{V.hh(LL):02d}'
-    if lid in LTXT and KB[lid]['use'] != 'omit': o += P_(RU.say(lid, *LTXT[lid]))
+    if lid in LTXT and KB[lid]['use'] != 'omit': o += P_(RU.say(lid, *LTXT[lid]), 'KB')
     nid = f'NAK-{nak+1:02d}'
     o += P_((f'जन्म के समय चंद्रमा {NAK_HI[nak]} नाम के तारे के पास था।', f'At birth the Moon was near the star {NAK_EN[nak]}.'))
-    if nid in NTXT and KB[nid]['use'] != 'omit': o += P_(RU.say(nid, *NTXT[nid]))
+    if nid in NTXT and KB[nid]['use'] != 'omit': o += P_(RU.say(nid, *NTXT[nid]), 'KB')
+    RH = {r['key']: r for r in Xh['R']}; RE = {r['key']: r for r in Xe['R']}
+    for key, ttl in (('prakriti', ('स्वभाव', 'Temperament')), ('sharir', ('शरीर और रूप', 'Body and bearing')), ('lagnaphal', ('उगती राशि का असर', 'Effect of the rising sign')),
+                     ('rashiphal', ('चंद्र राशि का असर', 'Effect of the Moon sign')), ('nakshatra', ('जन्म-तारा', 'Birth star'))):
+        if key in RH and key in RE:
+            para = v3para(RH[key].get('formal', []), RE[key].get('formal', []), f'V3:R.{key}.formal')
+            if para: o += para.replace('<p class="formal">', f'<p class="formal"><b>{T(*ttl)}:</b> ', 1)
+            sj = v3p(RH[key].get('sujhav', ''), RE[key].get('sujhav', ''))
+            if sj[0] and sj[1] not in SEEN: SEEN.add(sj[1]); o += sujhav_(sj, src=f'V3:R.{key}.sujhav')
     occ1 = [p for p in PL if V.hh(p) == 1]
     if occ1: o += P_((f'पहले हिस्से (आप ख़ुद) में {", ".join(P2[p] for p in occ1)} बैठे हैं; इनका असर आपके स्वभाव पर साफ़ दिखता है। इनके बारे में आगे ग्रहों वाले भाग में पढ़ें।',
                       f'{", ".join(PL_EN[p] for p in occ1)} sit in the first part (yourself); their effect shows clearly in your nature. Read about them in the planets section.'))
     rp = Xh['R'][0] if Xh['R'] else {}; rpe = Xe['R'][0] if Xe['R'] else {}
     sp = plain_pair(rp.get('saral', ''), rpe.get('saral', ''))
-    if sp[0]: o += saral(T(*sp))
-    if F.child: o += f'<div class="mat">{T("यह बच्चे की कुंडली है। शादी, काम और पैसे की बातें आगे के जीवन के संकेत हैं; अभी पढ़ाई, सेहत और अच्छे संस्कार पर ध्यान दें।","This is a child’s chart. Marriage, work and money points are signs for later life; for now, focus on studies, health and good values.")}</div>'
-    S1 = sec('आपका स्वभाव', 'Your nature', o, True)
+    if sp[0]: o += saral_(sp, src='V3:R.saral')
+    if F.child: o += mat_(("यह बच्चे की कुंडली है। शादी, काम और पैसे की बातें आगे के जीवन के संकेत हैं; अभी पढ़ाई, सेहत और अच्छे संस्कार पर ध्यान दें।","This is a child’s chart. Marriage, work and money points are signs for later life; for now, focus on studies, health and good values."))
+    S1 = sec('आपका स्वभाव', 'Your nature', o, True); cs_('helpful')
     # helpful planets
     o = P_(RU.say(fnc, f'आपकी उगती राशि वालों के लिए {", ".join(P2[p] for p in aus)} साथ देने वाले ग्रह हैं, और {", ".join(P2[p] for p in mal)} के समय और जगहों में थोड़ी सावधानी चाहिए',
-                  f'for your rising sign {", ".join(PL_EN[p] for p in aus)} are the helpful planets, while the periods and places of {", ".join(PL_EN[p] for p in mal)} need some care'))
+                  f'for your rising sign {", ".join(PL_EN[p] for p in aus)} are the helpful planets, while the periods and places of {", ".join(PL_EN[p] for p in mal)} need some care'), 'KB')
     yk = [p for p in PL[:7] if F.fn.get(p) == 'yogakaraka']
     for p in yk:
         o += P_(RU.say('YOGA-YOGAKARAKA', f'{P2[p]} आपकी कुंडली के लिए ख़ास तौर पर शुभ है, क्योंकि यह कुंडली की मज़बूत जगह और भाग्य वाली जगह, दोनों का मालिक है; इसका समय तरक्की में साथ देता है',
-                        f'{PL_EN[p]} is especially lucky for your chart, because it owns both a strong place and a fortune place; its period supports progress'))
-    o += f'<div class="mat">{T("इसका मतलब यह नहीं कि कोई ग्रह “बुरा” है। हर ग्रह अपने समय में कुछ सिखाता है; सावधानी वाले ग्रहों के समय में धीरज और योजना से काम लें।","This does not mean any planet is “bad”. Every planet teaches something in its period; in the periods of the planets that need care, work with patience and a plan.")}</div>'
-    S2 = sec('साथ देने वाले ग्रह', 'Helpful planets', o)
+                        f'{PL_EN[p]} is especially lucky for your chart, because it owns both a strong place and a fortune place; its period supports progress'), 'KB')
+    o += mat_(("इसका मतलब यह नहीं कि कोई ग्रह “बुरा” है। हर ग्रह अपने समय में कुछ सिखाता है; सावधानी वाले ग्रहों के समय में धीरज और योजना से काम लें।","This does not mean any planet is “bad”. Every planet teaches something in its period; in the periods of the planets that need care, work with patience and a plan."))
+    S2 = sec('साथ देने वाले ग्रह', 'Helpful planets', o); cs_('planets')
     # ---------------- 2 planets
     o = P_(('नीचे हर ग्रह के बारे में बताया गया है: वह कुंडली के किस हिस्से में है, किस हालत में है, और पुराने ग्रंथ उसके बारे में क्या कहते हैं।',
             'Below, each planet is described: which part of the chart it is in, its state, and what the old texts say about it.'))
@@ -419,19 +471,23 @@ def build_html_v4(inp, L='en', now=None, computed=None):
         if p not in ('Sun','Moon','Rahu','Ketu') and F.P[p]['retro']: extra_hi += ' जन्म के समय यह उल्टी चाल में दिख रहा था।'; extra_en += ' At birth it appeared to move backwards.'
         card = f'<div class="v4card"><h4>{T(P2[p], PL_EN[p])}</h4>'
         card += P_((f'{P2[p]} कुंडली के {ORD_HI[h-1]} हिस्से ({AREA[h][0]}) में, {SIGNS_HI[V.sg(p)]} राशि में है। यहाँ यह {st_[0]} है।{extra_hi}',
-                    f'{PL_EN[p]} is in the {ORD_EN[h-1]} part ({AREA[h][1]}), in {SIGN_EN[V.sg(p)]}. Here it is {st_[1]}.{extra_en}'))
+                    f'{PL_EN[p]} is in the {ORD_EN[h-1]} part ({AREA[h][1]}), in {SIGN_EN[V.sg(p)]}. Here it is {st_[1]}.{extra_en}'), 'fact:engine')
         pid = f'PLANET-{p.upper()}-IN-{h:02d}'
-        if pid in PTXT and KB[pid]['use'] != 'omit': card += P_(RU.say(pid, *PTXT[pid]))
-        else:
-            gi = [x for x in Xh['G'] if x[0] == p]; ge = [x for x in Xe['G'] if x[0] == p]
-            fb = plain_pair(gi[0][-1] if gi else '', ge[0][-1] if ge else '')
-            card += P_(fb) if fb[0] else P_(('इस जगह के लिए पुराने ग्रंथों का कोई साफ़ नियम हमारी सूची में नहीं है, इसलिए यहाँ कोई अलग बात नहीं लिखी गई।','Our list has no clear rule from the old texts for this placement, so nothing extra is written here.'))
-        o += card + '</div>'
+        if pid in PTXT and KB[pid]['use'] != 'omit': card += P_(RU.say(pid, *PTXT[pid]), 'KB')
+        gi = [x for x in Xh['G'] if x[0] == p]; ge = [x for x in Xe['G'] if x[0] == p]
+        if gi and ge:
+            sents = lambda x: [y for y in re.split(r'(?<=[।.])\s+', x) if y.strip()]
+            fh, fe_ = sents(gi[0][1]), sents(ge[0][1])
+            if len(fh) == len(fe_): card += v3para(fh, fe_, f'V3:G.{p}.formal')
+            fb = v3p(gi[0][2], ge[0][2])
+            if fb[0] and fb[1] not in SEEN: SEEN.add(fb[1]); card += P_(fb, f'V3:G.{p}.saral')
+        o += card.replace('</p><p class="formal">', ' ') + '</div>'
     if True:
-        o += f'<div class="mat">{T("सेहत से जुड़ी कोई भी बात सिर्फ़ संकेत है। कोई तकलीफ़ हो तो डॉक्टर से ही मिलें।","Any health point here is only an indication. For any problem, see a doctor.")}</div>'
+        o = o.replace('<div class="v4card">', '<div class="cardlist"><div class="v4card">', 1) + '</div>'
+    o += mat_(("सेहत से जुड़ी कोई भी बात सिर्फ़ संकेत है। कोई तकलीफ़ हो तो डॉक्टर से ही मिलें।","Any health point here is only an indication. For any problem, see a doctor."))
     pv = plain_pair(Xh.get('graha_sujhav', ''), Xe.get('graha_sujhav', ''))
-    if pv[0]: o += sujhav(T(*pv))
-    S3 = sec('ग्रह एक-एक करके', 'The planets one by one', o, True)
+    if pv[0]: o += sujhav_(pv, src='V3:graha_sujhav')
+    S3 = sec('ग्रह एक-एक करके', 'The planets one by one', o); cs_('parts')
     # ---------------- 3 the 12 parts
     o = P_(RU.say('KARAKA-PRINCIPLE', 'हर हिस्से को तीन बातों से साथ मिलाकर देखा जाना चाहिए: वह हिस्सा, उसका मालिक ग्रह, और उस विषय से जुड़ा ख़ास ग्रह',
                   'each part should be read from three things together: the part itself, the planet that owns it, and the planet linked with that subject'))
@@ -439,31 +495,38 @@ def build_html_v4(inp, L='en', now=None, computed=None):
         lo = V.lord(h); lh = V.hh(lo)
         card = f'<div class="v4card"><h4>{T(f"{ORD_HI_N[h-1]} हिस्सा · {AREA[h][0]}", f"{ORD_EN[h-1]} part · {AREA[h][1]}")}</h4>'
         card += P_((f'इस हिस्से में {SIGNS_HI[(c.lagna+h-1)%12]} राशि है और इसका मालिक {P2[lo]} है, जो {ORD_HI[lh-1]} हिस्से ({AREA[lh][0]}) में बैठा है।',
-                    f'This part holds {SIGN_EN[(c.lagna+h-1)%12]} and its owner is {PL_EN[lo]}, which sits in the {ORD_EN[lh-1]} part ({AREA[lh][1]}).'))
+                    f'This part holds {SIGN_EN[(c.lagna+h-1)%12]} and its owner is {PL_EN[lo]}, which sits in the {ORD_EN[lh-1]} part ({AREA[lh][1]}).'), 'fact:engine')
         lid = f'LORD-{h:02d}-IN-{lh:02d}'
-        if lid in LTXT and KB[lid]['use'] != 'omit': card += P_(RU.say(lid, *LTXT[lid]))
-        else:
-            fb = plain_pair(Xh['B'][h-1][-1], Xe['B'][h-1][-1])
-            if fb[0]: card += P_(fb)
+        if lid in LTXT and KB[lid]['use'] != 'omit': card += P_(RU.say(lid, *LTXT[lid]), 'KB')
+        sents = lambda x: [y for y in re.split(r'(?<=[।.])\s+', x) if y.strip()]
+        bh, be = sents(Xh['B'][h-1][0])[1:], sents(Xe['B'][h-1][0])[1:]          # first V3 sentence repeats the sign/owner line above
+        if len(bh) == len(be): card += v3para(bh, be, f'V3:B.{h}.formal')
         kid = f'BHAVA-KARAKA-{h:02d}'; ks = KB[kid]['cond']['karakas']
         def kst(p):
             sc = F.strong(p); return ('मज़बूत है','is strong') if sc >= 2 else ('ठीक-ठाक है','is fair') if sc >= 0 else ('थोड़ा कमज़ोर है','is a little weak')
         kh_ = '; '.join(f'{P2[p]} {kst(p)[0]}' for p in ks); ke_ = '; '.join(f'{PL_EN[p]} {kst(p)[1]}' for p in ks)
         sh_, se_ = RU.say(kid, f'इस हिस्से की बातें {", ".join(P2[p] for p in ks)} से भी देखी जाती हैं', f'this part is also read through {", ".join(PL_EN[p] for p in ks)}')
-        card += P_((sh_ + f' आपकी कुंडली में {kh_}।', se_ + f' In your chart {ke_}.'))
+        card += P_((sh_ + f' आपकी कुंडली में {kh_}।', se_ + f' In your chart {ke_}.'), 'KB + V3:strong()')
         if h in HARD_H:
             hard_occ = [p for p in PL if V.hh(p) == h and p in ('Sun','Mars','Saturn','Rahu','Ketu')]
             if hard_occ:
                 card += P_(RU.say('KARAKA-SATYACHARYA', f'कठिन हिस्सों में {", ".join(P2[p] for p in hard_occ)} जैसे सख़्त ग्रह उस हिस्से की मुश्किलों से लड़ने में मदद करते हैं',
-                                  f'in the difficult parts, firm planets such as {", ".join(PL_EN[p] for p in hard_occ)} help fight that part’s troubles'))
+                                  f'in the difficult parts, firm planets such as {", ".join(PL_EN[p] for p in hard_occ)} help fight that part’s troubles'), 'KB')
         lvl = F.level(h)
         card += P_({'good': ('कुल मिलाकर: यह हिस्सा आपकी कुंडली में मज़बूत है।', 'Overall: this part is strong in your chart.'),
                     'mixed': ('कुल मिलाकर: इस हिस्से में मिले-जुले संकेत हैं।', 'Overall: this part shows mixed signs.'),
-                    'care': ('कुल मिलाकर: इस हिस्से के विषयों में धीरज और सावधानी से चलें।', 'Overall: move with patience and care in the matters of this part.')}[lvl])
-        o += card + '</div>'
+                    'care': ('कुल मिलाकर: इस हिस्से के विषयों में धीरज और सावधानी से चलें।', 'Overall: move with patience and care in the matters of this part.')}[lvl], 'V3:level()')
+        o += card.replace('</p><p class="formal">', ' ') + '</div>'
+    o = o.replace('<div class="v4card">', '<div class="cardlist"><div class="v4card">', 1) + '</div>'
     bs = plain_pair(Xh.get('bhava_sujhav', ''), Xe.get('bhava_sujhav', ''))
-    if bs[0]: o += sujhav(T(*bs))
-    S4 = sec('कुंडली के बारह हिस्से', 'The twelve parts of the chart', o, True)
+    if bs[0]: o += sujhav_(bs, src='V3:bhava_sujhav')
+    vs_c = [v3p(x, y) for x, y in zip(Xh['VS'][0], Xe['VS'][0])]; vs_g = [v3p(x, y) for x, y in zip(Xh['VS'][1], Xe['VS'][1])]
+    vlist = lambda L_: '<ul class="v4 tight">' + ''.join(f'<li>{T(*x)}</li>' for x in L_ if x[0]) + '</ul>'
+    if any(x[0] for x in vs_g): o += f'<h3 class="s">{T("सबसे मज़बूत हिस्से", "The strongest parts")}</h3>' + vlist(vs_g); rec('V3:VS strengths (house_score)', ' | '.join(x[1] for x in vs_g))
+    if any(x[0] for x in vs_c): o += f'<h3 class="s">{T("ज़्यादा ध्यान माँगने वाले हिस्से", "Parts that need more care")}</h3>' + vlist(vs_c); rec('V3:VS cares (house_score)', ' | '.join(x[1] for x in vs_c))
+    vsj = v3p(Xh.get('vs_sujhav', ''), Xe.get('vs_sujhav', ''))
+    if vsj[0]: o += sujhav_(vsj, src='V3:vs_sujhav')
+    S4 = sec('कुंडली के बारह हिस्से', 'The twelve parts of the chart', o, True); cs_('yogas')
     # ---------------- 4 yogas
     Y = V.yogas(); o = P_(('जब कुछ ग्रह ख़ास जगहों पर मिलते हैं, तो उसे “योग” यानी ग्रहों का शुभ मेल कहते हैं। आपकी कुंडली में ये योग मिले:', 'When some planets meet in special places, it is called a “yoga”, a lucky combination of planets. These were found in your chart:'))
     items = []; ylist_hi, ylist_en = [], []
@@ -516,9 +579,27 @@ def build_html_v4(inp, L='en', now=None, computed=None):
         items.append((f'<b>{nm_hi}:</b> {how_hi}। {hi}', f'<b>{nm_en}:</b> {how_en}. {en}'))
         if KB[yid]['use'] != 'soften': ylist_hi.append(nm_hi); ylist_en.append(nm_en)
     o += '<ul class="v4">' + ''.join(f'<li>{T(*x)}</li>' for x in items) + '</ul>'
-    o += f'<div class="mat">{T("योग अपना पूरा फल तब देते हैं जब उनसे जुड़े ग्रहों का समय चलता है और ग्रह मज़बूत हों।","Yogas give their full result when the period of the planets involved is running and the planets are strong.")}</div>'
-    if ylist_hi: o += saral(T(f'आपकी कुंडली में {len(ylist_hi)} शुभ मेल हैं: {", ".join(ylist_hi)}।', f'Your chart has {len(ylist_en)} lucky combinations: {", ".join(ylist_en)}.'))
-    S5 = sec('आपकी कुंडली के शुभ मेल (योग)', 'Lucky combinations in your chart (yogas)', o, True)
+    for x in items: rec('KB:yoga conditions (V4.yogas)', x[1])
+    YP = {'YOGA-RUCHAKA': ['Mars'], 'YOGA-BHADRA': ['Mercury'], 'YOGA-HAMSA': ['Jupiter'], 'YOGA-MALAVYA': ['Venus'], 'YOGA-SASA': ['Saturn'], 'YOGA-GAJAKESARI': ['Jupiter', 'Moon'],
+          'YOGA-AMALA': [], 'YOGA-LAKSHMI': [V.lord(9), 'Venus'], 'YOGA-ADHI': [], 'YOGA-SUNAPHA': ['Moon'], 'YOGA-ANAPHA': ['Moon'], 'YOGA-DURUDHARA': ['Moon']}
+    yrows = []
+    for yid, info in Y:
+        pls = list(YP.get(yid, []))
+        if yid == 'YOGA-KENDRA-TRIKONA-RAJA': pls = list(dict.fromkeys([x for a_, b_, _ in info for x in (a_, b_)]))
+        if yid == 'YOGA-NEECHABHANGA': pls = [x for x, _ in info]
+        if not pls or yid in ('YOGA-KEMADRUMA', 'YOGA-SAKATA', 'YOGA-CHANDRA-SURYA'): continue
+        nh, ne = YOGA[yid][0], YOGA[yid][1]
+        for q in pls:
+            ks = [k for k in F.T if len(k) == 1 and k[0] == q and F.T[k][1] > now]
+            if ks:
+                k = min(ks, key=lambda k: F.T[k][0]); a0, a1 = F.T[k]
+                yrows.append([T(nh, ne), T(P2[q], PL_EN[q]), f'{d_(max(a0, now))} – {d_(a1)}' + ('' if a0 > now else T(' (अभी)', ' (now)'))])
+    if yrows:
+        o += f'<h3 class="s">{T("इन मेलों से जुड़े ग्रहों के बड़े समय", "Main periods of the planets in these combinations")}</h3>' + table([T('मेल', 'Combination'), T('ग्रह', 'Planet'), T('अगला या चालू बड़ा समय', 'Next or current main period')], yrows, 'd')
+        rec('fact:engine period dates; KB:yoga timing note', 'yoga planet period table')
+    o += mat_(("योग अपना पूरा फल तब देते हैं जब उनसे जुड़े ग्रहों का समय चलता है और ग्रह मज़बूत हों।","Yogas give their full result when the period of the planets involved is running and the planets are strong."))
+    if ylist_hi: o += saral_((f'आपकी कुंडली में {len(ylist_hi)} शुभ मेल हैं: {", ".join(ylist_hi)}।', f'Your chart has {len(ylist_en)} lucky combinations: {", ".join(ylist_en)}.'))
+    S5 = sec('आपकी कुंडली के शुभ मेल (योग)', 'Lucky combinations in your chart (yogas)', o); cs_('doshas')
     # ---------------- 5 manglik / kaal sarp / gandmool (calm wording; V3 facts)
     m = F.manglik(); o = ''
     on = m['lag'] or m['moon_']
@@ -526,7 +607,8 @@ def build_html_v4(inp, L='en', now=None, computed=None):
         canc = bool(m['canc'])
         o += P_(('मंगल कुंडली की उन जगहों में से एक में है जिन्हें लोग “मांगलिक” कहते हैं।' + (' आपकी कुंडली में ऐसी बातें भी हैं जो इसका असर बहुत हल्का कर देती हैं।' if canc else ''),
                  'Mars sits in one of the places that people call “Manglik”.' + (' Your chart also has factors that make its effect very light.' if canc else '')))
-        o += caution(T('इससे डरने की ज़रूरत नहीं है। शादी तय करते समय दोनों की पूरी कुंडली साथ मिलाकर देखें। सिर्फ़ एक बात से ज़िंदगी का फ़ैसला न करें।', 'There is no need to fear this. When fixing a marriage, read both full charts together. Do not decide your life on one point alone.'))
+        o += v3para(Xh['DOSHA']['manglik'].get('formal', []), Xe['DOSHA']['manglik'].get('formal', []), 'V3:DOSHA.manglik.formal')
+        o += caution_(('इससे डरने की ज़रूरत नहीं है। शादी तय करते समय दोनों की पूरी कुंडली साथ मिलाकर देखें। सिर्फ़ एक बात से ज़िंदगी का फ़ैसला न करें।', 'There is no need to fear this. When fixing a marriage, read both full charts together. Do not decide your life on one point alone.'))
     else:
         o += P_(('मंगल उन जगहों में नहीं है जिन्हें लोग “मांगलिक” कहते हैं। इस बारे में चिंता की ज़रूरत नहीं।', 'Mars is not in the places that people call “Manglik”. There is no need to worry about this.'))
     ks_ = F.kaalsarp()
@@ -540,20 +622,33 @@ def build_html_v4(inp, L='en', now=None, computed=None):
                  f'Your birth star {NAK_EN[nak]} is one of the six stars called “Gandmool”. The family may say a short prayer on the birth-star day if they wish; it is not necessary.'))
     else:
         o += P_((f'आपका जन्म-तारा {NAK_HI[nak]} “गंडमूल” वाले तारों में नहीं है।', f'Your birth star {NAK_EN[nak]} is not one of the “Gandmool” stars.'))
-    S6 = sec('मांगलिक, कालसर्प और गंडमूल', 'Manglik, Kaal Sarp and Gandmool', o, True)
+    S6 = sec('मांगलिक, कालसर्प और गंडमूल', 'Manglik, Kaal Sarp and Gandmool', o); cs_('sade')
     # ---------------- 6 Saturn's seven and a half years
     ss = F.saturn_status(); ms_ = a['rashi']; o = ''
     o += P_((f'जब शनि आपकी चंद्र राशि ({SIGNS_HI[ms_]}) से पिछली, उसी और अगली राशि में घूमता है, तो लगभग साढ़े सात साल के उस समय को “साढ़ेसाती” कहते हैं। चंद्र राशि से चौथी और आठवीं राशि में शनि के ढाई साल को “ढैया” कहते हैं।',
              f'When Saturn moves through the sign before, the same and the sign after your Moon sign ({SIGN_EN[ms_]}), that period of about seven and a half years is called “Sade Sati”. Saturn’s two and a half years in the 4th and 8th signs from the Moon sign are called “Dhaiya”.'))
-    if ss['now']: o += verdict(T(f'अभी साढ़ेसाती चल रही है: {d_(ss["now"][0])} से {d_(ss["now"][1])} तक।', f'Sade Sati is running now: from {d_(ss["now"][0])} to {d_(ss["now"][1])}.'), False)
-    elif ss['kind'] and ss['kind'][0] in ('kantak','ashtam') and ss['cur']: o += verdict(T(f'अभी ढैया चल रही है: {d_(ss["cur"][2])} तक।', f'Dhaiya is running now: until {d_(ss["cur"][2])}.'), False)
-    else: o += verdict(T('अभी साढ़ेसाती या ढैया नहीं चल रही है।', 'Neither Sade Sati nor Dhaiya is running now.'))
+    if ss['now']: o += verdict_((f'अभी साढ़ेसाती चल रही है: {d_(ss["now"][0])} से {d_(ss["now"][1])} तक।', f'Sade Sati is running now: from {d_(ss["now"][0])} to {d_(ss["now"][1])}.'), False)
+    elif ss['kind'] and ss['kind'][0] in ('kantak','ashtam') and ss['cur']: o += verdict_((f'अभी ढैया चल रही है: {d_(ss["cur"][2])} तक।', f'Dhaiya is running now: until {d_(ss["cur"][2])}.'), False)
+    else: o += verdict_(('अभी साढ़ेसाती या ढैया नहीं चल रही है।', 'Neither Sade Sati nor Dhaiya is running now.'))
     if ss['next']: o += P_((f'अगली साढ़ेसाती लगभग {d_(ss["next"][0])} से {d_(ss["next"][1])} तक रहेगी।', f'The next Sade Sati will run roughly from {d_(ss["next"][0])} to {d_(ss["next"][1])}.'))
+    srows = []
+    for rh, re_ in zip(Xh['SADE'].get('rows', []), Xe['SADE'].get('rows', [])):
+        tx = v3p(rh[2], re_[2]); nm_ = v3p(rh[0], re_[0])
+        if nm_[0]: srows.append([T(*nm_), re_[1], T(*tx) if tx[0] else ''])
+    if srows: o += table([T('चरण', 'Phase'), T('कब से – कब तक', 'From – to'), T('क्या ध्यान रखें', 'What to keep in mind')], srows, 'd'); rec('V3:SADE.rows (engine ingress dates)', ' | '.join(r[0] for r in srows))
     sp = plain_pair(Xh['SADE'].get('saral', ''), Xe['SADE'].get('saral', ''))
-    if sp[0]: o += saral(T(*sp))
+    if sp[0]: o += saral_(sp)
     sp = plain_pair(Xh['SADE'].get('sujhav', ''), Xe['SADE'].get('sujhav', ''))
-    if sp[0]: o += sujhav(T(*sp))
-    S7 = sec('शनि की साढ़ेसाती और ढैया', 'Saturn’s Sade Sati and Dhaiya', o)
+    if sp[0]: o += sujhav_(sp)
+    S7 = sec('शनि की साढ़ेसाती और ढैया', 'Saturn’s Sade Sati and Dhaiya', o); cs_('fortune')
+    bh_, be_ = Xh.get('bhagya') or {}, Xe.get('bhagya') or {}
+    o = v3para(bh_.get('formal', []), be_.get('formal', []), 'V3:bhagya.formal')
+    bp_ = v3p(bh_.get('saral', ''), be_.get('saral', ''))
+    if bp_[0]: o += saral_(bp_, src='V3:bhagya.saral')
+    bp_ = v3p(bh_.get('sujhav', ''), be_.get('sujhav', ''))
+    if bp_[0]: o += sujhav_(bp_, src='V3:bhagya.sujhav')
+    SB = sec('भाग्य और पिता', 'Fortune and father', o) if o else ''
+    cs_('current')
     # ---------------- 7 current period
     o = P_(RU.say('VIM-ORDER', 'जन्म के समय पहला बड़ा समय उस ग्रह का होता है जिसके तारे के पास चंद्रमा हो, और फिर बाक़ी ग्रहों के बड़े समय एक तय क्रम में आते हैं',
                   'the first main period at birth belongs to the planet of the star near which the Moon sits, and the other main periods follow in a fixed order'))
@@ -570,29 +665,28 @@ def build_html_v4(inp, L='en', now=None, computed=None):
         else:
             fb = plain_pair(Xh['DASHA'].get('saral', ''), Xe['DASHA'].get('saral', ''))
             o += f'<h3 class="s">{T(f"{P2[md]} का बड़ा समय", f"The {PL_EN[md]} main period")}</h3>' + (P_(fb) if fb[0] else P_(('यह समय मिले-जुले फल देने वाला है; मेहनत और योजना से चलें।', 'This period gives mixed results; move with effort and a plan.')))
-        if md in mal: o += f'<div class="mat">{T(f"आपकी उगती राशि के लिए {P2[md]} उन ग्रहों में है जिनके समय में थोड़ी सावधानी चाहिए। इसलिए अच्छे फल के साथ ज़िम्मेदारी और भाग-दौड़ भी बढ़ सकती है।", f"For your rising sign, {PL_EN[md]} is one of the planets whose periods need some care. So along with good results, responsibility and running around can also increase.")}</div>'
+        if md in mal: o += mat_((f"आपकी उगती राशि के लिए {P2[md]} उन ग्रहों में है जिनके समय में थोड़ी सावधानी चाहिए। इसलिए अच्छे फल के साथ ज़िम्मेदारी और भाग-दौड़ भी बढ़ सकती है।", f"For your rising sign, {PL_EN[md]} is one of the planets whose periods need some care. So along with good results, responsibility and running around can also increase."))
         hi, en, tone = V.ad_text(md, ad)
         o += f'<h3 class="s">{T(f"{P2[ad]} का छोटा समय", f"The {PL_EN[ad]} sub-period")}</h3>'
         o += P_((hi, en)) if hi else P_(('यह छोटा समय बड़े समय के जैसा ही असर देता है।', 'This sub-period works much like the main period.'))
         if md == 'Jupiter' and ad == 'Ketu':
-            o += sujhav(T(*RU.soft('REM-MRITYUNJAYA', 'इस छोटे समय में शरीर की तकलीफ़ में महामृत्युंजय मंत्र का जाप सहारा देता है; पर कोई भी तकलीफ़ हो तो डॉक्टर से ज़रूर मिलें',
-                                     'in this sub-period, chanting the Mahamrityunjaya mantra gives support in physical trouble; but for any problem, do see a doctor')))
+            o += sujhav_(RU.soft('REM-MRITYUNJAYA', 'इस छोटे समय में शरीर की तकलीफ़ में महामृत्युंजय मंत्र का जाप सहारा देता है; पर कोई भी तकलीफ़ हो तो डॉक्टर से ज़रूर मिलें',
+                                     'in this sub-period, chanting the Mahamrityunjaya mantra gives support in physical trouble; but for any problem, do see a doctor'), src='KB')
+        for ih, ie in zip(Xh['DASHA'].get('items', [])[:3], Xe['DASHA'].get('items', [])[:3]):
+            sents = lambda x: [y for y in re.split(r'(?<=[।.])\s+', x) if y.strip()]
+            fh, fe_ = sents(ih[1]), sents(ie[1])
+            if len(fh) == len(fe_): o += v3para(fh, fe_, 'V3:DASHA.items')
         dsj = plain_pair(Xh['DASHA'].get('sujhav', ''), Xe['DASHA'].get('sujhav', ''))
-        if dsj[0]: o += sujhav(T(*dsj))
-    S8 = sec('अभी का समय', 'The current period', o, True)
+        if dsj[0]: o += sujhav_(dsj)
+    S8 = sec('अभी का समय', 'The current period', o, True); cs_('phases')
     # ---------------- 8 coming periods + life timeline
     o = ''
     if md:
-        end = now + dt.timedelta(days=int(365.25 * 6))
-        ads = sorted([k for k in F.T if len(k) == 2 and F.T[k][1] > now and F.T[k][0] < end], key=lambda k: F.T[k][0])
-        rows = []
-        for k in ads:
-            hi, en, tone = V.ad_text(k[0], k[1])
-            word = {'good': ('साथ देने वाला','supportive'), 'care': ('सावधानी वाला','needs care'), 'mixed': ('मिला-जुला','mixed')}[tone]
-            rows.append([T(f'{P2[k[0]]} – {P2[k[1]]}', f'{PL_EN[k[0]]} – {PL_EN[k[1]]}'), f'{d_(F.T[k][0])} – {d_(F.T[k][1])}', f'<span class="tone-{tone}">{T(*word)}</span>'])
-        o += P_(('अगले लगभग छह साल के छोटे समय नीचे दिए गए हैं। “साथ देने वाला” समय नए काम शुरू करने के लिए अच्छा है; “सावधानी वाले” समय में पुराने काम पूरे करें और बचत पर ध्यान दें।',
-                 'The sub-periods of roughly the next six years are listed below. A “supportive” period is good for starting new work; in a period that “needs care”, finish old work and focus on savings.'))
-        o += table([T('बड़ा – छोटा समय', 'Main – sub-period'), T('कब से कब तक', 'From – to'), T('स्वभाव', 'Tone')], rows, 'd')
+        prow = []
+        for rh, re_ in zip(Xh.get('PHASES', {}).get('rows', []), Xe.get('PHASES', {}).get('rows', [])):
+            nm_ = v3p(rh[0], re_[0]); tx = v3p(rh[3], re_[3])
+            if nm_[0] and tx[0]: prow.append(f'<div class="v4card"><h4>{T(*nm_)} · {re_[1]} · {T(rh[2], re_[2])}</h4><p class="formal">{T(*tx)}</p></div>'); rec('V3:PHASES.rows (engine period dates)', tx[1])
+        if prow: o += P_(('ज़िंदगी को बड़े समयों के हिसाब से चरणों में देखा जा सकता है। बीते चरणों की बातें केवल संभावित विषय हैं, तय घटनाएँ नहीं।', 'Life can be seen in phases by its main periods. Points for past phases are only likely themes, not fixed events.'), 'V3:PHASES') + '<div class="cardlist">' + ''.join(prow) + '</div>'
         mrows = []
         for k in sorted([k for k in F.T if len(k) == 1], key=lambda k: F.T[k][0]):
             a0, a1 = F.T[k]
@@ -605,22 +699,22 @@ def build_html_v4(inp, L='en', now=None, computed=None):
         o += f'<h3 class="s">{T("पूरे जीवन के बड़े समय", "Main periods across life")}</h3>' + table([T('बड़ा समय', 'Main period'), T('कब से कब तक', 'From – to'), T('स्थिति', 'Status'), T('स्वभाव', 'Tone')], mrows, 'd')
         ph = Xh.get('PHASES', {}).get('sujhav', ''); pe = Xe.get('PHASES', {}).get('sujhav', '')
         sp = plain_pair(ph, pe)
-        if sp[0]: o += sujhav(T(*sp))
-    S9 = sec('आने वाला समय', 'The coming years', o, True)
+        if sp[0]: o += sujhav_(sp)
+    S9 = sec('ज़िंदगी के चरण', 'Phases of life', o, True); cs_('topics')
     # ---------------- 9 life topics (V3 readings, plain lines only)
     o = ''
     for th, te in zip(Xh['TOPIC'], Xe['TOPIC']):
         tt = plain_pair(th.get('title', ''), te.get('title', ''))
         if not tt[0]: continue
-        body = ''
+        body = v3para(th.get('formal', []), te.get('formal', []), f'V3:TOPIC.{te.get("key")}.formal')
         sp = plain_pair(th.get('saral', ''), te.get('saral', ''))
-        if sp[0]: body += P_(sp)
+        if sp[0]: body += saral_(sp, src=f'V3:TOPIC.{te.get("key")}.saral')
         sj = plain_pair(th.get('sujhav', ''), te.get('sujhav', ''))
-        if sj[0]: body += sujhav(T(*sj))
+        if sj[0]: body += sujhav_(sj, src=f'V3:TOPIC.{te.get("key")}.sujhav')
         cu = plain_pair(th.get('caution', '') or '', te.get('caution', '') or '')
-        if cu[0]: body += caution(T(*cu))
+        if cu[0]: body += caution_(cu, src=f'V3:TOPIC.{te.get("key")}.caution')
         if body: o += f'<div class="v4card"><h4>{T(*tt)}</h4>{body}</div>'
-    S10 = sec('ज़िंदगी के अलग-अलग विषय', 'Areas of life', o, True)
+    S10 = sec('ज़िंदगी के अलग-अलग विषय', 'Areas of life', o, True); cs_('match')
     # ---------------- 10 match (if partner)
     S11 = ''
     if inp.get('partner'):
@@ -635,14 +729,15 @@ def build_html_v4(inp, L='en', now=None, computed=None):
             Sx = _guna.score(boy, girl); bd = _guna.band(Sx['total'])
             o += P_((f'दोनों के जन्म-तारों से मिलान करने पर 36 में से <b>{Sx["total"]:g}</b> गुण मिलते हैं।', f'Matching the two birth stars gives <b>{Sx["total"]:g}</b> out of 36 points.'))
             bp = plain_pair(bd[1], bd[2])
-            if bp[0]: o += verdict(T(*bp), Sx['total'] >= 18)
-        o += saral(T('गुण मिलान एक पारंपरिक तरीका है, फ़ैसला नहीं। रिश्ते की असली मज़बूती आपसी समझ, सम्मान, बातचीत और परिवार के साथ से आती है।', 'Guna matching is a traditional tool, not a verdict. A relationship draws its real strength from understanding, respect, open talk and family support.'))
-        o += sujhav(T('अंक कम हों तो चिंता न करें; दोनों की पूरी कुंडलियाँ किसी अनुभवी ज्योतिषी को साथ दिखाएँ और आपस में खुलकर बात करें।', 'If the score is low, do not worry; show both full charts together to an experienced astrologer and talk openly with each other.'))
+            if bp[0]: o += verdict_(bp, Sx['total'] >= 18)
+        o += saral_(('गुण मिलान एक पारंपरिक तरीका है, फ़ैसला नहीं। रिश्ते की असली मज़बूती आपसी समझ, सम्मान, बातचीत और परिवार के साथ से आती है।', 'Guna matching is a traditional tool, not a verdict. A relationship draws its real strength from understanding, respect, open talk and family support.'))
+        o += sujhav_(('अंक कम हों तो चिंता न करें; दोनों की पूरी कुंडलियाँ किसी अनुभवी ज्योतिषी को साथ दिखाएँ और आपस में खुलकर बात करें।', 'If the score is low, do not worry; show both full charts together to an experienced astrologer and talk openly with each other.'))
         S11 = sec('गुण मिलान', 'Guna matching', o, True)
     # ---------------- 11 remedies
-    o = P_(RU.say('REM-PRINCIPLE', 'उपाय भक्ति और भलाई के काम हैं: प्रार्थना, मंत्र का जाप और दान', 'remedies are acts of devotion and kindness: prayer, chanting and charity'))
-    o += P_(RU.say('REM-WORSHIP-ADVERSE', 'उपाय उस ग्रह के लिए करना चाहिए जिसका समय या जगह अभी परख रही हो', 'a remedy should be aimed at the planet whose period or placement is testing you now'))
-    o += P_(RU.say('REM-OFFERINGS', 'ग्रह के रंग के फूल-कपड़े, दीया, धूप और अनाज अर्पित करके उन्हें दान कर देना अच्छा उपाय है', 'offering flowers and cloth of the planet’s colour, a lamp, incense and grain, and then giving them away in charity, is a good remedy'))
+    cs_('remedies')
+    o = P_(RU.say('REM-PRINCIPLE', 'उपाय भक्ति और भलाई के काम हैं: प्रार्थना, मंत्र का जाप और दान', 'remedies are acts of devotion and kindness: prayer, chanting and charity'), 'KB')
+    o += P_(RU.say('REM-WORSHIP-ADVERSE', 'उपाय उस ग्रह के लिए करना चाहिए जिसका समय या जगह अभी परख रही हो', 'a remedy should be aimed at the planet whose period or placement is testing you now'), 'KB')
+    o += P_(RU.say('REM-OFFERINGS', 'ग्रह के रंग के फूल-कपड़े, दीया, धूप और अनाज अर्पित करके उन्हें दान कर देना अच्छा उपाय है', 'offering flowers and cloth of the planet’s colour, a lamp, incense and grain, and then giving them away in charity, is a good remedy'), 'KB')
     RU.get('REM-DANA-LIST')
     o += P_(('दान अपनी हैसियत के हिसाब से और काम आने वाली चीज़ों का करें, जैसे कपड़े, खाना या किसी की पढ़ाई में मदद।', 'Give in proportion to your means, and give useful things such as clothes, food or help with someone’s education.'))
     rows = []
@@ -651,30 +746,163 @@ def build_html_v4(inp, L='en', now=None, computed=None):
         kind = {'आचार': ('आचरण', 'Conduct'), 'दान': ('दान', 'Charity'), 'जप': ('जाप', 'Chanting')}.get(kh[0].strip(), (kh[0].strip(), ke[0].strip()))
         txt = plain_pair(ih[1], ie[1])
         if txt[0]: rows.append([T(*kind), T(kh[1].strip(), ke[1].strip()), T(*txt)])
-    if rows: o += table([T('तरीका', 'Way'), T('ग्रह', 'Planet'), T('क्या करें', 'What to do')], rows, 'd')
-    o += sujhav(T('एक साथ सब उपाय न करें; एक उपाय चुनकर 40 दिन नियम से करें। अच्छा आचरण सबसे बड़ा उपाय है।', 'Do not try every remedy at once; pick one and follow it for 40 days. Good conduct is the greatest remedy.'))
-    o += caution(T('कोई भी महँगी पूजा या डर दिखाने वाले उपाय की ज़रूरत नहीं है।', 'There is no need for any expensive ritual or fear-based remedy.'))
-    S12 = sec('आसान उपाय', 'Simple remedies', o, True)
+    up = v3p(Xh['UPAY'].get('formal', ''), Xe['UPAY'].get('formal', ''))
+    if up[0]: o += P_(up, 'V3:UPAY.formal')
+    if rows: o += table([T('तरीका', 'Way'), T('ग्रह', 'Planet'), T('क्या करें', 'What to do')], rows, 'd'); rec('V3:UPAY.items', 'remedy table')
+    o += sujhav_(('एक साथ सब उपाय न करें; एक उपाय चुनकर 40 दिन नियम से करें। अच्छा आचरण सबसे बड़ा उपाय है।', 'Do not try every remedy at once; pick one and follow it for 40 days. Good conduct is the greatest remedy.'))
+    o += caution_(('कोई भी महँगी पूजा या डर दिखाने वाले उपाय की ज़रूरत नहीं है।', 'There is no need for any expensive ritual or fear-based remedy.'))
+    S12 = sec('आसान उपाय', 'Simple remedies', o, True); cs_('gems')
     # ---------------- 12 gems (V3 choice, plain)
     G_h, G_e = Xh['GEMS'], Xe['GEMS']; o = ''
     vp = plain_pair(G_h.get('verdict', ''), G_e.get('verdict', ''))
-    if vp[0]: o += P_(vp)
-    o += caution(T('रत्न ज़रूरी नहीं है। कोई रत्न पहनना हो, तो पहले किसी योग्य ज्योतिषी को पूरी कुंडली दिखाएँ। रत्न किसी दवा, मेहनत या समझदारी की जगह नहीं ले सकता।', 'A gemstone is not essential. If you wish to wear one, first show the full chart to a qualified astrologer. A gemstone cannot replace medicine, effort or good sense.'))
+    if vp[0]: o += P_(vp, 'V3:GEMS.verdict')
+    gf = v3p(G_h.get('formal', ''), G_e.get('formal', ''))
+    if gf[0]: o += P_(gf, 'V3:GEMS.formal')
+    grows = []
+    for gh, ge_ in zip(G_h.get('sub', []), G_e.get('sub', [])):
+        x = v3p(gh[1], ge_[1])
+        if x[0]: grows.append([T(gh[0], ge_[0]), T(*x)])
+    if grows: o += table([T('रत्न', 'Gemstone'), T('किस ग्रह के लिए', 'For which planet')], grows, 'd'); rec('V3:GEMS.sub (chart-first choice)', ' | '.join(r[0] for r in grows))
+    o += caution_(('रत्न ज़रूरी नहीं है। कोई रत्न पहनना हो, तो पहले किसी योग्य ज्योतिषी को पूरी कुंडली दिखाएँ। रत्न किसी दवा, मेहनत या समझदारी की जगह नहीं ले सकता।', 'A gemstone is not essential. If you wish to wear one, first show the full chart to a qualified astrologer. A gemstone cannot replace medicine, effort or good sense.'))
     sp = plain_pair(G_h.get('sujhav', ''), G_e.get('sujhav', ''))
-    if sp[0]: o += sujhav(T(*sp))
+    if sp[0]: o += sujhav_(sp)
     S13 = sec('रत्न के बारे में', 'About gemstones', o)
+    # ---------------- 13 current and next five years (dasha windows + slow-planet weather)
+    cs_('five')
+    from ..interp.lib_b import TR as TRV3
+    end5 = now + dt.timedelta(days=int(365.25 * 5))
+    HEADS = [('money', ('पैसा, आमदनी', 'Money, income'), ('पैसा', 'Money'), (2, 11)),
+             ('save', ('ख़र्च, बचत', 'Expenses, savings'), ('ख़र्च', 'Spending'), (12, 2)),
+             ('work', ('काम, नौकरी, व्यापार', 'Work, job, business'), ('काम', 'Work'), (10, 11)),
+             ('health', ('सेहत की प्रवृत्ति', 'Health tendencies'), ('सेहत', 'Health'), (1, 6, 8)),
+             ('rel', ('रिश्ते, शादी', 'Relationships, marriage'), ('रिश्ते', 'Ties'), (7,)),
+             ('fam', ('परिवार, बच्चे', 'Family, children'), ('परिवार', 'Family'), (2, 4, 5)),
+             ('edu', ('पढ़ाई, सीखना', 'Education, learning'), ('पढ़ाई', 'Study'), (4, 5, 9)),
+             ('home', ('यात्रा, घर, संपत्ति', 'Travel, home, property'), ('घर', 'Home'), (3, 4, 9, 12))]
+    def kar(hs):
+        out = []
+        for h in hs:
+            kid = f'BHAVA-KARAKA-{h:02d}'
+            if KB[kid]['use'] != 'omit': out += [p for p in KB[kid]['cond']['karakas'] if p not in out]
+        return out
+    def link(p, hs):
+        """V3 activation rule: the period planet sits in, owns, or naturally indicates one of the area's parts."""
+        why = []
+        if V.hh(p) in hs: why.append('sits')
+        if any(h in hs for h in F.owns(p)): why.append('owns')
+        if p in kar(hs): why.append('indicator')
+        return why
+    TXT = {
+     'money': {'good': ('आमदनी बढ़ने की ओर झुकाव है; नए स्रोत बन सकते हैं।', 'income tends to grow; new sources can open up.'),
+               'steady': ('आमदनी के विषय सक्रिय रहते हैं; मेहनत के हिसाब से फल।', 'income matters stay active; results follow effort.'),
+               'care': ('आमदनी में उतार-चढ़ाव हो सकता है; जल्दबाज़ी के सौदों से बचें।', 'income can go up and down; avoid hasty deals.')},
+     'save': {'good': ('बचत जमा करने के लिए अच्छा समय।', 'a good time to build savings.'),
+              'steady': ('ख़र्च और बचत का हिसाब नियमित रखें।', 'keep a regular watch on spending and savings.'),
+              'care': ('ख़र्च बढ़ने की ओर झुकाव है; ख़र्च पर लगाम रखें।', 'spending tends to rise; keep it in check.')},
+     'work': {'good': ('काम और पहचान में आगे बढ़ने का साथ मिलता है।', 'work and recognition tend to move forward.'),
+              'steady': ('काम के विषय सक्रिय रहते हैं; ज़िम्मेदारी बढ़ सकती है।', 'work matters stay active; responsibility can increase.'),
+              'care': ('काम में दबाव या बदलाव हो सकता है; धीरज से योजना बनाकर चलें।', 'work can bring pressure or change; move patiently with a plan.')},
+     'health': {'good': ('ऊर्जा ठीक रहने की ओर झुकाव है; अच्छी दिनचर्या बनाए रखें।', 'energy tends to stay steady; keep a good routine.'),
+                'steady': ('सेहत के विषय ध्यान माँगते हैं; नींद, खान-पान और व्यायाम नियमित रखें।', 'health matters ask for attention; keep sleep, food and exercise regular.'),
+                'care': ('सेहत पर ज़्यादा ध्यान दें; नियमित जाँच कराएँ और कोई तकलीफ़ हो तो डॉक्टर से मिलें।', 'give health more attention; keep regular check-ups and see a doctor for any problem.')},
+     'rel': {'good': ('रिश्तों और साझेदारी में मेल-जोल बढ़ने की ओर झुकाव है।', 'relationships and partnerships tend to grow warmer.'),
+             'steady': ('रिश्तों के विषय सक्रिय रहते हैं; खुलकर बात करें।', 'relationship matters stay active; talk openly.'),
+             'care': ('रिश्तों में धीरज रखें; छोटी बातों को बड़ा न होने दें।', 'keep patience in relationships; do not let small issues grow.')},
+     'fam': {'good': ('परिवार से साथ और ख़ुशी मिलने की ओर झुकाव है।', 'family tends to bring support and joy.'),
+             'steady': ('परिवार के विषय सक्रिय रहते हैं; बड़ों और बच्चों को समय दें।', 'family matters stay active; give time to elders and children.'),
+             'care': ('परिवार की ज़िम्मेदारियाँ बढ़ सकती हैं; शांति से बात करें।', 'family responsibilities can increase; talk calmly.')},
+     'edu': {'good': ('पढ़ाई और नई चीज़ें सीखने के लिए अच्छा साथ।', 'good support for study and learning new things.'),
+             'steady': ('सीखने के विषय सक्रिय रहते हैं; नियमित अभ्यास रखें।', 'learning matters stay active; keep regular practice.'),
+             'care': ('पढ़ाई में ध्यान भटक सकता है; छोटे लक्ष्य बनाकर चलें।', 'focus in studies can waver; work with small goals.')},
+     'home': {'good': ('घर, संपत्ति या यात्रा के कामों में साथ मिलता है।', 'home, property or travel plans tend to get support.'),
+              'steady': ('घर और यात्रा के विषय सक्रिय रहते हैं; काग़ज़ात ठीक से देखें।', 'home and travel matters stay active; check papers carefully.'),
+              'care': ('घर या यात्रा के कामों में देरी हो सकती है; बड़े सौदे सोच-समझकर करें।', 'home or travel plans can see delays; think big deals through.')}}
+    SYM = {'good': '▲', 'steady': '●', 'care': '◆', 'none': '–'}
+    def head_tone(key, hs, md_, ad_, base):
+        """V3 sub-period rule, generalised to the eight heads: the sub-period planet activates an area when it sits in,
+        owns, or naturally indicates one of the area's parts. A helpful (not care-listed) planet in a supportive
+        sub-period gives a supportive direction; a care-listed planet or a care sub-period gives an active, mixed or care direction."""
+        p = ad_; why = link(p, hs)
+        if not why: return 'none', None, None, []
+        if key == 'save' and (V.hh(p) == 12 or 12 in F.owns(p)): return 'care', p, 'sub', why
+        if key == 'health' and (V.hh(p) in (6, 8) or any(h in (6, 8) for h in F.owns(p))):
+            return ('care' if base == 'care' else 'steady'), p, 'sub', why
+        if base == 'care': return 'care', p, 'sub', why
+        if p in mal: return 'steady', p, 'sub', why
+        return ('good' if base == 'good' else 'steady'), p, 'sub', why
+    wins = sorted([k for k in F.ads_between(now, end5)], key=lambda k: F.T[k][0])
+    o = P_(('इस भाग में आज से अगले पाँच साल को आपके छोटे समयों (बड़े समय के अंदर के हिस्सों) में बाँटा गया है। हर समय के लिए बताया गया है कि ज़िंदगी के किन विषयों पर उसका असर ज़्यादा दिखता है। यह दिशा का इशारा है, पक्की भविष्यवाणी नहीं; इसमें कोई रक़म या गारंटी नहीं दी जाती।',
+            'This part splits the next five years from today into your sub-periods (the parts inside a main period). For each one it shows which areas of life it touches most. This shows a direction, not a fixed prediction; no amounts or guarantees are given.'), 'framing')
+    o += P_(('किसी विषय पर असर तब गिना गया है जब उस समय का ग्रह उस विषय के हिस्से में बैठा हो, उसका मालिक हो, या उस विषय का स्वाभाविक सूचक हो। जिस विषय पर कोई ख़ास असर नहीं बनता, वहाँ कुछ नया नहीं लिखा गया।',
+             'An area counts as touched when the period’s planet sits in that area’s part, owns it, or is its natural indicator. Where no clear link forms, nothing extra is written.'), 'V3:activation-rule + KB:BHAVA-KARAKA-*')
+    rows = []; blocks = ''
+    for k in wins:
+        md_, ad_ = k; a0, a1 = F.T[k]; s0 = max(a0, now)
+        hi_, en_, base = V.ad_text(md_, ad_)
+        tones = {key: head_tone(key, hs, md_, ad_, base) for key, _, _, hs in HEADS}
+        rows.append([T(f'{P2[md_]}–{P2[ad_]}', f'{PL_EN[md_]}–{PL_EN[ad_]}'), f'<span class="dt">{d_(s0)} –<br>{d_(a1)}</span>',
+                     f'<span class="tone-{ {"good":"good","care":"care"}.get(base,"mixed") }">{T(*{"good":("साथ","support"),"care":("सावधानी","care"),"mixed":("मिला-जुला","mixed")}[base])}</span>']
+                    + [SYM[tones[key][0]] for key, _, _, _ in HEADS])
+        b = f'<div class="v4card five"><h4>{T(f"{P2[md_]} का बड़ा समय – {P2[ad_]} का छोटा समय", f"{PL_EN[md_]} main – {PL_EN[ad_]} sub-period")} · {d_(s0)} – {d_(a1)}</h4>'
+        if hi_: b += P_((hi_, en_), 'KB')
+        else: b += P_(('यह छोटा समय बड़े समय के जैसा ही असर देता है।', 'This sub-period works much like the main period.'), 'framing:same-as-main')
+        lines = []; none_hi, none_en = [], []
+        for key, nm, short, hs in HEADS:
+            tn, p, role, why = tones[key]
+            if tn == 'none': none_hi.append(nm[0]); none_en.append(nm[1].lower()); continue
+            wh = {'sits': ('बैठा है', 'sits there'), 'owns': ('मालिक है', 'owns it'), 'indicator': ('सूचक है', 'is its indicator')}[why[0]]
+            lines.append((f'<b>{nm[0]}:</b> {TXT[key][tn][0]} <span class="why">({P2[p]} इस विषय के हिस्से का {wh[0]})</span>' if why[0] != 'sits' else f'<b>{nm[0]}:</b> {TXT[key][tn][0]} <span class="why">({P2[p]} इस विषय के हिस्से में बैठा है)</span>',
+                          f'<b>{nm[1]}:</b> {TXT[key][tn][1][:1].upper()}{TXT[key][tn][1][1:]} <span class="why">({PL_EN[p]} {wh[1]})</span>'))
+            rec(f'V3:activation-rule head={key} planet={p} role={role} link={"+".join(why)} tone={tn} base={base}; KB:FUNC-{SIGN_EN[c.lagna].upper()}' + (f',BHAVA-KARAKA' if 'indicator' in why else ''), lines[-1][1])
+        if lines: b += '<ul class="v4 tight heads">' + ''.join(f'<li>{T(*x)}</li>' for x in lines) + '</ul>'
+        if none_hi: b += P_((f'इन विषयों पर इस समय कोई ख़ास इशारा नहीं: {", ".join(none_hi)}; नियमित मेहनत जारी रखें।', f'No special signal in this period for: {", ".join(none_en)}; keep up steady effort.'), 'V3:activation-rule (no link)')
+        # slow-planet weather (sidereal sign changes from the engine; results by place from the Moon: V3 table)
+        wl_hi, wl_en = [], []
+        for nm in ('Jupiter', 'Saturn', 'Rahu'):
+            sg_ = F.sign_at(nm, s0)
+            txt = TRV3[nm][(sg_ - F.ms) % 12] if nm in TRV3 else None
+            if not txt: continue
+            pp = v3p(txt[0], txt[1])
+            if pp[0]: wl_hi.append(f'{P2[nm]} {SIGNS_HI[sg_]} में (चंद्र राशि से {ORD_HI[(sg_ - F.ms) % 12]} स्थान): {pp[0]}'); wl_en.append(f'{PL_EN[nm]} in {SIGN_EN[sg_]} ({ORD_EN[(sg_ - F.ms) % 12]} from the Moon sign): {pp[1]}')
+        told = {(nm, F.sign_at(nm, s0)) for nm in ('Jupiter', 'Saturn', 'Rahu')}
+        for nm, t_, f0, f1 in F.ingress_list(s0, min(a1, end5), names=('Saturn', 'Jupiter', 'Rahu')):
+            if nm == 'Ketu': continue
+            txt = TRV3.get(nm, [None]*12)[(f1 - F.ms) % 12] if (nm, f1) not in told else None; told.add((nm, f1))
+            pp = v3p(txt[0], txt[1]) if txt else ('', '')
+            if not pp[0] and txt is None:
+                wl_hi.append(f'{d_(t_)} से {P2[nm]} फिर {SIGNS_HI[f1]} में'); wl_en.append(f'from {d_(t_)} {PL_EN[nm]} back in {SIGN_EN[f1]}')
+                if nm == 'Rahu': wl_hi.append(f'उसी दिन से केतु {SIGNS_HI[(f1 + 6) % 12]} में'); wl_en.append(f'from the same day Ketu in {SIGN_EN[(f1 + 6) % 12]}')
+                continue
+            wl_hi.append(f'{d_(t_)} से {P2[nm]} {SIGNS_HI[f1]} में' + (f': {pp[0]}' if pp[0] else '')); wl_en.append(f'from {d_(t_)} {PL_EN[nm]} in {SIGN_EN[f1]}' + (f': {pp[1]}' if pp[1] else ''))
+            if nm == 'Rahu': wl_hi.append(f'उसी दिन से केतु {SIGNS_HI[(f1 + 6) % 12]} में'); wl_en.append(f'from the same day Ketu in {SIGN_EN[(f1 + 6) % 12]}')
+        if wl_hi:
+            b += f'<p class="formal wx"><b>{T("मौसम जैसा असर (धीमे ग्रहों की चाल):", "Weather (slow planets’ movement):")}</b> ' + T('; '.join(wl_hi) + '।', '; '.join(wl_en) + '.') + '</p>'
+            rec('ENGINE:sidereal ingresses + V3:TR-from-Moon table', '; '.join(wl_en))
+        tip = {'good': ('नए काम शुरू करने और आगे बढ़ने के लिए अच्छा समय।', 'A good time to start new work and expand.'), 'mixed': ('योजना बनाकर चलें; हाथ के काम पूरे करें।', 'Go with a plan; finish what is in hand.'),
+               'care': ('संयम, बचत और सेहत को पहले रखें।', 'Put restraint, savings and health first.')}[base]
+        b += sujhav(T(*tip)); rec('V3:yearly-tip by tone', tip[1])
+        blocks += b + '</div>'
+    head = [T('समय', 'Period'), T('कब से – कब तक', 'From – to'), T('कुल', 'Overall')] + [T(*sh) for _, _, sh, _ in HEADS]
+    o += table(head, rows, 'd five')
+    o += f'<p class="legend5">{T("▲ साथ देने वाला  ● सक्रिय, मिला-जुला  ◆ सावधानी  – कोई ख़ास इशारा नहीं", "▲ supportive  ● active, mixed  ◆ needs care  – no special signal")}</p>'
+    rec('table: rows mirror the per-window lines below', 'summary table')
+    o += blocks
+    o += caution_(('यह भाग केवल दिशा बताता है। कोई रक़म, नौकरी, शादी, संतान या सेहत की गारंटी नहीं दी जाती। ज़रूरी फ़ैसलों में अपनी समझ, परिवार और जानकारों की सलाह लें।', 'This part only shows direction. No amount, job, marriage, child or health outcome is guaranteed. For important decisions, use your judgement and take advice from family and experts.'))
+    S15 = sec('आने वाले 5 साल', 'Current and next 5 years', o, True)
+    cs_('conclusion')
     # ---------------- 13 conclusion + disclaimers
     o = ''
     for x, y in zip(Xh['CONC'], Xe['CONC']):
         cp = plain_pair(x, y)
-        if cp[0]: o += P_(cp)
+        if cp[0]: o += P_(cp, 'V3:CONC')
     if ylist_hi: o += P_((f'आपकी कुंडली के शुभ मेल ({", ".join(ylist_hi)}) आपको सहारा देते हैं।', f'The lucky combinations in your chart ({", ".join(ylist_en)}) support you.'))
-    o += P_(('यह पत्रिका मार्गदर्शन है, भाग्य का आख़िरी फ़ैसला नहीं। मेहनत, अच्छा आचरण और बड़ों का आशीर्वाद सबसे बड़े उपाय हैं। शुभमस्तु।', 'This report is guidance, not a final verdict on fate. Effort, good conduct and the blessings of elders are the greatest remedies. May all be well.'))
+    if not any('not a final verdict on fate' in x for x in Xe['CONC']):
+        o += P_(('यह पत्रिका मार्गदर्शन है, भाग्य का आख़िरी फ़ैसला नहीं। मेहनत, अच्छा आचरण और बड़ों का आशीर्वाद सबसे बड़े उपाय हैं। शुभमस्तु।', 'This report is guidance, not a final verdict on fate. Effort, good conduct and the blessings of elders are the greatest remedies. May all be well.'))
     # both languages in every version, kept out of the translator so each appears exactly once
     o += f'<div class="disc"><span class="gen" lang="hi">{DISC_HI}</span><br><span class="gen" lang="en">{DISC_EN}</span></div><p class="kv3note"><span class="gen" lang="hi">{CONSULT[0]}</span><br><span class="gen" lang="en">{CONSULT[1]}</span></p>'
     S14 = sec('निष्कर्ष', 'Conclusion', o, True)
-    phal = f'<div class="pg-phal">{khand(T("आपकी कुंडली · आसान भाषा में", "Your chart · in simple language"), T("V4 · और विस्तार से, आसान शब्दों में", "V4 · more detail, in simpler words"))}' + S1 + S2 + S3 + S4 + S5 + S6 + S7 + S8 + S9 + S10 + S11 + S12 + S13 + S14 + '</div>'
-    body = cover + glance + janma + phal
+    phal = f'<div class="pg-phal">{khand(T("आपकी कुंडली · आसान भाषा में", "Your chart · in simple language"), T("V4 · और विस्तार से, आसान शब्दों में", "V4 · more detail, in simpler words"))}' + S1 + S2 + S3 + S4 + S5 + S6 + S7 + SB + S8 + S9 + S10 + S11 + S12 + S13 + S15 + S14 + '</div>'
+    body = cover + janma + phal
     hdr = R.P['hdr']
     title = {'hi': f'{hdr} · जन्म पत्रिका (V4)', 'en': f'{hdr} · Birth chart (V4)', 'bi': f'{hdr} · जन्म पत्रिका · Birth chart (V4)'}[L]
     cs = css(hdr).replace('PRIVATE · V3', 'PRIVATE · V4')
@@ -684,5 +912,5 @@ def build_html_v4(inp, L='en', now=None, computed=None):
             f'<style>{i18n.page_css(cs, L)}{i18n.EXTRA_CSS}{V4_CSS}</style></head><body>{body}</body></html>')
     html = i18n.translate(html, L)
     html = re.sub(r'>Asc<', '>Rise<', html)       # chart marker: plain word, not the jargon abbreviation
-    R.used = RU.used
+    R.used = RU.used; R.trace = TRACE
     return html, R
