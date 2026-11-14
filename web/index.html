@@ -109,6 +109,7 @@ input::placeholder{color:var(--muted)}
 .tog[aria-checked=true]:active::after{transform:translateX(4px)}
 .partner{overflow:hidden;max-height:0;opacity:0;transition:max-height .6s var(--ease),opacity .4s,margin .4s;margin-top:0}
 .partner.on{max-height:900px;opacity:1;margin-top:14px}
+.partner.on.open{overflow:visible}
 /* buttons */
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);cursor:pointer;font:600 15px/1 var(--sans);color:var(--ink);
  padding:14px 20px;border-radius:14px;min-height:48px;background:var(--card);transition:transform .45s var(--spring),box-shadow .3s,background .3s,border-color .2s}
@@ -423,7 +424,7 @@ function placeSearch(id){const inp=$(id),box=$(id==='place'?'sug':'p_sug'),co=$(
 placeSearch('place');placeSearch('p_place');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* partner switch */
-$('ptog').onclick=()=>{st.partner=!st.partner;$('ptog').setAttribute('aria-checked',st.partner);$('partner').classList.toggle('on',st.partner)};
+$('ptog').onclick=()=>{st.partner=!st.partner;$('ptog').setAttribute('aria-checked',st.partner);const pb=$('partner');pb.classList.remove('open');pb.classList.toggle('on',st.partner);clearTimeout(pb._t);if(st.partner)pb._t=setTimeout(()=>{if(st.partner)pb.classList.add('open')},620)};
 const err=m=>{const e=$('err');e.textContent=m||'';e.classList.toggle('on',!!m)};
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)};
 function tzOf(s){s=String(s||'').trim();if(/^[+-]?\d+(\.\d+)?$/.test(s))return{tz:parseFloat(s)};const m=s.match(/^([+-])(\d{1,2}):(\d{2})$/);if(m)return{tz:(m[1]==='-'?-1:1)*(+m[2]+m[3]/60)};return{tz_name:s||'Asia/Kolkata'}}
