@@ -18,6 +18,8 @@ from .plain_misc import YOGA, HSV, CHSU, NAK as NTXT, MD_FAV, MD_UNFAV, AD_JUP, 
 
 KB = json.load(open(os.path.join(os.path.dirname(__file__), 'kb_v5.json')))
 KB.update(json.load(open(os.path.join(os.path.dirname(__file__), 'kb_couple.json'))))
+TRIM = {k: tuple(v) for k, v in json.load(open(os.path.join(os.path.dirname(__file__), 'kb_trim.json'))).items()}   # wording cut back to what the sources agree on
+from . import nature as NAT
 # 2-source gate: id -> [number of distinct supporting works, texts disagree (0/1)]. Built from the private research files.
 GATE = json.load(open(os.path.join(os.path.dirname(__file__), 'kb_gate.json')))
 STRICT2 = True   # print only points backed by two independent works; V3 prose (not yet checked against two works) is not printed
@@ -460,6 +462,46 @@ def build_html_v5(inp, L='en', now=None, computed=None):
     ekp = plain_pair(ek_hi.get('saral', ''), ek_en.get('saral', ''))
     if ekp[0]: gb += saral_(ekp, src='V3:EK.saral')
     glance = f'<div class="v4sec">{h2(T("एक नज़र में","At a glance"), center=True, id_="glance")}{gb}</div>'
+    # ---------------- top: nature, body build, abilities (two-work points only)
+    def plain_pt(i, txt):
+        """A verified point as plain text: bare sentence when the works agree, framed wording when they differ."""
+        if not txt or not txt[0] or not ok2(i): return None
+        txt = TRIM.get(i, txt)
+        hi_, en_ = RU.say(i, *txt)
+        if not hi_: return None
+        if views2(i) or KB.get(i, {}).get('use') == 'soften': return (hi_, en_)
+        return (txt[0][:1].upper() + txt[0][1:] + '।', txt[1][:1].upper() + txt[1][1:] + '.')
+    TOPIDS = set(); lg_ = c.lagna; LL1 = V.lord(1)
+    nh, ne = NAT.NATURE[lg_]
+    t_hi = [f'{SIGNS_HI[lg_]} राशि के उगते समय जन्मे लोग आम तौर पर {nh} होते हैं।']
+    t_en = [f'People born while {SIGN_EN[lg_]} is rising are usually {ne}.']
+    lid1 = f'LORD-01-IN-{V.hh(LL1):02d}'
+    x = plain_pt(lid1, LTXT.get(lid1)) if lid1 in KB and KB[lid1]['use'] != 'omit' else None
+    if x: t_hi.append(f'कुंडली के मुख्य ग्रह ({P2[LL1]}) की जगह से: {x[0]}'); t_en.append(f'From the place of the chart’s main planet ({PL_EN[LL1]}): {x[1]}'); TOPIDS.add(lid1)
+    for p in PL:
+        if V.hh(p) != 1: continue
+        pid1 = f'PLANET-{p.upper()}-IN-01'
+        x = plain_pt(pid1, PTXT.get(pid1)) if pid1 in KB and KB[pid1]['use'] != 'omit' else None
+        if x: t_hi.append(f'पहले हिस्से में {P2[p]} होने से: {x[0]}'); t_en.append(f'With {PL_EN[p]} in the first part: {x[1]}'); TOPIDS.add(pid1)
+    bh_, be_ = NAT.BODY[lg_]
+    b_hi = [f'{SIGNS_HI[lg_]} राशि उगने पर शरीर की बनावट आम तौर पर ऐसी बताई जाती है: {bh_}।']
+    b_en = [f'With {SIGN_EN[lg_]} rising, the body is usually described as: {be_}.']
+    for p, (xh, xe) in NAT.BODY_PLANET.items():
+        if V.hh(p) == 1: b_hi.append(xh + '।'); b_en.append(xe[:1].upper() + xe[1:] + '.')
+    b_hi.append('ग्रहों की स्थिति, परिवार और खान-पान से इसमें फ़र्क आता है; यह केवल एक सामान्य झलक है।')
+    b_en.append('Planets, family and lifestyle change this; it is only a general picture.')
+    sh_, se_ = NAT.STRENGTH[lg_]
+    a_hi = [f'आपकी ख़ास ताक़त: {sh_}।']; a_en = [f'Your main strength: {se_}.']
+    if NAT.WEAK[lg_]:
+        wh_, we_ = NAT.WEAK[lg_]
+        a_hi.append(f'जिस बात पर ध्यान देना है: {wh_}।'); a_en.append(f'What to watch: {we_}.')
+    rec('KB:NATURE-LAGNA (2+ works, internal ledger) + verified LORD-01/PLANET-IN-01', 'Nature: ' + ' '.join(t_en))
+    rec('KB:BODY-LAGNA (2+ works, internal ledger)', 'Body build: ' + ' '.join(b_en))
+    rec('KB:ABILITY-LAGNA (2+ works, internal ledger)', 'Abilities, strengths and weaknesses: ' + ' '.join(a_en))
+    top3 = (f'<div class="v4sec top3">{h2(T("आप कैसे हैं","About you"), center=True, id_="aboutyou")}'
+            f'<p class="formal"><b>{T("स्वभाव","Nature")}:</b> {T(" ".join(t_hi), " ".join(t_en))}</p>'
+            f'<p class="formal"><b>{T("शरीर की बनावट","Body build")}:</b> {T(" ".join(b_hi), " ".join(b_en))}</p>'
+            f'<p class="formal"><b>{T("क़ाबिलियत, ताक़त और कमज़ोरी","Abilities, strengths and weaknesses")}:</b> {T(" ".join(a_hi), " ".join(a_en))}</p></div>')
     # ---------------- birth details and charts
     rows = []
     for p in PL:
@@ -474,13 +516,13 @@ def build_html_v5(inp, L='en', now=None, computed=None):
     jbody += P_(("कुंडली के बारह खानों को यहाँ “हिस्से” कहा गया है। हर हिस्सा ज़िंदगी के कुछ विषय दिखाता है। ऊपर बीच वाला खाना पहला हिस्सा है, जो आप ख़ुद हैं।","The twelve boxes of the chart are called “parts” here. Each part shows some areas of life. The top middle box is the first part, which is you yourself."))
     jbody += table([T('ग्रह','Planet'), T('राशि','Sign'), T('कुंडली में जगह','Place in chart'), T('हालत','State')], rows, 'd')
     rec('fact:engine planet table + charts', 'birth details'); cs_('nature')
-    janma = f'<div class="pg-jp">{glance}<div class="v4sec">{h2(T("जन्म की जानकारी और कुंडली","Birth details and charts"), id_="janma")}{jbody}</div></div>'
+    janma = f'<div class="pg-jp">{glance}{top3}<div class="v4sec">{h2(T("जन्म की जानकारी और कुंडली","Birth details and charts"), id_="janma")}{jbody}</div></div>'
     # ---------------- 1 nature
     LL = V.lord(1); o = ''
     o += P_((f'आपका जन्म {SIGNS_HI[c.lagna]} राशि के उगते समय हुआ। आपकी कुंडली का मुख्य ग्रह {P2[LL]} है, जो कुंडली के {ORD_HI[V.hh(LL)-1]} हिस्से ({AREA[V.hh(LL)][0]}) में बैठा है।',
              f'You were born while {SIGN_EN[c.lagna]} was rising. The main planet of your chart is {PL_EN[LL]}, which sits in the {ORD_EN[V.hh(LL)-1]} part ({AREA[V.hh(LL)][1]}).'))
     lid = f'LORD-01-IN-{V.hh(LL):02d}'
-    if lid in LTXT and KB[lid]['use'] != 'omit': o += P_(RU.say(lid, *LTXT[lid]), 'KB')
+    if lid in LTXT and KB[lid]['use'] != 'omit' and lid not in TOPIDS: o += P_(RU.say(lid, *LTXT[lid]), 'KB')
     nid = f'NAK-{nak+1:02d}'
     o += P_((f'जन्म के समय चंद्रमा {NAK_HI[nak]} नाम के तारे के पास था।', f'At birth the Moon was near the star {NAK_EN[nak]}.'))
     if nid in NTXT and KB[nid]['use'] != 'omit': o += P_(RU.say(nid, *NTXT[nid]), 'KB')
@@ -492,9 +534,7 @@ def build_html_v5(inp, L='en', now=None, computed=None):
             if para: o += para.replace('<p class="formal">', f'<p class="formal"><b>{T(*ttl)}:</b> ', 1)
             sj = v3p(RH[key].get('sujhav', ''), RE[key].get('sujhav', ''))
             if sj[0] and sj[1] not in SEEN: SEEN.add(sj[1]); o += sujhav_(sj, src=f'V3:R.{key}.sujhav')
-    occ1 = [p for p in PL if V.hh(p) == 1]
-    if occ1: o += P_((f'पहले हिस्से (आप ख़ुद) में {", ".join(P2[p] for p in occ1)} बैठे हैं। इनके बारे में आगे ग्रहों वाले भाग में पढ़ें।',
-                      f'{", ".join(PL_EN[p] for p in occ1)} sit in the first part (yourself). Read about them in the planets section.'))
+    # V5: first-part planets are described in 'About you' at the top
     rp = Xh['R'][0] if Xh['R'] else {}; rpe = Xe['R'][0] if Xe['R'] else {}
     sp = plain_pair(rp.get('saral', ''), rpe.get('saral', ''))
     if sp[0]: o += saral_(sp, src='V3:R.saral')
@@ -509,72 +549,33 @@ def build_html_v5(inp, L='en', now=None, computed=None):
                         f'{PL_EN[p]} is especially lucky for your chart, because it owns both a strong place and a fortune place; its period supports progress'), 'KB')
     pass   # V5: interpretive line removed (not backed by two works)
     S2 = sec('साथ देने वाले ग्रह', 'Helpful planets', o) if ok2(fnc) else ''; cs_('planets')
-    # ---------------- 2 planets
-    o = P_(('नीचे हर ग्रह के बारे में बताया गया है: वह कुंडली के किस हिस्से में है, किस हालत में है, और पुराने ग्रंथ उसके बारे में क्या कहते हैं।',
-            'Below, each planet is described: which part of the chart it is in, its state, and what the old texts say about it.'))
-    for p in PL:
-        h = V.hh(p); d = F.P[p]['dig']; st_ = STATE.get(d, STATE['neutral'])
-        extra_hi, extra_en = '', ''
-        if p not in ('Rahu','Ketu') and F.P[p]['combust']: extra_hi += ' यह सूर्य के बहुत पास होने से थोड़ा दबा हुआ है।'; extra_en += ' It is somewhat subdued by being very close to the Sun.'
-        if p not in ('Sun','Moon','Rahu','Ketu') and F.P[p]['retro']: extra_hi += ' जन्म के समय यह उल्टी चाल में दिख रहा था।'; extra_en += ' At birth it appeared to move backwards.'
-        card = f'<div class="v4card"><h4>{T(P2[p], PL_EN[p])}</h4>'
-        card += P_((f'{P2[p]} कुंडली के {ORD_HI[h-1]} हिस्से ({AREA[h][0]}) में, {SIGNS_HI[V.sg(p)]} राशि में है। यहाँ यह {st_[0]} है।{extra_hi}',
-                    f'{PL_EN[p]} is in the {ORD_EN[h-1]} part ({AREA[h][1]}), in {SIGN_EN[V.sg(p)]}. Here it is {st_[1]}.{extra_en}'), 'fact:engine')
-        pid = f'PLANET-{p.upper()}-IN-{h:02d}'
-        if pid in PTXT and KB[pid]['use'] != 'omit': card += P_(RU.say(pid, *PTXT[pid]), 'KB')
-        gi = [x for x in Xh['G'] if x[0] == p]; ge = [x for x in Xe['G'] if x[0] == p]
-        if gi and ge:
-            sents = lambda x: [y for y in re.split(r'(?<=[।.])\s+', x) if y.strip()]
-            fh, fe_ = sents(gi[0][1]), sents(ge[0][1])
-            if len(fh) == len(fe_) and not COMPACT: card += v3para(fh, fe_, f'V3:G.{p}.formal')
-            fb = v3p(gi[0][2], ge[0][2])
-            if fb[0] and fb[1] not in SEEN and not COMPACT: SEEN.add(fb[1]); card += P_(fb, f'V3:G.{p}.saral')
-        o += card.replace('</p><p class="formal">', ' ') + '</div>'
-    if True:
-        o = o.replace('<div class="v4card">', '<div class="cardlist"><div class="v4card">', 1) + '</div>'
+    # ---------------- 2+3 condensed: key points from the planets and the twelve parts (two-work points only)
+    ORDER = (1, 10, 2, 11, 7, 5, 4, 9, 6, 3, 8, 12)
+    pts = []; seen_t = set()
+    for h in ORDER:
+        items = []
+        for p in PL:
+            if V.hh(p) != h: continue
+            pid = f'PLANET-{p.upper()}-IN-{h:02d}'
+            if pid in TOPIDS or pid not in KB or KB[pid]['use'] == 'omit': continue
+            x = plain_pt(pid, PTXT.get(pid))
+            if x and x[1] not in seen_t: seen_t.add(x[1]); items.append(x); rec('KB', x[1])
+        lo = V.lord(h); lid = f'LORD-{h:02d}-IN-{V.hh(lo):02d}'
+        if lid not in TOPIDS and lid in KB and KB[lid]['use'] != 'omit':
+            x = plain_pt(lid, LTXT.get(lid))
+            if x and x[1] not in seen_t: seen_t.add(x[1]); items.append(x); rec('KB', x[1])
+        if items:
+            pts.append((f'<b>{AREA[h][0][:1].upper() + AREA[h][0][1:]}:</b> ' + ' '.join(x[0] for x in items),
+                        f'<b>{AREA[h][1][:1].upper() + AREA[h][1][1:]}:</b> ' + ' '.join(x[1] for x in items)))
+            rec('KB: key point (area label + verified points above)', f'{AREA[h][1][:1].upper() + AREA[h][1][1:]}: ' + ' '.join(x[1] for x in items))
+    o = P_(('नीचे आपकी कुंडली की ग्रहों और हिस्सों वाली मुख्य बातें ज़िंदगी के विषयों के हिसाब से छोटे-छोटे बिंदुओं में दी गई हैं। केवल वही बातें हैं जिन पर कम से कम दो अलग-अलग भरोसेमंद स्रोत सहमत हैं।',
+            'Below are the main points from the planets and the parts of your chart, grouped by area of life in short points. Only points that at least two separate trusted sources agree on are included.'))
+    if pts: o += '<ul class="v4 keypts">' + ''.join(f'<li>{T(*x)}</li>' for x in pts) + '</ul>'
+    else: o += P_(('इन विषयों पर आपकी कुंडली के लिए कोई ऐसी बात नहीं मिली जिस पर दो स्रोत सहमत हों।', 'No point for these areas in your chart has two sources agreeing, so nothing is written here.'))
     o += mat_(("सेहत से जुड़ी कोई भी बात सिर्फ़ संकेत है। कोई तकलीफ़ हो तो डॉक्टर से ही मिलें।","Any health point here is only an indication. For any problem, see a doctor."))
-    pv = plain_pair(Xh.get('graha_sujhav', ''), Xe.get('graha_sujhav', ''))
-    if pv[0]: o += sujhav_(pv, src='V3:graha_sujhav')
-    S3 = sec('ग्रह एक-एक करके', 'The planets one by one', o); cs_('parts')
-    # ---------------- 3 the 12 parts
-    o = P_(RU.say('KARAKA-PRINCIPLE', 'हर हिस्से को तीन बातों से साथ मिलाकर देखा जाना चाहिए: वह हिस्सा, उसका मालिक ग्रह, और उस विषय से जुड़ा ख़ास ग्रह',
-                  'each part should be read from three things together: the part itself, the planet that owns it, and the planet linked with that subject'))
-    for h in range(1, 13):
-        lo = V.lord(h); lh = V.hh(lo)
-        card = f'<div class="v4card"><h4>{T(f"{ORD_HI_N[h-1]} हिस्सा · {AREA[h][0]}", f"{ORD_EN[h-1]} part · {AREA[h][1]}")}</h4>'
-        card += P_((f'इस हिस्से में {SIGNS_HI[(c.lagna+h-1)%12]} राशि है और इसका मालिक {P2[lo]} है, जो {ORD_HI[lh-1]} हिस्से ({AREA[lh][0]}) में बैठा है।',
-                    f'This part holds {SIGN_EN[(c.lagna+h-1)%12]} and its owner is {PL_EN[lo]}, which sits in the {ORD_EN[lh-1]} part ({AREA[lh][1]}).'), 'fact:engine')
-        lid = f'LORD-{h:02d}-IN-{lh:02d}'
-        if lid in LTXT and KB[lid]['use'] != 'omit': card += P_(RU.say(lid, *LTXT[lid]), 'KB')
-        sents = lambda x: [y for y in re.split(r'(?<=[।.])\s+', x) if y.strip()]
-        bh, be = sents(Xh['B'][h-1][0])[1:], sents(Xe['B'][h-1][0])[1:]          # first V3 sentence repeats the sign/owner line above
-        if len(bh) == len(be) and not COMPACT: card += v3para(bh, be, f'V3:B.{h}.formal')
-        kid = f'BHAVA-KARAKA-{h:02d}'; ks = KB[kid]['cond']['karakas']
-        def kst(p):
-            sc = F.strong(p); return ('मज़बूत है','is strong') if sc >= 2 else ('ठीक-ठाक है','is fair') if sc >= 0 else ('थोड़ा कमज़ोर है','is a little weak')
-        kh_ = '; '.join(f'{P2[p]} {kst(p)[0]}' for p in ks); ke_ = '; '.join(f'{PL_EN[p]} {kst(p)[1]}' for p in ks)
-        sh_, se_ = RU.say(kid, f'इस हिस्से की बातें {", ".join(P2[p] for p in ks)} से भी देखी जाती हैं', f'this part is also read through {", ".join(PL_EN[p] for p in ks)}')
-        card += P_((sh_ + f' आपकी कुंडली में {kh_}।', se_ + f' In your chart {ke_}.'), 'KB + V3:strong()')
-        if h in HARD_H:
-            hard_occ = [p for p in PL if V.hh(p) == h and p in ('Sun','Mars','Saturn','Rahu','Ketu')]
-            if hard_occ:
-                card += P_(RU.say('KARAKA-SATYACHARYA', f'कठिन हिस्सों में {", ".join(P2[p] for p in hard_occ)} जैसे सख़्त ग्रह उस हिस्से की मुश्किलों से लड़ने में मदद करते हैं',
-                                  f'in the difficult parts, firm planets such as {", ".join(PL_EN[p] for p in hard_occ)} help fight that part’s troubles'), 'KB')
-        lvl = F.level(h)
-        if not STRICT2: card += P_({'good': ('कुल मिलाकर: यह हिस्सा आपकी कुंडली में मज़बूत है।', 'Overall: this part is strong in your chart.'),
-                    'mixed': ('कुल मिलाकर: इस हिस्से में मिले-जुले संकेत हैं।', 'Overall: this part shows mixed signs.'),
-                    'care': ('कुल मिलाकर: इस हिस्से के विषयों में धीरज और सावधानी से चलें।', 'Overall: move with patience and care in the matters of this part.')}[lvl], 'V3:level()')
-        o += card.replace('</p><p class="formal">', ' ') + '</div>'
-    o = o.replace('<div class="v4card">', '<div class="cardlist"><div class="v4card">', 1) + '</div>'
-    bs = plain_pair(Xh.get('bhava_sujhav', ''), Xe.get('bhava_sujhav', ''))
-    if bs[0]: o += sujhav_(bs, src='V3:bhava_sujhav')
-    vs_c = [v3p(x, y) for x, y in zip(Xh['VS'][0], Xe['VS'][0])]; vs_g = [v3p(x, y) for x, y in zip(Xh['VS'][1], Xe['VS'][1])]
-    vlist = lambda L_: '<ul class="v4 tight">' + ''.join(f'<li>{T(*x)}</li>' for x in L_ if x[0]) + '</ul>'
-    if any(x[0] for x in vs_g): o += f'<h3 class="s">{T("सबसे मज़बूत हिस्से", "The strongest parts")}</h3>' + vlist(vs_g); rec('V3:VS strengths (house_score)', ' | '.join(x[1] for x in vs_g))
-    if any(x[0] for x in vs_c): o += f'<h3 class="s">{T("ज़्यादा ध्यान माँगने वाले हिस्से", "Parts that need more care")}</h3>' + vlist(vs_c); rec('V3:VS cares (house_score)', ' | '.join(x[1] for x in vs_c))
-    vsj = v3p(Xh.get('vs_sujhav', ''), Xe.get('vs_sujhav', ''))
-    if vsj[0]: o += sujhav_(vsj, src='V3:vs_sujhav')
-    S4 = sec('कुंडली के बारह हिस्से', 'The twelve parts of the chart', o, True); cs_('yogas')
+    S3 = sec('आपकी कुंडली की मुख्य बातें', 'Key points from your chart', o, True); cs_('yogas')
+    S4 = ''
+
     # ---------------- 4 yogas
     Y = V.yogas(); o = P_(('जब कुछ ग्रह ख़ास जगहों पर मिलते हैं, तो उसे “योग” यानी ग्रहों का शुभ मेल कहते हैं। आपकी कुंडली में ये योग मिले:', 'When some planets meet in special places, it is called a “yoga”, a lucky combination of planets. These were found in your chart:'))
     items = []; ylist_hi, ylist_en = [], []

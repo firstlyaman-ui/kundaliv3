@@ -55,8 +55,9 @@ for name, ch in FX["charts"].items():
     check(f"{name}: no point below the 2-source gate is printed", not gated, str(gated))
     check(f"{name}: no placement rule fires without its condition", fam <= exp, str(sorted(fam - exp)))
     check(f"{name}: no 'omit' rule used", not [i for i in used if KB.get(i, {}).get('use') == 'omit'], str([i for i in used if KB.get(i, {}).get('use') == 'omit']))
-    bk = {f'BHAVA-KARAKA-{h:02d}' for h in range(1, 13) if ok_id(f'BHAVA-KARAKA-{h:02d}')}
-    check(f"{name}: indicator rules for all twelve parts used", bk <= used, str(sorted(bk - used)))
+    import re as _re
+    check(f"{name}: top 'About you' block has nature, body build and abilities", all(x in html for x in ('id="aboutyou"', 'Nature', 'Body build', 'Abilities, strengths and weaknesses')))
+    check(f"{name}: planets/parts condensed into key points (no planet-by-planet or part-by-part cards)", 'keypts' in html and 'The planets one by one' not in html and 'The twelve parts of the chart' not in html)
     # 2) yogas (conditions recomputed from independent signs)
     KEN = (1, 4, 7, 10)
     for y, p in (('YOGA-RUCHAKA','Mars'),('YOGA-BHADRA','Mercury'),('YOGA-HAMSA','Jupiter'),('YOGA-MALAVYA','Venus'),('YOGA-SASA','Saturn')):
