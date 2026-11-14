@@ -10,9 +10,12 @@ def _key_titles(R,L):
     return out
 def build_pdf(inp,L,now,comp,out_pdf,max_pass=4,ver='v3',head_extra=''):
     d=tempfile.mkdtemp(); hp=os.path.join(d,'r.html'); pages={}
-    if ver=='v4':   # V4 has no page-numbered contents page: one pass
-        from .v4.report_v4 import build_html_v4
-        html,R=build_html_v4(inp,L,now,comp)
+    if ver in ('v4','v5'):   # V4/V5 have no page-numbered contents page: one pass
+        if ver=='v5':
+            from .v5.report_v5 import build_html_v5 as _b
+        else:
+            from .v4.report_v4 import build_html_v4 as _b
+        html,R=_b(inp,L,now,comp)
         if head_extra: html=html.replace('</head>',head_extra+'</head>',1)
         open(hp,'w').write(html); print_pdf(hp,out_pdf)
         return None,[],html
