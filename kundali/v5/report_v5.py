@@ -795,7 +795,7 @@ def build_html_v5(inp, L='en', now=None, computed=None):
                                Xh=_fix_caution(build_X(pF, 'hi', q['name_hi'], q['name_en'], q['gender']), 'hi'),
                                Xe=_fix_caution(build_X(pF, 'en', q['name_hi'], q['name_en'], q['gender']), 'en')))
         cs_('couple')
-        S11 = f'<div class="couplewrap">' + sec(f'जोड़ी का मिलान: {inp["name_hi"].split()[0]} जी और {q["name_hi"].split()[0]} जी', f'Couple match: {inp["name_en"].split()[0]} and {q["name_en"].split()[0]}', _couple.build(X_), True) + '</div>'
+        S11 = f'<!--COUPLE--><div class="couplewrap">' + sec(f'जोड़ी का मिलान: {inp["name_hi"].split()[0]} जी और {q["name_hi"].split()[0]} जी', f'Couple match: {inp["name_en"].split()[0]} and {q["name_en"].split()[0]}', _couple.build(X_), True) + '</div><!--/COUPLE-->'
     # ---------------- 11 remedies
     cs_('remedies')
     o = P_(RU.say('REM-PRINCIPLE', 'उपाय भक्ति और भलाई के काम हैं: प्रार्थना, मंत्र का जाप और दान', 'remedies are acts of devotion and kindness: prayer, chanting and charity'), 'KB')

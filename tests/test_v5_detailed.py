@@ -1,11 +1,12 @@
-"""Detailed V5 report checks (V5 = V4 layout + 2-source gate + couple section).
+"""Detailed checks for the earlier V5 layout (report_v5.build_html_v5: V4 layout + 2-source gate + couple section).
+  The live V5 report now uses report_v5full (see tests/test_v5_full.py); this builder is still used for the couple appendix.
   1. Rule conditions: on the three sample charts, the placement rules that fire must equal the rules expected from an
      independent second calculation (tests/fixtures/v4_independent.json), and no rule marked 'omit' is ever used.
   2. Yoga conditions recomputed independently from the second calculation's signs.
   3. Periods: the current main/sub period equals the independent calculation; the 'next 5 years' windows print the
      engine's exact dates; no amounts, banned words or source references in that section.
   4. Trace: every printed paragraph/list item/box of the EN report is recorded in the internal trace with a source.
-  5. Page caps (single person, no partner): HI and EN under 20 pages (max 19), bilingual under 40 (max 39), rendered with the local PDF printer.
+  5. Page caps for the earlier layout ('v5classic'; the new full V5 format has no page cap): HI and EN under 20 pages (max 19), bilingual under 40 (max 39), rendered with the local PDF printer.
 Run: /workspace/kundali-venv/bin/python tests/test_v5_detailed.py      (V4_SKIP_PDF=1 skips the slow page-cap render)"""
 import os, sys, re, json, datetime as dt, tempfile, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
@@ -124,7 +125,7 @@ if os.environ.get('V4_SKIP_PDF') != '1':
     for name, ch in FX["charts"].items():
         for L, cap in (('hi', 19), ('en', 19), ('bi', 39)):
             f = os.path.join(d, f'{name}_{L}.pdf')
-            build_pdf(ch["input"], L, NOW, None, f, ver='v5', head_extra=app.WATERMARK)
+            build_pdf(ch["input"], L, NOW, None, f, ver='v5classic', head_extra=app.WATERMARK)
             n = int(subprocess.run(['pdfinfo', f], capture_output=True, text=True).stdout.split('Pages:')[1].split()[0])
             check(f"{name} {L.upper()}: {n} pages <= {cap}", n <= cap)
 else:

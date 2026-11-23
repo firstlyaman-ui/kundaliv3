@@ -10,8 +10,18 @@ def _key_titles(R,L):
     return out
 def build_pdf(inp,L,now,comp,out_pdf,max_pass=4,ver='v3',head_extra=''):
     d=tempfile.mkdtemp(); hp=os.path.join(d,'r.html'); pages={}
-    if ver in ('v4','v5'):   # V4/V5 have no page-numbered contents page: one pass
-        if ver=='v5':
+    if ver=='v5':   # current V5 format: contents page with page numbers (two-pass)
+        from .v5.report_v5full import build_html_v5full as _b
+        for i in range(max_pass):
+            html,R=_b(inp,L,now,comp,pages)
+            if head_extra: html=html.replace('</head>',head_extra+'</head>',1)
+            open(hp,'w').write(html); print_pdf(hp,out_pdf)
+            p2,n=locate_pages(out_pdf,R.toc_titles,start=2)
+            if p2==pages: break
+            pages=p2
+        return n,[k for k,_ in R.toc_titles if k not in p2],html
+    if ver in ('v4','v5classic'):   # V4 and the earlier V5 layout have no page-numbered contents page: one pass
+        if ver=='v5classic':
             from .v5.report_v5 import build_html_v5 as _b
         else:
             from .v4.report_v4 import build_html_v4 as _b

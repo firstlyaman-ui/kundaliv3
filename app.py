@@ -21,8 +21,9 @@ import logging
 logging.basicConfig(level=logging.INFO)
 from kundali.report import build_html, compute, norm_input
 from kundali.v4.report_v4 import build_html_v4
-from kundali.v5.report_v5 import build_html_v5
-BUILD = {'v3': None, 'v4': build_html_v4, 'v5': build_html_v5}   # None = V3 builder (build_html)
+from kundali.v5.report_v5 import build_html_v5      # earlier V5 layout (kept for tests / reference)
+from kundali.v5.report_v5full import build_html_v5full
+BUILD = {'v3': None, 'v4': build_html_v4, 'v5': build_html_v5full}   # None = V3 builder (build_html)
 
 app = FastAPI(title="KundaliV3", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
@@ -122,6 +123,7 @@ class ReportReq(Person):
     lang: str = Field(default="en", max_length=3)   # en / hi / bi
     ver: str = Field(default="v5", pattern=r"^v[345]$")   # report version; not part of the chart fingerprint
     partner: Person | None = None
+    time_sure: bool = False   # birth time from a record; enables D10/D7/D4/D12/D60. Not part of the chart fingerprint
 
 def _inp(p: Person):
     try:
@@ -147,6 +149,7 @@ def _build(r: ReportReq, pages=None):
     L = r.lang if r.lang in ("en", "hi", "bi") else "en"
     inp = _inp(r)
     if r.partner: inp["partner"] = _inp(r.partner)
+    inp["time_sure"] = bool(getattr(r, "time_sure", False))
     now = dt.datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
     inp = norm_input(inp)
     comp = compute(inp, now)

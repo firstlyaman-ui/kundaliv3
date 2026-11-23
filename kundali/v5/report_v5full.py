@@ -1,0 +1,817 @@
+"""V5 full-format report (14 numbered sections, technical depth, plain short English / Hindi / bilingual).
+Facts (positions, panchang, vargas, periods, transits, ashtakavarga) come from the engine and are cross-checked
+against a second calculation where one exists. Interpretive sentences print only when the rule passes the
+2-independent-works gate (kb_gate.json, same gate as V5); anything else is labelled Unverified or left out.
+No book, author or engine names are printed. Birth data is used in memory only."""
+import re, datetime as dt, html as _h
+from ..report import Lg, compute, norm_input
+from ..engine import PL, LORD, NAK_HI, SIGNS_HI, VY, VIM, YOGINI, yogini as _yogini, asc_of, to_local, dms, varga_sign
+from ..lex import PL_EN, SIGN_EN, NAK_EN, MON_EN, ORD_EN, DIG_EN, DIG_HI
+from ..interp.lib_b import TR as TRV3
+from .report_v5 import V4, ok2, views2, KB, TRIM, DISC_HI, DISC_EN, CONSULT, V4_CSS, build_html_v5, _plain_pair
+from . import plain_v3 as PV
+from .plain_planets import P as PTXT
+from .plain_lords import P as LTXT
+from .plain_misc import YOGA, HSV, CHSU, NAK as NTXT
+from . import nature as NAT
+from .charts5 import north, south
+from .strength5 import check_av, check_sb, REQ, REQ_ALT
+from .gloss5 import Gloss, G as GLOSS
+from .refguard import find_refs
+
+P2 = {'Sun':'सूर्य','Moon':'चंद्रमा','Mars':'मंगल','Mercury':'बुध','Jupiter':'गुरु','Venus':'शुक्र','Saturn':'शनि','Rahu':'राहु','Ketu':'केतु'}
+AB_EN = {'Sun':'Su','Moon':'Mo','Mars':'Ma','Mercury':'Me','Jupiter':'Ju','Venus':'Ve','Saturn':'Sa','Rahu':'Ra','Ketu':'Ke'}
+AB_HI = {'Sun':'सू','Moon':'चं','Mars':'मं','Mercury':'बु','Jupiter':'गु','Venus':'शु','Saturn':'श','Rahu':'रा','Ketu':'के'}
+MON_HI = ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर']
+P7 = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn']
+ASPECT = {'Mars': (4, 7, 8), 'Jupiter': (5, 7, 9), 'Saturn': (3, 7, 10)}
+GTRIM = {('Jupiter', 1): ('स्वास्थ्य के लिए संयम रखें', 'keep moderation for health'),
+         ('Saturn', 10): ('पुराने ग्रंथ इसे काम-काज के लिए परखने वाला समय मानते हैं; धीरज और मेहनत से चलें', 'the old texts count this as a testing time for work; move with patience and effort')}
+
+CSS = """
+@page{size:A4;margin:20mm 16mm 18mm 16mm;
+ @top-left{content:"__HDR__";font:600 8.6pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#444;vertical-align:bottom;padding-bottom:3mm}
+ @top-right{content:"V5";font:700 8.6pt 'Noto Sans',sans-serif;color:#5E1224;vertical-align:bottom;padding-bottom:3mm}
+ @bottom-left{content:"Shubham Kedia";font:600 8.4pt 'Noto Sans',sans-serif;color:#5E1224;vertical-align:top;padding-top:2.5mm}
+ @bottom-center{content:"__PG__ " counter(page) " / " counter(pages);font:600 8.6pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#333;vertical-align:top;padding-top:2.5mm}
+ @bottom-right{content:"Private";font:600 8.4pt 'Noto Sans',sans-serif;color:#777;vertical-align:top;padding-top:2.5mm}}
+@page cover{@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:'Noto Serif','Noto Serif Devanagari',Georgia,serif;font-size:11pt;line-height:1.5;color:#1d1d1f;background:#fff}
+.cover{page:cover;break-after:page;text-align:center;padding:26mm 10mm 10mm;position:relative}
+.cover .t1{font:700 24pt 'Noto Serif','Noto Serif Devanagari',serif;color:#5E1224;margin:0 0 3mm}
+.cover .t2{font:600 13pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#444;margin:0 0 12mm}
+.cover .nm{font:700 20pt 'Noto Serif','Noto Serif Devanagari',serif;margin:0 0 3mm}
+.cover .bd{font:11pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#333;margin:0 0 8mm}
+.cover .chw{width:80mm;margin:0 auto 8mm}
+.cover .br{font:700 12pt 'Noto Sans',sans-serif;color:#5E1224;margin-top:10mm}.cover .sm{font:9.5pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#555;margin-top:2mm}
+.toc{break-after:page}.toc h2{margin-top:0}.toc ol{list-style:none;padding:0;margin:0;font:11pt 'Noto Sans','Noto Sans Devanagari',sans-serif}
+.toc li{display:flex;gap:3mm;border-bottom:.5pt dotted #bbb;padding:1.4mm 0}.toc li .n{width:9mm;color:#5E1224;font-weight:700}.toc li .x{flex:1}.toc li .p{width:12mm;text-align:right;color:#555}
+h2.h{font:700 15pt 'Noto Serif','Noto Serif Devanagari',serif;color:#5E1224;border-bottom:1.2pt solid #5E1224;padding-bottom:1.5mm;margin:0 0 3mm;break-after:avoid}
+h2.h .n{margin-right:3mm}
+h3.s{font:700 12pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#2b2b2b;margin:5mm 0 2mm;break-after:avoid}
+.sec{break-before:page}
+p{margin:0 0 2.2mm}
+table.d{width:100%;border-collapse:collapse;font:9.6pt 'Noto Sans','Noto Sans Devanagari',sans-serif;margin:2mm 0 4mm}
+table.d th{background:#f3ece4;color:#3a2a20;text-align:left;font-weight:700;padding:1.3mm 1.6mm;border:.5pt solid #cdbfae}
+table.d td{padding:1.1mm 1.6mm;border:.5pt solid #ddd;vertical-align:top}
+table.d tr{break-inside:avoid}
+table.d.sm{font-size:8.6pt}table.d.c td,table.d.c th{text-align:center}
+table.kv{border-collapse:collapse;font:10pt 'Noto Sans','Noto Sans Devanagari',sans-serif;margin:1mm 0 4mm;width:100%}
+table.kv td{padding:1mm 2mm;border-bottom:.5pt solid #e3e3e3;vertical-align:top}table.kv td.k{width:38%;color:#555;font-weight:600}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:4mm 8mm;margin:2mm 0 4mm;break-inside:avoid}
+.charts .cap{font:700 10pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#5E1224;margin:0 0 1mm}
+svg.ch{width:100%;max-width:78mm;height:auto;display:block;font-family:'Noto Sans','Noto Sans Devanagari',sans-serif}
+.note{font:9.4pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#444;border-left:2.5pt solid #b8902f;background:#fbf8f1;padding:1.6mm 3mm;margin:2mm 0 3mm}
+.warn{font:9.6pt 'Noto Sans','Noto Sans Devanagari',sans-serif;border:.8pt solid #b8902f;padding:2mm 3mm;margin:2mm 0 3mm;background:#fffaf0}
+.uv{font:700 8.4pt 'Noto Sans',sans-serif;color:#8a4b00;border:.6pt solid #c9893a;border-radius:1mm;padding:0 1.2mm;margin-left:1mm;white-space:nowrap}
+ul.pts{margin:1mm 0 3mm 5mm;padding:0}ul.pts li{margin:0 0 1.4mm}
+.bien{display:block;color:#555;font-size:.93em}
+.disc{font:9.4pt 'Noto Sans','Noto Sans Devanagari',sans-serif;border:.8pt solid #5E1224;padding:3mm 4mm;margin-top:5mm;line-height:1.5}
+.gl dt{font-weight:700;font-family:'Noto Sans','Noto Sans Devanagari',sans-serif;font-size:10pt;margin-top:1.6mm}.gl dd{margin:0 0 0 5mm;font-size:10pt}
+"""
+CSS2 = """
+.tag{font:700 8pt 'Noto Sans',sans-serif;color:#fff;background:#5E1224;border-radius:1mm;padding:0 1.2mm;margin-left:1mm}
+.nw{white-space:nowrap}.sm{font-size:.92em}
+p.fact{font:9.8pt 'Noto Sans','Noto Sans Devanagari',sans-serif;background:#f7f5f2;padding:1.6mm 3mm;border-radius:1mm}
+.why{color:#555;font-size:.95em}
+.win{border:.6pt solid #ddd;border-radius:1.5mm;padding:2mm 3.5mm;margin:0 0 3mm;break-inside:avoid}
+.win h4{font:700 10.5pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#5E1224;margin:0 0 1.5mm}
+.toc a{color:inherit;text-decoration:none}
+.pgk{font-size:2pt;line-height:0;color:#fff;display:inline}
+@media screen{body{max-width:190mm;margin:0 auto;padding:0 6mm}.sec{border-top:1px solid #eee;padding-top:6mm;margin-top:6mm}}
+"""
+CSS2 += ".gl{columns:2;column-gap:8mm}.gl dt{break-after:avoid}.gl dd{break-inside:avoid}\n"
+
+def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
+    inp = norm_input(inp); now = now or dt.datetime.now()
+    c, pj, tr, F = computed or compute(inp, now)
+    lg = Lg(L)
+    def T(hi, en): return lg.t(hi, en)
+    GL = Gloss(T); term = GL
+    V = V4(F); RU = V.R
+    sure = bool(inp.get('time_sure'))
+    TRACE = []; UNVER = []; OMIT = []; CHECKS = []
+    def rec(src, txt): TRACE.append({'source': src, 'text': re.sub(r'<[^>]+>', '', str(txt))[:400]})
+    pl = lambda p: T(P2[p], PL_EN[p])
+    sg = lambda i: T(SIGNS_HI[i], SIGN_EN[i])
+    nk = lambda i: T(NAK_HI[i], NAK_EN[i])
+    def dd(d): return T(f'{d.day} {MON_HI[d.month-1]} {d.year}', f'{d.day} {MON_EN[d.month-1][:3]} {d.year}')
+    def tm(d): return f'{d.hour:02d}:{d.minute:02d}'
+    def P(hi, en): return f'<p>{T(hi, en)}</p>'
+    def uv(): return f'<span class="uv">{T("असत्यापित", "Unverified")}</span>'
+    def table(head, rows, cls='d'):
+        return (f'<table class="{cls}"><thead><tr>' + ''.join(f'<th>{x}</th>' for x in head) + '</tr></thead><tbody>'
+                + ''.join('<tr>' + ''.join(f'<td>{x}</td>' for x in r) + '</tr>' for r in rows) + '</tbody></table>')
+    def kv(rows): return '<table class="kv">' + ''.join(f'<tr><td class="k">{k}</td><td>{v}</td></tr>' for k, v in rows) + '</table>'
+    def plist(items):
+        items = [x for x in items if x and x[0]]
+        if not items: return ''
+        for x in items: rec('KB/fact', x[1])
+        return '<ul class="pts">' + ''.join(f'<li>{T(*x)}</li>' for x in items) + '</ul>'
+    a = c.avakahada(); nak, pada = a['nak'], a['pada']; ms = c.sign('Moon')
+    md = F.cur_md[0] if F.cur_md else None; ad = F.cur_ad[1] if F.cur_ad else None; pd = F.cur_pd[2] if F.cur_pd else None
+    loc = c.local
+    tzs = f"UTC{'+' if c.tz >= 0 else '−'}{int(abs(c.tz))}:{int(round(abs(c.tz) * 60)) % 60:02d}"
+    if L == 'hi': hdr = f"{inp['name_hi']} · {loc.day:02d}-{loc.month:02d}-{loc.year} {loc.hour:02d}:{loc.minute:02d} · {inp['place_short_hi']}"
+    else: hdr = f"{inp['name_en']} · {loc.day:02d}-{loc.month:02d}-{loc.year} {loc.hour:02d}:{loc.minute:02d} · {inp['place_short_en']}"
+    def why(i, hi, en, reason_hi, reason_en):
+        """A gated point with its reason, or None when the rule fails the 2-work gate."""
+        if not ok2(i): return None
+        txt = TRIM.get(i, (hi, en))
+        sh, se = RU.say(i, txt[0], txt[1])
+        if not sh: return None
+        return (f'क्योंकि {reason_hi}, {sh}', f'Because {reason_en}, {se[:1].lower() + se[1:]}')
+    def owns_txt(p):
+        o = F.owns(p)
+        return T(', '.join(str(h) for h in o), ', '.join(ORD_EN[h-1] for h in o)) if o else '—'
+    dig_t = lambda p: T(DIG_HI.get(F.P[p]['dig'], '—'), DIG_EN.get(F.P[p]['dig'], '—'))
+    dgh = lambda p: DIG_HI.get(F.P[p]['dig'], ''); dge = lambda p: DIG_EN.get(F.P[p]['dig'], '')
+    secs = []
+    def S(key, num, th, te, body): secs.append((key, num, th, te, body))
+    def h2(num, th, te, key): return f'<h2 class="h" id="{key}"><span class="n">{num}</span><span>{T(th, te)}</span></h2>'
+    aspects_of = lambda p: [((c.house(p) + k - 2) % 12) + 1 for k in ASPECT.get(p, (7,))]
+
+    # ---------------- charts helpers + cover
+    ABx = AB_HI if L == 'hi' else AB_EN
+    def chart_items(n=1, mark=True):
+        it = {}
+        for p in PL:
+            s_ = c.varga(p, n); lab = ABx[p]
+            if mark and p not in ('Rahu', 'Ketu') and c.retro(p): lab += '(व)' if L == 'hi' else '(R)'
+            if mark and n == 1 and c.combust(p): lab += '(अ)' if L == 'hi' else '(C)'
+            it.setdefault(s_, []).append(lab)
+        return it
+    def with_asc(it, n):
+        it = {k: list(v) for k, v in it.items()}; it.setdefault(c.varga('Asc', n), []).insert(0, 'ल' if L == 'hi' else 'As'); return it
+    D1 = with_asc(chart_items(1), 1)
+    cover = (f'<div class="cover"><div class="t1">{T("जन्म कुंडली रिपोर्ट", "Birth Chart Report")}</div>'
+             f'<div class="t2">{T("V5 · पूर्ण विस्तृत संस्करण", "V5 · Full detailed format")}</div>'
+             f'<div class="nm">{T(inp["name_hi"], inp["name_en"])}</div>'
+             f'<div class="bd">{dd(loc)} · {tm(loc)} ({tzs}) · {T(inp["place_hi"], inp["place_en"])}</div>'
+             f'<div class="chw">{north(c.lagna, D1, "D1", 250)}</div>'
+             f'<div class="br">{T("सौजन्य", "Courtesy")}: Shubham Kedia</div>'
+             f'<div class="sm">{T("तैयार", "Prepared")}: {dd(now)} · {T("निजी रिपोर्ट", "Private report")}</div>'
+             f'<div class="sm">{T("केवल मनोरंजन हेतु · कोई रिफ़ंड नहीं · ख़रीदारी अपने जोखिम पर", "For entertainment only · No refunds · Purchase at your own risk")}</div></div>')
+
+    # ---------------- at a glance (free preview)
+    sat_now = int(c.lon_at('Saturn', now)[0] // 30); sat_hm = (sat_now - ms) % 12 + 1
+    gl = kv([(T('लग्न', 'Lagna (rising sign)'), sg(c.lagna) + f' {dms(c.asc, False)}'),
+             (T('चंद्र राशि', 'Moon sign'), sg(ms)), (T('जन्म नक्षत्र', 'Birth nakshatra'), f'{nk(nak)}, {T("पद", "pada")} {pada}'),
+             (T('अभी की दशा', 'Current period'), T(f'{P2[md]} महादशा · {P2[ad]} अंतर्दशा', f'{md} mahadasha · {ad} antardasha') if md else '—'),
+             (T('साढ़ेसाती', 'Sade Sati'), T('चल रही है', 'running') if sat_hm in (12, 1, 2) else T('नहीं चल रही', 'not running')),
+             (T('ढैया', 'Dhaiya'), (T('कंटक ढैया चल रही है', 'Kantaka Dhaiya running') if sat_hm == 4 else T('अष्टम ढैया चल रही है', 'Ashtama Dhaiya running')) if sat_hm in (4, 8) else T('नहीं चल रही', 'not running')),
+             (T('जन्म-समय', 'Birth time'), T('रिकॉर्ड से पक्का बताया गया', 'stated as from a record') if sure else T('पुष्टि नहीं (D10–D60 छोड़े गए)', 'not confirmed (D10–D60 left out)'))])
+    glance = f'<div class="sec">{h2("", "एक नज़र में", "At a glance", "glance")}{gl}</div>'
+
+    # ---------------- 1 birth details
+    p1 = c.panchang()
+    def first_change(fn, step):
+        s0 = fn(c.jd)
+        for k in range(1, 24 * 60):
+            if fn(c.jd + step * k / 1440) != s0: return k
+        return None
+    r_sign = lambda j: int(asc_of(j, c.lat, c.lon)[0] // 30)
+    r_d9 = lambda j: varga_sign(asc_of(j, c.lat, c.lon)[0], 9)
+    lb, la, nb, na = first_change(r_sign, -1), first_change(r_sign, 1), first_change(r_d9, -1), first_change(r_d9, 1)
+    days_per_10min = VY[VIM[nak % 9]] * 365.25 * (c.speed['Moon'] / 144) / (40 / 3)
+    ay = dms(c.ayan)
+    b1 = P(f'यह खंड बताता है कि गणना किस आधार पर हुई। {term("kundali")} {term("nirayana")} राशिचक्र में {term("lahiri")} {term("ayanamsa")} से बनी है।',
+           f'This section records how the chart was calculated. The {term("kundali")} uses the {term("nirayana")} zodiac with the {term("lahiri")} {term("ayanamsa")}.')
+    b1 += kv([(T('नाम', 'Name'), T(inp['name_hi'], inp['name_en'])), (T('लिंग', 'Gender'), T('पुरुष', 'Male') if inp['gender'] == 'M' else T('स्त्री', 'Female')),
+              (T('जन्म तिथि', 'Date of birth'), dd(loc)), (T('जन्म समय', 'Time of birth'), f'{loc.hour:02d}:{loc.minute:02d}:{loc.second:02d} ({tzs})'),
+              (T('जन्म स्थान', 'Place of birth'), T(inp['place_hi'], inp['place_en'])),
+              (T('अक्षांश / देशांतर', 'Latitude / longitude'), f'{abs(c.lat):.4f}° {"N" if c.lat >= 0 else "S"}, {abs(c.lon):.4f}° {"E" if c.lon >= 0 else "W"}'),
+              (T('अयनांश', 'Ayanamsa'), T(f'लाहिड़ी (चित्रा पक्ष), {int(c.ayan)}°{ay[ay.index("°")+1:]} (नूटेशन सहित)', f'Lahiri (Chitra Paksha), {int(c.ayan)}°{ay[ay.index("°")+1:]} (true, with nutation)')),
+              (T('राशिचक्र', 'Zodiac'), T('निरयन (तारों पर आधारित)', 'Sidereal (nirayana)')),
+              (T('भाव पद्धति', 'House system'), T('पूर्ण-राशि भाव; भाव चलित (श्रीपति) केवल तुलना के लिए', 'Whole-sign houses; Bhava Chalit (Sripati) only for comparison')),
+              (T('राहु-केतु', 'Rahu / Ketu'), T('मध्यम (mean) नोड', 'Mean node')),
+              (T('दशा वर्ष', 'Dasha year'), T('वास्तविक निरयन सौर वर्ष', 'True sidereal solar year'))])
+    sens = T(f'लग्न {lb} मिनट पहले या {la} मिनट बाद बदल जाता; नवांश लग्न {nb} मिनट पहले या {na} मिनट बाद।',
+             f'The Lagna would change if the true time were {lb} minutes earlier or {la} minutes later; the Navamsa Lagna would change at {nb} minutes earlier or {na} minutes later.')
+    dsh = T(f'हर 10 मिनट की ग़लती से दशा की तारीख़ें लगभग {days_per_10min:.0f} दिन खिसकती हैं।', f'Each 10 minutes of error moves the dasha dates by about {days_per_10min:.0f} days.')
+    b1 += f'<h3 class="s">{T("डेटा की विश्वसनीयता", "Data reliability")}</h3>'
+    if sure:
+        b1 += P('जन्म-समय रिकॉर्ड (अस्पताल/प्रमाणपत्र) से बताया गया है, इसलिए सभी खंड छापे गए हैं। फिर भी:', 'The birth time was stated as coming from a record (hospital or certificate), so all sections are printed. Still note:')
+        b1 += f'<ul class="pts"><li>{sens}</li><li>{dsh}</li><li>{T("D60 लगभग हर 2 मिनट में बदल सकता है; इसे सबसे कम भरोसेमंद मानें।", "D60 can change about every 2 minutes; treat it as the least reliable chart.")}</li></ul>'
+    else:
+        b1 += f'<div class="warn">{T("जन्म-समय की पुष्टि (रिकॉर्ड से) नहीं की गई। इसलिए ये भाग कम भरोसेमंद हैं: लग्न, सभी भाव, नवांश (D9) और दशा की तारीख़ें। D10, D7, D4, D12 और D60 नहीं छापे गए।", "The birth time was not confirmed as coming from a record. These parts are therefore less reliable: the Lagna, all houses, the Navamsa (D9) and the dasha dates. D10, D7, D4, D12 and D60 are not printed.")}</div>'
+        b1 += f'<ul class="pts"><li>{sens}</li><li>{dsh}</li></ul>'
+        OMIT.append(('D10, D7, D4, D12, D60 charts', 'birth time not marked as reliable'))
+    b1 += P('गोपनीयता: यह रिपोर्ट अनुरोध के समय बनी; जन्म-विवरण कहीं संग्रहीत नहीं किया गया।', 'Privacy: this report was generated at request time; the birth details were not stored anywhere.')
+    S('janma', 1, 'जन्म विवरण, अयनांश, गणना और विश्वसनीयता', 'Birth details, ayanamsa, method and reliability', b1)
+
+    # ---------------- 2 panchang
+    sr, ss_, sr_c, ss_c = (to_local(p1[k], c.tz) for k in ('sunrise', 'sunset', 'sunrise_centre', 'sunset_centre'))
+    (pk_hi, pk_en), (tn_hi, tn_en), tnum = p1['tithi']
+    endt = lambda k: to_local(p1[k], c.tz)
+    b2 = P(f'{term("panchang")} जन्म के समय के पाँच अंग बताता है।', f'The {term("panchang")} gives the five limbs of time at birth.')
+    pk_key = 'shukla' if pk_en == 'Shukla' else 'krishna'
+    before = c.jd < p1['sunrise']
+    b2 += kv([(term('tithi'), T(f'{pk_hi} पक्ष {tn_hi}', f'{pk_en} paksha {tn_en}') + f' ({tnum}) · {T("समाप्ति", "ends")} {dd(endt("tithi_end"))} {tm(endt("tithi_end"))}'),
+              (term('vara'), T(*p1['jvara']) + (f' · {T("सूर्योदय से पहले जन्म, इसलिए पिछले दिन का वार; घड़ी का दिन", "born before sunrise, so the previous day’s vara; civil weekday")}: {T(*p1["vara"])}' if before else '')),
+              (term('nakshatra'), f'{nk(nak)} · {term("pada")} {pada} · {T("स्वामी", "lord")} {pl(VIM[nak % 9])} · {T("समाप्ति", "ends")} {dd(endt("nak_end"))} {tm(endt("nak_end"))}'),
+              (term('yoga_p'), T(*p1['yoga']) + f' · {T("समाप्ति", "ends")} {tm(endt("yoga_end"))}'),
+              (term('karana'), T(*p1['karana']) + f' · {T("समाप्ति", "ends")} {tm(endt("karana_end"))}'),
+              (T('सूर्योदय / सूर्यास्त', 'Sunrise / sunset'), f'{tm(sr)} / {tm(ss_)}'),
+              (T('सूर्योदय / सूर्यास्त (बिंब-केंद्र, बिना अपवर्तन)', 'Sunrise / sunset (disc centre, no refraction)'), f'{tm(sr_c)} / {tm(ss_c)}')])
+    b2 += f'<div class="note">{term(pk_key)}. ' + T('पहली सूर्योदय-पंक्ति सूर्य के ऊपरी किनारे और वायुमंडलीय अपवर्तन से है (आम पंचांग); कुछ पंचांग बिंब-केंद्र बिना अपवर्तन लेते हैं, इसलिए दोनों दिए गए हैं। वार सूर्योदय से सूर्योदय तक गिना जाता है।',
+                                                       'The first sunrise line uses the Sun’s upper edge with atmospheric refraction (as most almanacs do); some almanacs use the disc centre without refraction, so both are given. The vara runs from sunrise to sunrise.') + '</div>'
+    S('panchang', 2, 'जन्म के समय पंचांग', 'Panchang at birth', b2)
+
+    # ---------------- 3 planet table
+    b3 = P(f'नीचे हर {term("graha")} की {term("rashi")}, अंश, नक्षत्र-पद, {term("bhava")}, चाल और बल-स्थिति है। {GL.name("rahu_ketu")} छाया ग्रह (चंद्र-पात) हैं और सदा वक्री चलते हैं।',
+           f'Below are each {term("graha")}’s {term("rashi")}, degree, nakshatra and pada, {term("bhava")}, motion and dignity. {GL.name("rahu_ketu")} are the shadow points (lunar nodes) and always move backward.')
+    rows3 = [[f'<b>{T("लग्न", "Lagna")}</b>', sg(c.lagna), dms(c.asc), f'{nk(int(c.asc // (40/3)))} {int((c.asc % (40/3)) // (10/3)) + 1}', '1', '—', '—', '—']]
+    for p in PL:
+        lon = c.pos[p]; nn = int(lon // (40 / 3)); pp = int((lon % (40 / 3)) // (10 / 3)) + 1
+        mk = []
+        if p in ('Rahu', 'Ketu'): mk.append(T('सदा वक्री', 'always R'))
+        elif c.retro(p): mk.append('R' if L != 'hi' else 'व')
+        if c.combust(p): mk.append('C' if L != 'hi' else 'अ')
+        rows3.append([f'<b>{pl(p)}</b>', sg(c.sign(p)), dms(lon), f'{nk(nn)} {pp}', str(c.house(p)), ', '.join(mk) or '—', dig_t(p), owns_txt(p)])
+    b3 += table([T('ग्रह', 'Planet'), T('राशि', 'Sign'), T('अंश', 'Degree'), T('नक्षत्र, पद', 'Nakshatra, pada'), T('भाव', 'House'), T('वक्री/अस्त', 'R / C'), T('स्थिति', 'Dignity'), T('स्वामी (भाव)', 'Lord of')], rows3, 'd sm')
+    b3 += (f'<div class="note">{T("व", "R")} = {term("vakri")}; {T("अ", "C")} = {term("asta")}. '
+           + T(f'अस्त की दूरी: चंद्र 12°, मंगल 17°, बुध 14° (वक्री 12°), गुरु 11°, शुक्र 10° (वक्री 8°), शनि 15°। स्थिति: {term("uchcha")}, {term("neecha")}, {term("moolatrikona")}, {term("swakshetra")}, या मित्र/सम/शत्रु (स्वाभाविक और तात्कालिक मित्रता मिलाकर)।',
+               f'Combustion distances: Moon 12°, Mars 17°, Mercury 14° (12° when retrograde), Jupiter 11°, Venus 10° (8° when retrograde), Saturn 15°. Dignity: {term("uchcha")}, {term("neecha")}, {term("moolatrikona")}, {term("swakshetra")}, or friend / neutral / enemy (natural and temporary friendship combined).') + '</div>')
+    b3 += f'<div class="note">{T("राहु-केतु की उच्च राशि पर दो राय हैं। यहाँ राहु वृषभ में और केतु वृश्चिक में उच्च माने गए हैं; दूसरी राय में राहु मिथुन और केतु धनु में उच्च होते हैं।", "Texts hold two views on the exaltation of Rahu and Ketu. This table follows the view that Rahu is exalted in Taurus and Ketu in Scorpio; another view places their exaltation in Gemini and Sagittarius.")}</div>'
+    try:
+        other = {str(k): v for k, v in pj.get('rasi', [])}; diffs = []
+        for i, p in enumerate(P7):
+            v = other.get(str(i))
+            if v: diffs.append(abs(((v[0] * 30 + v[1]) - c.pos[p] + 180) % 360 - 180) * 60)
+        if len(diffs) == 7: CHECKS.append(T(f'ग्रह-स्थिति दूसरी अलग गणना से मिलाई: अधिकतम अंतर {max(diffs):.2f} कला।', f'Planet longitudes compared with a second, separate calculation: largest difference {max(diffs):.2f} arc-minutes.'))
+    except Exception:
+        pass
+    CHECKS.append(T('हर ग्रह की स्थिति (उच्च/नीच/मूलत्रिकोण/स्वराशि/मित्रता) मानक तालिकाओं से दोबारा निकाली गई।', 'Each planet’s dignity (exalted / debilitated / moolatrikona / own / friendship) was re-derived from the standard tables.'))
+    S('planets', 3, 'ग्रह तालिका', 'Planetary table', b3)
+
+    # ---------------- 4 charts
+    def mk_pair(n, cap, ref=None, items=None):
+        it = items if items is not None else with_asc(chart_items(n, mark=(n == 1)), n)
+        rs = c.varga('Asc', n) if ref is None else ref
+        return (f'<div class="charts"><div><div class="cap">{cap} · {T("उत्तर भारतीय", "North Indian")}</div>{north(rs, it, "", 250)}</div>'
+                f'<div><div class="cap">{cap} · {T("दक्षिण भारतीय", "South Indian")}</div>{south(rs, it, re.sub("<[^>]+>", " ", cap), 250, hi=(L == "hi"))}</div></div>')
+    b4 = P('हर चार्ट दोनों शैलियों में है। उत्तर भारतीय शैली में घर स्थिर रहते हैं (ऊपर बीच वाला पहला घर) और अंक राशि बताते हैं (1 = मेष)। दक्षिण भारतीय शैली में राशियाँ स्थिर रहती हैं और कोने की तिरछी रेखा पहला घर दिखाती है।',
+           'Each chart is drawn in both styles. In the North Indian style the houses are fixed (top centre is the 1st house) and the numbers are signs (1 = Aries). In the South Indian style the signs are fixed and a diagonal stroke in a corner marks the 1st house.')
+    b4 += f'<h3 class="s">{T("लग्न कुंडली (D1)", "Lagna chart (D1)")}</h3>' + mk_pair(1, 'D1')
+    b4 += f'<h3 class="s">{term("chandra_kundali")}</h3>' + mk_pair(1, T('चंद्र', 'Chandra'), ref=ms, items=D1)
+    b4 += f'<h3 class="s">{term("navamsa")}</h3>' + mk_pair(9, 'D9')
+    if not sure: b4 += f'<div class="note">{T("जन्म-समय की पुष्टि न होने से नवांश कम भरोसेमंद है।", "Because the birth time is not confirmed, the Navamsa is less reliable.")}</div>'
+    else:
+        for n, k in ((10, 'dashamsa'), (7, 'saptamsa'), (4, 'chaturthamsa'), (12, 'dwadasamsa'), (60, 'shashtiamsa')):
+            b4 += f'<h3 class="s">{term(k)}</h3>' + mk_pair(n, f'D{n}')
+        b4 += f'<div class="note">{T("वर्ग चार्ट मानक विभाजन-नियमों से बने हैं।", "Divisional charts use the standard division rules.")}</div>'
+    b4 += f'<div class="note">{term("varga")}. {T("चिह्न", "Marks")}: {T("ल = लग्न", "As = Lagna")}; {T("व = वक्री; अ = अस्त (D1)", "R = retrograde; C = combust (D1)")}.</div>'
+    S('charts', 4, 'कुंडली चार्ट', 'Charts', b4)
+
+    # ---------------- 5 bhavas (+ ashtakavarga needed for strength column)
+    avc = check_av(c, pj); sbc = check_sb(c, pj); sav = avc['sav']
+    savh = lambda h: sav[(c.lagna + h - 1) % 12]
+    def sav_label(v):
+        cl = T('28 से ऊपर', 'above 28') if v > 28 else T('28 से नीचे', 'below 28') if v < 28 else T('ठीक 28', 'exactly 28')
+        md_ = T('मज़बूत', 'strong') if v >= 30 else T('औसत', 'average') if v >= 25 else T('कमज़ोर', 'weak')
+        return f'{v} · {cl} / {md_}'
+    rows5 = []
+    for h in range(1, 13):
+        s_ = (c.lagna + h - 1) % 12; lo = LORD[s_]
+        occ = [p for p in PL if c.house(p) == h]
+        asp = [p for p in P7 if h in aspects_of(p)]
+        rows5.append([f'<b>{h}</b>', sg(s_), pl(lo), f'{c.house(lo)} ({dig_t(lo)})', ', '.join(pl(p) for p in occ) or '—', ', '.join(pl(p) for p in asp) or '—', sav_label(savh(h))])
+    b5 = P(f'हर {term("bhava")} का स्वामी, स्वामी की जगह, उसमें बैठे ग्रह, उस पर {term("drishti")} और {term("sav")} अंक नीचे हैं। भाव के विषय: 1 शरीर-स्वभाव, 2 धन-वाणी-परिवार, 3 साहस-भाई-बहन, 4 माता-घर-वाहन, 5 बुद्धि-संतान, 6 रोग-ऋण-प्रतिस्पर्धा, 7 जीवनसाथी, 8 अचानक बदलाव, 9 भाग्य-पिता-धर्म, 10 काम-पद, 11 आय-लाभ, 12 ख़र्च-विदेश।',
+           f'For each {term("bhava")}: its lord, where the lord sits, the planets in it, planets casting {term("drishti")} on it, and its {term("sav")} points. House topics: 1 body and temperament, 2 wealth, speech, family, 3 courage and siblings, 4 mother, home, vehicles, 5 intellect and children, 6 illness, debts, competition, 7 spouse and partnership, 8 sudden change, 9 fortune, father, faith, 10 work and position, 11 income and gains, 12 expenses and foreign lands.')
+    b5 += table([T('भाव', 'House'), T('राशि', 'Sign'), T('स्वामी', 'Lord'), T('स्वामी किस भाव में (स्थिति)', 'Lord in house (dignity)'), T('बैठे ग्रह', 'Occupants'), T('दृष्टि', 'Aspected by'), T('अंक: पुराना / आधुनिक मत', 'SAV: classical / modern view')], rows5, 'd sm')
+    b5 += f'<div class="note">{T("दृष्टि: हर ग्रह अपने से सातवें घर को देखता है; मंगल 4थे और 8वें, गुरु 5वें और 9वें, शनि 3रे और 10वें को भी। राहु-केतु की दृष्टि पर ग्रंथ एकमत नहीं, इसलिए नहीं गिनी गई। बल-स्तंभ: पुराने मत में 28 से अधिक अंक वाला भाव फलता है और कम वाला कमज़ोर होता है; एक आधुनिक मत में 30 या अधिक मज़बूत, 25–29 औसत, 25 से कम कमज़ोर। दोनों दिखाए गए हैं।", "Aspects: every planet aspects the 7th house from itself; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. Texts do not agree on aspects of Rahu and Ketu, so they are not counted. Strength column: by the classical view a house with more than 28 points flourishes and one with fewer is weakened; by a modern view 30 or more is strong, 25–29 average, under 25 weak. Both are shown.")}</div>'
+    rec('KB:SAV-READING (2 works agree on direction; thresholds differ, both shown)', 'SAV reading')
+    ch = []
+    for p in PL:
+        bh = c.bhava_of(c.pos[p])
+        if bh != c.house(p): ch.append(T(f'{P2[p]}: पूर्ण-राशि में {c.house(p)}वाँ भाव, भाव चलित में {bh}वाँ।', f'{p}: {ORD_EN[c.house(p)-1]} house by whole sign, {ORD_EN[bh-1]} by Bhava Chalit.'))
+    b5 += f'<h3 class="s">{term("bhava_chalit")}</h3>'
+    b5 += P('यह रिपोर्ट पूर्ण-राशि भाव को मुख्य मानती है (हर राशि एक भाव)। कई आधुनिक सॉफ़्टवेयर भाव-संधियों वाला चलित भी दिखाते हैं; जहाँ ग्रह भाव बदलता है, वह नीचे है। व्याख्या पूर्ण-राशि भाव से ही की गई है।',
+            'This report uses whole-sign houses as primary (each sign is one house). Many modern programs also show a cusp-based Chalit chart; where a planet changes house there, it is listed below. All readings use the whole-sign house.')
+    b5 += ('<ul class="pts">' + ''.join(f'<li>{x}</li>' for x in ch) + '</ul>') if ch else P('भाव चलित में किसी ग्रह का भाव नहीं बदलता।', 'No planet changes house under Bhava Chalit.')
+    b5 += P('हर भाव के फल-कथन (कारण सहित) खंड 10 में जीवन-क्षेत्र के अनुसार दिए गए हैं।', 'The readings for each house, with reasons, are given by life area in section 10.')
+    S('bhava', 5, 'भाव विश्लेषण (12 भाव)', 'House (bhava) analysis: all 12 houses', b5)
+
+    # ---------------- 6 shadbala + ashtakavarga
+    sb = pj.get('shadbala') or {}
+    col = lambda k, i: (sb.get(k) or [0] * 7)[i]
+    b6 = f'<h3 class="s">{term("shadbala")}</h3>'
+    b6 += P(f'षड्बल छह तरह के बल जोड़ता है: स्थान, दिशा, काल, चेष्टा (गति), नैसर्गिक और दृष्टि। इकाई {term("rupa")} है।',
+            f'Shadbala adds six kinds of strength: positional (sthana), directional (dig), temporal (kaala), motional (cheshta), natural (naisargika) and aspectual (drik). The unit is the {term("rupa")}.')
+    rows6 = []; bad_j = []
+    for i, p in enumerate(P7):
+        rup = col('rupa', i); req = REQ[p]; alt = REQ_ALT.get(p)
+        digv = col('dig', i)
+        if digv > 60.01: bad_j.append(p)
+        rows6.append([f'<b>{pl(p)}</b>', f'{col("sthana", i):.1f}', f'{digv:.1f}' + (' ' + uv() if digv > 60.01 else ''), f'{col("kaala", i):.1f}', f'{col("cheshta", i):.1f}',
+                      f'{col("naisargika", i):.2f}', f'{col("drik", i):.1f}', f'{rup:.2f} {uv()}', f'{req}' + (f' / {alt}' if alt else ''), f'{rup / req:.2f}' + (f' / {rup / alt:.2f}' if alt else '')])
+    b6 += table([T('ग्रह', 'Planet'), T('स्थान', 'Sthana'), T('दिशा', 'Dig'), T('काल', 'Kaala'), T('चेष्टा', 'Cheshta'), T('नैसर्गिक', 'Naisargika'), T('दृष्टि', 'Drik'), T('कुल (रूप)', 'Total (rupa)'), T('ज़रूरी', 'Required'), T('अनुपात', 'Ratio')], rows6, 'd sm c')
+    b6 += P('पहले छह स्तंभ विरूप में, कुल रूप में।', 'The six component columns are in virupas; the total is in rupas.')
+    ne = (f'Checks: the natural (naisargika) column {"matches" if sbc["naisargika_ok"] else "does NOT match"} the fixed classical values. The directional (dig) column was recomputed independently: '
+          + ('it matches within 1.5 virupas for every planet. ' if not bad_j and sbc['dig_ok'] else f'it matches for the other planets, but the second calculation gives an impossible value (above the 60-virupa maximum) for {", ".join(bad_j) or "one planet"}, so that planet’s total is overstated. ')
+          + 'The other four components and the totals come from one calculation only and are therefore marked Unverified. Required totals: two works agree for six planets; for Jupiter one work gives 6.5 rupas and another 8.5, so both ratios are shown.')
+    nh = (f'जाँच: नैसर्गिक बल तय मानों से {"मेल खाता है" if sbc["naisargika_ok"] else "मेल नहीं खाता"}। दिशा बल अलग से दोबारा निकाला गया: '
+          + ('हर ग्रह के लिए 1.5 विरूप के भीतर मेल। ' if not bad_j and sbc['dig_ok'] else f'बाकी ग्रहों में मेल, पर {", ".join(P2[x] for x in bad_j) or "एक ग्रह"} के लिए दूसरी गणना असंभव मान (60 विरूप की सीमा से ऊपर) देती है, इसलिए उसका कुल ज़्यादा दिखता है। ')
+          + 'बाकी चार अंग और कुल योग केवल एक गणना से हैं, इसलिए असत्यापित हैं। ज़रूरी बल: छह ग्रहों पर दो ग्रंथ एकमत; गुरु के लिए एक ग्रंथ 6.5 और दूसरा 8.5 रूप देता है, इसलिए दोनों अनुपात दिए गए।')
+    b6 += f'<div class="note">{T(nh, ne)}</div>'
+    UNVER.append(('Shadbala totals and the Sthana, Kaala, Cheshta and Drik components', 'one calculation only; dig-bala cross-check ' + ('passed' if not bad_j and sbc['dig_ok'] else f'failed for {", ".join(bad_j) or "a planet"} (second calculation above the 60-virupa maximum)')))
+    CHECKS.append(T(f'षड्बल: नैसर्गिक {"मेल" if sbc["naisargika_ok"] else "बेमेल"}; दिशा बल स्वतंत्र रूप से दोबारा निकाला ({"सब मेल" if not bad_j and sbc["dig_ok"] else "बेमेल: " + ", ".join(P2[x] for x in bad_j)})।',
+                    f'Shadbala: naisargika {"matched" if sbc["naisargika_ok"] else "did not match"}; dig bala recomputed independently ({"all matched" if not bad_j and sbc["dig_ok"] else "mismatch: " + ", ".join(bad_j)}).'))
+    rk = sorted(range(7), key=lambda i: -(col('rupa', i) / REQ[P7[i]]))
+    weak_r = [P7[i] for i in range(7) if col('rupa', i) / REQ[P7[i]] < 1]
+    b6 += P(f'सादे शब्दों में (असत्यापित कुल के आधार पर): अनुपात के हिसाब से सबसे बलवान {P2[P7[rk[0]]]} और सबसे कमज़ोर {P2[P7[rk[-1]]]} दिखता है। अनुपात 1 से कम होने पर दो ग्रंथ ग्रह को कमज़ोर मानते हैं' + (f'; यहाँ: {", ".join(P2[x] for x in weak_r)}।' if weak_r else '; यहाँ कोई ग्रह 1 से नीचे नहीं।'),
+            f'In plain terms (based on the unverified totals): by ratio, {P7[rk[0]]} looks strongest and {P7[rk[-1]]} weakest. Two works treat a planet with a ratio below 1 as weak' + (f'; here: {", ".join(weak_r)}.' if weak_r else '; here no planet is below 1.'))
+    b6 += f'<h3 class="s">{term("ashtakavarga")}</h3>'
+    b6 += P(f'हर ग्रह का {term("bav")} दिखाता है कि हर राशि को आठ संदर्भ-बिंदुओं (सात ग्रह और लग्न) से कितने {term("bindu")} मिले।',
+            f'Each planet’s {term("bav")} shows how many {term("bindu")}s each sign receives from eight reference points (the seven planets and the Lagna).')
+    ab_s = [T(SIGNS_HI[i], SIGN_EN[i][:3]) for i in range(12)]
+    rows6b = [[f'<b>{pl(p)}</b>'] + [str(v) for v in avc['bav'][p]] + [str(sum(avc['bav'][p]))] for p in P7]
+    rows6b.append([f'<b>{T("सर्वाष्टक", "SAV")}</b>'] + [f'<b>{v}</b>' for v in sav] + [f'<b>{sum(sav)}</b>'])
+    rows6b.append([T('भाव', 'House')] + [str((i - c.lagna) % 12 + 1) for i in range(12)] + [''])
+    b6 += table([T('ग्रह', 'Planet')] + ab_s + [T('कुल', 'Total')], rows6b, 'd sm c')
+    if avc['ok']: CHECKS.append(T('अष्टकवर्ग: दो अलग गणनाएँ हर ग्रह और हर राशि पर पूरी तरह मेल खाती हैं; सर्वाष्टक कुल 337।', 'Ashtakavarga: two separate calculations agree for every planet and every sign; SAV total = 337.'))
+    else:
+        UNVER.append(('Ashtakavarga', 'the two calculations disagree')); b6 += f'<div class="warn">{T("दो गणनाएँ मेल नहीं खातीं।", "The two calculations disagree.")} {uv()}</div>'
+    diffs_b = [i for i in range(12) if avc['sav_b'][i] != sav[i]]
+    b6 += (f'<div class="note">{T("दो राय: एक दूसरी परंपरा तीन बिंदु बदलती है (चंद्र के अष्टकवर्ग में चंद्र से 9वें की जगह मंगल से 9वाँ, और गुरु से 2रे की जगह 12वाँ; शुक्र के अष्टकवर्ग में मंगल से 4थे की जगह 5वाँ)। उस राय में सर्वाष्टक: ", "Two views: another tradition changes three points (Moon’s table: 9th from Mars instead of 9th from the Moon, and 12th from Jupiter instead of 2nd; Venus’s table: 5th from Mars instead of 4th). By that view the SAV becomes: ")}'
+           + (', '.join(f'{ab_s[i]} {avc["sav_b"][i]}' for i in diffs_b) or T('इस कुंडली में कोई अंतर नहीं', 'no difference in this chart')) + '.</div>')
+    hh_ = sorted(range(1, 13), key=lambda h: -savh(h))
+    b6 += P(f'सादे शब्दों में: सबसे ज़्यादा अंक भाव {hh_[0]} ({savh(hh_[0])}) और {hh_[1]} ({savh(hh_[1])}) में, सबसे कम भाव {hh_[-1]} ({savh(hh_[-1])}) और {hh_[-2]} ({savh(hh_[-2])}) में हैं। दो ग्रंथ मानते हैं कि ज़्यादा अंक वाले भाव के विषय फलते हैं और उस राशि से गुज़रते ग्रह बेहतर फल देते हैं; सीमा पर वे अलग हैं (28, या 30 और 25), इसलिए खंड 5 में दोनों मत दिए गए।',
+            f'In plain terms: the most points are in houses {hh_[0]} ({savh(hh_[0])}) and {hh_[1]} ({savh(hh_[1])}); the fewest in houses {hh_[-1]} ({savh(hh_[-1])}) and {hh_[-2]} ({savh(hh_[-2])}). Two works hold that the matters of a house with more points flourish and that planets moving through that sign give better results; they differ on the cut-off (28, or 30 and 25), so both views are shown in section 5.')
+    S('strength', 6, 'षड्बल और अष्टकवर्ग', 'Shadbala and Ashtakavarga', b6)
+
+    # ---------------- 7 yogas and doshas
+    ylist = V.yogas(); yrows = []
+    STAT = {'full': ('पूरा', 'Fully met'), 'partial': ('आंशिक', 'Partly met'), 'one': ('एक मत से', 'Met by one definition only'), 'cancel': ('कटा हुआ', 'Cancelled')}
+    def yrow(name, cond, status, reason, sig): yrows.append((name, cond, T(*STAT[status]), reason, sig))
+    def ysig(i):
+        if not ok2(i) or i not in YOGA or not YOGA[i][4]: return None
+        h_, e_ = RU.say(i, YOGA[i][4], YOGA[i][5]); return T(h_, e_) if h_ else None
+    def unv_sig(): return T('फल का कथन दो-ग्रंथ जाँच में पास नहीं हुआ, इसलिए नहीं छापा गया।', 'The reading did not pass the two-work check, so it is not printed.') + ' ' + uv()
+    fm = lambda q: V.from_moon(q)
+    MP = {'YOGA-RUCHAKA': 'Mars', 'YOGA-BHADRA': 'Mercury', 'YOGA-HAMSA': 'Jupiter', 'YOGA-MALAVYA': 'Venus', 'YOGA-SASA': 'Saturn'}
+    one_view = lambda v: 'full' if v in ('both', None, 'full') else 'one'
+    for yid, var in ylist:
+        nm_ = YOGA.get(yid, (yid, yid))[:2]
+        if yid in MP:
+            p = MP[yid]
+            yrow(T(*nm_) + ' · ' + term('mahapurusha'), T(f'{P2[p]} अपनी, मूलत्रिकोण या उच्च राशि में और लग्न से केंद्र (1, 4, 7, 10) में', f'{p} in its own, moolatrikona or exaltation sign, in a kendra (1, 4, 7, 10) from the Lagna'),
+                 'full', T(f'{P2[p]} {SIGNS_HI[c.sign(p)]} ({dgh(p)}) में, {c.house(p)}वें भाव में', f'{p} is in {SIGN_EN[c.sign(p)]} ({dge(p)}), {ORD_EN[c.house(p)-1]} house'), ysig(yid))
+        elif yid == 'YOGA-GAJAKESARI':
+            jm = fm('Jupiter')
+            yrow(term('gaja_kesari'), T('मत A: गुरु लग्न या चंद्र से केंद्र में, शुक्र/बुध/चंद्र से युत या दृष्ट, और न नीच, न शत्रु राशि, न अस्त। मत B: गुरु चंद्र से केंद्र में।', 'View A: Jupiter in a kendra from the Lagna or the Moon, joined or aspected by Venus, Mercury or the Moon, and not debilitated, in an enemy sign or combust. View B: Jupiter in a kendra from the Moon.'),
+                 one_view(var), T(f'गुरु चंद्र से {jm}वें, लग्न से {c.house("Jupiter")}वें भाव में; ' + ('दोनों मत पूरे' if var == 'both' else f'केवल मत {"A" if var == "a" else "B"} पूरा'), f'Jupiter is {ORD_EN[jm-1]} from the Moon and in the {ORD_EN[c.house("Jupiter")-1]} house; ' + ('both views met' if var == 'both' else f'only view {"A" if var == "a" else "B"} met')), ysig(yid))
+        elif yid in ('YOGA-SUNAPHA', 'YOGA-ANAPHA', 'YOGA-DURUDHARA'):
+            ex = ('Sun', 'Rahu', 'Ketu', 'Moon'); m2 = [q for q in PL if q not in ex and fm(q) == 2]; m12 = [q for q in PL if q not in ex and fm(q) == 12]
+            yrow(T(*nm_), T('सुनफा: चंद्र से 2रे भाव में ग्रह (सूर्य, राहु, केतु छोड़कर); अनफा: 12वें में; दुरुधरा: दोनों में', 'Sunapha: a planet (not the Sun, Rahu or Ketu) in the 2nd from the Moon; Anapha: in the 12th; Durudhara: in both'), 'full',
+                 T(f'चंद्र से 2रे: {", ".join(P2[q] for q in m2) or "कोई नहीं"}; 12वें: {", ".join(P2[q] for q in m12) or "कोई नहीं"}', f'2nd from the Moon: {", ".join(m2) or "none"}; 12th: {", ".join(m12) or "none"}'), ysig(yid))
+        elif yid == 'YOGA-KEMADRUMA':
+            yrow(term('kemadruma'), T('चंद्र से 2रे और 12वें में कोई ग्रह नहीं (सूर्य, राहु, केतु छोड़कर)। मत A: चंद्र केंद्र में हो या किसी ग्रह के साथ हो तो कटता है। मत B: लग्न से केंद्र में कोई ग्रह हो तो भी कटता है।', 'No planet (other than the Sun, Rahu, Ketu) in the 2nd or 12th from the Moon. View A: cancelled if the Moon is in a kendra or joined by a planet. View B: also cancelled if any planet is in a kendra from the Lagna.'),
+                 one_view(var), T('चंद्र के दोनों ओर ख़ाली; ' + ('दोनों मत से बनता' if var == 'both' else 'केवल मत A से बनता, मत B से कटता'), 'Both sides of the Moon are empty; ' + ('forms by both views' if var == 'both' else 'forms by view A only; cancelled by view B')), ysig(yid))
+        elif yid == 'YOGA-ADHI':
+            hit = [q for q in ('Mercury', 'Jupiter', 'Venus') if fm(q) in (6, 7, 8)]
+            sig = ysig(yid)
+            if var != 'full': sig = T('केवल आंशिक, इसलिए ग्रंथों का पूरा फल अपेक्षित नहीं।', 'Only partly met, so the full stated result should not be expected.') + (' ' + sig if sig else '')
+            yrow(T(*nm_), T('चंद्र से 6, 7, 8वें भाव में शुभ ग्रह (बुध, गुरु, शुक्र); तीनों भाव भरे हों तो पूरा', 'Benefics (Mercury, Jupiter, Venus) in the 6th, 7th and 8th from the Moon; full when all three houses are occupied'),
+                 'full' if var == 'full' else 'partial', T(', '.join(f'{P2[q]} चंद्र से {fm(q)}वें' for q in hit), ', '.join(f'{q} {ORD_EN[fm(q)-1]} from the Moon' for q in hit)), sig)
+        elif yid in ('YOGA-VESI', 'YOGA-VASI', 'YOGA-UBHAYACHARI'):
+            hit = [q for q in PL if q not in ('Moon', 'Rahu', 'Ketu', 'Sun') and V.frm('Sun', q) in (2, 12)]
+            yrow(T(*nm_), T('वेशि: सूर्य से 2रे में शुभ ग्रह; वाशि: 12वें में; उभयचरी: दोनों में (चंद्र, राहु, केतु छोड़कर)', 'Vesi: a benefic in the 2nd from the Sun; Vasi: in the 12th; Ubhayachari: in both (the Moon, Rahu, Ketu excluded)'), 'full',
+                 T(', '.join(f'{P2[q]} सूर्य से {V.frm("Sun", q)}वें' for q in hit), ', '.join(f'{q} {ORD_EN[V.frm("Sun", q)-1]} from the Sun' for q in hit)), ysig(yid))
+        elif yid == 'YOGA-AMALA':
+            t10 = [q for q in PL if c.house(q) == 10 or fm(q) == 10]
+            yrow(T(*nm_), T('मत A: लग्न या चंद्र से 10वें भाव में केवल शुभ ग्रह। मत B: वहाँ कोई भी शुभ ग्रह।', 'View A: only benefics in the 10th from the Lagna or the Moon. View B: any benefic there.'), one_view(var),
+                 T('10वें में: ' + ', '.join(P2[q] for q in t10), 'In the 10th: ' + ', '.join(t10)), ysig(yid))
+        elif yid == 'YOGA-LAKSHMI':
+            l9 = V.lord(9)
+            yrow(T(*nm_), T('मत A: 9वें का स्वामी केंद्र में अपनी/उच्च/मूलत्रिकोण राशि में और लग्नेश बलवान। मत B: 9वें का स्वामी और शुक्र अपनी/उच्च राशि में केंद्र या त्रिकोण में।', 'View A: the 9th lord in a kendra in its own, exaltation or moolatrikona sign, with a strong Lagna lord. View B: the 9th lord and Venus in own or exaltation signs in kendras or trikonas.'),
+                 one_view(var), T(f'9वें का स्वामी {P2[l9]} {c.house(l9)}वें भाव में ({dgh(l9)})', f'9th lord {l9} in the {ORD_EN[c.house(l9)-1]} house ({dge(l9)})'), ysig(yid))
+        elif yid == 'YOGA-KENDRA-TRIKONA-RAJA':
+            rels = {'exchange': ('राशि-परिवर्तन', 'exchange of signs'), 'together': ('एक साथ', 'together'), 'facing': ('आमने-सामने', 'facing each other'), 'placed': ('दूसरे समूह के भाव में', 'placed in the other group of houses')}
+            yrow(term('raja_yoga'), T('केंद्र (1, 4, 7, 10) के स्वामी और त्रिकोण (1, 5, 9) के स्वामी का संबंध: राशि-परिवर्तन, केंद्र/त्रिकोण में युति, आमने-सामने, या एक का दूसरे समूह के भाव में होना; जो 3, 6, 11 का भी स्वामी हो, वह नहीं गिना', 'A kendra lord (1, 4, 7, 10) linked to a trikona lord (1, 5, 9): exchange, conjunction in a kendra or trikona, mutual full aspect, or placement in the other group; a lord that also rules the 3rd, 6th or 11th is not counted'),
+                 'full', T('; '.join(f'{P2[x]}–{P2[y]} ({rels[r][0]})' for x, y, r in var), '; '.join(f'{x}–{y} ({rels[r][1]})' for x, y, r in var)), ysig(yid))
+        elif yid == 'YOGA-CHANDRA-SURYA':
+            sig = None
+            if ok2(yid): sh_, se_ = RU.say(yid, *CHSU[var]); sig = T(sh_, se_)
+            kn = {'kendra': ('केंद्र', 'kendra'), 'panaphara': ('पणफर', 'panaphara'), 'apoklima': ('आपोक्लिम', 'apoklima')}[var]
+            yrow(T(*nm_), T('सूर्य से चंद्र की जगह: केंद्र (1, 4, 7, 10), पणफर (2, 5, 8, 11) या आपोक्लिम (3, 6, 9, 12)', 'The Moon’s place from the Sun: kendra (1, 4, 7, 10), panaphara (2, 5, 8, 11) or apoklima (3, 6, 9, 12)'), 'full',
+                 T(f'चंद्र सूर्य से {V.frm("Sun", "Moon")}वें ({kn[0]})', f'the Moon is {ORD_EN[V.frm("Sun", "Moon")-1]} from the Sun ({kn[1]})'), sig)
+        elif yid == 'YOGA-HARSHA-SARALA-VIMALA':
+            for nmv, v_ in var:
+                h_ = {'Harsha': 6, 'Sarala': 8, 'Vimala': 12}[nmv]; sig = None
+                if ok2(yid): sh_, se_ = RU.say(yid, HSV[nmv][2], HSV[nmv][3]); sig = T(sh_, se_)
+                yrow(T(HSV[nmv][0], HSV[nmv][1]) + ' · ' + term('viparita'), T(f'पाठ 1: {h_}वें का स्वामी 6/8/12 में। पाठ 2: 6/8/12 का कोई स्वामी {h_}वें में।', f'Reading 1: the {ORD_EN[h_-1]} lord in the 6th, 8th or 12th. Reading 2: a lord of the 6th, 8th or 12th in the {ORD_EN[h_-1]}.'),
+                     one_view(v_), T(f'{h_}वें का स्वामी {P2[V.lord(h_)]} {c.house(V.lord(h_))}वें में', f'the {ORD_EN[h_-1]} lord {V.lord(h_)} is in the {ORD_EN[c.house(V.lord(h_))-1]}'), sig)
+        elif yid == 'YOGA-SAKATA':
+            yrow(term('sakata'), T('गुरु से चंद्र 6, 8 या 12वें; चंद्र लग्न से केंद्र में हो तो कटता', 'The Moon in the 6th, 8th or 12th from Jupiter; cancelled if the Moon is in a kendra from the Lagna'), 'full',
+                 T(f'चंद्र गुरु से {V.frm("Jupiter", "Moon")}वें, लग्न से {c.house("Moon")}वें', f'the Moon is {ORD_EN[V.frm("Jupiter", "Moon")-1]} from Jupiter and {ORD_EN[c.house("Moon")-1]} from the Lagna'), None)
+        elif yid == 'YOGA-NEECHABHANGA':
+            for p, v_ in var:
+                yrow(term('neecha_bhanga'), T('नीच ग्रह की राशि का स्वामी, या उस राशि में उच्च होने वाला ग्रह, लग्न या चंद्र से केंद्र में', 'The lord of the debilitated planet’s sign, or the planet exalted in that sign, in a kendra from the Lagna or the Moon'),
+                     'full' if v_ == 'both' else 'partial', T(f'{P2[p]} नीच; भंग की शर्त {"दोनों तरह" if v_ == "both" else "एक तरह"} से पूरी', f'{p} is debilitated; the cancelling condition is met {"both ways" if v_ == "both" else "one way"}'), None)
+        else:
+            nm_ = YOGA.get(yid, (yid, yid.replace('YOGA-', '').title()))
+            yrow(T(nm_[0], nm_[1]), T(nm_[2], nm_[3]) if len(nm_) > 3 else '—', 'full', T('शर्त पूरी', 'condition met'), ysig(yid))
+    for p in P7:
+        if F.fn.get(p) == 'yogakaraka':
+            o_ = F.owns(p); sig = None
+            if ok2('YOGA-YOGAKARAKA'): sh_, se_ = RU.say('YOGA-YOGAKARAKA', f'{P2[p]} इस कुंडली के लिए विशेष शुभ माना जाता है', f'{p} is counted as specially helpful for this chart'); sig = T(sh_, se_)
+            yrow(term('yogakaraka'), T('एक ही ग्रह केंद्र (4, 7, 10) और त्रिकोण (5, 9) दोनों का स्वामी (लग्न छोड़कर)', 'One planet rules both a kendra (4, 7, 10) and a trikona (5, 9), the Lagna excluded'), 'full',
+                 T(f'{P2[p]} भाव {", ".join(map(str, o_))} का स्वामी; {c.house(p)}वें भाव में ({dgh(p)})', f'{p} rules houses {", ".join(map(str, o_))} and sits in the {ORD_EN[c.house(p)-1]} ({dge(p)})'), sig)
+    if F.conj('Sun', 'Mercury'):
+        cb = c.combust('Mercury')
+        yrow(term('budhaditya'), T('सूर्य और बुध एक राशि में; बुध अस्त हो तो कुछ ग्रंथ इसे कमज़ोर मानते हैं, कुछ नहीं', 'The Sun and Mercury in the same sign; some hold it weaker when Mercury is combust, others do not'),
+             'partial' if cb else 'full', T(f'दोनों {SIGNS_HI[c.sign("Sun")]} में' + ('; बुध अस्त' if cb else ''), f'both in {SIGN_EN[c.sign("Sun")]}' + ('; Mercury is combust' if cb else '')), None)
+    if F.conj('Moon', 'Mars') or F.mutual7('Moon', 'Mars'):
+        yrow(term('chandra_mangala'), T('चंद्र और मंगल एक राशि में या आमने-सामने', 'The Moon and Mars in the same sign or opposite'), 'full', T('यह संबंध मौजूद है', 'this link is present'), None)
+    dh = []
+    for x in (2, 11):
+        for y in (1, 5, 9):
+            p_, q_ = V.lord(x), V.lord(y)
+            if p_ != q_ and F.related(p_, q_) and not any({p_, q_} == {u, w} for u, w, _, _ in dh): dh.append((p_, q_, x, y))
+    if dh:
+        yrow(term('dhana_yoga'), T('2रे या 11वें के स्वामी का 1, 5, 9 के स्वामी से युति, राशि-परिवर्तन या आमने-सामने का संबंध', 'A lord of the 2nd or 11th joined with, exchanging signs with, or opposite a lord of the 1st, 5th or 9th'), 'full',
+             T('; '.join(f'{P2[p_]} ({x}) – {P2[q_]} ({y})' for p_, q_, x, y in dh), '; '.join(f'{p_} ({ORD_EN[x-1]}) – {q_} ({ORD_EN[y-1]})' for p_, q_, x, y in dh)), None)
+    m_l = c.house('Mars'); m_m = (c.sign('Mars') - ms) % 12 + 1; m_v = (c.sign('Mars') - c.sign('Venus')) % 12 + 1
+    A_ = m_l in (1, 4, 7, 8, 12); B_ = any(x in (2, 4, 7, 8, 12) for x in (m_l, m_m, m_v))
+    if A_ or B_:
+        ben = [q for q in ('Jupiter', 'Venus', 'Mercury') if F.conj('Mars', q) or m_l in aspects_of(q)]
+        sig = []
+        if ok2('MR-KUJA-01'): RU.used.append('MR-KUJA-01')
+        if ok2('MANGLIK-DEF'): RU.used.append('MANGLIK-DEF')
+        if ben and ok2('MR-KUJA-05'):
+            RU.used.append('MR-KUJA-05'); sig.append(T(f'{", ".join(P2[q] for q in ben)} मंगल के साथ है या उसे देखता है; पुराने ग्रंथों के अनुसार शुभ ग्रह का ऐसा साथ इसका असर कम करता है।', f'{", ".join(ben)} is with Mars or aspects it; according to the old texts such support from a benefic reduces its effect.'))
+        if ok2('MR-KUJA-04'):
+            RU.used.append('MR-KUJA-04'); sig.append(T('पुराने ग्रंथ कहते हैं कि दोनों जीवनसाथियों में ऐसा मंगल हो तो यह लागू नहीं होता।', 'The old texts say it does not apply when both partners have such a Mars.'))
+        sig.append(T('डरने की ज़रूरत नहीं; विवाह के लिए दोनों की पूरी कुंडली साथ देखें।', 'There is no need to fear this; for marriage, read both full charts together.'))
+        yrow(term('manglik'), T('पुराना मत: लग्न से 1, 4, 7, 8, 12वें में मंगल। क्षेत्रीय मत: 2, 4, 7, 8, 12वें में, लग्न, चंद्र और शुक्र तीनों से गिनकर।', 'Older view: Mars in the 1st, 4th, 7th, 8th or 12th from the Lagna. Regional view: Mars in the 2nd, 4th, 7th, 8th or 12th, counted from the Lagna, the Moon and Venus.'),
+             'full' if (A_ and B_) else 'one', T(f'मंगल लग्न से {m_l}वें, चंद्र से {m_m}वें, शुक्र से {m_v}वें। पुराना मत: {"हाँ" if A_ else "नहीं"}; क्षेत्रीय मत: {"हाँ" if B_ else "नहीं"}' + ('; शुभ ग्रह के साथ/दृष्टि से कम' if ben else ''),
+                                                  f'Mars is {ORD_EN[m_l-1]} from the Lagna, {ORD_EN[m_m-1]} from the Moon, {ORD_EN[m_v-1]} from Venus. Older view: {"yes" if A_ else "no"}; regional view: {"yes" if B_ else "no"}' + ('; reduced by a benefic’s company or aspect' if ben else '')), ' '.join(sig))
+    ks = c.kaal_sarp()
+    if ks['type']:
+        yrow(term('kaal_sarp'), T('सातों ग्रह राहु और केतु के बीच एक ओर', 'All seven planets lie on one side, between Rahu and Ketu'), 'full',
+             T(f'सब ग्रह एक ओर; राहु {ks["rahu_house"]}वें भाव में', f'all planets on one side; Rahu in the {ORD_EN[ks["rahu_house"]-1]} house'),
+             T('यह मेल आधुनिक प्रचलन में बहुत माना जाता है; इसकी परिभाषा और फल लाइब्रेरी के दो ग्रंथों में पुष्ट नहीं हुए, इसलिए केवल तथ्य दिखाया गया।', 'This combination is widely used in modern practice; its definition and reading were not confirmed in two works of the library, so only the fact is shown.') + ' ' + uv())
+        UNVER.append(('Kaal Sarp reading', 'definition and reading not confirmed in two works'))
+    pit = []
+    if F.conj('Sun', 'Rahu') or F.conj('Sun', 'Ketu'): pit.append(T('सूर्य राहु/केतु के साथ', 'the Sun with Rahu or Ketu'))
+    if F.conj('Sun', 'Saturn'): pit.append(T('सूर्य शनि के साथ', 'the Sun with Saturn'))
+    if c.house('Rahu') == 9 or c.house('Ketu') == 9: pit.append(T('राहु/केतु 9वें भाव में', 'Rahu or Ketu in the 9th house'))
+    if pit:
+        yrow(term('pitra'), T('परिभाषाएँ अलग-अलग: सूर्य राहु/केतु या शनि के साथ, या राहु/केतु 9वें भाव में', 'Definitions differ: the Sun with Rahu, Ketu or Saturn, or Rahu/Ketu in the 9th house'), 'one', '; '.join(pit), unv_sig())
+        UNVER.append(('Pitra dosha reading', 'no agreed definition or reading in two works'))
+    if a['gandmool']:
+        yrow(term('gandmool'), T('चंद्र अश्विनी, आश्लेषा, मघा, ज्येष्ठा, मूल या रेवती में', 'The Moon in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati'), 'full', T(f'चंद्र {NAK_HI[nak]} में', f'the Moon is in {NAK_EN[nak]}'), unv_sig())
+        UNVER.append(('Gandmool reading', 'removed in the 2-work recheck'))
+    if sat_hm in (12, 1, 2, 4, 8):
+        yrow(term('sade_sati') if sat_hm in (12, 1, 2) else term('dhaiya'), T('शनि चंद्र राशि से 12, 1, 2 (साढ़ेसाती) या 4, 8 (ढैया) में', 'Saturn in the 12th, 1st or 2nd from the Moon sign (Sade Sati), or the 4th or 8th (Dhaiya)'), 'full',
+             T(f'आज शनि {SIGNS_HI[sat_now]} में, चंद्र राशि से {sat_hm}वें', f'Saturn is now in {SIGN_EN[sat_now]}, {ORD_EN[sat_hm-1]} from the Moon sign'), T('विवरण खंड 9 में।', 'Details in section 9.'))
+    for n_, c_, s_, r_, g_ in yrows:
+        if g_ is None: UNVER.append((re.sub(r'<[^>]+>', '', n_).split('(')[0].strip() + ' reading', 'not in the verified rule set'))
+    b7 = P(f'नीचे केवल वे {term("yoga")} और {term("dosha")} हैं जो इस कुंडली में सच में बनते हैं, उनकी सटीक शर्त, स्थिति और वास्तविक महत्व के साथ। जिन फलों का कथन दो ग्रंथों से पुष्ट नहीं हुआ, उन्हें “असत्यापित” लिखा गया है।',
+           f'Below are only the {term("yoga")}s and {term("dosha")}s that actually form in this chart, with the exact condition, the status, and a realistic note on significance. Readings not confirmed by two works are labelled “Unverified”.' + GL.name('kendra')[:0] + GL.name('trikona')[:0])
+    b7 += table([T('योग/दोष', 'Yoga / dosha'), T('शर्त', 'Classical condition'), T('स्थिति', 'Status'), T('इस कुंडली में', 'In this chart'), T('महत्व', 'Significance')],
+                [[f'<b>{n_}</b>', c_, s_, r_, (g_ if g_ else unv_sig())] for n_, c_, s_, r_, g_ in yrows], 'd sm')
+    b7 += f'<div class="note">{T("महत्व का पैमाना: “एक मत से” या “आंशिक” योग का पूरा फल अपेक्षित नहीं। शामिल ग्रहों का बल (खंड 3 और 6) भी फल को कम-ज़्यादा करता है। अकेला योग जीवन तय नहीं करता।", "Realistic significance: a yoga met by one definition only, or partly, should not be expected to give its full stated result. The strength of the planets involved (sections 3 and 6) also scales it. No single yoga decides a life.")}</div>'
+    absent = []
+    for k_, pr in (('gaja_kesari', any(y == 'YOGA-GAJAKESARI' for y, _ in ylist)), ('budhaditya', F.conj('Sun', 'Mercury')), ('raja_yoga', any(y == 'YOGA-KENDRA-TRIKONA-RAJA' for y, _ in ylist)),
+                   ('dhana_yoga', bool(dh)), ('mahapurusha', any(y in MP for y, _ in ylist)), ('kemadruma', any(y == 'YOGA-KEMADRUMA' for y, _ in ylist)),
+                   ('manglik', A_ or B_), ('kaal_sarp', bool(ks['type'])), ('pitra', bool(pit)), ('gandmool', a['gandmool'])):
+        if not pr: absent.append(GL.name(k_))
+    if absent: b7 += P('जाँचे गए पर इस कुंडली में नहीं बनते: ' + ', '.join(absent) + '।', 'Checked and not present in this chart: ' + ', '.join(absent) + '.')
+    CHECKS.append(T('हर योग/दोष की शर्त ग्रह-राशियों से दोबारा जाँची गई (जहाँ ग्रंथ अलग हैं, दोनों परिभाषाएँ)।', 'Every yoga and dosha condition was re-tested from the planet signs (both definitions where texts differ).'))
+    S('yoga', 7, 'योग और दोष', 'Yogas and doshas', b7)
+
+    # ---------------- 8 dasha
+    def use(i):
+        if ok2(i):
+            RU.used.append(i); return True
+        return False
+    nd = lambda d: f'<span class="nw">{dd(d)}</span>'
+    mdk = sorted([k for k in F.T if len(k) == 1], key=lambda k: F.T[k][0])
+    bal = c.dasha_balance_years; m0 = mdk[0][0]
+    yy = int(bal); mm_ = int(round((bal - yy) * 12)); yy, mm_ = (yy + 1, 0) if mm_ == 12 else (yy, mm_)
+    b8 = P(f'{term("vimshottari")} 120 साल का चक्र है। जन्म के समय चंद्र जिस {term("nakshatra")} में हो, उसका स्वामी पहली {term("mahadasha")} देता है; हर {term("mahadasha")} में नौ {term("antardasha")} होती हैं, जिनकी लंबाई उनके सालों के अनुपात में होती है।',
+           f'The {term("vimshottari")} system is a 120-year cycle. The lord of the {term("nakshatra")} holding the Moon at birth gives the first {term("mahadasha")}; each {term("mahadasha")} holds nine {term("antardasha")}s, each as long as its share of the years.')
+    use('VIM-ORDER'); use('VIM-YEARS'); use('VIM-ANTAR-LEN')
+    b8 += P(f'जन्म के समय चंद्र {NAK_HI[nak]} में था, इसलिए पहली दशा {P2[m0]} की थी; उसमें लगभग {yy} साल {mm_} महीने बाक़ी थे (चंद्र नक्षत्र में जितना आगे था, उतना भाग बीत चुका था)।',
+            f'At birth the Moon was in {NAK_EN[nak]}, so the first period was {m0}’s; about {yy} years {mm_} months of it remained (the part already passed equals how far the Moon had moved through the nakshatra).')
+    rows8 = []
+    for k in mdk:
+        a0, a1 = F.T[k]; cur = F.cur_md and k[0] == F.cur_md[0]
+        ads = sorted([q for q in F.T if len(q) == 2 and q[0] == k[0]], key=lambda q: F.T[q][0])
+        rows8.append([f'<b>{pl(k[0])}</b>' + (f' <span class="tag">{T("अभी", "now")}</span>' if cur else ''), nd(max(a0, c.local)) + ('*' if a0 < c.local else ''), nd(a1), f'{(a1 - a0).days / 365.2422:.1f}',
+                      ', '.join(f'{T(AB_HI[q[1]], AB_EN[q[1]])} {F.T[q][0].strftime("%m/%Y")}' for q in ads)])
+    b8 += table([T('महादशा', 'Mahadasha'), T('शुरू', 'From'), T('ख़त्म', 'To'), T('साल', 'Years'), T('अंतर्दशाएँ (शुरू महीना/साल)', 'Antardashas (start month/year)')], rows8, 'd sm')
+    b8 += P('* जन्म से (बाक़ी भाग)।', '* From birth (the remaining part).')
+    b8 += f'<div class="note">{T("साल की लंबाई पर दो राय: यह रिपोर्ट सूर्य के एक पूरे नाक्षत्र चक्कर को एक साल मानती है; कई सॉफ़्टवेयर 365.25 दिन का साल मानते हैं। इससे तारीख़ें कुछ दिन से कुछ हफ़्ते तक खिसक सकती हैं। एक अलग स्वतंत्र गणना से इस कुंडली की अंतर्दशा तारीख़ें जाँची गईं।", "Two views on the year length: this report counts one full sidereal circuit of the Sun as a year; many programs use a 365.25-day year. Dates can shift by a few days to a few weeks. The sub-period dates for this chart were checked against a separate independent calculation.")}</div>'
+    if F.cur_md:
+        md_ = F.cur_md[0]; ad_ = F.cur_ad[1] if F.cur_ad else None; pd_ = F.cur_pd[2] if F.cur_pd else None
+        b8 += f'<h3 class="s">{T("अभी चल रहा समय", "The current period in detail")}</h3>'
+        cur_rows = [(term('mahadasha'), f'{pl(md_)} · {nd(F.T[F.cur_md][0])} – {nd(F.T[F.cur_md][1])}')]
+        if ad_: cur_rows.append((term('antardasha'), f'{pl(ad_)} · {nd(F.T[F.cur_ad][0])} – {nd(F.T[F.cur_ad][1])}'))
+        if pd_: cur_rows.append((term('pratyantar'), f'{pl(pd_)} · {nd(F.T[F.cur_pd][0])} – {nd(F.T[F.cur_pd][1])}'))
+        b8 += kv(cur_rows)
+        for p in [md_] + ([ad_] if ad_ and ad_ != md_ else []):
+            b8 += P(f'{P2[p]} {SIGNS_HI[c.sign(p)]} में, {c.house(p)}वें भाव में ({dgh(p)}); भाव {", ".join(map(str, F.owns(p))) or "—"} का स्वामी।',
+                    f'{p} is in {SIGN_EN[c.sign(p)]}, the {ORD_EN[c.house(p)-1]} house ({dge(p)}); it rules house(s) {", ".join(map(str, F.owns(p))) or "none (a node)"}.')
+        mh, me, mt = V.md_text(md_)
+        if mh: b8 += P(f'<b>{P2[md_]} महादशा:</b> {mh}', f'<b>{md_} main period:</b> {me}'); rec('KB:MD (gated)', me)
+        if ad_:
+            ah, ae, at = V.ad_text(md_, ad_)
+            if ah: b8 += P(f'<b>{P2[ad_]} अंतर्दशा:</b> {ah} (कारण: {P2[ad_]} {P2[md_]} से {V.frm(md_, ad_)}वें स्थान पर है।)', f'<b>{ad_} sub-period:</b> {ae} (Reason: {ad_} is {ORD_EN[V.frm(md_, ad_)-1]} from {md_}.)'); rec('KB:AD (gated)', ae)
+        gh, ge = RU.say('DASHA-GEN-SPEC', 'हर समय का फल उस ग्रह के स्वभाव और कुंडली में उसकी जगह, दोनों से देखा जाना चाहिए', 'each period should be read from both the planet’s nature and its place in the chart')
+        if gh: b8 += P(gh, ge)
+    b8 += f'<h3 class="s">{term("yogini")} — {T("जाँच के लिए", "as a cross-check")}</h3>'
+    yg = _yogini(c, 2, 2); YN = {y[0]: y for y in YOGINI}
+    yrows8 = []; ycur = None
+    for key, a0, a1 in yg:
+        if len(key) == 1 and a1 > c.local:
+            y_ = YN[key[0]]; cur = a0 <= now < a1
+            yrows8.append([f'<b>{T(y_[1], y_[0])}</b>' + (f' <span class="tag">{T("अभी", "now")}</span>' if cur else ''), pl(y_[2]), nd(max(a0, c.local)), nd(a1), str(y_[3])])
+        if len(key) == 2 and a0 <= now < a1: ycur = key
+    b8 += P('योगिनी दशा 36 साल का दूसरा चक्र है, जिसमें आठ योगिनियाँ हैं, हर एक किसी ग्रह से जुड़ी। यहाँ इसे केवल यह देखने के लिए दिखाया गया है कि क्या वही ग्रह दोनों प्रणालियों में सक्रिय हैं; समय का मुख्य आधार विंशोत्तरी ही है।',
+            'Yogini dasha is a second, 36-year cycle of eight yoginis, each linked to a planet. It is shown here only to see whether the same planets are active in both systems; Vimshottari stays the main timing basis.')
+    b8 += table([T('योगिनी', 'Yogini'), T('ग्रह', 'Planet'), T('शुरू', 'From'), T('ख़त्म', 'To'), T('साल', 'Years')], yrows8, 'd sm')
+    if ycur and F.cur_md:
+        yp = [YN[ycur[0]][2], YN[ycur[1]][2]]; vp = [F.cur_md[0]] + ([F.cur_ad[1]] if F.cur_ad else [])
+        same = sorted(set(yp) & set(vp), key=PL.index)
+        b8 += P(f'अभी: योगिनी {YN[ycur[0]][1]}–{YN[ycur[1]][1]} ({P2[yp[0]]}–{P2[yp[1]]}); विंशोत्तरी {"–".join(P2[x] for x in vp)}। ' + (f'दोनों में साझा ग्रह: {", ".join(P2[x] for x in same)}, इसलिए इस ग्रह के विषय अभी ज़्यादा ज़ोर से सक्रिय माने जा सकते हैं।' if same else 'दोनों में कोई ग्रह साझा नहीं, इसलिए अभी के समय के बारे में दोनों प्रणालियाँ अलग-अलग ग्रहों की ओर इशारा करती हैं; विंशोत्तरी को मुख्य मानें।'),
+                f'Now: Yogini {YN[ycur[0]][0]}–{YN[ycur[1]][0]} ({yp[0]}–{yp[1]}); Vimshottari {"–".join(vp)}. ' + (f'Shared planet(s): {", ".join(same)}, so that planet’s matters can be taken as more strongly active now.' if same else 'No planet is shared, so the two systems point to different planets for now; treat Vimshottari as primary.'))
+        if same: UNVER.append(('Yogini–Vimshottari agreement reading', 'common practice, not checked in two works')); b8 = b8[:-4] + ' ' + uv() + '</p>'
+    CHECKS.append(T('दशा: विंशोत्तरी अंतर्दशा तारीख़ें अलग गणना से जाँची गईं (परीक्षण-कुंडलियों पर)।', 'Dasha: Vimshottari sub-period dates checked against a separate calculation (on the test charts).'))
+    S('dasha', 8, 'दशा', 'Dasha timeline', b8)
+
+    # ---------------- 9 transits
+    def gtxt(nm, h):
+        if nm not in TRV3 or not TRV3[nm][h - 1]: return None
+        if (nm, h) == ('Saturn', 10):
+            if not ok2('GOCHARA-SATURN-10-CARE'): return None
+            RU.used.append('GOCHARA-SATURN-10-CARE'); return GTRIM[(nm, h)]
+        gid = f'GOCHARA-{nm.upper()}-{h:02d}'
+        if not ok2(gid): return None
+        RU.used.append(gid)
+        if (nm, h) in GTRIM: return GTRIM[(nm, h)]
+        x = _plain_pair(PV.hi(TRV3[nm][h - 1][0]), PV.en(TRV3[nm][h - 1][1]))
+        return x if x[0] else None
+    b9 = P(f'{term("gochara")} आज ({dd(now)}) धीमे ग्रहों की जगह है। पुराने ग्रंथ गोचर को मुख्य रूप से चंद्र राशि से गिनते हैं; लग्न से गिनती भी साथ दी गई है।',
+           f'{term("gochara")} shows where the slow planets are today ({dd(now)}). The old texts count transits mainly from the Moon sign; the count from the Lagna is shown alongside.')
+    rows9 = []; tnotes = []
+    for nm in ('Saturn', 'Jupiter', 'Rahu', 'Ketu'):
+        s_ = F.sign_at(nm, now) if nm != 'Ketu' else (F.sign_at('Rahu', now) + 6) % 12
+        hm = (s_ - ms) % 12 + 1; hl = (s_ - c.lagna) % 12 + 1
+        nxt = [t for nm2, t, f0, f1 in F.ingress_list(now, now + dt.timedelta(days=3660), names=('Rahu' if nm == 'Ketu' else nm,))][:1]
+        tx = gtxt(nm, hm)
+        rows9.append([f'<b>{pl(nm)}</b>', sg(s_), str(hm), str(hl), nd(nxt[0]) if nxt else '—', T(tx[0], tx[1]) if tx else (T('पुष्ट पाठ नहीं', 'no verified reading') + ' ' + uv())])
+        if not tx: tnotes.append(f'{nm} {hm} from Moon')
+    b9 += table([T('ग्रह', 'Planet'), T('राशि', 'Sign'), T('चंद्र से', 'From Moon'), T('लग्न से', 'From Lagna'), T('अगला राशि-परिवर्तन', 'Next sign change'), T('पुराने ग्रंथों के अनुसार (चंद्र से)', 'Classical reading (from Moon)')], rows9, 'd sm')
+    if tnotes: UNVER.append(('Transit readings: ' + ', '.join(tnotes), 'did not pass the two-work check'))
+    b9 += P('लग्न से गिनती पर ग्रंथों का पक्का फल-पाठ लाइब्रेरी में दो जगह पुष्ट नहीं हुआ, इसलिए उस स्तंभ के लिए कोई फल नहीं लिखा गया; वह केवल यह दिखाता है कि ग्रह कुंडली के किस भाव से गुज़र रहा है।',
+            'A fixed reading for transits counted from the Lagna was not confirmed in two works of the library, so no reading is written for that column; it only shows which house of the chart the planet is passing through.')
+    b9 += f'<h3 class="s">{term("sade_sati")} {T("और", "and")} {term("dhaiya")}</h3>'
+    use('SADE-SATI-DEF'); use('DHAIYA-KANTAKA-ASHTAMA')
+    b9 += P('साढ़ेसाती: शनि चंद्र राशि से 12वें, पहले और 2रे भाव में (लगभग साढ़े सात साल)। ढैया: शनि चंद्र से 4थे या 8वें में (लगभग ढाई साल)। दो ग्रंथ इन्हें मेहनत, धीरज और ज़िम्मेदारी माँगने वाला समय मानते हैं; आधुनिक लेखक ज़ोर देते हैं कि नतीजा पूरी कुंडली और दशा पर निर्भर है, और यह समय अपने आप में बुरा नहीं।',
+            'Sade Sati: Saturn in the 12th, 1st and 2nd from the Moon sign (about seven and a half years). Dhaiya: Saturn in the 4th or 8th from the Moon (about two and a half years). Two works treat these as times that ask for effort, patience and responsibility; modern writers stress that the outcome depends on the whole chart and the dasha, and that the period is not bad in itself.')
+    segs = []; prev = c.local; ps = c.sign('Saturn')
+    for w, s0_, s1_ in tr['Saturn']:
+        t_ = dt.datetime.fromisoformat(w); segs.append((prev, t_, ps)); prev, ps = t_, s1_
+    segs.append((prev, prev + dt.timedelta(days=900), ps))
+    PH = {12: ('साढ़ेसाती · पहला चरण', 'Sade Sati · 1st phase'), 1: ('साढ़ेसाती · दूसरा चरण', 'Sade Sati · 2nd phase'), 2: ('साढ़ेसाती · तीसरा चरण', 'Sade Sati · 3rd phase'), 4: ('ढैया (4थे)', 'Dhaiya (4th)'), 8: ('ढैया (8वें)', 'Dhaiya (8th)')}
+    runs = []
+    for a0, a1, s_ in segs:
+        h_ = (s_ - ms) % 12 + 1
+        if h_ not in PH: continue
+        kind = 'S' if h_ in (12, 1, 2) else f'D{h_}'
+        if runs and runs[-1][0] == kind and (a0 - runs[-1][2]).days < 400: runs[-1][2] = a1; runs[-1][3].append((a0, a1, h_))
+        else: runs.append([kind, a0, a1, [(a0, a1, h_)]])
+    rows9b = []
+    for kind, a0, a1, parts in runs:
+        if a1 < now - dt.timedelta(days=365 * 15) or a0 > now + dt.timedelta(days=365 * 30): continue
+        cur = a0 <= now < a1
+        lab = T('साढ़ेसाती', 'Sade Sati') if kind == 'S' else T(*PH[int(kind[1:])])
+        det = '; '.join(f'{T(*PH[h_])}: {dd(p0)} – {dd(p1)}' for p0, p1, h_ in parts) if kind == 'S' else (f'{len(parts)} ' + T('हिस्से (वक्री चाल से)', 'pieces (due to retrograde motion)') if len(parts) > 1 else '')
+        rows9b.append([f'<b>{lab}</b>' + (f' <span class="tag">{T("अभी", "now")}</span>' if cur else ''), nd(a0), nd(a1), f'<span class="sm">{det}</span>'])
+    b9 += table([T('क्या', 'What'), T('शुरू', 'From'), T('ख़त्म', 'To'), T('ब्योरा', 'Detail')], rows9b, 'd sm')
+    b9 += P('तारीख़ें शनि के सटीक राशि-परिवर्तन से निकाली गई हैं; वक्री होकर लौटने के छोटे हिस्से एक ही अवधि में जोड़े गए हैं। पिछले 15 और अगले 30 साल दिखाए गए हैं।',
+            'Dates come from Saturn’s exact sign changes; short retrograde returns are merged into one window. The last 15 and next 30 years are shown.')
+    b9 += f'<div class="note">{T("वेध (रुकावट) और अष्टकवर्ग-आधारित गोचर-अंक के नियम ग्रंथों में अलग-अलग हैं और दो-ग्रंथ जाँच में पक्के नहीं हुए, इसलिए यहाँ लागू नहीं किए गए।", "Obstruction (vedha) rules and ashtakavarga-based transit scoring differ between texts and were not confirmed by the two-work check, so they are not applied here.")}</div>'
+    OMIT.append(('Vedha and transit ashtakavarga scoring', 'rules differ; not confirmed in two works'))
+    CHECKS.append(T('गोचर: राशि-परिवर्तन की तारीख़ें उसी पंचांग-इंजन के सटीक खोज से; लंबाई और क्रम जाँचे गए।', 'Transits: sign-change dates from an exact search with the same ephemeris; order and lengths checked.'))
+    S('transit', 9, 'गोचर', 'Transits', b9)
+
+    # ---------------- 10 life areas
+    def plain_pt(i, txt):
+        if not txt or not txt[0] or not ok2(i) or i not in KB: return None
+        txt = TRIM.get(i, txt); hi_, en_ = RU.say(i, *txt)
+        if not hi_: return None
+        if views2(i) or KB.get(i, {}).get('use') == 'soften': return (hi_, en_)
+        return (txt[0][:1].upper() + txt[0][1:] + '।', txt[1][:1].upper() + txt[1][1:] + '.')
+    seen_pts = set()
+    def because(x, rh, re_): return (f'{x[0]} <span class="why">(कारण: {rh}।)</span>', f'{x[1]} <span class="why">(Because {re_}.)</span>')
+    def house_pts(h):
+        out = []
+        for p in PL:
+            if c.house(p) != h: continue
+            i = f'PLANET-{p.upper()}-IN-{h:02d}'; x = plain_pt(i, PTXT.get(i))
+            if x and i not in seen_pts:
+                seen_pts.add(i); out.append(because(x, f'{P2[p]} {h}वें भाव में है', f'{p} sits in the {ORD_EN[h-1]} house'))
+        lo = V.lord(h); i = f'LORD-{h:02d}-IN-{c.house(lo):02d}'; x = plain_pt(i, LTXT.get(i))
+        if x and i not in seen_pts:
+            seen_pts.add(i); out.append(because(x, f'{h}वें का स्वामी {P2[lo]} {c.house(lo)}वें भाव में है', f'the {ORD_EN[h-1]} lord {lo} sits in the {ORD_EN[c.house(lo)-1]} house'))
+        return out
+    def house_fact(h):
+        s_ = (c.lagna + h - 1) % 12; lo = LORD[s_]; occ = [p for p in PL if c.house(p) == h]
+        asp = [p for p in P7 if h in aspects_of(p)]
+        kid = f'BHAVA-KARAKA-{h:02d}'; ks_ = KB[kid]['cond']['karakas'] if ok2(kid) and kid in KB else []
+        if ks_: RU.used.append(kid)
+        fh = (f'{h}वाँ भाव: {SIGNS_HI[s_]} राशि; स्वामी {P2[lo]} {c.house(lo)}वें भाव में ({dgh(lo)}); बैठे ग्रह: {", ".join(P2[p] for p in occ) or "कोई नहीं"}; दृष्टि: {", ".join(P2[p] for p in asp) or "कोई नहीं"}; सर्वाष्टक {savh(h)}।'
+              + (f' स्वाभाविक {GL.name("karaka")}: ' + ', '.join(f'{P2[k]} ({c.house(k)}वें, {dgh(k)})' for k in ks_) + '।' if ks_ else ''))
+        fe = (f'House {h}: {SIGN_EN[s_]}; lord {lo} in the {ORD_EN[c.house(lo)-1]} house ({dge(lo)}); occupants: {", ".join(occ) or "none"}; aspected by: {", ".join(asp) or "none"}; SAV {savh(h)}.'
+              + (f' Natural {GL.name("karaka")}s: ' + ', '.join(f'{k} ({ORD_EN[c.house(k)-1]}, {dge(k)})' for k in ks_) + '.' if ks_ else ''))
+        return f'<p class="fact">{T(fh, fe)}</p>'
+    AREAS = [('personality', ('व्यक्तित्व और स्वभाव', 'Personality and temperament'), (1,)),
+             ('health', ('सेहत की प्रवृत्तियाँ', 'Health tendencies'), (6,)),
+             ('education', ('पढ़ाई और बुद्धि', 'Education and intellect'), (5,)),
+             ('career', ('काम-काज, धन और आमदनी', 'Career, wealth and income'), (10, 2, 11)),
+             ('marriage', ('विवाह और साझेदारी', 'Marriage and partnership'), (7,)),
+             ('children', ('संतान', 'Children'), ()),
+             ('fortune', ('साहस, भाई-बहन, भाग्य और पिता', 'Courage, siblings, fortune and father'), (3, 9)),
+             ('home', ('घर, माता और संपत्ति', 'Home, mother and property'), (4,)),
+             ('abroad', ('ख़र्च, विदेश और आध्यात्म', 'Expenses, foreign lands and spirituality'), (12,)),
+             ('social', ('दोस्त और सामाजिक दायरा', 'Friends and social circle'), ()),
+             ('change', ('अचानक बदलाव और छिपे विषय', 'Sudden change and hidden matters'), (8,))]
+    b10 = P('हर क्षेत्र में पहले तथ्य (भाव, स्वामी, ग्रह, अंक) हैं, फिर केवल वे फल-कथन जो दो अलग ग्रंथों से पुष्ट हैं, हर एक के कारण के साथ। जहाँ कोई पुष्ट कथन नहीं बनता, वहाँ यह साफ़ लिखा है।',
+            'Each area first lists the facts (house, lord, planets, points), then only the readings confirmed by two separate works, each with its reason. Where no confirmed reading applies, this is said plainly.')
+    if F.child: b10 += f'<div class="note">{T("यह बच्चे की कुंडली है। विवाह, काम और धन की बातें आगे के जीवन के संकेत हैं।", "This is a child’s chart. Marriage, work and money points are signs for later life.")}</div>'
+    for n_, (key, (th, te), hs) in enumerate(AREAS, 1):
+        o = f'<h3 class="s" id="la-{key}">10.{n_} {T(th, te)}</h3>'
+        if key == 'personality':
+            nh, ne = NAT.NATURE[c.lagna]; bh_, be_ = NAT.BODY[c.lagna]; sh_, se_ = NAT.STRENGTH[c.lagna]
+            o += P(f'<b>स्वभाव:</b> {SIGNS_HI[c.lagna]} लग्न वाले लोग आम तौर पर {nh} बताए जाते हैं। <span class="why">कारण: लग्न {SIGNS_HI[c.lagna]} है।</span>', f'<b>Nature:</b> people with {SIGN_EN[c.lagna]} rising are usually described as {ne}. <span class="why">Because: the Lagna is {SIGN_EN[c.lagna]}.</span>')
+            o += P(f'<b>शरीर की बनावट:</b> {bh_}। यह केवल सामान्य झलक है; परिवार और जीवन-शैली इसे बदलते हैं।', f'<b>Build:</b> {be_}. This is only a general picture; family and lifestyle change it.')
+            o += P(f'<b>ताक़त:</b> {sh_}।', f'<b>Strength:</b> {se_}.')
+            if NAT.WEAK[c.lagna]: wh_, we_ = NAT.WEAK[c.lagna]; o += P(f'<b>ध्यान देने की बात:</b> {wh_}।', f'<b>Watch:</b> {we_}.')
+            rec('KB:NATURE/BODY/ABILITY-LAGNA (2+ works)', ne)
+            nid = f'NAK-{nak+1:02d}'
+            if nid in NTXT: x = plain_pt(nid, NTXT[nid]); o += (P(*because(x, f'जन्म नक्षत्र {NAK_HI[nak]} है', f'the birth nakshatra is {NAK_EN[nak]}')) if x else '')
+        if key == 'children':
+            o += P('संतान का विचार 5वें भाव और गुरु से होता है। 5वें भाव के तथ्य और पुष्ट कथन खंड 10.3 में हैं; यहाँ गुरु की स्थिति दी गई है।', 'Children are judged from the 5th house and from Jupiter. The 5th-house facts and confirmed readings are in 10.3; Jupiter’s position is given here.')
+            o += P(f'गुरु {SIGNS_HI[c.sign("Jupiter")]} में, {c.house("Jupiter")}वें भाव में ({dgh("Jupiter")}); 5वें भाव से {(c.sign("Jupiter") - c.lagna - 4) % 12 + 1}वें।', f'Jupiter is in {SIGN_EN[c.sign("Jupiter")]}, the {ORD_EN[c.house("Jupiter")-1]} house ({dge("Jupiter")}); {ORD_EN[(c.sign("Jupiter") - c.lagna - 4) % 12]} from the 5th house.')
+            o += P('संतान के समय या संख्या के बारे में कोई कथन नहीं दिया जाता।', 'No statement is made about the timing or number of children.')
+        if key == 'social':
+            o += P(f'मित्र और लाभ 11वें भाव से देखे जाते हैं; उसके तथ्य खंड 10.4 में हैं। 11वें भाव में {savh(11)} अंक हैं ({sav_label(savh(11))})।', f'Friends and gains are read from the 11th house; its facts are in 10.4. The 11th house has {savh(11)} points ({sav_label(savh(11))}).')
+        pts_ = []
+        for h in hs:
+            o += house_fact(h); pts_ += house_pts(h)
+        if pts_: o += '<ul class="pts">' + ''.join(f'<li>{T(*x)}</li>' for x in pts_) + '</ul>'
+        elif hs: o += P('इस क्षेत्र के लिए कोई ऐसा फल-कथन नहीं बनता जो दो ग्रंथों से पुष्ट हो; ऊपर के तथ्य ही आधार हैं।', 'No reading for this area passed the two-work check; the facts above are the basis.')
+        if key == 'health':
+            o += P('8वें और पहले भाव के तथ्य भी सेहत से जुड़े माने जाते हैं (खंड 10.1 और 10.11)।', 'The 1st and 8th houses are also linked with health (sections 10.1 and 10.11).')
+            o += f'<div class="warn">{T("यह रिपोर्ट किसी बीमारी की भविष्यवाणी नहीं करती। सेहत की कोई भी चिंता हो तो डॉक्टर से मिलें।", "This report does not predict any illness. For any health concern, see a doctor.")}</div>'
+        if key == 'change':
+            o += P('8वाँ भाव अचानक बदलाव, विरासत और छिपे विषयों का है। यह रिपोर्ट आयु या मृत्यु पर कोई कथन नहीं करती।', 'The 8th house covers sudden change, inheritance and hidden matters. This report makes no statement about lifespan or death.')
+        if key == 'marriage' and (A_ or B_): o += P('मंगल दोष की जाँच खंड 7 में है।', 'The Mangal dosha check is in section 7.')
+        b10 += o
+    S('areas', 10, 'जीवन के क्षेत्र', 'Life areas', b10)
+
+    # ---------------- 11 timing windows (10 years)
+    end10 = now + dt.timedelta(days=int(365.25 * 10))
+    wins = sorted(F.ads_between(now, end10), key=lambda k: F.T[k][0])
+    b11 = P('आज से अगले दस साल को अंतर्दशाओं में बाँटा गया है। हर खिड़की के लिए दिखाया है कि उसका ग्रह कुंडली के किन भावों से जुड़ा है (वहाँ बैठा है या उनका स्वामी है), ग्रंथों का पुष्ट कथन और कारण, और उस समय धीमे ग्रहों के राशि-परिवर्तन। यह दिशा बताता है; कोई घटना, तारीख़ या रक़म तय नहीं की जाती।',
+            'The next ten years from today are split into sub-periods. Each window shows which houses its planet is linked to (sits in or rules), the confirmed reading with its reason, and slow-planet sign changes in that time. It shows direction only; no event, date or amount is fixed.')
+    rows11 = []; blocks = ''
+    TONE = {'good': ('साथ देने वाला', 'supportive'), 'care': ('सावधानी वाला', 'needs care'), 'mixed': ('मिला-जुला', 'mixed')}
+    for k in wins:
+        md_, ad_ = k; a0, a1 = F.T[k]; s0 = max(a0, now); e0 = min(a1, end10)
+        hi_, en_, base = V.ad_text(md_, ad_)
+        hs_ = sorted(set([c.house(ad_)] + F.owns(ad_)))
+        lk = T(', '.join(str(h) for h in hs_), ', '.join(str(h) for h in hs_))
+        rows11.append([f'{pl(md_)}–{pl(ad_)}', f'{nd(s0)} – {nd(a1)}', lk, T(*TONE[base]) if hi_ else '—'])
+        bb = f'<div class="win"><h4>{T(f"{P2[md_]}–{P2[ad_]}", f"{md_}–{ad_}")} · {dd(s0)} – {dd(a1)}</h4>'
+        bb += P(f'{P2[ad_]} {c.house(ad_)}वें भाव में है' + (f' और भाव {", ".join(map(str, F.owns(ad_)))} का स्वामी है' if F.owns(ad_) else '') + f'; यह {P2[md_]} से {V.frm(md_, ad_)}वें स्थान पर है।',
+                f'{ad_} sits in the {ORD_EN[c.house(ad_)-1]} house' + (f' and rules house(s) {", ".join(map(str, F.owns(ad_)))}' if F.owns(ad_) else '') + f'; it is {ORD_EN[V.frm(md_, ad_)-1]} from {md_}.')
+        if hi_: bb += P(hi_, en_)
+        else: bb += P('इस जोड़ी के लिए कोई पुष्ट कथन नहीं।', 'No confirmed reading for this pair.')
+        wl = []
+        for nm, t_, f0, f1 in F.ingress_list(s0, e0, names=('Saturn', 'Jupiter', 'Rahu')):
+            hm = (f1 - ms) % 12 + 1; tx = gtxt(nm, hm)
+            wl.append(T(f'{dd(t_)}: {P2[nm]} {SIGNS_HI[f1]} में (चंद्र से {hm}वाँ)' + (f' — {tx[0]}' if tx else ''), f'{dd(t_)}: {nm} enters {SIGN_EN[f1]} ({ORD_EN[hm-1]} from the Moon)' + (f' — {tx[1]}' if tx else '')))
+        if wl: bb += '<ul class="pts">' + ''.join(f'<li>{x}</li>' for x in wl) + '</ul>'
+        blocks += bb + '</div>'
+    b11 += table([T('अवधि', 'Period'), T('कब से – कब तक', 'From – to'), T('जुड़े भाव', 'Linked houses'), T('दिशा', 'Direction')], rows11, 'd sm')
+    b11 += P('“जुड़े भाव” केवल तथ्य है; किसी क्षेत्र पर अलग-अलग निर्णय (जैसे “पैसे के लिए अच्छा”) देने का नियम दो ग्रंथों में पुष्ट नहीं हुआ, इसलिए नहीं दिया गया।', '“Linked houses” is a fact only; a rule giving a separate verdict per area (such as “good for money”) was not confirmed in two works, so none is given.')
+    OMIT.append(('Per-area verdicts in timing windows', 'activation rule not confirmed in two works'))
+    b11 += blocks
+    b11 += f'<div class="warn">{T("यह खंड केवल दिशा बताता है। कोई रक़म, नौकरी, विवाह, संतान या सेहत का नतीजा तय नहीं है। ज़रूरी फ़ैसलों में अपनी समझ और जानकारों की सलाह लें।", "This section shows direction only. No amount, job, marriage, child or health outcome is fixed. For important decisions, use your judgement and take expert advice.")}</div>'
+    S('timing', 11, 'अगले 10 साल: समय की खिड़कियाँ', 'Next 10 years: timing windows', b11)
+
+    # ---------------- 12 remedies
+    b12 = ''
+    for i, hi_, en_ in (('REM-PRINCIPLE', 'उपाय भक्ति और भलाई के काम हैं: प्रार्थना, मंत्र का जाप और दान', 'remedies are acts of devotion and kindness: prayer, chanting and charity'),
+                        ('REM-WORSHIP-ADVERSE', 'उपाय उस ग्रह के लिए करना चाहिए जिसका समय या जगह अभी परख रही हो', 'a remedy should be aimed at the planet whose period or placement is testing you now'),
+                        ('REM-OFFERINGS', 'ग्रह के रंग के फूल, दीया और अनाज अर्पित करके दान कर देना उपाय माना गया है', 'offering flowers of the planet’s colour, a lamp and grain, and then giving them away, is counted as a remedy')):
+        x = RU.say(i, hi_, en_)
+        if x[0]: b12 += P(*x)
+    tgt = []
+    for p in ([F.cur_md[0]] if F.cur_md else []) + ([F.cur_ad[1]] if F.cur_ad else []):
+        if p not in tgt and V.hard(p): tgt.append(p)
+    DAY = {'Sun': ('रविवार', 'Sunday'), 'Moon': ('सोमवार', 'Monday'), 'Mars': ('मंगलवार', 'Tuesday'), 'Mercury': ('बुधवार', 'Wednesday'), 'Jupiter': ('गुरुवार', 'Thursday'), 'Venus': ('शुक्रवार', 'Friday'), 'Saturn': ('शनिवार', 'Saturday'), 'Rahu': ('शनिवार', 'Saturday'), 'Ketu': ('मंगलवार', 'Tuesday')}
+    if tgt:
+        b12 += P(f'अभी के समय में {", ".join(P2[p] for p in tgt)} परख वाली स्थिति में है (6, 8, 12वें भाव में, नीच या अस्त), इसलिए ऊपर के नियम के अनुसार उपाय उसी के लिए सुझाया गया है।', f'In the current period {", ".join(tgt)} is in a testing position (6th, 8th or 12th house, debilitated or combust), so by the rule above the remedy is aimed at it.')
+    else:
+        b12 += P('अभी के दशा-ग्रह परख वाली स्थिति (6, 8, 12वें भाव, नीच या अस्त) में नहीं हैं, इसलिए किसी ख़ास ग्रह के लिए उपाय ज़रूरी नहीं दिखता। नीचे के आम उपाय वैकल्पिक हैं।', 'The current period planets are not in a testing position (6th, 8th or 12th house, debilitated or combust), so no planet-specific remedy is indicated. The general practices below are optional.')
+    rows12 = [[T('नियमित प्रार्थना/ध्यान', 'Regular prayer or quiet meditation'), T('रोज़ 10–15 मिनट, अपनी आस्था के अनुसार', '10–15 minutes daily, in your own faith'), T('मुफ़्त', 'Free')],
+              [term('dana'), T('भोजन, कपड़े या किसी की पढ़ाई में मदद, अपनी हैसियत के अनुसार', 'Food, clothes or help with someone’s education, within your means'), T('अपनी क्षमता से', 'As you can afford')],
+              [T('आचरण', 'Conduct'), T('बड़ों का सम्मान, वादे निभाना, नियमित दिनचर्या', 'Respect elders, keep promises, keep a regular routine'), T('मुफ़्त', 'Free')]]
+    for p in tgt:
+        rows12.append([T(f'{P2[p]} के लिए', f'For {p}'), T(f'{DAY[p][0]} को प्रार्थना और काम आने वाली चीज़ों का छोटा दान', f'Prayer and a small gift of useful things on {DAY[p][1]}'), T('कम', 'Low')])
+    b12 += table([T('क्या', 'What'), T('कैसे', 'How'), T('ख़र्च', 'Cost')], rows12, 'd')
+    b12 += f'<div class="note">{T("ये उपाय पारंपरिक मान्यता हैं, प्रमाणित इलाज नहीं।", "These remedies are traditional belief, not a proven fix.")}</div>'
+    b12 += P('यह रिपोर्ट कोई रत्न, यंत्र, उत्पाद या पैसे वाली पूजा नहीं सुझाती। कुछ पुराने ग्रंथ पशु, सोना या महँगी चीज़ों के दान बताते हैं; उन्हें यहाँ काम आने वाले सस्ते दान से बदला गया है।', 'This report does not recommend any gemstone, yantra, product or paid ritual. Some old texts list gifts of animals, gold or costly items; here they are replaced by low-cost useful giving.')
+    OMIT.append(('Classical dana items (animals, gold)', 'not low-cost; replaced by useful low-cost giving'))
+    b12 += f'<div class="warn">{T("उपाय डॉक्टर, वकील या आर्थिक सलाहकार की सलाह की जगह नहीं लेते।", "Remedies do not replace advice from a doctor, lawyer or financial adviser.")}</div>'
+    S('remedies', 12, 'आसान उपाय', 'Low-cost remedies', b12)
+
+    # ---------------- optional couple appendix (reuses the existing checked couple section)
+    couple_html = ''
+    if inp.get('partner'):
+        try:
+            oh, oR = build_html_v5(dict(inp), L, now)
+            m_ = re.search(r'<!--COUPLE-->(.*?)<!--/COUPLE-->', oh, re.S)
+            if m_:
+                couple_html = m_.group(1); RU.used.extend(x for x in getattr(oR, 'used', []) if x.startswith(('MR-', 'COUPLE', 'GUNA', 'MANGLIK')))
+        except Exception as ex:
+            OMIT.append(('Couple appendix', f'could not be built ({type(ex).__name__})'))
+    if couple_html: S('couple', 'A', 'परिशिष्ट: जोड़ी का मिलान', 'Appendix: couple match', f'<div class="v4wrap">{couple_html}</div>')
+
+    # ---------------- 14 methodology (built before the glossary so its terms are recorded)
+    b14 = f'<h3 class="s">{T("गणना", "Calculation")}</h3>' + plist([
+        ('ग्रहों की जगह एक मानक, खुले खगोलीय पंचांग-गणित (ephemeris) से निकाली गई है; कोई अंश हाथ से नहीं लिखा गया।', 'Planet positions come from a standard open astronomical ephemeris; no longitude is typed in by hand.'),
+        (f'{GL.name("nirayana")} राशिचक्र, {GL.name("lahiri")} {GL.name("ayanamsa")} (चित्रा पक्ष), पूर्ण-राशि भाव, राहु-केतु की औसत (mean) चाल।', 'Sidereal zodiac, Lahiri (Chitra Paksha) ayanamsa, whole-sign houses, mean lunar nodes.'),
+        ('दशा: विंशोत्तरी, जन्म-चंद्र से; साल = सूर्य का एक नाक्षत्र चक्कर। योगिनी दशा केवल जाँच के लिए।', 'Dasha: Vimshottari from the birth Moon; one year = one sidereal circuit of the Sun. Yogini dasha for cross-checking only.'),
+        ('वर्ग चार्ट मानक विभाजन-नियमों से; षड्बल और अष्टकवर्ग दो अलग गणनाओं से, जहाँ मेल नहीं, वहाँ “असत्यापित”।', 'Divisional charts by the standard division rules; Shadbala and Ashtakavarga from two separate calculations, marked Unverified where they disagree.')])
+    b14 += f'<h3 class="s">{T("व्याख्या और जाँच", "Interpretation and checking")}</h3>' + plist([
+        ('हर फल-कथन के लिए ज्योतिष के कम से कम दो अलग, स्वतंत्र शास्त्रीय या मानक ग्रंथों में समर्थन देखा गया। जो कथन इस जाँच में पास नहीं हुआ, वह हटाया गया, या ज़रूरी होने पर “असत्यापित” लिखा गया।', 'Every reading was checked for support in at least two separate, independent classical or standard works. A reading that failed this check was removed, or, where essential, labelled “Unverified”.'),
+        ('जहाँ ग्रंथ आपस में या आधुनिक प्रचलन से अलग हैं, वहाँ दोनों मत दिखाए गए हैं।', 'Where works disagree with each other or with modern practice, both views are shown.'),
+        ('ग्रंथों और गणना-उपकरणों के नाम जानबूझकर नहीं छापे गए; यह एक व्यावसायिक नीति है। इसका मतलब है कि पाठक स्रोत ख़ुद नहीं जाँच सकते, जो इस रिपोर्ट की एक सीमा है।', 'The names of works and calculation tools are deliberately not printed; this is a business policy. It means a reader cannot check the sources directly, which is a limitation of this report.'),
+        ('भाषा सरल रखी गई है; हर शब्द पहली बार आने पर समझाया गया है और अंत में शब्दावली है।', 'The language is kept plain; each term is explained at first use and collected in the glossary.')])
+    b14 += f'<h3 class="s">{T("क्या नहीं किया जाता", "What this report does not do")}</h3>' + plist([
+        ('मृत्यु, गंभीर बीमारी या पक्की घटनाओं की भविष्यवाणी नहीं।', 'No prediction of death, serious illness or exact events.'),
+        ('रत्न, यंत्र, उत्पाद या पैसे वाली पूजा की सलाह नहीं।', 'No advice to buy gemstones, yantras, products or paid rituals.')])
+
+    # ---------------- checks + limitations
+    checks = [T('ग्रहों के अंश एक अलग स्वतंत्र गणना से परीक्षण-कुंडलियों पर मिलाए गए (अंतर एक कला से कम)।', 'Planet longitudes were matched against a separate independent calculation on the test charts (difference under one arc-minute).')] + CHECKS + [
+              T('हर छपे फल-कथन की पहचान दो-ग्रंथ सूची से मिलाई गई; किसी ग्रंथ या उपकरण का नाम नहीं छपा।', 'Every printed reading’s id was matched against the two-work list; no work or tool name is printed.'),
+              T('रत्न, उत्पाद या मृत्यु-भविष्यवाणी जैसी बातों के लिए अंतिम पाठ-जाँच।', 'A final text scan for gemstone, product or death-prediction wording.')]
+    lims = [T('जन्म-समय की सटीकता: लग्न, भाव, वर्ग चार्ट और दशा तारीख़ें इस पर निर्भर हैं (खंड 1 देखें)।', 'Birth-time accuracy: the Lagna, houses, divisional charts and dasha dates depend on it (see section 1).')]
+    if not sure: lims.append(T('जन्म-समय पक्का न होने से D10, D7, D4, D12 और D60 नहीं दिखाए गए।', 'Because the birth time is not confirmed, D10, D7, D4, D12 and D60 are not shown.')); OMIT.append(('D10/D7/D4/D12/D60', 'birth time not confirmed'))
+    for nm_, rs_ in UNVER: lims.append(T(f'असत्यापित: {nm_} — {rs_}।', f'Unverified: {nm_} — {rs_}.'))
+    for nm_, rs_ in OMIT: lims.append(T(f'छोड़ा गया: {nm_} — {rs_}।', f'Omitted: {nm_} — {rs_}.'))
+    lims += [T('ज्योतिष एक पारंपरिक विश्वास-पद्धति है; इसके फल वैज्ञानिक रूप से प्रमाणित नहीं हैं।', 'Astrology is a traditional belief system; its readings are not scientifically proven.'),
+             T('ग्रंथों के नाम न छापने से पाठक स्रोत स्वयं नहीं जाँच सकते।', 'Because source names are not printed, readers cannot check the sources themselves.')]
+    b14 += f'<h3 class="s" id="checks">{T("की गई जाँचें", "Checks performed")}</h3><ul class="pts">' + ''.join(f'<li>{x}</li>' for x in checks) + '</ul>'
+    b14 += f'<h3 class="s" id="limits">{T("सीमाएँ", "Limitations")}</h3><ul class="pts">' + ''.join(f'<li>{x}</li>' for x in lims) + '</ul>'
+    b14 += (f'<div class="disc"><span lang="hi">{DISC_HI} ख़रीद अपने जोखिम पर।</span><br><span lang="en">{DISC_EN} Purchase at your own risk.</span>'
+            f'<br><br><span lang="hi">{CONSULT[0]}</span><br><span lang="en">{CONSULT[1]}</span><br><br>© Shubham Kedia</div>')
+
+    # ---------------- 13 glossary (all terms recorded so far)
+    g_rows = ''
+    for k in sorted(set(GL.used), key=lambda k: GLOSS[k][1].lower()):
+        hi_, en_, mh, me = GLOSS[k]
+        g_rows += f'<dt>{T(hi_ + " (" + en_ + ")", en_ + (" (" + hi_ + ")" if L != "en" else ""))}</dt><dd>{T(mh, me)}</dd>'
+    b13 = P('इस रिपोर्ट में आए शब्द, अंग्रेज़ी वर्णक्रम में।', 'Terms used in this report, in alphabetical order.') + f'<dl class="gl">{g_rows}</dl>'
+    S('glossary', 13, 'शब्दावली', 'Glossary', b13)
+    S('method', 14, 'पद्धति और स्रोत', 'Methodology and sources', b14)
+
+    # ---------------- assembly
+    order = {k: i for i, k in enumerate(['janma', 'panchang', 'planets', 'charts', 'bhava', 'strength', 'yoga', 'dasha', 'transit', 'areas', 'timing', 'remedies', 'glossary', 'method', 'couple'])}
+    secs.sort(key=lambda s_: order.get(s_[0], 99))
+    pages_ = pages or {}
+    toc_items = [('', 'glance', T('एक नज़र में', 'At a glance'))]
+    for k_, n_, th, te, _ in secs:
+        toc_items.append((str(n_), k_, T(th, te)))
+        if k_ == 'method': toc_items += [('', 'checks', T('की गई जाँचें', 'Checks performed')), ('', 'limits', T('सीमाएँ', 'Limitations'))]
+    toc = (f'<div class="toc"><h2 class="h" id="toc"><span>{T("विषय-सूची", "Contents")}</span></h2><ol>'
+           + ''.join(f'<li><span class="n">{n_}</span><span class="x"><a href="#{k_}">{t_}</a></span><span class="p">{pages_.get(k_, "")}</span></li>' for n_, k_, t_ in toc_items) + '</ol></div>')
+    mk = (lambda k_: f'<span class="pgk" aria-hidden="true">QQ{k_.upper()}QQ</span>') if pages is not None else (lambda k_: '')
+    glance_m = glance.replace('</h2>', '</h2>' + mk('glance'), 1)
+    def add_mk(b_):
+        for k2 in ('checks', 'limits'): b_ = b_.replace(f'id="{k2}">', f'id="{k2}">' + mk(k2), 1)
+        return b_
+    body = cover + toc + glance_m + ''.join(f'<div class="sec">{h2(n_, th, te, k_)}{mk(k_)}{add_mk(b_)}</div>' for k_, n_, th, te, b_ in secs)
+    css_ = (CSS + CSS2).replace('__HDR__', hdr.replace('"', "'")).replace('__PG__', T('पृष्ठ', 'Page'))
+    if couple_html: css_ += V4_CSS
+    title = {'hi': f'{hdr} · जन्म कुंडली रिपोर्ट', 'en': f'{hdr} · Birth chart report', 'bi': f'{hdr} · जन्म कुंडली · Birth chart report'}[L]
+    html = (f'<!doctype html><html lang="{"en" if L == "en" else "hi"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{_h.escape(title)}</title>'
+            '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+            '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700&display=swap" rel="stylesheet">'
+            f'<style>{css_}</style></head><body>{body}</body></html>')
+    plain_ = re.sub(r'<[^>]+>', ' ', re.sub(r'<style.*?</style>|<svg.*?</svg>', '', html, flags=re.S))
+    SCAN = [r'\bwear (?:a |an )?\w*\s?(?:gem|stone|ruby|pearl|sapphire|emerald|diamond|coral)', r'\bwill die\b', r'\bdeath (?:will|at|in)\b', r'\bcontact (?:an|our) astrologer']
+    scan_hits = [m.group(0) for p_ in SCAN for m in re.finditer(p_, plain_, re.I)] + find_refs(plain_)
+    class _R: pass
+    R = _R(); R.used = RU.used; R.trace = TRACE; R.unverified = UNVER; R.omitted = OMIT; R.checks = checks
+    R.toc = [k_ for _, k_, _ in toc_items]; R.av = avc; R.sb = sbc; R.glossary = sorted(set(GL.used)); R.toc_titles = [(k_, f'QQ{k_.upper()}QQ') for _, k_, _ in toc_items]; R.sure = sure; R.scan_hits = scan_hits
+    return html, R

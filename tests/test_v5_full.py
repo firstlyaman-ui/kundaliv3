@@ -1,0 +1,65 @@
+"""Checks for the full V5 report format (kundali/v5/report_v5full.py), on the three fictional sample charts.
+  1. The 14 numbered sections appear in order, followed by 'Checks performed' and 'Limitations'.
+  2. Every chart is drawn in both North and South Indian style; D10/D7/D4/D12/D60 only when the birth time is marked reliable.
+  3. Every interpretive rule id used passes the two-work gate; no rule marked 'omit' is used.
+  4. No book/author/source references, no gemstone advice, no death prediction, no 'contact an astrologer' line.
+  5. Disclaimers (entertainment only, no refunds, purchase at own risk) in English and Hindi; brand 'Shubham Kedia'; no astrologer title.
+  6. Ashtakavarga: two separate calculations agree; SAV total 337.
+  7. The free preview still finds its three blocks; the time-reliability flag does not change the chart fingerprint.
+Run: /workspace/kundali-venv/bin/python tests/test_v5_full.py"""
+import os, sys, re, json, datetime as dt, tempfile, secrets
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
+os.environ.setdefault("UNLOCK_TOKEN_SECRET", secrets.token_hex(16)); os.environ.setdefault("KV3_LOCAL_STORE", tempfile.mkdtemp(prefix="kv5f_"))
+from kundali.v5.report_v5full import build_html_v5full
+from kundali.v5.report_v5 import KB, ok2, DISC_EN, DISC_HI
+from kundali.v5.refguard import find_refs
+from kundali.report import compute, norm_input
+FX = json.load(open(os.path.join(ROOT, "tests", "fixtures", "v4_independent.json")))
+NOW = dt.datetime(2026, 11, 24, 12, 0)
+fails = []
+def check(name, cond, extra=""):
+    print(("PASS " if cond else "FAIL ") + name + (f"  [{extra}]" if (extra and not cond) else ""))
+    if not cond: fails.append(name)
+def plain(h):
+    h = re.sub(r'<style.*?</style>|<svg.*?</svg>', ' ', h, flags=re.S); return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', h))
+ORDER = ['janma', 'panchang', 'planets', 'charts', 'bhava', 'strength', 'yoga', 'dasha', 'transit', 'areas', 'timing', 'remedies', 'glossary', 'method']
+for name, ch in FX["charts"].items():
+    for sure in (False, True):
+        inp = norm_input(dict(ch["input"])); inp['time_sure'] = sure
+        comp = compute(inp, NOW)
+        for L in (('en', 'hi', 'bi') if not sure else ('en',)):
+            tag = f"{name} {L} sure={sure}"
+            html, R = build_html_v5full(inp, L, NOW, comp)
+            ids = re.findall(r'<h2 class="h" id="([a-z]+)"', html)
+            secs = [i for i in ids if i in ORDER]
+            check(f"{tag}: 14 sections in order", secs == ORDER, str(secs))
+            check(f"{tag}: section numbers 1..14", re.findall(r'<h2 class="h" id="[a-z]+"><span class="n">(\d+)</span>', html) == [str(i) for i in range(1, 15)])
+            check(f"{tag}: checks + limitations present", 'id="checks"' in html and 'id="limits"' in html and html.index('id="checks"') < html.index('id="limits"'))
+            n_n, n_s = html.count('North Indian') if L != 'hi' else html.count('उत्तर भारतीय'), html.count('South Indian') if L != 'hi' else html.count('दक्षिण भारतीय')
+            want = 8 if sure else 3
+            check(f"{tag}: {want} charts in both styles", html.count('<svg') >= 2 * want + 1 and n_n == n_s, f"svg={html.count('<svg')} N={n_n} S={n_s}")
+            check(f"{tag}: D10+ only when time is reliable", ('Dashamsa (D10)' in html or 'D10 ·' in html) == sure or L == 'hi')
+            bad = [i for i in R.used if not ok2(i) or KB.get(i, {}).get('use') == 'omit']
+            check(f"{tag}: all {len(R.used)} rule ids pass the two-work gate", not bad, str(bad[:5]))
+            t = plain(html)
+            check(f"{tag}: no source references", not find_refs(t), str(find_refs(t)[:5]))
+            check(f"{tag}: final text scan clean", not R.scan_hits, str(R.scan_hits))
+            check(f"{tag}: no gemstone advice", not re.search(r'\bwear\b[^.]{0,40}\b(gem|stone|ruby|pearl|sapphire|emerald)', t, re.I))
+            check(f"{tag}: no 'contact an astrologer' CTA", not re.search(r'contact (?:an|our) astrologer', t, re.I))
+            check(f"{tag}: disclaimers EN+HI", DISC_EN in html and DISC_HI in html and 'Purchase at your own risk' in html and 'अपने जोखिम' in html)
+            check(f"{tag}: brand without astrologer title", 'Shubham Kedia' in html and not re.search(r'(astrologer|ज्योतिषी|ज्योतिषाचार्य|pandit|पंडित)\W{0,3}Shubham', html, re.I))
+            check(f"{tag}: ashtakavarga cross-check", R.av['ok'] and sum(R.av['sav']) == 337)
+            check(f"{tag}: no template leaks", not re.search(r'\{[a-z_]+\}|None\b|\bnan\b', t))
+            if L == 'en' and not sure:
+                import app
+                pv = app._preview(html, L, 'v5')
+                check(f"{tag}: preview keeps cover, glance, section 1", '<div class="cover">' in pv and 'id="glance"' in pv and 'id="janma"' in pv and 'id="bhava"' not in pv)
+# partner: the couple appendix is added after section 14
+inp = dict(FX["charts"]["Sample_Devi"]["input"]); inp["partner"] = dict(FX["charts"]["Rohit_Agarwal"]["input"])
+html, R = build_html_v5full(inp, 'en', NOW)
+check("partner: couple appendix after section 14", 'couplewrap' in html and html.index('id="method"') < html.index('id="couple"'))
+check("partner: no source references / scan clean", not find_refs(plain(html)) and not R.scan_hits)
+import app, pay
+base = dict(name="Test Person", date="1985-01-01", time="06:00", lat=28.6, lon=77.2, tz=5.5)
+check("time_sure is not part of the chart fingerprint", pay.bind_hash(app.ReportReq(**base)) == pay.bind_hash(app.ReportReq(**base, time_sure=True)))
+print(f"\n{len(fails)} failing" if fails else "\nALL PASS"); sys.exit(1 if fails else 0)
