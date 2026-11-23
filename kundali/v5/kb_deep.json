@@ -1,0 +1,674 @@
+{
+ "NAKX-01": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "clever and capable, and well respected by the people around you",
+  "hi": "आप चतुर और कुशल होते हैं, और आसपास के लोग आपका सम्मान करते हैं"
+ },
+ "NAKX-03": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "a bright, noticeable presence, and good food is rarely lacking in your life",
+  "hi": "आपकी उपस्थिति तेजस्वी और ध्यान खींचने वाली होती है, और जीवन में अच्छे भोजन की कमी कम ही रहती है"
+ },
+ "NAKX-05": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "an active, enthusiastic nature, with a lively mind that enjoys variety",
+  "hi": "स्वभाव सक्रिय और उत्साही होता है, और मन चंचल रहता है जिसे विविधता पसंद है"
+ },
+ "NAKX-07": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "happy and good-natured, and easily content with what you have",
+  "hi": "आप प्रसन्न और अच्छे स्वभाव के होते हैं, और जो है उसी में संतोष रखते हैं"
+ },
+ "NAKX-08": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "learned, and comfortably placed in money matters",
+  "hi": "आप पढ़े-लिखे होते हैं और धन के मामले में ठीक स्थिति में रहते हैं"
+ },
+ "NAKX-09": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "a strong instinct to gather resources and keep them safe",
+  "hi": "साधन जुटाने और उन्हें सँभालकर रखने की मज़बूत प्रवृत्ति होती है"
+ },
+ "NAKX-10": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "many people working with or under you, a taste for comfort, devotion to God and to your elders and ancestors, and a very hard-working nature",
+  "hi": "आपके साथ या अधीन कई लोग काम करते हैं, सुख-सुविधा का आनंद मिलता है, ईश्वर और पूर्वजों के प्रति श्रद्धा रहती है, और स्वभाव बहुत मेहनती होता है"
+ },
+ "NAKX-11": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "sweet speech, a generous hand, and favour from people in authority",
+  "hi": "वाणी मीठी होती है, हाथ खुला होता है, और अधिकार वाले लोगों का सहयोग मिलता है"
+ },
+ "NAKX-12": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "wise, and fond of the comforts of life",
+  "hi": "आप समझदार होते हैं और जीवन के सुखों का आनंद लेते हैं"
+ },
+ "NAKX-13": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "hard-working and skilful",
+  "hi": "आप मेहनती और कुशल होते हैं"
+ },
+ "NAKX-14": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "a love of fine clothes and good presentation",
+  "hi": "अच्छे कपड़ों और सुंदर पहनावे का शौक होता है"
+ },
+ "NAKX-15": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "gentle, compassionate, pleasant in speech and virtuous",
+  "hi": "आप सौम्य, दयालु, मीठा बोलने वाले और सदाचारी होते हैं"
+ },
+ "NAKX-16": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "a good talker, with a competitive streak that can turn into envy if left unchecked",
+  "hi": "आप अच्छे वक्ता होते हैं; होड़ की भावना भी रहती है, जो ध्यान न देने पर ईर्ष्या बन सकती है"
+ },
+ "NAKX-17": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "travel or life in distant places, a dislike of going hungry, and good fortune",
+  "hi": "यात्रा या दूर के स्थानों में रहना, भूख सहन न कर पाना, और अच्छा भाग्य"
+ },
+ "NAKX-18": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "contented and principled, but quick to anger",
+  "hi": "आप संतोषी और सिद्धांतों वाले होते हैं, पर ग़ुस्सा जल्दी आता है"
+ },
+ "NAKX-19": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "happy and well-off",
+  "hi": "आप प्रसन्न और संपन्न रहते हैं"
+ },
+ "NAKX-20": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "a loyal friend, with happiness through your spouse",
+  "hi": "आप दोस्ती निभाने वाले होते हैं, और जीवनसाथी से सुख मिलता है"
+ },
+ "NAKX-21": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "well-mannered and kind",
+  "hi": "आप शिष्ट और दयालु होते हैं"
+ },
+ "NAKX-22": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "learned, with a good spouse, wealth and a good name",
+  "hi": "आप विद्वान होते हैं; अच्छा जीवनसाथी, धन और यश मिलता है"
+ },
+ "NAKX-23": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "generous, well-off, courageous and fond of music",
+  "hi": "आप उदार, संपन्न, साहसी और संगीत-प्रेमी होते हैं"
+ },
+ "NAKX-24": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "able to get the better of opponents",
+  "hi": "विरोधियों पर भारी पड़ने की क्षमता होती है"
+ },
+ "NAKX-25": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "money tends to come to you",
+  "hi": "धन आता रहता है"
+ },
+ "NAKX-26": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "a good speaker, happy and virtuous",
+  "hi": "आप अच्छे वक्ता, प्रसन्न और सदाचारी होते हैं"
+ },
+ "NAKX-27": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "ok",
+  "en": "courageous, and well placed in life",
+  "hi": "आप साहसी होते हैं और जीवन में अच्छी स्थिति पाते हैं"
+ },
+ "NAKX-02": {
+  "n": 1,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "omit",
+  "en": "",
+  "hi": ""
+ },
+ "NAKX-04": {
+  "n": 1,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "omit",
+  "en": "",
+  "hi": ""
+ },
+ "NAKX-06": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "nakshatra",
+  "use": "omit",
+  "en": "",
+  "hi": ""
+ },
+ "MOONX-01": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "brave and self-respecting, quick to act and quick to change course; you like to keep moving and eat lightly, and the old texts even note a natural caution around deep water",
+  "hi": "आप साहसी और स्वाभिमानी होते हैं, जल्दी काम शुरू करते हैं और जल्दी राह भी बदलते हैं; चलते-फिरते रहना पसंद है, भोजन हल्का रहता है, और पुराने ग्रंथ गहरे पानी से स्वाभाविक झिझक भी बताते हैं"
+ },
+ "MOONX-02": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "forgiving and generous, with a strong, well-built frame and a graceful walk; happiness grows in the middle and later parts of life, and you often build your own way without much help from relatives",
+  "hi": "आप क्षमाशील और उदार होते हैं, शरीर मज़बूत और गठा हुआ, चाल सुंदर; सुख जीवन के मध्य और बाद के भाग में बढ़ता है, और अक्सर आप रिश्तेदारों की ख़ास मदद के बिना अपनी राह ख़ुद बनाते हैं"
+ },
+ "MOONX-03": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "very intelligent, witty and pleasant in speech, with a natural feel for the arts and a taste for life’s pleasures",
+  "hi": "आप बहुत बुद्धिमान, हँसमुख और मीठा बोलने वाले होते हैं; कलाओं की स्वाभाविक समझ और जीवन के सुखों का शौक रहता है"
+ },
+ "MOONX-04": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "drawn to astrology and deeper subjects, fond of home and of building or owning property, good with friends, and fond of water and gardens; money tends to rise and fall",
+  "hi": "ज्योतिष और गहरे विषयों में रुचि, घर और मकान बनाने या रखने का शौक, अच्छे दोस्त, और पानी व बाग़-बगीचों से लगाव; धन घटता-बढ़ता रहता है"
+ },
+ "MOONX-05": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "devoted to your mother, generous and bold, able to get the better of opponents, and a lover of open spaces such as hills and forests",
+  "hi": "माता के प्रति समर्पित, उदार और निडर, विरोधियों पर भारी, और पहाड़ों-जंगलों जैसी खुली जगहों से प्रेम"
+ },
+ "MOONX-06": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "learned, truthful and gentle in speech, with pleasing looks and a liking for comfort",
+  "hi": "आप विद्वान, सच्चे और कोमल वाणी वाले होते हैं; रूप आकर्षक और सुख-सुविधा पसंद"
+ },
+ "MOONX-07": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "respectful towards God and wise people, skilled in trade and in your work, helpful to relatives, slim in build, and comfortably placed in money",
+  "hi": "ईश्वर और ज्ञानी लोगों का आदर, व्यापार और काम में कुशलता, रिश्तेदारों की मदद, दुबला शरीर, और धन की ठीक स्थिति"
+ },
+ "MOONX-08": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "strong, with expressive eyes and an independent streak from early life; childhood health may have needed extra care",
+  "hi": "आप मज़बूत होते हैं, आँखें भावपूर्ण, और बचपन से ही आत्मनिर्भर स्वभाव; बचपन में सेहत को ज़्यादा देखभाल की ज़रूरत रही हो सकती है"
+ },
+ "MOONX-09": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "a good, persuasive speaker, physically strong, learned in rules and traditions, and respected among knowledgeable people",
+  "hi": "आप अच्छे और असरदार वक्ता, शारीरिक रूप से मज़बूत, नियमों और परंपराओं के जानकार, और ज्ञानी लोगों में सम्मानित होते हैं"
+ },
+ "MOONX-10": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "liked by people, strong, religious and truthful, fond of travel, with a gift for writing or poetry, good eyes, a dislike of cold, and careful with money",
+  "hi": "लोग आपको पसंद करते हैं; आप मज़बूत, धार्मिक और सच्चे, यात्रा-प्रेमी, लेखन या कविता की प्रतिभा वाले, अच्छी आँखों वाले, ठंड से परहेज़ करने वाले और पैसे में सावधान होते हैं"
+ },
+ "MOONX-11": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "tall, in the habit of travelling or walking long distances, and other people’s money tends to pass through your hands",
+  "hi": "आप लंबे होते हैं, लंबी यात्राएँ या लंबी दूरी पैदल चलने की आदत रहती है, और दूसरों का धन आपके हाथ से होकर गुज़रता है"
+ },
+ "MOONX-12": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "good-looking and learned, able to win over even people who oppose you, with gains linked to water or the sea, and affectionate and devoted in relationships",
+  "hi": "आप सुंदर और विद्वान होते हैं, विरोधियों को भी अपना बना लेते हैं, पानी या समुद्र से जुड़े लाभ मिलते हैं, और रिश्तों में स्नेही और समर्पित रहते हैं"
+ },
+ "MOONX-TWO-08": {
+  "n": 3,
+  "conflict": 1,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "the texts differ on favour from people in authority: two see support from them, one sees friction",
+  "hi": "सत्ता वाले लोगों के बारे में ग्रंथों में दो राय हैं: दो ग्रंथ उनसे सहयोग बताते हैं, एक टकराव"
+ },
+ "MOONX-TWO-09": {
+  "n": 2,
+  "conflict": 1,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "the texts differ on closeness to relatives",
+  "hi": "रिश्तेदारों से निकटता पर ग्रंथों में दो राय हैं"
+ },
+ "MOONX-CAVEAT": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "ok",
+  "en": "these are the general traits of the Moon sign; planets joining or aspecting the Moon change them",
+  "hi": "ये चंद्र राशि के सामान्य गुण हैं; चंद्रमा के साथ बैठे या उसे देखने वाले ग्रह इन्हें बदल देते हैं"
+ },
+ "MOONX-STRENGTH": {
+  "n": 1,
+  "conflict": 0,
+  "cat": "moon_sign",
+  "use": "omit",
+  "en": "",
+  "hi": ""
+ },
+ "SUNX-01": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "ok",
+  "en": "well known for what you do, fond of travel, and with a competitive, fighting spirit",
+  "hi": "आप अपने काम से जाने जाते हैं, घूमना पसंद है, और मुक़ाबले वाली जुझारू भावना रहती है"
+ },
+ "SUNX-02": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "ok",
+  "en": "a gift for music, and a liking for fine fragrances and clothes",
+  "hi": "संगीत की प्रतिभा, और अच्छी ख़ुशबू व कपड़ों का शौक"
+ },
+ "SUNX-03": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "ok",
+  "en": "learned, with an interest in astrology, and well-off",
+  "hi": "आप विद्वान होते हैं, ज्योतिष में रुचि रहती है, और धन की स्थिति अच्छी"
+ },
+ "SUNX-04": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "ok",
+  "en": "gains that come through hard, steady effort",
+  "hi": "लाभ कड़ी और लगातार मेहनत से आता है"
+ },
+ "SUNX-05": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "ok",
+  "en": "strong, and drawn to open nature such as hills and forests",
+  "hi": "आप मज़बूत होते हैं और पहाड़ों-जंगलों जैसी खुली प्रकृति की ओर खिंचते हैं"
+ },
+ "SUNX-06": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "ok",
+  "en": "a skilled writer and scholar, with a gentle build",
+  "hi": "आप कुशल लेखक और विद्वान होते हैं, शरीर कोमल बनावट का"
+ },
+ "SUNX-07": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "ok",
+  "en": "work linked with gold or metals may suit you, and life may involve travel or living away from home",
+  "hi": "सोने या धातुओं से जुड़ा काम आपको जम सकता है, और जीवन में यात्रा या घर से दूर रहना हो सकता है"
+ },
+ "SUNX-08": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "ok",
+  "en": "daring, with a fighting spirit",
+  "hi": "आप साहसी होते हैं और जुझारू भावना रहती है"
+ },
+ "SUNX-09": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "ok",
+  "en": "respected, intelligent and well-off",
+  "hi": "आप सम्मानित, बुद्धिमान और संपन्न होते हैं"
+ },
+ "SUNX-12": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "ok",
+  "en": "gains through goods or trade linked with water or the sea",
+  "hi": "पानी या समुद्र से जुड़ी चीज़ों या व्यापार से लाभ"
+ },
+ "SUNX-10": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "omit",
+  "en": "",
+  "hi": ""
+ },
+ "SUNX-11": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "sun_sign",
+  "use": "omit",
+  "en": "",
+  "hi": ""
+ },
+ "KARMA-SUN": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "career",
+  "use": "ok",
+  "en": "medicine, gold, wool, grain and farm produce, and work as a go-between or mediator",
+  "hi": "दवा, सोना, ऊन, अनाज और खेती की उपज, और बिचौलिए या मध्यस्थ का काम"
+ },
+ "KARMA-MOON": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "career",
+  "use": "ok",
+  "en": "farming, products of water and the sea, and trade in clothing or work connected with women",
+  "hi": "खेती, पानी और समुद्र से मिलने वाली चीज़ें, और कपड़े का व्यापार या महिलाओं से जुड़ा काम"
+ },
+ "KARMA-MARS": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "career",
+  "use": "ok",
+  "en": "metals and minerals, work with fire, defence and military work, and work that needs daring",
+  "hi": "धातु और खनिज, आग से जुड़ा काम, रक्षा और सेना का काम, और साहस माँगने वाला काम"
+ },
+ "KARMA-MERCURY": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "career",
+  "use": "ok",
+  "en": "writing, mathematics, poetry and the arts, astrology, and religious recitation or traditional learning",
+  "hi": "लेखन, गणित, कविता और कलाएँ, ज्योतिष, और धार्मिक पाठ या पारंपरिक विद्या"
+ },
+ "KARMA-JUPITER": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "career",
+  "use": "ok",
+  "en": "teaching and advising, religious work, and work among learned people",
+  "hi": "पढ़ाना और सलाह देना, धार्मिक काम, और विद्वानों के बीच काम"
+ },
+ "KARMA-VENUS": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "career",
+  "use": "ok",
+  "en": "gold, precious stones and jewellery, cattle and dairy, and food and hospitality",
+  "hi": "सोना, रत्न और आभूषण, पशु और दूध-डेयरी, और भोजन व मेहमाननवाज़ी"
+ },
+ "KARMA-SATURN": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "career",
+  "use": "ok",
+  "en": "prison and correctional work, heavy physical labour, and crafts such as woodwork",
+  "hi": "जेल और सुधार से जुड़ा काम, भारी शारीरिक मेहनत, और लकड़ी जैसी दस्तकारी"
+ },
+ "KARMA-RULE": {
+  "n": 3,
+  "conflict": 0,
+  "cat": "career",
+  "use": "ok",
+  "en": "the kind of work is read from the lord of the navamsa sign that the 10th lord occupies, counted from the Lagna, the Moon or the Sun, whichever is strongest",
+  "hi": "काम का प्रकार उस ग्रह से देखा जाता है जो 10वें भाव के स्वामी की नवांश राशि का स्वामी हो; गिनती लग्न, चंद्र या सूर्य से, जो सबसे बलवान हो"
+ },
+ "HSIG-01": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "your body, looks, nature, strength and general happiness",
+  "hi": "आपका शरीर, रूप, स्वभाव, बल और सामान्य सुख"
+ },
+ "HSIG-02": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "wealth, family, food, and precious metals and stones",
+  "hi": "धन, परिवार, भोजन, और क़ीमती धातुएँ व रत्न"
+ },
+ "HSIG-03": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "courage, brothers and sisters, short journeys, and helpers and staff",
+  "hi": "हिम्मत, भाई-बहन, छोटी यात्राएँ, और सहायक व कर्मचारी"
+ },
+ "HSIG-04": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "mother, relatives, happiness at home, vehicles, land and houses, and savings",
+  "hi": "माता, रिश्तेदार, घर का सुख, सवारी, ज़मीन-मकान, और जमा-पूँजी"
+ },
+ "HSIG-05": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "children, learning and intelligence, authority, and sacred chants",
+  "hi": "संतान, पढ़ाई और बुद्धि, अधिकार, और मंत्र"
+ },
+ "HSIG-06": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "opponents and rivals, the maternal uncle, and day-to-day health care",
+  "hi": "विरोधी और प्रतिद्वंद्वी, मामा, और रोज़ की सेहत की देखभाल"
+ },
+ "HSIG-07": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "spouse and marriage, partnership and trade, and travel",
+  "hi": "जीवनसाथी और विवाह, साझेदारी और व्यापार, और यात्रा"
+ },
+ "HSIG-08": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "inheritance and money that comes from others, and phases of struggle and obstacles",
+  "hi": "विरासत और दूसरों से आने वाला धन, और संघर्ष व रुकावट के दौर"
+ },
+ "HSIG-09": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "fortune, religion and good deeds, and pilgrimages",
+  "hi": "भाग्य, धर्म और पुण्य के काम, और तीर्थ-यात्रा"
+ },
+ "HSIG-10": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "career and livelihood, status and authority, and honour",
+  "hi": "काम-काज और रोज़ी, पद और अधिकार, और मान-सम्मान"
+ },
+ "HSIG-11": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "income, gains and prosperity",
+  "hi": "आमदनी, लाभ और समृद्धि"
+ },
+ "HSIG-12": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "expenses, and troubles caused by opponents",
+  "hi": "ख़र्च, और विरोधियों से आने वाली परेशानियाँ"
+ },
+ "MARR-TIME": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "marriage",
+  "use": "ok",
+  "en": "the periods of the 7th lord (especially when it is joined with Venus), of planets sitting in the 7th or joined with the 7th lord, and, next in line, of the 9th and 10th lords, are the ones linked with marriage; the birth-chart periods come first and transits only second",
+  "hi": "विवाह से जुड़े समय ये माने गए हैं: 7वें भाव के स्वामी का समय (ख़ास तौर पर जब वह शुक्र के साथ हो), 7वें में बैठे या 7वें के स्वामी के साथ बैठे ग्रहों का समय, और उसके बाद 9वें और 10वें के स्वामियों का समय; जन्म-कुंडली की दशा पहले आती है, गोचर बाद में"
+ },
+ "PCOL-SUN": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "colour",
+  "use": "ok",
+  "en": "red",
+  "hi": "लाल"
+ },
+ "PCOL-MARS": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "colour",
+  "use": "ok",
+  "en": "red",
+  "hi": "लाल"
+ },
+ "PCOL-MERCURY": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "colour",
+  "use": "ok",
+  "en": "green",
+  "hi": "हरा"
+ },
+ "PCOL-JUPITER": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "colour",
+  "use": "ok",
+  "en": "yellow",
+  "hi": "पीला"
+ },
+ "PCOL-VENUS": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "colour",
+  "use": "ok",
+  "en": "mixed, many-coloured shades",
+  "hi": "मिले-जुले, रंग-बिरंगे"
+ },
+ "PCOL-SATURN": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "colour",
+  "use": "ok",
+  "en": "black or dark",
+  "hi": "काला या गहरा"
+ },
+ "PCOL-MOON": {
+  "n": 2,
+  "conflict": 1,
+  "cat": "colour",
+  "use": "ok",
+  "en": "white (one view) or tawny (another view)",
+  "hi": "सफ़ेद (एक मत) या भूरा-पीला (दूसरा मत)"
+ },
+ "BHAVA-JUDGE": {
+  "n": 2,
+  "conflict": 0,
+  "cat": "house",
+  "use": "ok",
+  "en": "a house does well when a gentle (benefic) planet sits in it or when its lord is in its own or exaltation sign, and it is weakened when its lord is debilitated",
+  "hi": "कोई भाव तब अच्छा फल देता है जब उसमें शुभ ग्रह बैठा हो या उसका स्वामी अपनी या उच्च राशि में हो, और तब कमज़ोर होता है जब उसका स्वामी नीच का हो"
+ }
+}

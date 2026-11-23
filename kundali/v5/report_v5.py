@@ -97,8 +97,8 @@ class Rules:
                 return (f'ऐसा माना जाता है कि यह स्थिति थोड़ा ध्यान माँगती है: {hi}।', f'It is believed that this placement calls for a little care: {en}.')
             return (f'पुराने ग्रंथों के अनुसार यह स्थिति ध्यान माँगती है: {hi}।', f'According to the old texts, this placement calls for care: {en}.')
         if e['conf'] == 'conflicting':
-            return (f'पुराने ग्रंथों में इस पर दो राय हैं। एक राय के अनुसार {hi}; दूसरी राय इससे अलग बात कहती है, इसलिए इसे पक्की बात न मानें।',
-                    f'The old texts hold two views on this. By one view, {en}; the other view says something different, so do not treat this as certain.')
+            return (f'इस पर ग्रंथों में मतभेद है। एक मत के अनुसार {hi}; दूसरे मत इसे अलग पढ़ते हैं, इसलिए इसे एक संभावना की तरह लें।',
+                    f'The texts differ here. By one view, {en}; others read it differently, so take it as a possibility.')
         if e['conf'] == 'single' or e['use'] == 'soften':
             return (f'ऐसा माना जाता है कि {hi}।', f'It is believed that {en}.')
         return (f'पुराने ग्रंथ कहते हैं कि {hi}।', f'The old texts say that {en}.')
