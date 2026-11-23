@@ -21,6 +21,9 @@ TOPIC = {1: ('आप ख़ुद: शरीर और स्वभाव', 'you
          4: ('घर, माता, संपत्ति', 'home, mother, property'), 5: ('पढ़ाई और संतान', 'learning and children'), 6: ('विरोधी और रोज़ की सेहत', 'rivals and daily health'),
          7: ('विवाह और साझेदारी', 'marriage and partnership'), 8: ('विरासत और रुकावटें', 'inheritance and obstacles'), 9: ('भाग्य और धर्म', 'fortune and faith'),
          10: ('काम-काज और पद', 'career and status'), 11: ('आमदनी और लाभ', 'income and gains'), 12: ('ख़र्च', 'expenses')}
+LEGEND = ('* = यह बात किसी एक पारंपरिक स्रोत से ली गई है, या इस पर ग्रंथों में मतभेद है; इसे केवल संकेत मानें।',
+          '* = drawn from a single traditional source, or a point where the texts differ; treat it as indicative only.')
+LDK = {0: 0, 4: 0, 8: 0, 1: 1, 5: 1, 9: 1, 2: 2, 6: 2, 10: 2, 3: 3, 7: 3, 11: 3}
 SCALE = {'exalted': ('पूरे', 'in full'), 'moolatrikona': ('लगभग तीन-चौथाई', 'to about three-quarters'), 'own': ('लगभग आधे', 'to about half'),
          'friend': ('लगभग एक-चौथाई', 'to about a quarter'), 'great friend': ('लगभग एक-चौथाई', 'to about a quarter')}
 
@@ -30,6 +33,7 @@ class Deep:
         s.c, s.F, s.V, s.RU, s.T, s.ms, s.nak = c, F, V, RU, T, ms, nak
         s.BEN, s.MAL, s.asp, s.dd, s.gtxt, s.sure, s.male, s.now = BEN, MAL, aspects_of, dd, gtxt, sure, male, now
         s.lims = []   # (hi, en) lines for the Limitations appendix
+        s.ast = []    # asterisk entries printed (single source or texts partly differ)
 
     # -- rule text (gated) ------------------------------------------------------------------------------------
     def tx(s, i):
@@ -247,6 +251,126 @@ class Deep:
                 sc_h = f' यह {s.state_hi(p)} है, इसलिए इसके अच्छे फल {SCALE[dg][0]} मिलते हैं।'; sc_e = f' It is {s.state_en(p)}, so its good results come {SCALE[dg][1]}.'
             items.append(T(f'<b>{P2[p]}</b> ({wh}): {th}।{sc_h}', f'<b>{p}</b> ({we}): {te}.{sc_e}'))
         return o + '<ul class="pts">' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
+
+    # -- asterisk entries (one solid source, or the texts only partly agree): printed with a trailing " *",
+    #    never counted as gated rule use (RU.used), recorded in s.ast so tests can check them -----------------------
+    def ax(s, i):
+        e = KBD.get(i)
+        if not e or not e['en'] or e.get('status') != 'asterisk': return None
+        s.ast.append(i); return (e['hi'] + ' *', e['en'] + ' *')
+    def any_(s, i):
+        x = s.tx(i) if KBD.get(i, {}).get('status') == 'pass' else None
+        return x or s.ax(i)
+    def legend(s):
+        return f'<p class="ast-legend">{s.T(LEGEND[0], LEGEND[1])}</p>'
+
+    # -- 3. planets in signs (Mars to Saturn) ------------------------------------------------------------------------
+    def sign_traits(s):
+        c, T = s.c, s.T; items = []
+        for p in ('Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'):
+            sg = c.sign(p); i = f'PSX-{p.upper()}-{sg+1:02d}'
+            x = s.any_(i)
+            if not x:
+                s.lims.append((f'{P2[p]} {SIGNS_HI[sg]} में: ग्रंथ केवल कठोर बातों पर सहमत हैं, इसलिए नहीं छापा गया।', f'{p} in {SIGN_EN[sg]}: the texts agree only on harsh points, so nothing is printed.'))
+                continue
+            if p == 'Venus' and sg == 4:
+                y = s.ax('PSX-VENUS-05B')
+                if y: x = (x[0] + '; ' + y[0], x[1] + '; ' + y[1])
+            items.append(T(f'<b>{P2[p]} {SIGNS_HI[sg]} में:</b> {x[0]}।', f'<b>{p} in {SIGN_EN[sg]}:</b> {x[1][:1].upper() + x[1][1:]}.'))
+        if not items: return ''
+        o = f'<h3 class="s" id="planet-signs">{T("राशि के अनुसार ग्रहों के गुण", "What each planet’s sign adds")}</h3>'
+        o += s.P('मंगल से शनि तक हर ग्रह जिस राशि में बैठा है, उससे स्वभाव और जीवन में कुछ रंग जुड़ते हैं। नीचे बिना निशान वाली बातें दो ग्रंथों में सहमत हैं।',
+                 'Each planet from Mars to Saturn adds some colour to your nature and life through the sign it sits in. Points without a mark are agreed by two works.')
+        o += '<ul class="pts">' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
+        cv = s.any_('PSX-CAVEAT')
+        if cv: o += s.P(cv[0][:1].upper() + cv[0][1:] + '।', cv[1][:1].upper() + cv[1][1:] + '.')
+        return o
+
+    # -- 10. spouse nature in a man's chart -----------------------------------------------------------------------
+    def spouse_male(s):
+        c, F = s.c, s.F; out = []
+        s7 = (c.lagna + 6) % 12; in7 = [p for p in ('Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn') if c.house(p) == 7]
+        ben_sign = LORD[s7] in s.BEN
+        ben_in = [p for p in in7 if p in s.BEN]
+        ben_asp = [p for p in s.BEN if 7 in s.asp(p)] if s.asp else []
+        if ben_sign or ben_in or ben_asp:
+            x = s.tx('SPM-BEN7')
+            if x:
+                why_h = []; why_e = []
+                if ben_sign: why_h.append(f'7वीं राशि {SIGNS_HI[s7]} शुभ ग्रह {P2[LORD[s7]]} की है'); why_e.append(f'the 7th sign {SIGN_EN[s7]} belongs to {LORD[s7]}, a gentle planet')
+                if ben_in: why_h.append(f'7वें में {", ".join(P2[p] for p in ben_in)}'); why_e.append(f'{", ".join(ben_in)} in the 7th')
+                if ben_asp: why_h.append(f'7वें पर {", ".join(P2[p] for p in ben_asp)} की दृष्टि'); why_e.append(f'{", ".join(ben_asp)} aspecting the 7th')
+                out.append(s.T(f'{x[0][:1].upper() + x[0][1:]}। <span class="why">(कारण: {"; ".join(why_h)}।)</span>', f'{x[1][:1].upper() + x[1][1:]}. <span class="why">(Why: {"; ".join(why_e)}.)</span>'))
+        if 'Moon' in in7:
+            x = s.tx('SPM-MOON7')
+            if x: out.append(s.T(x[0] + '।', x[1][:1].upper() + x[1][1:] + '.'))
+        if 'Jupiter' in in7:
+            x = s.ax('SPM-JUP7')
+            if x: out.append(s.T(x[0] + '।', x[1][:1].upper() + x[1][1:] + '.'))
+        if 'Venus' in in7 and F.P['Venus']['dig'] in ('exalted', 'moolatrikona', 'own', 'great friend', 'friend'):
+            x = s.ax('SPM-VEN7')
+            if x: out.append(s.T(x[0] + '।', x[1][:1].upper() + x[1][1:] + '.'))
+        if F.P['Venus']['dig'] in ('exalted', 'moolatrikona', 'own'):
+            x = s.ax('SPM-VENDIG')
+            if x: out.append(s.T(x[0] + '।', x[1][:1].upper() + x[1][1:] + '.'))
+        s.lims.append(('जीवनसाथी के बारे में कठोर बातें (जो कुछ ग्रंथ कहते हैं) नहीं छापी गईं।', 'Harsh readings about the spouse found in some texts are not printed.'))
+        return out
+
+    # -- 10. sources of wealth ------------------------------------------------------------------------------------
+    def wealth(s):
+        c, T = s.c, s.T
+        rule = s.tx('WEALTH-RULE')
+        if not rule: return ''
+        o = f'<h3 class="s" id="wealth-src">{T("धन किन रास्तों से आता है", "Where money tends to come from")}</h3>'
+        o += s.P(rule[0][:1].upper() + rule[0][1:] + '।', rule[1][:1].upper() + rule[1][1:] + '.')
+        items = []
+        for p in ('Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'):
+            fl = c.house(p) == 10; fm = (c.sign(p) - s.ms) % 12 == 9
+            if not (fl or fm): continue
+            x = s.tx(f'WEALTH-{p.upper()}')
+            if not x: continue
+            wh = ' और '.join((['लग्न'] if fl else []) + (['चंद्र'] if fm else [])); we = ' and the '.join((['Lagna'] if fl else []) + (['Moon'] if fm else []))
+            items.append(T(f'<b>{P2[p]}</b> ({wh} से 10वें): {x[0]}।', f'<b>{p}</b> (10th from the {we}): through {x[1]}.'))
+        if items: o += '<ul class="pts">' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
+        else: o += s.P('लग्न या चंद्र से 10वें भाव में कोई ग्रह नहीं है; ऐसे में धन मुख्य रूप से ऊपर बताए काम के प्रकार से आता माना जाता है।',
+                       'No planet sits in the 10th house from the Lagna or the Moon, so money is read mainly through the kind of work described above.')
+        return o
+
+    # -- 10. body map and constitution (signification only; no illness statements) --------------------------------
+    def body(s):
+        c, T = s.c, s.T
+        o = f'<h3 class="s" id="body-map">{T("शरीर-चक्र और प्रकृति", "Body map and constitution")}</h3>'
+        o += s.P('यह भाग केवल पारंपरिक अर्थ बताता है: कौन-सी राशि शरीर के किस हिस्से से और कौन-सा ग्रह किस धातु और प्रकृति से जुड़ा माना जाता है। यह किसी बीमारी की भविष्यवाणी या चिकित्सा सलाह नहीं है।',
+                 'This part gives traditional meanings only: which sign is linked with which part of the body, and which planet with which body tissue and temperament. It is not a prediction of any illness and not medical advice.')
+        rows = []
+        for n in range(1, 13):
+            x = s.any_(f'HLT-BODY-{n:02d}')
+            if x: rows.append([T(SIGNS_HI[n-1], SIGN_EN[n-1]), T(x[0], x[1])])
+        own = s.ax('HLT-OWNMAP')
+        if rows:
+            o += s.P('राशियों का शरीर-चक्र (मेष से मीन तक):', 'The body map of the signs (Aries to Pisces):')
+            o += '<table class="d sm"><tr><th>' + T('राशि', 'Sign') + '</th><th>' + T('शरीर का भाग', 'Part of the body') + '</th></tr>' + ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in rows) + '</table>'
+        if own:
+            lg = c.lagna
+            o += s.P(own[0][:1].upper() + own[0][1:] + f'। आपका लग्न {SIGNS_HI[lg]} है।', own[1][:1].upper() + own[1][1:] + f'. Your rising sign is {SIGN_EN[lg]}.')
+        ld = s.ax(f'HLT-LAGNA-{LDK[c.lagna % 12]}')
+        if ld: o += s.P(f'<b>लग्न {SIGNS_HI[c.lagna]} की प्रकृति:</b> {ld[0]}।', f'<b>Temperament of your rising sign {SIGN_EN[c.lagna]}:</b> {ld[1]}.')
+        it = []
+        for p in ('Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'):
+            dh = s.tx(f'HLT-DHATU-{p.upper()}'); ds = s.tx(f'HLT-DOSHA-{p.upper()}')
+            if not (dh or ds): continue
+            eh = []; ee = []
+            if dh: eh.append(f'धातु: {dh[0]}'); ee.append(f'tissue: {dh[1]}')
+            if ds:
+                dsb = s.ax('HLT-DOSHA-SATURN-B') if p == 'Saturn' else None
+                eh.append(f'प्रकृति: {ds[0]}' + (f'; {dsb[0]}' if dsb else '')); ee.append(f'temperament: {ds[1]}' + (f'; {dsb[1]}' if dsb else ''))
+            it.append(T(f'<b>{P2[p]}</b> ({c.house(p)}वें भाव में): ' + '; '.join(eh), f'<b>{p}</b> (in the {ORD_EN[c.house(p)-1]} house): ' + '; '.join(ee)))
+        if it:
+            o += s.P('हर ग्रह शरीर की एक धातु और एक प्रकृति (वात, पित्त, कफ) से जुड़ा माना जाता है:', 'Each planet is linked with one body tissue and a temperament (vata, pitta, kapha):')
+            o += '<ul class="pts">' + ''.join(f'<li>{x}</li>' for x in it) + '</ul>'
+        s.lims.append(('शरीर की प्रकृति किस ग्रह से तय हो, इस पर (सबसे बलवान ग्रह का नियम) केवल एक ग्रंथ मिला और उसके लिए बल की क्रम-सूची चाहिए, इसलिए नहीं लगाया गया। बीमारियों के योग जानबूझकर नहीं छापे गए।',
+                       'Which planet sets your overall temperament (the strongest-planet rule) was found in one work only and needs a strength ranking, so it is not applied. Illness combinations are left out on purpose.'))
+        return o
 
     # -- year by year -------------------------------------------------------------------------------------------
     def years(s, n_years, nd, pl):

@@ -18,7 +18,7 @@ from .charts5 import north, south
 from .strength5 import check_av, check_sb, REQ, REQ_ALT
 from .gloss5 import Gloss, G as GLOSS
 from .refguard import find_refs
-from .deep5 import Deep, TOPIC as DTOPIC
+from .deep5 import Deep, TOPIC as DTOPIC, LEGEND
 
 P2 = {'Sun':'सूर्य','Moon':'चंद्रमा','Mars':'मंगल','Mercury':'बुध','Jupiter':'गुरु','Venus':'शुक्र','Saturn':'शनि','Rahu':'राहु','Ketu':'केतु'}
 AB_EN = {'Sun':'Su','Moon':'Mo','Mars':'Ma','Mercury':'Me','Jupiter':'Ju','Venus':'Ve','Saturn':'Sa','Rahu':'Ra','Ketu':'Ke'}
@@ -75,7 +75,7 @@ CSS2 = """
 .tag{font:700 8pt 'Noto Sans',sans-serif;color:#fff;background:#5E1224;border-radius:1mm;padding:0 1.2mm;margin-left:1mm}
 .nw{white-space:nowrap}.sm{font-size:.92em}
 p.fact{font:9.8pt 'Noto Sans','Noto Sans Devanagari',sans-serif;background:#f7f5f2;padding:1.6mm 3mm;border-radius:1mm}
-.why{color:#555;font-size:.95em}
+.why{color:#555;font-size:.95em}.ast-legend{font-size:.92em;color:#5E1224;border-top:.5pt solid #ddd;padding-top:1.5mm;margin-top:3mm}
 .win{border:.6pt solid #ddd;border-radius:1.5mm;padding:2mm 3.5mm;margin:0 0 3mm;break-inside:avoid}
 .win h4{font:700 10.5pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#5E1224;margin:0 0 1.5mm}
 .toc a{color:inherit;text-decoration:none}
@@ -167,7 +167,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
              (T('साढ़ेसाती', 'Sade Sati'), T('चल रही है', 'running') if sat_hm in (12, 1, 2) else T('नहीं चल रही', 'not running')),
              (T('ढैया', 'Dhaiya'), (T('कंटक ढैया चल रही है', 'Kantaka Dhaiya running') if sat_hm == 4 else T('अष्टम ढैया चल रही है', 'Ashtama Dhaiya running')) if sat_hm in (4, 8) else T('नहीं चल रही', 'not running')),
              (T('जन्म-समय', 'Birth time'), T('रिकॉर्ड से पक्का बताया गया', 'stated as from a record') if sure else T('पुष्टि नहीं (D10–D60 छोड़े गए)', 'not confirmed (D10–D60 left out)'))])
-    glance = f'<div class="sec">{h2("", "एक नज़र में", "At a glance", "glance")}{gl}</div>'
+    glance = f'<div class="sec">{h2("", "एक नज़र में", "At a glance", "glance")}{gl}{D.legend()}</div>'
 
     # ---------------- 1 birth details
     p1 = c.panchang()
@@ -253,6 +253,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
         pass
     CHECKS.append(T('हर ग्रह की स्थिति (उच्च/नीच/मूलत्रिकोण/स्वराशि/मित्रता) मानक तालिकाओं से दोबारा निकाली गई।', 'Each planet’s dignity (exalted / debilitated / moolatrikona / own / friendship) was re-derived from the standard tables.'))
     b3 += D.planets()
+    b3 += D.sign_traits()
     S('planets', 3, 'ग्रह तालिका और हर ग्रह की भूमिका', 'Planetary table and what each planet does', b3)
 
     # ---------------- 4 charts
@@ -315,8 +316,8 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
         rup = col('rupa', i); req = REQ[p]; alt = REQ_ALT.get(p)
         digv = col('dig', i)
         if digv > 60.01: bad_j.append(p)
-        rows6.append([f'<b>{pl(p)}</b>', f'{col("sthana", i):.1f}', f'{digv:.1f}' + ('*' if digv > 60.01 else ''), f'{col("kaala", i):.1f}', f'{col("cheshta", i):.1f}',
-                      f'{col("naisargika", i):.2f}', f'{col("drik", i):.1f}', f'{rup:.2f}*', f'{req}' + (f' / {alt}' if alt else ''), f'{rup / req:.2f}' + (f' / {rup / alt:.2f}' if alt else '')])
+        rows6.append([f'<b>{pl(p)}</b>', f'{col("sthana", i):.1f}', f'{digv:.1f}' + ('†' if digv > 60.01 else ''), f'{col("kaala", i):.1f}', f'{col("cheshta", i):.1f}',
+                      f'{col("naisargika", i):.2f}', f'{col("drik", i):.1f}', f'{rup:.2f}†', f'{req}' + (f' / {alt}' if alt else ''), f'{rup / req:.2f}' + (f' / {rup / alt:.2f}' if alt else '')])
     b6 += table([T('ग्रह', 'Planet'), T('स्थान', 'Sthana'), T('दिशा', 'Dig'), T('काल', 'Kaala'), T('चेष्टा', 'Cheshta'), T('नैसर्गिक', 'Naisargika'), T('दृष्टि', 'Drik'), T('कुल (रूप)', 'Total (rupa)'), T('ज़रूरी', 'Required'), T('अनुपात', 'Ratio')], rows6, 'd sm c')
     b6 += P('पहले छह स्तंभ विरूप में, कुल रूप में।', 'The six component columns are in virupas; the total is in rupas.')
     ne = (f'Checks: the natural (naisargika) column {"matches" if sbc["naisargika_ok"] else "does NOT match"} the fixed classical values. The directional (dig) column was recomputed independently: '
@@ -326,7 +327,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
           + ('हर ग्रह के लिए 1.5 विरूप के भीतर मेल। ' if not bad_j and sbc['dig_ok'] else f'बाकी ग्रहों में मेल, पर {", ".join(P2[x] for x in bad_j) or "एक ग्रह"} के लिए दूसरी गणना असंभव मान (60 विरूप की सीमा से ऊपर) देती है, इसलिए उसका कुल ज़्यादा दिखता है। ')
           + 'बाकी चार अंग और कुल योग केवल एक गणना से हैं, इसलिए असत्यापित हैं। ज़रूरी बल: छह ग्रहों पर दो ग्रंथ एकमत; गुरु के लिए एक ग्रंथ 6.5 और दूसरा 8.5 रूप देता है, इसलिए दोनों अनुपात दिए गए।')
     CHECKS.append(T(nh, ne))
-    b6 += P('* कुल बल एक ही गणना से है; विवरण “जाँचें” और “सीमाएँ” में।', '* The totals come from a single calculation; details are under Checks and Limitations.')
+    b6 += P('† कुल बल एक ही गणना से है; विवरण “जाँचें” और “सीमाएँ” में।', '† The totals come from a single calculation; details are under Checks and Limitations.')
     UNVER.append(('Shadbala totals and the Sthana, Kaala, Cheshta and Drik components', 'one calculation only; dig-bala cross-check ' + ('passed' if not bad_j and sbc['dig_ok'] else f'failed for {", ".join(bad_j) or "a planet"} (second calculation above the 60-virupa maximum)')))
     CHECKS.append(T(f'षड्बल: नैसर्गिक {"मेल" if sbc["naisargika_ok"] else "बेमेल"}; दिशा बल स्वतंत्र रूप से दोबारा निकाला ({"सब मेल" if not bad_j and sbc["dig_ok"] else "बेमेल: " + ", ".join(P2[x] for x in bad_j)})।',
                     f'Shadbala: naisargika {"matched" if sbc["naisargika_ok"] else "did not match"}; dig bala recomputed independently ({"all matched" if not bad_j and sbc["dig_ok"] else "mismatch: " + ", ".join(bad_j)}).'))
@@ -513,10 +514,10 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
     for k in mdk:
         a0, a1 = F.T[k]; cur = F.cur_md and k[0] == F.cur_md[0]
         ads = sorted([q for q in F.T if len(q) == 2 and q[0] == k[0]], key=lambda q: F.T[q][0])
-        rows8.append([f'<b>{pl(k[0])}</b>' + (f' <span class="tag">{T("अभी", "now")}</span>' if cur else ''), nd(max(a0, c.local)) + ('*' if a0 < c.local else ''), nd(a1), f'{(a1 - a0).days / 365.2422:.1f}',
+        rows8.append([f'<b>{pl(k[0])}</b>' + (f' <span class="tag">{T("अभी", "now")}</span>' if cur else ''), nd(max(a0, c.local)) + ('†' if a0 < c.local else ''), nd(a1), f'{(a1 - a0).days / 365.2422:.1f}',
                       ', '.join(f'{T(AB_HI[q[1]], AB_EN[q[1]])} {F.T[q][0].strftime("%m/%Y")}' for q in ads)])
     b8 += table([T('महादशा', 'Mahadasha'), T('शुरू', 'From'), T('ख़त्म', 'To'), T('साल', 'Years'), T('अंतर्दशाएँ (शुरू महीना/साल)', 'Antardashas (start month/year)')], rows8, 'd sm')
-    b8 += P('* जन्म से (बाक़ी भाग)।', '* From birth (the remaining part).')
+    b8 += P('† जन्म से (बाक़ी भाग)।', '† From birth (the remaining part).')
     b8 += f'<div class="note">{T("साल की लंबाई पर दो राय: यह रिपोर्ट सूर्य के एक पूरे नाक्षत्र चक्कर को एक साल मानती है; कई सॉफ़्टवेयर 365.25 दिन का साल मानते हैं। इससे तारीख़ें कुछ दिन से कुछ हफ़्ते तक खिसक सकती हैं। एक अलग स्वतंत्र गणना से इस कुंडली की अंतर्दशा तारीख़ें जाँची गईं।", "Two views on the year length: this report counts one full sidereal circuit of the Sun as a year; many programs use a 365.25-day year. Dates can shift by a few days to a few weeks. The sub-period dates for this chart were checked against a separate independent calculation.")}</div>'
     if F.cur_md:
         md_ = F.cur_md[0]; ad_ = F.cur_ad[1] if F.cur_ad else None; pd_ = F.cur_pd[2] if F.cur_pd else None
@@ -794,7 +795,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
                     if sure and ok2('MR-D9-01'):
                         RU.used.append('MR-D9-01'); n7 = (c.varga('Asc', 9) + 6) % 12; nl = LORD[n7]
                         sp.append(T(f'जीवनसाथी के लिए नवांश (D9) भी देखा जाता है: वहाँ 7वीं राशि {SIGNS_HI[n7]}, स्वामी {P2[nl]} (D9 में {(c.varga(nl, 9) - c.varga("Asc", 9)) % 12 + 1}वें भाव में)।', f'The Navamsa (D9) is also read for the spouse: there the 7th sign is {SIGN_EN[n7]}, lord {nl} (in D9 house {(c.varga(nl, 9) - c.varga("Asc", 9)) % 12 + 1}).'))
-                    LIMX.append(T('पत्नी के स्वभाव का अलग वर्णन (राशि या ग्रह से) दो ग्रंथों में पुष्ट नहीं हुआ, इसलिए नहीं दिया गया।', 'A separate description of the wife’s temperament (from a sign or planet) was not confirmed in two works, so it is not given.'))
+                    sp += D.spouse_male()
                 o += '<ul class="pts">' + ''.join(f'<li>{x}</li>' for x in sp) + '</ul>'
                 if A_ or B_: o += P('मंगल दोष की जाँच खंड 7 में है।', 'The Mangal dosha check is in section 7.')
             fam_blocks += f'<div class="win">{o}</div>'
@@ -837,13 +838,14 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
             o += D.house_intro(h) + D.house_judge(h) + house_fact(h); pts_ += house_pts(h)
         if pts_: o += '<ul class="pts">' + ''.join(f'<li>{T(*x)}</li>' for x in pts_) + '</ul>'
         if key == 'health':
+            o += D.body()
             o += P('8वें और पहले भाव के तथ्य भी सेहत से जुड़े माने जाते हैं (खंड 10.3 और 10.13)।', 'The 1st and 8th houses are also linked with health (sections 10.3 and 10.13).')
             o += f'<div class="warn">{T("यह रिपोर्ट किसी बीमारी की भविष्यवाणी नहीं करती। सेहत की कोई भी चिंता हो तो डॉक्टर से मिलें।", "This report does not predict any illness. For any health concern, see a doctor.")}</div>'
         if key == 'change':
             o += P('8वाँ भाव अचानक बदलाव, विरासत और छिपे विषयों का है। यह रिपोर्ट आयु या मृत्यु पर कोई कथन नहीं करती।', 'The 8th house covers sudden change, inheritance and hidden matters. This report makes no statement about lifespan or death.')
         if key == 'marriage' and (A_ or B_): o += P('मंगल दोष की जाँच खंड 7 में है।', 'The Mangal dosha check is in section 7.')
         if key == 'marriage': o += D.marriage_windows(nd)
-        if key == 'career': o += D.career()
+        if key == 'career': o += D.career() + D.wealth()
         b10 += o
     S('areas', 10, 'जीवन के क्षेत्र', 'Life areas', b10)
 
@@ -938,7 +940,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
               T('रत्न, उत्पाद या मृत्यु-भविष्यवाणी जैसी बातों के लिए अंतिम पाठ-जाँच।', 'A final text scan for gemstone, product or death-prediction wording.')]
     lims = [T('जन्म-समय की सटीकता: लग्न, भाव, वर्ग चार्ट और दशा तारीख़ें इस पर निर्भर हैं (खंड 1 देखें)।', 'Birth-time accuracy: the Lagna, houses, divisional charts and dasha dates depend on it (see section 1).')]
     if not sure: lims.append(T('जन्म-समय पक्का न होने से D10, D7, D4, D12 और D60 नहीं दिखाए गए।', 'Because the birth time is not confirmed, D10, D7, D4, D12 and D60 are not shown.')); OMIT.append(('D10/D7/D4/D12/D60', 'birth time not confirmed'))
-    lims += LIMX + [T(*x) for x in D.lims]
+    lims += [T(*LEGEND)] + LIMX + [T(*x) for x in D.lims]
     for nm_, rs_ in UNVER: lims.append(T(f'असत्यापित: {nm_} — {rs_}।', f'Unverified: {nm_} — {rs_}.'))
     for nm_, rs_ in OMIT: lims.append(T(f'छोड़ा गया: {nm_} — {rs_}।', f'Omitted: {nm_} — {rs_}.'))
     lims += [T('ज्योतिष एक पारंपरिक विश्वास-पद्धति है; इसके फल वैज्ञानिक रूप से प्रमाणित नहीं हैं।', 'Astrology is a traditional belief system; its readings are not scientifically proven.'),
@@ -985,5 +987,5 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
     scan_hits = [m.group(0) for p_ in SCAN for m in re.finditer(p_, plain_, re.I)] + find_refs(plain_)
     class _R: pass
     R = _R(); R.used = RU.used; R.trace = TRACE; R.unverified = UNVER; R.omitted = OMIT; R.checks = checks
-    R.toc = [k_ for _, k_, _ in toc_items]; R.av = avc; R.sb = sbc; R.glossary = sorted(set(GL.used)); R.toc_titles = [(k_, f'QQ{k_.upper()}QQ') for _, k_, _ in toc_items]; R.sure = sure; R.scan_hits = scan_hits
+    R.toc = [k_ for _, k_, _ in toc_items]; R.ast = list(D.ast); R.av = avc; R.sb = sbc; R.glossary = sorted(set(GL.used)); R.toc_titles = [(k_, f'QQ{k_.upper()}QQ') for _, k_, _ in toc_items]; R.sure = sure; R.scan_hits = scan_hits
     return html, R

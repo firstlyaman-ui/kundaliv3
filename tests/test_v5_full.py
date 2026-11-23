@@ -42,6 +42,12 @@ for name, ch in FX["charts"].items():
             check(f"{tag}: D10+ only when time is reliable", ('Dashamsa (D10)' in html or 'D10 ·' in html) == sure or L == 'hi')
             bad = [i for i in R.used if not ok2(i) or KB.get(i, {}).get('use') == 'omit']
             check(f"{tag}: all {len(R.used)} rule ids pass the two-work gate", not bad, str(bad[:5]))
+            from kundali.v5.deep5 import KBD
+            check(f"{tag}: asterisk entries are marked asterisk and never counted as gated use", all(KBD[i]['status'] == 'asterisk' for i in R.ast) and not set(R.ast) & set(R.used), str(R.ast[:5]))
+            check(f"{tag}: no omitted kb_deep entry printed", not [i for i in set(R.used) | set(R.ast) if KBD.get(i, {}).get('status') == 'omit'])
+            if L != 'hi': check(f"{tag}: asterisk legend near start and in Limitations", html.count('drawn from a single traditional source') >= 2 and html.index('drawn from a single traditional source') < html.index('id="janma"'))
+            if L == 'en': check(f"{tag}: deep sections present (planet signs, wealth, body map)", all(x in html for x in ('id="planet-signs"', 'id="wealth-src"', 'id="body-map"')))
+            if L == 'en' and R.ast: check(f"{tag}: asterisk entries print with a trailing *", ' *' in plain(html))
             t = plain(html)
             check(f"{tag}: no source references", not find_refs(t), str(find_refs(t)[:5]))
             check(f"{tag}: final text scan clean", not R.scan_hits, str(R.scan_hits))
