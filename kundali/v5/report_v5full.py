@@ -18,6 +18,7 @@ from .charts5 import north, south
 from .strength5 import check_av, check_sb, REQ, REQ_ALT
 from .gloss5 import Gloss, G as GLOSS
 from .refguard import find_refs
+from .gems5 import plan as gem_plan, GEM as GEMN
 
 P2 = {'Sun':'सूर्य','Moon':'चंद्रमा','Mars':'मंगल','Mercury':'बुध','Jupiter':'गुरु','Venus':'शुक्र','Saturn':'शनि','Rahu':'राहु','Ketu':'केतु'}
 AB_EN = {'Sun':'Su','Moon':'Mo','Mars':'Ma','Mercury':'Me','Jupiter':'Ju','Venus':'Ve','Saturn':'Sa','Rahu':'Ra','Ketu':'Ke'}
@@ -896,9 +897,88 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
         rows12.append([T(f'{P2[p]} के लिए', f'For {p}'), T(f'{DAY[p][0]} को प्रार्थना और काम आने वाली चीज़ों का छोटा दान', f'Prayer and a small gift of useful things on {DAY[p][1]}'), T('कम', 'Low')])
     b12 += table([T('क्या', 'What'), T('कैसे', 'How'), T('ख़र्च', 'Cost')], rows12, 'd')
     b12 += f'<div class="note">{T("ये उपाय पारंपरिक मान्यता हैं, प्रमाणित इलाज नहीं।", "These remedies are traditional belief, not a proven fix.")}</div>'
-    b12 += P('यह रिपोर्ट कोई रत्न, यंत्र, उत्पाद या पैसे वाली पूजा नहीं सुझाती। कुछ पुराने ग्रंथ पशु, सोना या महँगी चीज़ों के दान बताते हैं; उन्हें यहाँ काम आने वाले सस्ते दान से बदला गया है।', 'This report does not recommend any gemstone, yantra, product or paid ritual. Some old texts list gifts of animals, gold or costly items; here they are replaced by low-cost useful giving.')
+    b12 += P('यह रिपोर्ट कोई यंत्र, उत्पाद या पैसे वाली पूजा नहीं सुझाती। कुछ पुराने ग्रंथ पशु, सोना या महँगी चीज़ों के दान बताते हैं; उन्हें यहाँ काम आने वाले सस्ते दान से बदला गया है।', 'This report does not recommend any yantra, product or paid ritual. Some old texts list gifts of animals, gold or costly items; here they are replaced by low-cost useful giving.')
     OMIT.append(('Classical dana items (animals, gold)', 'not low-cost; replaced by useful low-cost giving'))
     b12 += f'<div class="warn">{T("उपाय डॉक्टर, वकील या आर्थिक सलाहकार की सलाह की जगह नहीं लेते।", "Remedies do not replace advice from a doctor, lawyer or financial adviser.")}</div>'
+    # ---------------- 12.x Gemstones (optional): chart-first, gated, no selling
+    bgem = f'<h3 class="s" id="gems">{mk("gems")}12.1 {T("रत्न (वैकल्पिक)", "Gemstones (optional)")}</h3>'
+    bgem += f'<div class="warn">{T("रत्न एक पारंपरिक मान्यता है, वैज्ञानिक रूप से प्रमाणित नहीं। कोई रत्न सेहत, धन, विवाह, संतान या किसी घटना की गारंटी नहीं देता। ऊपर के मुफ़्त उपाय पहले हैं; रत्न ज़रूरी नहीं। यह रिपोर्ट कोई रत्न बेचती नहीं, न किसी दुकान, क़ीमत या ब्रांड की सलाह देती है।", "Gemstones are a traditional belief, not scientifically proven. No stone guarantees health, wealth, marriage, children or any event. The free practices above come first; a gemstone is never necessary. This report sells nothing and names no seller, price or brand.")}</div>'
+    g_core = all(ok2(i) for i in ('GEM-MAP', 'GEM-TRIKONA', 'GEM-AVOID-DUSTHANA', 'GEM-LAGNA-EXEMPT'))
+    GP = gem_plan(V.lord, lambda p_: F.P[p_]['dig'], c.combust)
+    def hs_(o): return T(' और '.join({1: 'पहले', 2: 'दूसरे', 3: 'तीसरे', 4: 'चौथे', 6: 'छठे'}.get(h, f'{h}वें') for h in o), ' and '.join(ORD_EN[h - 1] for h in o))
+    def gname(p_): return T(GEMN[p_][0], GEMN[p_][1])
+    if ok2('GEM-CLASSICAL-SILENT'):
+        RU.used.append('GEM-CLASSICAL-SILENT')
+        bgem += f'<div class="note">{T("दो मत: पुराने ग्रंथ हर ग्रह का एक रत्न बताते हैं, पर कुंडली-शास्त्र के मूल ग्रंथों के उपाय-अध्याय मंत्र, पूजा और दान बताते हैं, रत्न पहनना नहीं; कुछ जाने-माने आधुनिक लेखक इसलिए रत्न-उपाय को ग़ैर-ज़रूरी मानते हैं। रत्न चुनने के नीचे के नियम आधुनिक प्रचलन के हैं, जिन पर कम से कम दो स्वतंत्र आधुनिक ग्रंथ सहमत हैं।", "Two views: the old texts name a gem for each planet, but the remedy chapters of the core horoscopy works give mantra, worship and charity, not gem-wearing; some well-known modern writers therefore treat gem remedies as unnecessary. The selection rules below are modern practice on which at least two independent modern works agree.")}</div>'
+    if not g_core:
+        bgem += P('रत्न चुनने के नियम दो-ग्रंथ जाँच में पास नहीं हुए, इसलिए कोई रत्न नहीं सुझाया गया।', 'The gem-selection rules did not pass the two-work check, so no gemstone is suggested.')
+    else:
+        for i in ('GEM-MAP', 'GEM-TRIKONA', 'GEM-AVOID-DUSTHANA', 'GEM-LAGNA-EXEMPT'): RU.used.append(i)
+        bgem += P(f'{term("ratna")} चुनने का नियम: लग्न के स्वामी और 5वें व 9वें ({term("trikona")}) भाव के स्वामी के रत्न को मुख्य माना जाता है, और {term("yogakaraka")} का भी; {term("dusthana")} भावों के स्वामी का रत्न नहीं (लग्न-स्वामी को छोड़कर), उसकी दशा में भी नहीं। यह ग्रह के {term("functional_nature")} पर आधारित है।',
+                  f'The rule for choosing a {term("ratna")}: the gems of the Lagna lord and of the 5th and 9th ({term("trikona")}) lords are the main candidates, and so is a {term("yogakaraka")}; never the gem of a 6th, 8th or 12th ({term("dusthana")}) lord (the Lagna lord excepted), not even in its period. This follows the planet’s {term("functional_nature")}.')
+        RL = {'lagna': ('लग्न का स्वामी', 'the Lagna lord'), 'trikona': ('त्रिकोण का स्वामी', 'a trikona lord'), 'yogakaraka': ('योगकारक', 'a yogakaraka')}
+        if GP['rec']:
+            rows_g = []
+            for p_, roles, o in GP['rec']:
+                if 'yogakaraka' in roles: RU.used.append('GEM-YOGAKARAKA')
+                rs = ' + '.join(T(*RL[r]) for r in roles)
+                because = T(f'क्योंकि {P2[p_]} आपकी कुंडली में {hs_(o)} भाव का स्वामी है ({rs}), {dgh(p_) or "सामान्य"} स्थिति में, न नीच न अस्त।',
+                            f'Because {p_} rules your {hs_(o)} house{"s" if len(o) > 1 else ""} ({rs}); its dignity is {dge(p_) or "ordinary"}, and it is neither debilitated nor combust.')
+                exc = [h for h in o if h in (6, 8, 12)]
+                if 'lagna' in roles and exc: because += ' ' + T(f'यह {" और ".join({6: "छठे"}.get(h, f"{h}वें") for h in exc)} भाव का भी स्वामी है, पर लग्न-स्वामी होने से नियम में छूट है।', f'It also rules the {" and ".join(ORD_EN[h - 1] for h in exc)}, but the Lagna lord is excepted by the rule.')
+                day = T(*DAY[p_]) if ok2('GEM-DAY') else '—'
+                rows_g.append([pl(p_), gname(p_), because, day])
+            if ok2('GEM-DAY'): RU.used.append('GEM-DAY')
+            bgem += f'<h4 class="rel">{T("नियम से पास होने वाले रत्न", "Stones that pass the rules for this chart")}</h4>'
+            bgem += table([T('ग्रह', 'Planet'), term('ratna'), T('कारण', 'Reason'), T('पारंपरिक शुरुआत का दिन', 'Traditional starting day')], rows_g, 'd')
+            if GP['clash'] and ok2('GEM-INCOMPAT'):
+                RU.used.append('GEM-INCOMPAT')
+                pr = '; '.join(f'{gname(a)} + {gname(b)}' for a, b in GP['clash'])
+                bgem += P(f'साथ न रखें: {pr}। दो परंपराएँ इन ग्रहों को आपस में बैर वाला मानती हैं और इनके रत्न एक साथ न रखने को कहती हैं; दोनों में से एक ही चुनें।', f'Not together: {pr}. Two traditions count these planets as hostile to each other and advise against combining their stones; choose one of them.')
+        else:
+            bgem += P('इस कुंडली में कोई भी ग्रह सारे जाँचे गए नियमों में पास नहीं होता, इसलिए कोई रत्न नहीं सुझाया गया। यह कोई कमी नहीं है; ऊपर के मुफ़्त उपाय काफ़ी हैं।', 'No planet in this chart passes all the checked rules, so no gemstone is suggested. This is not a shortcoming; the free practices above are enough.')
+        VW = {'mixed': ('यह शुभ (त्रिकोण/लग्न) भाव के साथ कठिन (6, 8, 12) भाव का भी स्वामी है; एक मत 2/12 के साथ इसे ठीक मानता है, दूसरा ग्रह की जगह देखकर फ़ैसला करता है', 'it rules a good house (trikona) and also a difficult one (6, 8 or 12); one view accepts this, another decides by the planet’s placement', 'GEM-MIXED'),
+              'enemy': ('यह लग्न-स्वामी का स्वाभाविक शत्रु है; दो ग्रंथ ऐसे में सावधानी कहते हैं', 'it is a natural enemy of the Lagna lord; two works advise caution in that case', 'GEM-ENEMY-LL'),
+              'debilitated': ('यह नीच है; एक मत कहता है कमज़ोर शुभ ग्रह को रत्न से बल दें, दूसरा कहता है नीच ग्रह का रत्न न लें', 'it is debilitated; one view says a weak helpful planet may be strengthened by its gem, another says never use a debilitated planet’s gem', 'GEM-DEBIL-COMBUST'),
+              'combust': ('यह अस्त है; एक मत बल देने की बात करता है, दूसरा मना करता है', 'it is combust; one view says strengthen it, another says avoid its gem', 'GEM-DEBIL-COMBUST')}
+        vrows = []
+        for p_, why_, o in GP['views']:
+            if ok2(VW[why_][2]): RU.used.append(VW[why_][2])
+            vrows.append([pl(p_), gname(p_), hs_(o), T(VW[why_][0], VW[why_][1])])
+        if vrows:
+            bgem += f'<h4 class="rel">{T("जहाँ मत अलग हैं (कोई रत्न नहीं सुझाया गया)", "Where the views differ (nothing suggested)")}</h4>'
+            bgem += table([T('ग्रह', 'Planet'), term('ratna'), T('स्वामी भाव', 'Rules'), T('दोनों मत', 'Both views')], vrows, 'd')
+        AV = {'dusthana': ('कठिन भाव (6, 8, 12) का स्वामी; रत्न उसे और बल देगा', 'rules a difficult house (6, 8 or 12); a stone would strengthen that side', 'GEM-AVOID-DUSTHANA'),
+              '3_11': ('3रे/11वें भाव का स्वामी और किसी त्रिकोण का नहीं; परंपरा में इसे कठिन असर वाला माना जाता है', 'rules the 3rd/11th and no trikona; tradition treats it as difficult for this Lagna', 'GEM-AVOID-3-11')}
+        arows = [[pl(p_), gname(p_), hs_(o), T(AV[w][0], AV[w][1])] for p_, w, o in GP['avoid'] if ok2(AV[w][2])]
+        for p_, w, o in GP['avoid']:
+            if ok2(AV[w][2]): RU.used.append(AV[w][2])
+        if ok2('GEM-NODES'):
+            RU.used.append('GEM-NODES')
+            for n_ in ('Rahu', 'Ketu'):
+                arows.append([pl(n_), gname(n_), '—', T('राहु-केतु किसी भाव के स्वामी नहीं, इसलिए ऊपर का नियम लागू नहीं होता; उनके रत्न और उनकी पहचान पर ग्रंथों में मतभेद है', 'Rahu and Ketu rule no house, so the rule above cannot be applied; the works disagree on their stones and on the stones’ identity')])
+        if arows:
+            bgem += f'<h4 class="rel">{T("जिनसे बचें", "Stones to avoid")}</h4>'
+            bgem += table([T('ग्रह', 'Planet'), term('ratna'), T('स्वामी भाव', 'Rules'), T('कारण', 'Reason')], arows, 'd')
+        if ok2('GEM-WEAK-MALEFIC'):
+            RU.used.append('GEM-WEAK-MALEFIC')
+            bgem += f'<div class="note">{T("दो मत: कठिन असर वाले ग्रह की दशा में एक परंपरा कुछ समय के लिए “संतुलन” वाला दूसरा रत्न बताती है, जबकि दूसरी कहती है कि ऐसे ग्रह का रत्न कभी नहीं, उसकी दशा में भी नहीं। यहाँ ऐसा कोई रत्न नहीं सुझाया गया।", "Two views: during the period of a planet that acts as difficult, one tradition suggests a different “balancing” stone for a time, while another says never strengthen such a planet, even in its period. No such stone is suggested here.")}</div>'
+        if any(p_ == 'Saturn' for p_, _, _ in GP['rec']) and ok2('GEM-TRIAL'):
+            RU.used.append('GEM-TRIAL')
+            bgem += P('नीलम के बारे में एक से ज़्यादा लेखक कहते हैं कि उसे पक्का अपनाने से पहले कुछ दिन परख लें और कोई बेचैनी लगे तो छोड़ दें।', 'For the blue sapphire, more than one writer advises a few days’ trial before adopting it, and setting it aside if it feels unsettling.')
+        tips = []
+        if ok2('GEM-QUALITY'):
+            RU.used.append('GEM-QUALITY')
+            tips.append(('पुराने रत्न-ग्रंथ केवल साफ़, बिना दरार और चमकदार रत्न को ठीक मानते हैं और नक़ली रत्नों से सावधान करते हैं। रत्न की असलियत और गुणवत्ता किसी स्वतंत्र रत्न-जाँच प्रयोगशाला से जँचवाएँ, बेचने वाले की अपनी रिपोर्ट से नहीं।', 'The old gem texts accept only clear, uncracked, lustrous stones and warn about imitations. Have a stone’s authenticity and quality checked by an independent gem-testing laboratory, not only by the seller’s own report.'))
+        if ok2('GEM-SUBSTITUTE'):
+            RU.used.append('GEM-SUBSTITUTE')
+            tips.append((f'कम क़ीमत के {term("upratna")} भी बताए जाते हैं, पर उनकी सूचियाँ आपस में मेल नहीं खातीं, इसलिए यहाँ नाम नहीं दिए गए।', f'Lower-cost {term("upratna")} are also named, but the lists do not agree, so no names are given here.'))
+        tips.append(('उँगली, धातु और वज़न के नियम परंपराओं में अलग-अलग हैं (एक परंपरा तर्जनी पर कोई रत्न नहीं मानती, दूसरी गुरु का रत्न तर्जनी पर बताती है); इसलिए यहाँ नहीं दिए गए। हस्तरेखा का उपयोग नहीं किया गया।', 'Finger, metal and weight rules differ between traditions (one allows no stone on the index finger, another puts Jupiter’s stone there), so they are not given here. Palmistry is not used.'))
+        tips.append(('कोई रत्न दवा, इलाज या डॉक्टर/वित्त सलाहकार की सलाह की जगह नहीं लेता। महँगा रत्न लेने का दबाव न लें; न लेना भी पूरी तरह ठीक है।', 'No stone replaces medicine, treatment or a doctor’s or financial adviser’s advice. Do not feel pressed into an expensive purchase; choosing none is completely fine.'))
+        bgem += plist(tips)
+    for i_, r_ in (('GEM-FINGER-METAL', 'finger and metal rules contradict between works'), ('GEM-WEIGHT', 'carat-by-body-weight rules: no independent work'), ('GEM-DASHA-LORD', 'running-period planet’s gem: one source, contested'), ('GEM-ATMAKARAKA', 'single source'), ('GEM-PALM', 'palm never used')):
+        OMIT.append((f'Gem rule {i_}', r_))
+    b12 += bgem
     S('remedies', 12, 'आसान उपाय', 'Low-cost remedies', b12)
 
     # ---------------- optional couple appendix (reuses the existing checked couple section)
@@ -926,13 +1006,15 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
         ('भाषा सरल रखी गई है; हर शब्द पहली बार आने पर समझाया गया है और अंत में शब्दावली है।', 'The language is kept plain; each term is explained at first use and collected in the glossary.')])
     b14 += f'<h3 class="s">{T("क्या नहीं किया जाता", "What this report does not do")}</h3>' + plist([
         ('मृत्यु, गंभीर बीमारी या पक्की घटनाओं की भविष्यवाणी नहीं।', 'No prediction of death, serious illness or exact events.'),
-        ('रत्न, यंत्र, उत्पाद या पैसे वाली पूजा की सलाह नहीं।', 'No advice to buy gemstones, yantras, products or paid rituals.')])
+        ('कोई चीज़ बेचना या ख़रीदने की सलाह नहीं: रत्न केवल वैकल्पिक परंपरा के रूप में, बिना दुकान, क़ीमत या ब्रांड के; यंत्र या पैसे वाली पूजा नहीं।', 'No selling or buying advice: gemstones appear only as optional tradition, with no shop, price or brand; no yantras or paid rituals.')])
 
     # ---------------- checks + limitations
     checks = [T('ग्रहों के अंश एक अलग स्वतंत्र गणना से परीक्षण-कुंडलियों पर मिलाए गए (अंतर एक कला से कम)।', 'Planet longitudes were matched against a separate independent calculation on the test charts (difference under one arc-minute).')] + CHECKS + [
               T('हर छपे फल-कथन की पहचान दो-ग्रंथ सूची से मिलाई गई; किसी ग्रंथ या उपकरण का नाम नहीं छपा।', 'Every printed reading’s id was matched against the two-work list; no work or tool name is printed.'),
-              T('रत्न, उत्पाद या मृत्यु-भविष्यवाणी जैसी बातों के लिए अंतिम पाठ-जाँच।', 'A final text scan for gemstone, product or death-prediction wording.')]
+              T('बिक्री (दुकान, क़ीमत, ख़रीद), गारंटी या मृत्यु-भविष्यवाणी जैसी बातों के लिए अंतिम पाठ-जाँच।', 'A final text scan for selling (shop, price, buy), guarantee or death-prediction wording.'),
+              T('रत्न केवल उन ग्रहों के लिए दिखाए गए जिनके नियम दो-ग्रंथ जाँच में पास हुए; मतभेद वाले ग्रहों के लिए कोई रत्न नहीं।', 'Gemstones are shown only for planets whose rules passed the two-work check; none for planets where the works disagree.')]
     lims = [T('जन्म-समय की सटीकता: लग्न, भाव, वर्ग चार्ट और दशा तारीख़ें इस पर निर्भर हैं (खंड 1 देखें)।', 'Birth-time accuracy: the Lagna, houses, divisional charts and dasha dates depend on it (see section 1).')]
+    lims.append(T('रत्न वाला भाग आधुनिक प्रचलन के नियमों पर है; कुंडली-शास्त्र के मूल ग्रंथ रत्न पहनने का उपाय नहीं बताते, और रत्नों का असर प्रमाणित नहीं है।', 'The gemstone part follows modern-practice rules; the core horoscopy texts do not prescribe gem-wearing, and the effect of gems is not proven.'))
     if not sure: lims.append(T('जन्म-समय पक्का न होने से D10, D7, D4, D12 और D60 नहीं दिखाए गए।', 'Because the birth time is not confirmed, D10, D7, D4, D12 and D60 are not shown.')); OMIT.append(('D10/D7/D4/D12/D60', 'birth time not confirmed'))
     for nm_, rs_ in UNVER: lims.append(T(f'असत्यापित: {nm_} — {rs_}।', f'Unverified: {nm_} — {rs_}.'))
     for nm_, rs_ in OMIT: lims.append(T(f'छोड़ा गया: {nm_} — {rs_}।', f'Omitted: {nm_} — {rs_}.'))
@@ -959,6 +1041,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
     toc_items = [('', 'glance', T('एक नज़र में', 'At a glance'))]
     for k_, n_, th, te, _ in secs:
         toc_items.append((str(n_), k_, T(th, te)))
+        if k_ == 'remedies': toc_items.append(('12.1', 'gems', T('रत्न (वैकल्पिक)', 'Gemstones (optional)')))
         if k_ == 'areas': toc_items += [('10.1', 'now', T('जीवन की वर्तमान स्थिति', 'Current status of life')), ('10.2', 'family', T('परिवार और रिश्ते', 'Family and relationships'))]
         if k_ == 'method': toc_items += [('', 'checks', T('की गई जाँचें', 'Checks performed')), ('', 'limits', T('सीमाएँ', 'Limitations'))]
     toc = (f'<div class="toc"><h2 class="h" id="toc"><span>{T("विषय-सूची", "Contents")}</span></h2><ol>'
@@ -976,7 +1059,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
             '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700&display=swap" rel="stylesheet">'
             f'<style>{css_}</style></head><body>{body}</body></html>')
     plain_ = re.sub(r'<[^>]+>', ' ', re.sub(r'<style.*?</style>|<svg.*?</svg>', '', html, flags=re.S))
-    SCAN = [r'\bwear (?:a |an )?\w*\s?(?:gem|stone|ruby|pearl|sapphire|emerald|diamond|coral)', r'\bwill die\b', r'\bdeath (?:will|at|in)\b', r'\bcontact (?:an|our) astrologer']
+    SCAN = [r'\b(?:buy|order|purchase) (?:a |an |the |your )?\w*\s?(?:gem|stone|ruby|pearl|sapphire|emerald|diamond|coral)', r'(?:gem|stone|ruby|pearl|sapphire|emerald|diamond|coral)\w*[^.]{0,40}(?:₹|Rs\.?\s?\d|\$\d|per carat|discount|shop|store\b)', r'https?://', r'\bwill die\b', r'\bdeath (?:will|at|in)\b', r'\bcontact (?:an|our) astrologer']
     scan_hits = [m.group(0) for p_ in SCAN for m in re.finditer(p_, plain_, re.I)] + find_refs(plain_)
     class _R: pass
     R = _R(); R.used = RU.used; R.trace = TRACE; R.unverified = UNVER; R.omitted = OMIT; R.checks = checks

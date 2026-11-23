@@ -2,7 +2,7 @@
   1. The 14 numbered sections appear in order, followed by 'Checks performed' and 'Limitations'.
   2. Every chart is drawn in both North and South Indian style; D10/D7/D4/D12/D60 only when the birth time is marked reliable.
   3. Every interpretive rule id used passes the two-work gate; no rule marked 'omit' is used.
-  4. No book/author/source references, no gemstone advice, no death prediction, no 'contact an astrologer' line.
+  4. No book/author/source references, no selling/shop/price wording, gemstones only as gated optional tradition, no death prediction, no 'contact an astrologer' line.
   5. Disclaimers (entertainment only, no refunds, purchase at own risk) in English and Hindi; brand 'Shubham Kedia'; no astrologer title.
   6. Ashtakavarga: two separate calculations agree; SAV total 337.
   7. Section 10 opens with 'Current status of life' (10.1) and 'Family and relationships' (10.2), with gender-aware spouse wording; relative rules pass the gate.
@@ -45,7 +45,14 @@ for name, ch in FX["charts"].items():
             t = plain(html)
             check(f"{tag}: no source references", not find_refs(t), str(find_refs(t)[:5]))
             check(f"{tag}: final text scan clean", not R.scan_hits, str(R.scan_hits))
-            check(f"{tag}: no gemstone advice", not re.search(r'\bwear\b[^.]{0,40}\b(gem|stone|ruby|pearl|sapphire|emerald)', t, re.I))
+            check(f"{tag}: gemstones subsection inside remedies, after the free practices", 'id="gems"' in html and html.index('id="remedies"') < html.index('Regular prayer' if L != 'hi' else 'नियमित प्रार्थना') < html.index('id="gems"') < html.index('id="glossary"'))
+            gsec = plain(html[html.index('id="gems"'):html.index('id="glossary"')])
+            check(f"{tag}: gemstones: no selling, shop, price or link", not re.search(r'₹|\bRs\.?\s?\d|https?:|www\.|\bcarat|\bratti|discount|\bbuy\b|order now|\bcall\b|whatsapp|ख़रीदें|दाम', gsec, re.I))
+            check(f"{tag}: gemstones: belief + no-guarantee line", ('traditional belief' in gsec and 'No stone guarantees' in gsec) if L == 'en' else ('पारंपरिक मान्यता' in gsec))
+            gids = [i for i in R.used if i.startswith('GEM-')]
+            check(f"{tag}: gemstone rules all pass the gate", gids and all(ok2(i) for i in gids), str(gids))
+            if L == 'en':
+                check(f"{tag}: gemstones: avoid list and node caution present", 'Stones to avoid' in gsec and 'Rahu and Ketu rule no house' in gsec)
             check(f"{tag}: no 'contact an astrologer' CTA", not re.search(r'contact (?:an|our) astrologer', t, re.I))
             check(f"{tag}: disclaimers EN+HI", DISC_EN in html and DISC_HI in html and 'Purchase at your own risk' in html and 'अपने जोखिम' in html)
             check(f"{tag}: brand without astrologer title", 'Shubham Kedia' in html and not re.search(r'(astrologer|ज्योतिषी|ज्योतिषाचार्य|pandit|पंडित)\W{0,3}Shubham', html, re.I))
@@ -71,4 +78,28 @@ check("partner: no source references / scan clean", not find_refs(plain(html)) a
 import app, pay
 base = dict(name="Test Person", date="1985-01-01", time="06:00", lat=28.6, lon=77.2, tz=5.5)
 check("time_sure is not part of the chart fingerprint", pay.bind_hash(app.ReportReq(**base)) == pay.bind_hash(app.ReportReq(**base, time_sure=True)))
+# ---- gemstone logic unit tests (synthetic lordship maps; no real person's data)
+from kundali.v5 import gems5
+import kundali.v5.report_v5full as RF
+ARIES = ['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter']
+g = gems5.plan(lambda h: ARIES[h-1], lambda p: 'neutral', lambda p: False)
+check("gems5: Aries -> Lagna lord and 5th lord pass", [x[0] for x in g['rec']] == ['Sun', 'Mars'], str(g['rec']))
+check("gems5: Aries -> 3rd/6th lord Mercury avoided, 9th+12th lord Jupiter only 'views'", ('Mercury', 'dusthana', [3, 6]) in g['avoid'] and ('Jupiter', 'mixed', [9, 12]) in g['views'])
+g = gems5.plan(lambda h: ARIES[h-1], lambda p: 'debilitated' if p == 'Sun' else 'neutral', lambda p: p == 'Mars')
+check("gems5: debilitated/combust candidates move to 'views'; nothing recommended", not g['rec'] and {x[0] for x in g['views']} >= {'Sun', 'Mars'})
+FAKE = {1: 'Saturn', 5: 'Jupiter', 9: 'Venus'}
+g = gems5.plan(lambda h: FAKE.get(h, 'Moon'), lambda p: 'neutral', lambda p: False)
+check("gems5: enemy pair barred by both traditions is flagged", ('Jupiter', 'Venus') in g['clash'], str(g['clash']))
+inp = norm_input(dict(FX["charts"]["Sample_Devi"]["input"])); comp = compute(inp, NOW)
+_plan, _ok2 = RF.gem_plan, RF.ok2
+try:
+    RF.gem_plan = lambda *a: dict(rec=[], views=[], avoid=[], none=[], clash=[])
+    h0, _ = build_html_v5full(inp, 'en', NOW, comp)
+    check("gems: no stone recommended when no rule passes", 'No planet in this chart passes all the checked rules' in h0 and 'Stones that pass the rules' not in h0)
+    RF.gem_plan = _plan
+    RF.ok2 = lambda i: False if i == 'GEM-TRIKONA' else _ok2(i)
+    h1, _ = build_html_v5full(inp, 'en', NOW, comp)
+    check("gems: gate failure -> nothing suggested", 'did not pass the two-work check' in h1 and 'Stones that pass the rules' not in h1)
+finally:
+    RF.gem_plan, RF.ok2 = _plan, _ok2
 print(f"\n{len(fails)} failing" if fails else "\nALL PASS"); sys.exit(1 if fails else 0)

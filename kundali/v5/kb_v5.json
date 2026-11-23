@@ -4857,5 +4857,212 @@
   "conf": "agreed",
   "conflict": false,
   "use": "ok"
+ },
+ "GEM-MAP": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_map"
+  },
+  "conf": "conflict",
+  "conflict": true,
+  "use": "ok"
+ },
+ "GEM-NODES": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_nodes"
+  },
+  "conf": "conflict",
+  "conflict": true,
+  "use": "soften"
+ },
+ "GEM-CLASSICAL-SILENT": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_classical_silent"
+  },
+  "conf": "agreed",
+  "conflict": false,
+  "use": "ok"
+ },
+ "GEM-TRIKONA": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_trikona"
+  },
+  "conf": "agreed",
+  "conflict": false,
+  "use": "ok"
+ },
+ "GEM-YOGAKARAKA": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_yogakaraka"
+  },
+  "conf": "agreed",
+  "conflict": false,
+  "use": "ok"
+ },
+ "GEM-LAGNA-EXEMPT": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_lagna_exempt"
+  },
+  "conf": "agreed",
+  "conflict": false,
+  "use": "ok"
+ },
+ "GEM-AVOID-DUSTHANA": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_avoid_dusthana"
+  },
+  "conf": "agreed",
+  "conflict": false,
+  "use": "ok"
+ },
+ "GEM-AVOID-3-11": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_avoid_3_11"
+  },
+  "conf": "agreed",
+  "conflict": false,
+  "use": "soften"
+ },
+ "GEM-MIXED": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_mixed"
+  },
+  "conf": "conflict",
+  "conflict": true,
+  "use": "soften"
+ },
+ "GEM-DEBIL-COMBUST": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_debil_combust"
+  },
+  "conf": "conflict",
+  "conflict": true,
+  "use": "soften"
+ },
+ "GEM-WEAK-MALEFIC": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_weak_malefic"
+  },
+  "conf": "conflict",
+  "conflict": true,
+  "use": "soften"
+ },
+ "GEM-ENEMY-LL": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_enemy_ll"
+  },
+  "conf": "agreed",
+  "conflict": false,
+  "use": "soften"
+ },
+ "GEM-INCOMPAT": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_incompat"
+  },
+  "conf": "conflict",
+  "conflict": true,
+  "use": "soften"
+ },
+ "GEM-QUALITY": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_quality"
+  },
+  "conf": "agreed",
+  "conflict": false,
+  "use": "ok"
+ },
+ "GEM-DAY": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_day"
+  },
+  "conf": "agreed",
+  "conflict": false,
+  "use": "ok"
+ },
+ "GEM-TRIAL": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_trial"
+  },
+  "conf": "agreed",
+  "conflict": false,
+  "use": "soften"
+ },
+ "GEM-SUBSTITUTE": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_substitute"
+  },
+  "conf": "conflict",
+  "conflict": true,
+  "use": "ok"
+ },
+ "GEM-FINGER-METAL": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_finger_metal"
+  },
+  "conf": "conflict",
+  "conflict": true,
+  "use": "omit"
+ },
+ "GEM-WEIGHT": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_weight"
+  },
+  "conf": "single",
+  "conflict": false,
+  "use": "omit"
+ },
+ "GEM-DASHA-LORD": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_dasha_lord"
+  },
+  "conf": "single",
+  "conflict": true,
+  "use": "omit"
+ },
+ "GEM-ATMAKARAKA": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_atmakaraka"
+  },
+  "conf": "single",
+  "conflict": false,
+  "use": "omit"
+ },
+ "GEM-PALM": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_palm"
+  },
+  "conf": "single",
+  "conflict": false,
+  "use": "omit"
+ },
+ "GEM-OUTCOMES": {
+  "cat": "gems",
+  "cond": {
+   "type": "gem_outcomes"
+  },
+  "conf": "single",
+  "conflict": false,
+  "use": "omit"
  }
 }
