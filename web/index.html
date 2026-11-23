@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#F5EFE4">
 <title>KundaliV3 · Vedic birth chart</title>
-<meta name="description" content="KundaliV3: a full Vedic birth chart (janma patrika) in English, Hindi or bilingual. Nothing you enter is stored.">
+<meta name="description" content="KundaliV3: a full Vedic birth chart (janma patrika) in English, Hindi or bilingual. We do not keep what you enter on our servers.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9542B' transform='rotate(-4 32 32)'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff'%3E%E0%A5%90%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..600&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
@@ -255,6 +255,28 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 .stool .btn.primary.locked{background:transparent;color:var(--ink2)}
 .pay .cpn input{text-transform:none;letter-spacing:.02em;font-weight:500}
 @media (max-width:640px){.card{--pad:18px}main{margin-top:22px;gap:18px}.feat{gap:12px}}
+
+/* ---- saved profiles (this device only) ---- */
+#form .consent{display:flex;gap:10px;align-items:flex-start;grid-column:1/-1;margin-top:2px;padding:10px 12px;border-radius:14px;background:var(--paper2);font-size:13px;line-height:1.45;color:var(--ink2);cursor:pointer;font-weight:400}
+#form .consent input{-webkit-appearance:checkbox;appearance:auto;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;min-height:0;width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--acc);cursor:pointer}
+#form .consent small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.savedbox{margin:0 0 16px;padding:12px;border-radius:16px;background:var(--paper2);border:1px solid var(--line);display:grid;gap:8px}
+.savedbox .saved-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.savedbox .saved-head .lbl{padding-left:2px;font-size:13px}
+.saved-acts{display:flex;flex-wrap:wrap;gap:8px}
+.saved-acts .btn{min-height:40px;height:40px;padding:0 12px;font-size:13.5px;background:var(--card)}
+.savedbox select{min-height:44px;padding:10px 12px}
+#savedrenbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#savedrenbox[hidden]{display:none!important}
+#savedrenbox input{flex:1;min-width:140px;min-height:44px}
+.unlocksbox{margin-top:4px;padding-top:8px;border-top:1px solid var(--line)}
+.unlocksbox .lbl{display:block;margin-bottom:6px}
+.unlocksbox ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.unlocksbox li{font-size:13px;color:var(--ink2);padding:4px 2px}
+#savedui[hidden],#unlocksbox[hidden]{display:none!important}
+#unlocksbox:first-child,#savedui:only-child .unlocksbox,#savedui[hidden]+#unlocksbox{border-top:0;padding-top:0;margin-top:0}
+#form .consent.savelocal{margin:14px 0 0}
+@media (max-width:720px){.saved-acts .btn{flex:1 1 calc(50% - 8px)}}
 </style></head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -276,6 +298,29 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  </section>
  <form class="card mat" id="form" novalidate autocomplete="off">
   <h2>Birth details</h2>
+  <div class="savedbox" id="savedwrap" hidden>
+   <div id="savedui" hidden>
+    <div class="saved-head"><span class="lbl" id="savedlbl">Saved profiles <span lang="hi">· सहेजे हुए विवरण</span></span>
+     <button type="button" class="link" id="savedclear">Clear all <span lang="hi">· सभी हटाएँ</span></button></div>
+    <label class="sr" for="savedpick">Saved profiles</label>
+    <select id="savedpick" aria-label="Saved profiles"></select>
+    <div class="saved-acts">
+     <button type="button" class="btn" id="saveduse">Use</button>
+     <button type="button" class="btn" id="savedren">Rename</button>
+     <button type="button" class="btn" id="saveddel">Delete</button>
+    </div>
+    <div id="savedrenbox" hidden>
+     <input id="savedreninp" maxlength="80" aria-label="New profile name">
+     <button type="button" class="btn" id="savedrenok">Save</button>
+     <button type="button" class="link" id="savedrencancel">Cancel</button>
+    </div>
+   </div>
+   <div class="unlocksbox" id="unlocksbox" hidden>
+    <span class="lbl">Unlocked reports on this device <span lang="hi">· इस डिवाइस पर खुली पत्रिकाएँ</span></span>
+    <ul id="unlockslist"></ul>
+    <p class="hint">To reopen one, load the same birth details and create the report. The unlock stays in this browser. <span lang="hi">फिर से खोलने के लिए वही जन्म विवरण भरें और रिपोर्ट बनाएँ। अनलॉक इसी ब्राउज़र में रहता है।</span></p>
+   </div>
+  </div>
   <div class="grid">
    <div class="f w12"><label for="name">Full name</label><input id="name" required maxlength="80" placeholder="e.g. Rohit Agarwal" autocomplete="off"></div>
    <div class="f w4"><span class="lbl" id="gl">Gender</span>
@@ -310,8 +355,9 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
     <button type="button" role="radio" aria-checked="true" data-v="v5">V5 · ₹399</button></div>
    <p class="vnote" id="vnote"><b>V5:</b> full detailed report in 14 sections: charts in North and South Indian style, strengths, yogas, dasha, transits, life areas, 10-year timing, with points checked against two texts, and a couple section when a partner is added. <span lang="hi">14 खंडों में पूरी विस्तृत रिपोर्ट: उत्तर और दक्षिण भारतीय चार्ट, बल, योग, दशा, गोचर, जीवन के क्षेत्र, अगले 10 साल; दो ग्रंथों से जाँची बातें, और साथी जोड़ने पर जोड़ी का भाग।</span> Free preview. <span lang="hi">मुफ़्त नमूना।</span></p></div>
   <div class="err" id="err" role="alert"></div>
+  <label class="consent savelocal"><input type="checkbox" id="savelocal"> <span>Save these details on this device. <span lang="hi">इन विवरणों को इस डिवाइस पर सहेजें।</span><small>Saved only in this browser, on this device. We never store them on our server. <span lang="hi">केवल इस डिवाइस के ब्राउज़र में रहता है। हमारे सर्वर पर नहीं सहेजा जाता।</span></small></span></label>
   <div class="actions">
-   <div class="note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Computed on the fly and discarded. Nothing is saved.</div>
+   <div class="note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Computed on the fly and discarded on our server. Saving on this device is optional. <span lang="hi">हमारे सर्वर पर नहीं रखा जाता। इस डिवाइस पर सहेजना वैकल्पिक है।</span></div>
    <button class="btn primary" id="go" type="submit"><span class="spin"></span><span class="t">Create my report</span></button>
   </div>
  </form>
@@ -322,7 +368,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  </section>
 </main>
 <footer class="mat">
- <b>Privacy.</b> Your birth details are used only to compute this report in memory and are discarded as soon as it is sent back. They are never stored: there is no account, no cookies and no analytics. If you pay by UPI, we keep only what is needed to check your payment: your name, a one-way fingerprint of the birth details (not the details themselves), the UTR, the screenshot and the optional phone or email. Screenshots are deleted 7 days after we decide, and requests are deleted after 14 days if still pending or 90 days after a decision. Place search is sent to Open-Meteo's public geocoder. Full details: <a href="/privacy">Privacy policy</a>.<br>
+ <b>Privacy.</b> Your birth details are used only to compute this report in memory and are discarded as soon as it is sent back. They are never stored on our servers: there is no account, no cookies and no analytics. If you tick “Save these details on this device”, a copy stays only in this browser, on this device, until you delete it. If you pay by UPI, we keep only what is needed to check your payment: your name, a one-way fingerprint of the birth details (not the details themselves), the UTR, the screenshot and the optional phone or email. Screenshots are deleted 7 days after we decide, and requests are deleted after 14 days if still pending or 90 days after a decision. Place search is sent to Open-Meteo's public geocoder. Full details: <a href="/privacy">Privacy policy</a>.<br>
  Report by <b>Shubham Kedia</b>. Astrology is a traditional guide, not a guarantee. It is not medical, legal or financial advice. <b>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</b>
  <span class="legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refund policy</a><a href="/contact">Contact</a><a href="/terms#grievance">Grievance Officer</a><a class="oss" href="/licence">Open-source licence</a></span>
  <span class="copy">© Shubham Kedia. All rights reserved (report text and design).</span>
@@ -381,6 +427,204 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 <div class="toast glass" id="toast" role="status"></div>
 <audio id="aud" hidden></audio>
 <script>
+/* KundaliV3 on-device saved birth profiles.
+   Storage helpers only: no network, no cookies, no server. This file is copied
+   verbatim into a script block in web/index.html; keep the two identical.
+   Node tests load this file directly. */
+(function (root) {
+  var KEY = "kv3_saved_profiles";
+  var UNLOCK_KEY = "kv3_unlocks";
+  var MAX = 20;
+  var LABEL_MAX = 80;
+
+  function safeParse(storage, key, fallback) {
+    try {
+      var raw = storage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function uid() {
+    return "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function cleanPlace(pl) {
+    if (!pl || typeof pl !== "object") return null;
+    var lat = Number(pl.lat), lon = Number(pl.lon);
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+    var o = { name: String(pl.name || pl.place || "").trim().slice(0, 120), lat: lat, lon: lon };
+    if (pl.tz_name) o.tz_name = String(pl.tz_name).trim().slice(0, 80);
+    if (pl.tz != null && pl.tz !== "" && isFinite(Number(pl.tz))) o.tz = Number(pl.tz);
+    if (pl.country) o.country = String(pl.country).trim().slice(0, 80);
+    if (pl.admin1) o.admin1 = String(pl.admin1).trim().slice(0, 80);
+    if (pl.place_hi) o.place_hi = String(pl.place_hi).trim().slice(0, 120);
+    if (!o.name) o.name = "Birthplace";
+    return o;
+  }
+
+  function cleanPerson(p, withSure) {
+    if (!p || typeof p !== "object") return null;
+    var name = String(p.name || "").trim().slice(0, LABEL_MAX);
+    var date = String(p.date || "").trim();
+    var time = String(p.time || "").trim();
+    var gender = p.gender === "F" ? "F" : (p.gender === "M" ? "M" : "");
+    if (!name || !date || !time || !gender) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    if (!/^\d{2}:\d{2}(:\d{2})?$/.test(time)) return null;
+    var place = cleanPlace(p.place) || cleanPlace(p);
+    if (!place) return null;
+    var o = { name: name, gender: gender, date: date, time: time, place: place };
+    if (withSure) o.time_sure = !!p.time_sure;
+    if (p.manual) o.manual = true;
+    return o;
+  }
+
+  function fingerprint(rec) {
+    var p = rec.partner;
+    return [rec.name, rec.date, rec.time, rec.gender, p ? (p.name + "|" + p.date + "|" + p.time) : ""].join("|");
+  }
+
+  function normalize(rec, keepId) {
+    var core = cleanPerson(rec, true);
+    if (!core) return null;
+    var id = keepId && typeof rec.id === "string" && /^p_[A-Za-z0-9_]+$/.test(rec.id) ? rec.id : uid();
+    var out = {
+      id: id,
+      label: String(rec.label || core.name).trim().slice(0, LABEL_MAX) || core.name,
+      savedAt: Number(rec.savedAt) > 0 ? Number(rec.savedAt) : Date.now(),
+      name: core.name,
+      gender: core.gender,
+      date: core.date,
+      time: core.time,
+      time_sure: !!core.time_sure,
+      place: core.place,
+      manual: !!rec.manual
+    };
+    if (rec.partner) {
+      var pr = cleanPerson(rec.partner, false);
+      if (pr) out.partner = pr;
+    }
+    return out;
+  }
+
+  function create(storage) {
+    function read() {
+      if (!storage) return [];
+      var data = safeParse(storage, KEY, null);
+      var list = [];
+      if (Array.isArray(data)) list = data;
+      else if (data && Array.isArray(data.profiles)) list = data.profiles;
+      var out = [];
+      for (var i = 0; i < list.length; i++) {
+        var n = normalize(list[i], true);
+        if (n) out.push(n);
+      }
+      return out;
+    }
+    function write(list) {
+      if (!storage) return false;
+      try {
+        storage.setItem(KEY, JSON.stringify({ v: 1, profiles: list.slice() }));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    function cap(list, keepId) {
+      if (list.length <= MAX) return list;
+      var dec = list.map(function (p, i) { return { p: p, i: i }; });
+      dec.sort(function (a, b) {
+        if (a.p.id === keepId && b.p.id !== keepId) return 1;
+        if (b.p.id === keepId && a.p.id !== keepId) return -1;
+        var da = a.p.savedAt || 0, db = b.p.savedAt || 0;
+        if (da !== db) return da - db;
+        return a.i - b.i;
+      });
+      return dec.slice(dec.length - MAX).map(function (x) { return x.p; });
+    }
+    return {
+      key: KEY,
+      unlockKey: UNLOCK_KEY,
+      max: MAX,
+      list: function () {
+        return read().sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
+      },
+      get: function (id) {
+        var list = read();
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+        return null;
+      },
+      upsert: function (rec) {
+        var list = read();
+        var cur = normalize(rec, !!rec.id);
+        if (!cur) return { ok: false, error: "invalid" };
+        cur.savedAt = Date.now();
+        var idx = -1;
+        if (rec.id) {
+          for (var i = 0; i < list.length; i++) if (list[i].id === rec.id) { idx = i; break; }
+        }
+        if (idx < 0) {
+          var fp = fingerprint(cur);
+          for (var j = 0; j < list.length; j++) if (fingerprint(list[j]) === fp) { idx = j; break; }
+        }
+        if (idx >= 0) {
+          cur.id = list[idx].id;
+          if (!rec.label) cur.label = list[idx].label;
+          list[idx] = cur;
+        } else {
+          list.push(cur);
+        }
+        list = cap(list, cur.id);
+        if (!write(list)) return { ok: false, error: "storage" };
+        return { ok: true, profile: cur };
+      },
+      rename: function (id, label) {
+        var list = read();
+        label = String(label || "").trim().slice(0, LABEL_MAX);
+        if (!label) return { ok: false, error: "invalid" };
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) {
+          list[i].label = label;
+          if (!write(list)) return { ok: false, error: "storage" };
+          return { ok: true, profile: list[i] };
+        }
+        return { ok: false, error: "missing" };
+      },
+      remove: function (id) {
+        var before = read();
+        var list = before.filter(function (p) { return p.id !== id; });
+        if (list.length === before.length) return { ok: false, error: "missing" };
+        if (!write(list)) return { ok: false, error: "storage" };
+        return { ok: true };
+      },
+      clearAll: function () {
+        if (!storage) return false;
+        try { storage.removeItem(KEY); return true; } catch (e) { return false; }
+      },
+      listUnlocks: function (nowSec) {
+        if (nowSec == null) nowSec = Date.now() / 1000;
+        var a = safeParse(storage, UNLOCK_KEY, []);
+        if (!Array.isArray(a)) return [];
+        var out = [];
+        for (var i = 0; i < a.length; i++) {
+          var x = a[i];
+          if (!x || !x.t || !(x.exp > nowSec + 60)) continue;
+          out.push({ t: x.t, exp: x.exp, label: x.label ? String(x.label).slice(0, LABEL_MAX) : "" });
+        }
+        return out;
+      }
+    };
+  }
+
+  var api = { create: create, KEY: KEY, UNLOCK_KEY: UNLOCK_KEY, MAX: MAX, LABEL_MAX: LABEL_MAX };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.KV3Saved = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+</script>
+<script>
 (()=>{const $=s=>document.getElementById(s);const st={ver:'v5',ver2:'v5',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false};
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
 /* light/dark theme (Nagrik family) */
@@ -420,8 +664,11 @@ function placeSearch(id){const inp=$(id),box=$(id==='place'?'sug':'p_sug'),co=$(
    const j=await r.json();items=j.results||[];act=-1;render()}catch(e){}},220)});
  inp.addEventListener('keydown',e=>{if(!box.classList.contains('on'))return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=(act+(e.key==='ArrowDown'?1:items.length-1))%items.length;render()}
   else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(items[act])}else if(e.key==='Escape')close()});
- document.addEventListener('click',e=>{if(!inp.contains(e.target)&&!box.contains(e.target))close()})}
-placeSearch('place');placeSearch('p_place');
+ document.addEventListener('click',e=>{if(!inp.contains(e.target)&&!box.contains(e.target))close()});
+ const blank=()=>{st[id]=null;inp.value='';if(id==='place'){co.innerHTML='<span class="hint">Pick a place from the list, or enter coordinates by hand.</span><button type="button" class="link" id="man0">Enter coordinates</button>';$('man0').onclick=()=>{$('manual').hidden=false;$('lat').focus()}}else co.innerHTML='<span class="hint">Pick a place from the list.</span>'};
+ const restore=p=>{if(!p){blank();return}const name=p.name||p.place||'';st[id]={name,lat:+p.lat,lon:+p.lon,tz_name:p.tz_name||(p.tz!=null&&p.tz!==''?String(p.tz):'Asia/Kolkata'),country:p.country||'',admin1:p.admin1||'',place_hi:p.place_hi||''};inp.value=[st[id].name,st[id].admin1,st[id].country].filter(Boolean).join(', ');showCo()};
+ return {restore}}
+const places={place:placeSearch('place'),p_place:placeSearch('p_place')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* partner switch */
 $('ptog').onclick=()=>{st.partner=!st.partner;$('ptog').setAttribute('aria-checked',st.partner);const pb=$('partner');pb.classList.remove('open');pb.classList.toggle('on',st.partner);clearTimeout(pb._t);if(st.partner)pb._t=setTimeout(()=>{if(st.partner)pb.classList.add('open')},620)};
@@ -436,6 +683,26 @@ function person(pre){const g=k=>$(pre+k).value.trim();const name=g('name'),date=
  else if(pl)Object.assign(p,{lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name,place:pl.name,country:pl.country,place_hi:pl.place_hi||undefined});
  else throw(pre?'Pick the partner\'s birthplace from the list.':'Pick a birthplace from the list, or use Edit coordinates.');return p}
 $('coords').insertAdjacentHTML('beforeend','<button type="button" class="link" id="man0">Enter coordinates</button>');$('man0').onclick=()=>{$('manual').hidden=false;$('lat').focus()};
+/* saved profiles and unlock labels live only in this browser */
+const Saved=(window.KV3Saved&&KV3Saved.create(localStorage))||{list:()=>[],get:()=>null,upsert:()=>({ok:false}),rename:()=>({ok:false}),remove:()=>({ok:false}),clearAll:()=>false,listUnlocks:()=>[]};
+function setPartnerOpen(on){st.partner=!!on;$('ptog').setAttribute('aria-checked',st.partner);const pb=$('partner');pb.classList.toggle('on',st.partner);if(st.partner)pb.classList.add('open');else pb.classList.remove('open')}
+function clearPartnerFields(){['p_name','p_date','p_time'].forEach(id=>$(id).value='');if(segs.p_gender)segs.p_gender._set('F');if(places.p_place)places.p_place.restore(null)}
+function snapPerson(pre){const p=person(pre);const pl=st[pre+'place'];const tzVal=(!pre&&$('tz')&&!$('manual').hidden)?$('tz').value.trim():'';const rec={name:p.name,gender:p.gender,date:p.date,time:p.time,place:{name:p.place,lat:p.lat,lon:p.lon,tz_name:p.tz_name||tzVal||'',country:p.country||'',place_hi:p.place_hi,admin1:pl&&pl.admin1}};if(p.tz!=null&&!rec.place.tz_name)rec.place.tz=p.tz;if(!pre){rec.time_sure=!!p.time_sure;rec.manual=!$('manual').hidden}return rec}
+function snapAll(){const rec=snapPerson('');if(st.partner)rec.partner=snapPerson('p_');return rec}
+function fillProfile(pr){if(!pr)return;$('name').value=pr.name||'';if(segs.gender)segs.gender._set(pr.gender==='F'?'F':'M');$('date').value=pr.date||'';$('time').value=pr.time||'';if($('tsure'))$('tsure').checked=!!pr.time_sure;if(places.place)places.place.restore(pr.place||null);if(pr.manual){$('manual').hidden=false;if(pr.place){$('lat').value=pr.place.lat;$('lon').value=pr.place.lon;$('tz').value=pr.place.tz_name||(pr.place.tz!=null?String(pr.place.tz):'Asia/Kolkata')}}else{$('manual').hidden=true}if(pr.partner){setPartnerOpen(true);$('p_name').value=pr.partner.name||'';if(segs.p_gender)segs.p_gender._set(pr.partner.gender==='F'?'F':'M');$('p_date').value=pr.partner.date||'';$('p_time').value=pr.partner.time||'';if(places.p_place)places.p_place.restore(pr.partner.place||null)}else{setPartnerOpen(false);clearPartnerFields()}if($('savelocal'))$('savelocal').checked=true;err('')}
+function hideRename(){$('savedrenbox').hidden=true}
+function selectedId(){return $('savedpick').value||''}
+function renderSaved(){const list=Saved.list();const uns=(window.KV3Saved?Saved.listUnlocks():(typeof toks==='function'?toks().map(x=>({t:x.t,exp:x.exp,label:x.label||''})):[]));const pick=$('savedpick'),uid=pick.value;pick.textContent='';list.forEach(pr=>{const o=document.createElement('option');o.value=pr.id;o.textContent=pr.label+(pr.date?' · '+pr.date:'');pick.appendChild(o)});if(uid&&list.some(p=>p.id===uid))pick.value=uid;else if(list[0])pick.value=list[0].id;$('savedui').hidden=!list.length;$('savedwrap').hidden=!list.length&&!uns.length;const box=$('unlocksbox'),ul=$('unlockslist');box.hidden=!uns.length;ul.textContent='';uns.forEach(u=>{const li=document.createElement('li');const when=(()=>{try{return new Date(u.exp*1000).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}})();li.textContent=(u.label||'Unlock')+(when?' · until '+when:'');ul.appendChild(li)});hideRename()}
+$('saveduse').onclick=()=>{const pr=Saved.get(selectedId());if(!pr){toast('Choose a saved profile.');return}fillProfile(pr);toast('Loaded '+pr.label+'. Create the report to see it.')};
+$('savedren').onclick=()=>{const pr=Saved.get(selectedId());if(!pr)return;$('savedrenbox').hidden=false;$('savedreninp').value=pr.label;$('savedreninp').focus();$('savedreninp').select()};
+$('savedrencancel').onclick=hideRename;
+$('savedrenok').onclick=()=>{const r=Saved.rename(selectedId(),$('savedreninp').value);if(!r.ok){toast(r.error==='invalid'?'Enter a name.':'Could not rename.');return}hideRename();renderSaved();toast('Renamed')};
+$('savedreninp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('savedrenok').click()}else if(e.key==='Escape'){e.preventDefault();hideRename()}});
+$('saveddel').onclick=()=>{const pr=Saved.get(selectedId());if(!pr)return;if(!confirm('Delete “'+pr.label+'” from this device?\nइस डिवाइस से “'+pr.label+'” हटाएँ?'))return;if(!Saved.remove(pr.id).ok){toast('Could not delete.');return}renderSaved();toast('Deleted')};
+$('savedclear').onclick=()=>{if(!Saved.list().length)return;if(!confirm('Delete all saved profiles on this device? Unlocks are not removed.\nइस डिवाइस के सभी सहेजे हुए विवरण हटाएँ? अनलॉक नहीं हटेंगे।'))return;if(!Saved.clearAll()){toast('Could not clear saved profiles.');return}renderSaved();toast('Saved profiles cleared')};
+$('savedpick').addEventListener('change',hideRename);
+function maybeSaveLocal(){if(!($('savelocal')&&$('savelocal').checked))return;try{const r=Saved.upsert(snapAll());if(r.ok)renderSaved();else if(r.error==='storage')toast('Could not save on this device. Storage may be full or blocked.')}catch(e){}}
+renderSaved();
 /* generate */
 const LT=['Planets, dashas and vargas','Panchang and yogas','Writing your reading','Laying out the pages'];
 async function generate(regen){if(st.busy)return;let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}}
@@ -446,7 +713,7 @@ async function generate(regen){if(st.busy)return;let body;try{err('');if(regen&&
   st.access=r.headers.get('X-KV3-Access')||'preview';st.have=r.headers.get('X-KV3-Have')||'none';st.html=await r.text();st.last=body;openSheet();setLock()}
  catch(m){err(typeof m==='string'?m:'Network error. Please try again.')}
  finally{clearInterval(iv);st.busy=false;$('go').classList.remove('busy');$('load').classList.remove('on')}}
-$('form').addEventListener('submit',e=>{e.preventDefault();generate(false)});
+$('form').addEventListener('submit',e=>{e.preventDefault();maybeSaveLocal();generate(false)});
 /* sheet */
 let lastFocus;
 function fit(){const f=$('rep');try{const d=f.contentDocument;if(!d||!d.documentElement)return;const w=f.clientWidth,m=w<=640;d.documentElement.style.zoom=(!m&&w<860)?(w/860).toFixed(3):'';const c=d.querySelector('body>.cover');if(c){if(m){const z=w/793.7,pd=parseFloat(getComputedStyle(d.body).paddingLeft)||0;c.style.zoom=z.toFixed(4);c.style.margin='0 0 '+(24/z).toFixed(1)+'px '+(-pd/z).toFixed(1)+'px'}else{c.style.zoom='';c.style.margin=''}}}catch(e){}}
@@ -480,7 +747,7 @@ $('listen').onclick=async()=>{if(speaking){stopAudio();return}const text=summary
 /* ---- paywall: tokens live only in this browser; they hold no birth data ---- */
 const TK='kv3_unlocks';
 function toks(){try{const n=Date.now()/1000;return JSON.parse(localStorage.getItem(TK)||'[]').filter(x=>x&&x.t&&x.exp>n+60)}catch(e){return[]}}
-function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);a.unshift({t,exp});localStorage.setItem(TK,JSON.stringify(a.slice(0,8)))}catch(e){}}
+function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);const rec={t,exp};const lb=st.last&&st.last.name;if(lb)rec.label=String(lb).slice(0,80);a.unshift(rec);localStorage.setItem(TK,JSON.stringify(a.slice(0,8)))}catch(e){}}
 function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.length)h['X-Unlock-Token']=a.map(x=>x.t).join(',');return h}
 const locked=()=>st.access!=='full';
 const PR={v5:'399',upg:'148'};   /* only V5 is on sale; prices also come from /api/pay/config */
@@ -565,7 +832,7 @@ $('uwnew').onclick=()=>{usave(ureqs().filter(x=>x.s!=='pending'&&x.s!=='rejected
 let upiT=null;
 async function upiPoll(){clearTimeout(upiT);const a=ureqs(),p=a.filter(x=>x.s==='pending');if(!p.length)return;
  if(!document.hidden){for(const x of p){try{const j=await(await fetch('/api/upi/status?id='+encodeURIComponent(x.id),{cache:'no-store'})).json();
-  if(j.status==='approved'&&j.token){x.s='done';usave(a);saveTok(j.token,j.exp);closePay();toast('Payment approved. Full report unlocked.');if(st.last)await generate(true)}
+  if(j.status==='approved'&&j.token){x.s='done';usave(a);saveTok(j.token,j.exp);if(typeof renderSaved==='function')renderSaved();closePay();toast('Payment approved. Full report unlocked.');if(st.last)await generate(true)}
   else if(j.status==='rejected'){x.s='rejected';usave(a);payUI();toast('We could not verify your UPI payment.')}
   else if(j.status==='unknown'||j.status==='expired'){x.s='gone';usave(a)}}catch(e){}}payUI()}
  upiT=setTimeout(upiPoll,p.some(x=>Date.now()-x.ts<180000)?15000:45000)}
@@ -580,7 +847,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pay').classList.contains(
 addEventListener('message',e=>{if(e.source===$('rep').contentWindow&&e.data&&e.data.kv3==='unlock')openPay()});
 const _pdf=$('pdf').onclick,_listen=$('listen').onclick;
 $('pdf').onclick=e=>locked()?openPay():_pdf(e);$('listen').onclick=e=>locked()&&!speaking?openPay():_listen(e);
-async function unlocked(tok,exp,msg,ver){saveTok(tok,exp);closePay();toast(msg);await generate(true)}
+async function unlocked(tok,exp,msg,ver){saveTok(tok,exp);if(typeof renderSaved==='function')renderSaved();closePay();toast(msg);await generate(true)}
 function busy(b,on){b.classList.toggle('busy',on);b.disabled=on}
 $('paydemo').onclick=async()=>{if(needAgree())return;const b=$('paydemo');busy(b,true);
  try{const r=await fetch('/api/pay/demo?product='+(st.q?st.q.product:wantProd(st.paysel)),{method:'POST',headers:H(),body:JSON.stringify({...st.last,ver:st.paysel})});const j=await r.json();if(!r.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Unlocked (demo, no money charged)',j.ver)}
