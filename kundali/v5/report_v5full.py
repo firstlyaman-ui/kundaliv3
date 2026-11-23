@@ -82,6 +82,7 @@ p.fact{font:9.8pt 'Noto Sans','Noto Sans Devanagari',sans-serif;background:#f7f5
 @media screen{body{max-width:190mm;margin:0 auto;padding:0 6mm}.sec{border-top:1px solid #eee;padding-top:6mm;margin-top:6mm}}
 """
 CSS2 += ".gl{columns:2;column-gap:8mm}.gl dt{break-after:avoid}.gl dd{break-inside:avoid}\n"
+CSS2 += "h4.rel{font:700 10.5pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#5E1224;margin:0 0 1.5mm}.toc li.sub .x{padding-left:5mm;font-size:.95em}\n"
 
 def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
     inp = norm_input(inp); now = now or dt.datetime.now()
@@ -265,6 +266,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
     b4 += f'<div class="note">{term("varga")}. {T("चिह्न", "Marks")}: {T("ल = लग्न", "As = Lagna")}; {T("व = वक्री; अ = अस्त (D1)", "R = retrograde; C = combust (D1)")}.</div>'
     S('charts', 4, 'कुंडली चार्ट', 'Charts', b4)
 
+    mk = (lambda k_: f'<span class="pgk" aria-hidden="true">QQ{k_.upper()}QQ</span>') if pages is not None else (lambda k_: '')
     # ---------------- 5 bhavas (+ ashtakavarga needed for strength column)
     avc = check_av(c, pj); sbc = check_sb(c, pj); sav = avc['sav']
     savh = lambda h: sav[(c.lagna + h - 1) % 12]
@@ -645,7 +647,172 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
     b10 = P('हर क्षेत्र में पहले तथ्य (भाव, स्वामी, ग्रह, अंक) हैं, फिर केवल वे फल-कथन जो दो अलग ग्रंथों से पुष्ट हैं, हर एक के कारण के साथ। जहाँ कोई पुष्ट कथन नहीं बनता, वहाँ यह साफ़ लिखा है।',
             'Each area first lists the facts (house, lord, planets, points), then only the readings confirmed by two separate works, each with its reason. Where no confirmed reading applies, this is said plainly.')
     if F.child: b10 += f'<div class="note">{T("यह बच्चे की कुंडली है। विवाह, काम और धन की बातें आगे के जीवन के संकेत हैं।", "This is a child’s chart. Marriage, work and money points are signs for later life.")}</div>'
-    for n_, (key, (th, te), hs) in enumerate(AREAS, 1):
+    # ---------------- 10.1 current status of life (running periods + today's slow-planet transits)
+    BEN = ('Jupiter', 'Venus', 'Mercury') + (('Moon',) if V.waxing() else ())
+    MAL = ('Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu') + (() if V.waxing() else ('Moon',))
+    def link_h(p, hs):
+        r = []
+        if c.house(p) in hs: r.append(T(f'{c.house(p)}वें भाव में बैठा', f'sits in house {c.house(p)}'))
+        oh = [h for h in F.owns(p) if h in hs]
+        if oh: r.append(T(f'भाव {", ".join(map(str, oh))} का स्वामी', f'rules house {", ".join(map(str, oh))}'))
+        return r
+    tr_now = {}
+    for nm in ('Saturn', 'Jupiter', 'Rahu', 'Ketu'):
+        s_ = F.sign_at(nm, now) if nm != 'Ketu' else (F.sign_at('Rahu', now) + 6) % 12
+        tr_now[nm] = (s_, (s_ - ms) % 12 + 1, (s_ - c.lagna) % 12 + 1)
+    run = []
+    if F.cur_md: run.append(('MD', F.cur_md[0]))
+    if F.cur_ad: run.append(('AD', F.cur_ad[1]))
+    if F.cur_pd: run.append(('PD', F.cur_pd[2]))
+    LV = {'MD': ('महादशा', 'main period'), 'AD': ('अंतर्दशा', 'sub-period'), 'PD': ('प्रत्यंतर', 'sub-sub-period')}
+    bnow = f'<h3 class="s" id="now">{mk("now")}10.1 {T("जीवन की वर्तमान स्थिति", "Current status of life")}</h3>'
+    bnow += P(f'यह भाग आज ({dd(now)}) चल रही दशा और धीमे ग्रहों के {term("gochara_now")} को जोड़कर दिखाता है कि अभी कौन-से विषय सक्रिय हैं। हर पंक्ति में कारण दिया है। जहाँ किसी क्षेत्र के लिए दो ग्रंथों से पुष्ट कथन नहीं है, वहाँ केवल तथ्य हैं; कोई पक्की घटना नहीं बताई जाती।',
+              f'This part combines the dasha running today ({dd(now)}) with the {term("gochara_now")} of the slow planets to show which matters are active now. Each line gives its reason. Where no reading for an area is confirmed by two works, only the facts are shown; no fixed event is predicted.')
+    rr = []
+    for lv, p in run:
+        rr.append([T(*LV[lv]), f'<b>{pl(p)}</b>', f'{c.house(p)} ({dig_t(p)})', ', '.join(map(str, F.owns(p))) or '—'])
+    bnow += table([T('स्तर', 'Level'), T('ग्रह', 'Planet'), T('भाव (स्थिति)', 'House (dignity)'), T('स्वामी भाव', 'Rules houses')], rr, 'd sm')
+    if F.cur_md:
+        mh, me, _ = V.md_text(F.cur_md[0])
+        if mh: bnow += P(f'<b>{P2[F.cur_md[0]]} महादशा:</b> {mh}', f'<b>{F.cur_md[0]} main period:</b> {me}')
+    if F.cur_md and F.cur_ad and F.cur_ad[1] != F.cur_md[0]:
+        ah, ae, _ = V.ad_text(F.cur_md[0], F.cur_ad[1])
+        if ah: bnow += P(f'<b>{P2[F.cur_ad[1]]} अंतर्दशा:</b> {ah}', f'<b>{F.cur_ad[1]} sub-period:</b> {ae}')
+    trr = []
+    for nm, (s_, hm, hl) in tr_now.items():
+        tx = gtxt(nm, hm)
+        trr.append([f'<b>{pl(nm)}</b>', sg(s_), str(hm), str(hl), T(tx[0], tx[1]) if tx else '—'])
+    bnow += table([T('ग्रह', 'Planet'), T('राशि', 'Sign'), T('चंद्र से', 'From Moon'), T('लग्न से', 'From Lagna'), T('पुष्ट पाठ (चंद्र से)', 'Verified reading (from Moon)')], trr, 'd sm')
+    NOWA = [(('काम-काज', 'Career'), (10,)), (('धन', 'Money'), (2, 11)), (('सेहत', 'Health'), (1, 6, 8)), (('रिश्ते और विवाह', 'Relationships'), (7,)),
+            (('परिवार और घर', 'Family and home'), (2, 4)), (('मन', 'Mind'), (4,))]
+    arows = []
+    for (ah_, ae_), hs in NOWA:
+        why_ = []
+        seen_p = set()
+        for lv, p in run:
+            if p in seen_p: continue
+            seen_p.add(p)
+            for x in link_h(p, hs): why_.append(f'{pl(p)} ({T(*LV[lv])}) {x}')
+        for nm, (s_, hm, hl) in tr_now.items():
+            if hl in hs: why_.append(T(f'{P2[nm]} आज लग्न से {hl}वें भाव से गुज़र रहा', f'{nm} is passing through house {hl} from the Lagna'))
+        if ae_ == 'Mind':
+            why_.append(T(f'चंद्र (मन का कारक) जन्म में {c.house("Moon")}वें भाव में, {dgh("Moon")}', f'the Moon (significator of the mind) is natally in house {c.house("Moon")}, {dge("Moon")}'))
+            sh_ = tr_now['Saturn'][1]
+            if sh_ in (12, 1, 2): why_.append(T('शनि की साढ़ेसाती चल रही है (खंड 9)', 'Saturn’s Sade Sati is running (section 9)'))
+            elif sh_ in (4, 8): why_.append(T('शनि का ढैया चल रहा है (खंड 9)', 'Saturn’s Dhaiya is running (section 9)'))
+        act = T('अभी सक्रिय', 'active now') if why_ else T('कोई सीधा संबंध नहीं', 'no direct link now')
+        arows.append([f'<b>{T(ah_, ae_)}</b>', ', '.join(map(str, hs)) if ae_ != 'Mind' else T('4 + चंद्र', '4 + Moon'), act, '; '.join(why_) or '—'])
+    bnow += table([T('क्षेत्र', 'Area'), T('भाव', 'Houses'), T('अभी', 'Now'), T('कारण (तथ्य)', 'Reason (facts)')], arows, 'd sm')
+    bnow += f'<div class="note">{T("“अभी सक्रिय” का अर्थ केवल इतना है कि चल रहा दशा-ग्रह उस क्षेत्र के भाव में बैठा है या उसका स्वामी है, या धीमा ग्रह आज उस भाव से गुज़र रहा है। यह अच्छा या बुरा फल नहीं बताता; क्षेत्र-वार अच्छा/बुरा तय करने का नियम दो ग्रंथों से पुष्ट नहीं हुआ। ऊपर के दशा और गोचर के पुष्ट पाठ ही दिशा बताते हैं।", "“Active now” only means that a running period planet sits in or rules that area’s house, or a slow planet is passing through it today. It does not say good or bad; a rule that grades each area was not confirmed by two works. The verified dasha and transit readings above give the direction.")}</div>'
+    if F.child: bnow += P('बच्चे की कुंडली में काम, धन और विवाह के संकेत आगे के जीवन के लिए हैं।', 'In a child’s chart, the career, money and marriage signs refer to later life.')
+    rec('fact:engine dasha + ingress; KB:MD/AD/GOCHARA (gated)', 'current status')
+
+    # ---------------- 10.2 family and relationships
+    male = inp.get('gender', 'M') == 'M'
+    SP = (('पत्नी', 'wife') if male else ('पति', 'husband'))
+    def rel_strength(h, kar):
+        lo = V.lord(h); good, bad = [], []
+        dl = F.P[lo]['dig']
+        if dl in ('exalted', 'own', 'moolatrikona'): good.append(T(f'स्वामी {P2[lo]} {dgh(lo)}', f'lord {lo} is {dge(lo)}'))
+        if c.house(lo) in (6, 8, 12): bad.append(T(f'स्वामी {P2[lo]} {c.house(lo)}वें (कठिन) भाव में', f'lord {lo} is in house {c.house(lo)} (a difficult house)'))
+        elif c.house(lo) in (1, 4, 5, 7, 9, 10): good.append(T(f'स्वामी {P2[lo]} {c.house(lo)}वें (केंद्र/त्रिकोण) में', f'lord {lo} is in house {c.house(lo)} (an angle or trine)'))
+        if dl == 'debilitated': bad.append(T(f'स्वामी {P2[lo]} नीच', f'lord {lo} is debilitated'))
+        if c.combust(lo): bad.append(T(f'स्वामी {P2[lo]} अस्त', f'lord {lo} is combust'))
+        bh = [q for q in BEN if q != lo and (c.house(q) == h or (q in P7 and h in aspects_of(q)))]
+        mh_ = [q for q in MAL if q != lo and c.house(q) == h]
+        if bh: good.append(T(f'शुभ ग्रह {", ".join(P2[q] for q in bh)} भाव में या दृष्टि', f'benefic {", ".join(bh)} in or aspecting the house'))
+        if mh_: bad.append(T(f'पाप ग्रह {", ".join(P2[q] for q in mh_)} भाव में', f'malefic {", ".join(mh_)} in the house'))
+        for k in kar:
+            dk = F.P[k]['dig']
+            if dk in ('exalted', 'own', 'moolatrikona') or (c.house(k) in (1, 4, 5, 7, 9, 10) and dk != 'debilitated' and not c.combust(k)):
+                good.append(T(f'कारक {P2[k]} {c.house(k)}वें भाव में ({dgh(k)})', f'significator {k} in house {c.house(k)} ({dge(k)})'))
+            if c.house(k) in (6, 8, 12) or dk == 'debilitated' or (k != 'Sun' and c.combust(k)):
+                bad.append(T(f'कारक {P2[k]} दबाव में ({c.house(k)}वें भाव, {dgh(k)}{", अस्त" if c.combust(k) else ""})', f'significator {k} under strain (house {c.house(k)}, {dge(k)}{", combust" if c.combust(k) else ""})'))
+        tone = 'good' if len(good) >= 2 and not bad else 'care' if len(bad) >= 2 and len(bad) > len(good) else 'mixed'
+        return tone, good, bad
+    TN = {'good': ('ज़्यादातर सहयोगी', 'mostly supportive'), 'mixed': ('मिला-जुला', 'mixed'), 'care': ('धीरज और समझ माँगने वाला', 'one that asks for patience and understanding')}
+    judge_ok = ok2('REL-JUDGE'); houses_ok = ok2('REL-HOUSES'); kar_ok = ok2('REL-KARAKA')
+    for i in ('REL-HOUSES', 'REL-KARAKA', 'REL-JUDGE', 'REL-FROM-KARAKA', 'REL-BHAVAT', 'KARAKA-PRINCIPLE', 'KARAKA-SATYACHARYA'):
+        if ok2(i): RU.used.append(i)
+    bfam = f'<h3 class="s" id="family">{mk("family")}10.2 {T("परिवार और रिश्ते: आपके आसपास के लोगों का स्वभाव", "Family and relationships: nature of the people around you")}</h3>'
+    bfam += P(f'पुराने ग्रंथ हर रिश्ते को तीन चीज़ों से देखते हैं: उस रिश्ते का भाव, उस भाव का स्वामी, और उसका {term("naisargika_karaka")}। दो ग्रंथ कहते हैं कि तीनों मज़बूत हों तो उस रिश्ते से सुख और सहयोग मिलता है, और कमज़ोर हों या कठिन भावों (6, 8, 12) में हों तो रिश्ते में धीरज की ज़रूरत रहती है। यह आपके प्रति उस व्यक्ति के व्यवहार और आपसी तालमेल का संकेत है, उस व्यक्ति के जीवन की भविष्यवाणी नहीं।',
+              f'The old texts read each relative from three things: the house for that relative, the lord of that house, and its {term("naisargika_karaka")}. Two works say that when all three are strong, that relationship brings comfort and support, and when they are weak or sit in the difficult houses (6, 8, 12) the relationship needs patience. This is a sign of how that person tends to relate to you and of the mutual fit, not a prediction about that person’s life.')
+    bfam += f'<div class="note">{T("दो राय: (1) पिता 9वें भाव से (अधिकतर मत), पर एक ग्रंथ 10वें को भी पिता से जोड़ता है और एक अन्य 4थे में पिता गिनता है; यहाँ 9वाँ मुख्य, 10वाँ साथ में। (2) एक ग्रंथ दिन के जन्म में सूर्य को पिता और शुक्र को माता का, रात के जन्म में शनि को पिता और चंद्र को माता का कारक मानता है; मुख्य मत सूर्य-पिता, चंद्र-माता है। (3) रिश्ते का भाव कारक ग्रह से भी गिना जाता है (जैसे सूर्य से 9वाँ); एक ग्रंथ उसी क्रमांक का भाव गिनता है, दूसरा कारक की राशि को उस व्यक्ति का लग्न मानता है।", "Two views: (1) the father is read from the 9th house (most texts), but one work also links the 10th with the father and another lists the father under the 4th; here the 9th is primary, the 10th shown alongside. (2) One work makes the Sun the father’s and Venus the mother’s significator for a day birth, and Saturn and the Moon for a night birth; the main view is Sun for the father, Moon for the mother. (3) A relative’s house is also counted from its significator (e.g. the 9th from the Sun); one work counts the same-numbered house, another treats the significator’s sign as that person’s Lagna.")}</div>'
+    day_birth = c.jd >= p1['sunrise'] and c.jd < p1['sunset'] if 'sunset' in p1 else True
+    RELS = [('father', ('पिता', 'Father'), 9, ['Sun'], 9, 'Sun'), ('mother', ('माता', 'Mother'), 4, ['Moon'], 4, 'Moon'),
+            ('younger', ('छोटे भाई-बहन', 'Younger siblings'), 3, ['Mars'], 3, 'Mars'), ('elder', ('बड़े भाई-बहन', 'Elder siblings'), 11, ['Jupiter'], 11, 'Jupiter'),
+            ('spouse', (SP[0].capitalize(), SP[1].capitalize()), 7, ['Venus'], 7, 'Venus'), ('children', ('संतान', 'Children'), 5, ['Jupiter'], 5, 'Jupiter'),
+            ('uncle', ('मामा और ननिहाल', 'Maternal uncle and mother’s family'), 6, ['Mercury'], 6, 'Mercury')]
+    rows_f = []; fam_blocks = ''
+    if houses_ok and kar_ok and judge_ok:
+        for key, (rh, re_), h, kar, nfrom, kp in RELS:
+            tone, good, bad = rel_strength(h, kar)
+            sk = (c.sign(kp) + nfrom - 1) % 12; slo = LORD[sk]; occ_k = [q for q in PL if c.sign(q) == sk]
+            rows_f.append([f'<b>{T(rh, re_)}</b>', str(h), pl(V.lord(h)), ', '.join(pl(k) for k in kar), T(*TN[tone])])
+            o = f'<h4 class="rel">{T(rh, re_)}</h4>'
+            o += P(f'{h}वाँ भाव {SIGNS_HI[(c.lagna + h - 1) % 12]}; स्वामी {P2[V.lord(h)]} {c.house(V.lord(h))}वें भाव में ({dgh(V.lord(h))}); कारक {", ".join(P2[k] for k in kar)}। {P2[kp]} से {nfrom}वाँ भाव: {SIGNS_HI[sk]}, स्वामी {P2[slo]} {c.house(slo)}वें में' + (f', वहाँ {", ".join(P2[q] for q in occ_k)}' if occ_k else '') + '।',
+                   f'House {h} is {SIGN_EN[(c.lagna + h - 1) % 12]}; its lord {V.lord(h)} is in house {c.house(V.lord(h))} ({dge(V.lord(h))}); significator {", ".join(kar)}. The {ORD_EN[nfrom-1]} from {kp}: {SIGN_EN[sk]}, lord {slo} in house {c.house(slo)}' + (f', occupied by {", ".join(occ_k)}' if occ_k else '') + '.')
+            if good: o += P('सहायक बातें: ' + '; '.join(good) + '।', 'Supporting factors: ' + '; '.join(good) + '.')
+            if bad: o += P('दबाव वाली बातें: ' + '; '.join(bad) + '।', 'Straining factors: ' + '; '.join(bad) + '.')
+            o += P(f'पुराने ग्रंथों के नियम से यह संबंध {TN[tone][0]} दिखता है। यह झुकाव है, तय बात नहीं; आपसी व्यवहार और परिस्थितियाँ इसे बदलती हैं।',
+                   f'By the classical rule this relationship looks {TN[tone][1]}. This is a tendency, not a fixed outcome; conduct on both sides and circumstances change it.')
+            if key == 'father':
+                t10, g10, b10_ = rel_strength(10, [])
+                o += P(f'दूसरा मत (10वाँ भाव): {"; ".join(g10 + b10_) or "कोई ख़ास बात नहीं"}।', f'Second view (10th house): {"; ".join(g10 + b10_) or "nothing notable"}.')
+                if not day_birth: o += P('रात का जन्म: एक ग्रंथ के मत में पिता का कारक शनि होगा; शनि ' + f'{c.house("Saturn")}वें भाव में ({dgh("Saturn")})।', f'Night birth: by one work’s view Saturn would be the father’s significator; Saturn is in house {c.house("Saturn")} ({dge("Saturn")}).')
+            if key == 'spouse':
+                lo7 = V.lord(7); sp = []
+                for i, cond, hi_, en_ in (('MR-H7-05', c.house(lo7) == 7, '7वें का स्वामी 7वें में ही है; दो ग्रंथ इसे अच्छे जीवनसाथी और वैवाहिक सुख का संकेत मानते हैं', 'the 7th lord sits in the 7th itself; two works read this as a good spouse and happiness through marriage'),
+                                          ('MR-H7-03', F.P[lo7]['dig'] in ('exalted', 'own', 'moolatrikona'), '7वें का स्वामी अपनी या उच्च राशि में है; ग्रंथ इसे जीवनसाथी से सुख का सहारा मानते हैं', 'the 7th lord is in its own or exaltation sign; the texts treat this as support for happiness through the spouse'),
+                                          ('MR-H7-04', c.house(lo7) in (6, 8, 12) or F.P[lo7]['dig'] == 'debilitated' or c.combust(lo7), '7वें का स्वामी दबाव में है; ग्रंथ ऐसे में वैवाहिक जीवन में धीरज और देखभाल की सलाह देते हैं', 'the 7th lord is under strain; the texts advise patience and care in married life in this case'),
+                                          ('MR-H7-08', any(F.conj('Venus', q) for q in ('Saturn', 'Mars', 'Rahu', 'Ketu', 'Sun')), 'शुक्र पाप ग्रह के साथ है; ग्रंथ इसे वैवाहिक जीवन पर कुछ दबाव मानते हैं', 'Venus is joined by a malefic; the texts count this as some strain on married life')):
+                    if cond and ok2(i):
+                        RU.used.append(i); sp.append(T(hi_ + '।', en_[:1].upper() + en_[1:] + '.'))
+                if ok2('MR-H7-07'):
+                    RU.used.append('MR-H7-07'); sp.append(T('7वें भाव में या उस पर शुभ ग्रह वैवाहिक जीवन में मदद करते हैं और पाप ग्रह (जो उसके स्वामी न हों) दबाव लाते हैं — ऊपर की सूची देखें।', 'Benefics in or aspecting the 7th help married life and malefics there (unless they own it) strain it — see the factors above.'))
+                if not male:
+                    sp.append(T('स्त्री की कुंडली में पति को 7वें भाव से और विवाह की निरंतरता को 8वें भाव से भी देखा जाता है (दो से अधिक ग्रंथ)।', 'In a woman’s chart the husband is read from the 7th house and the continuity of married life also from the 8th (more than two works).'))
+                    if ok2('MR-H7-10'): RU.used.append('MR-H7-10')
+                    sp.append(T('आधुनिक प्रचलन में गुरु को पति का कारक भी माना जाता है; यह शास्त्रीय ग्रंथों में नहीं मिला, इसलिए यहाँ नहीं गिना गया।', 'Modern practice also treats Jupiter as the husband’s significator; this was not found in the classical works, so it is not counted here.') + ' ' + uv())
+                    NA = {'Jupiter': ('सदाचारी और संयमी', 'virtuous and self-controlled'), 'Mercury': ('पढ़ा-लिखा और चतुर', 'learned and clever'), 'Venus': ('भाग्यशाली और सुंदर', 'fortunate and good-looking'), 'Moon': ('सौम्य', 'gentle'),
+                          'Sun': ('कोमल स्वभाव वाला और मेहनती', 'soft-natured and hard-working'), 'Mars': ('जल्दी ग़ुस्सा होने वाला', 'quick-tempered'), 'Saturn': ('गंभीर, संभवतः उम्र में बड़ा', 'serious, possibly older')}
+                    if ok2('MR-D9-02') and lo7 in NA:
+                        RU.used.append('MR-D9-02'); sp.append(T(f'7वें का स्वामी {P2[lo7]} है; तीन ग्रंथ कहते हैं कि स्त्री की कुंडली में यह पति के स्वभाव पर असर डालता है, और ऐसा माना जाता है कि पति {NA[lo7][0]} हो सकता है।', f'The 7th lord is {lo7}; three works say that in a woman’s chart this colours the husband’s nature, and it is believed the husband may be {NA[lo7][1]}.'))
+                        if sure:
+                            n7 = (c.varga('Asc', 9) + 6) % 12; nl = LORD[n7]
+                            if nl in NA: sp.append(T(f'नवांश (D9) में 7वीं राशि {SIGNS_HI[n7]}, स्वामी {P2[nl]}; उसी नियम से संकेत: {NA[nl][0]}।', f'In the Navamsa (D9) the 7th sign is {SIGN_EN[n7]}, lord {nl}; by the same rule the hint is: {NA[nl][1]}.'))
+                else:
+                    if ok2('MR-H7-02'): RU.used.append('MR-H7-02')
+                    if sure and ok2('MR-D9-01'):
+                        RU.used.append('MR-D9-01'); n7 = (c.varga('Asc', 9) + 6) % 12; nl = LORD[n7]
+                        sp.append(T(f'जीवनसाथी के लिए नवांश (D9) भी देखा जाता है: वहाँ 7वीं राशि {SIGNS_HI[n7]}, स्वामी {P2[nl]} (D9 में {(c.varga(nl, 9) - c.varga("Asc", 9)) % 12 + 1}वें भाव में)।', f'The Navamsa (D9) is also read for the spouse: there the 7th sign is {SIGN_EN[n7]}, lord {nl} (in D9 house {(c.varga(nl, 9) - c.varga("Asc", 9)) % 12 + 1}).'))
+                    sp.append(T('पत्नी के स्वभाव का अलग वर्णन (राशि या ग्रह से) दो ग्रंथों में पुष्ट नहीं हुआ, इसलिए नहीं दिया गया।', 'A separate description of the wife’s temperament (from a sign or planet) was not confirmed in two works, so it is not given.'))
+                o += '<ul class="pts">' + ''.join(f'<li>{x}</li>' for x in sp) + '</ul>'
+                if A_ or B_: o += P('मंगल दोष की जाँच खंड 7 में है।', 'The Mangal dosha check is in section 7.')
+            if key == 'children':
+                o += P('संतान की संख्या, लिंग या समय के बारे में कोई कथन नहीं दिया जाता।', 'No statement is made about the number, sex or timing of children.')
+            if key in ('younger', 'elder'):
+                o += P('भाई-बहनों की संख्या या उनके जीवन की घटनाओं के बारे में कोई कथन नहीं दिया जाता।', 'No statement is made about the number of siblings or events in their lives.')
+            fam_blocks += f'<div class="win">{o}</div>'
+        bfam += table([T('रिश्ता', 'Relative'), T('भाव', 'House'), T('स्वामी', 'Lord'), T('कारक', 'Significator'), T('झुकाव', 'Tendency')], rows_f, 'd sm') + fam_blocks
+        # in-laws by derived houses (bhavat bhavam)
+        IL = [(('ससुर', 'Father-in-law'), 3, 9), (('सास', 'Mother-in-law'), 10, 4), (('जीवनसाथी के भाई-बहन', 'Spouse’s siblings'), 9, 3), (('जीवनसाथी का परिवार और धन', 'Spouse’s family and wealth'), 8, 2)]
+        ilr = []
+        for (ih, ie), h, frm7 in IL:
+            tone, good, bad = rel_strength(h, [])
+            ilr.append([f'<b>{T(ih, ie)}</b>', T(f'7वें से {frm7}वाँ = {h}वाँ', f'{ORD_EN[frm7-1]} from the 7th = house {h}'), pl(V.lord(h)), '; '.join(good + bad) or '—', T(*TN[tone])])
+        bfam += f'<h4 class="rel">{T("ससुराल", "In-laws")}</h4>'
+        bfam += P(f'ससुराल के लोगों को {term("bhavat_bhavam")} से देखा जाता है: 7वें भाव (जीवनसाथी) को लग्न मानकर गिनती। यहाँ कारक नहीं है, इसलिए केवल भाव और स्वामी देखे गए हैं और नतीजा कम भरोसेमंद है।',
+                  f'In-laws are read by {term("bhavat_bhavam")}: counting from the 7th house (the spouse) as if it were the Lagna. There is no significator here, so only the house and its lord are used and the result is less reliable.')
+        bfam += table([T('रिश्ता', 'Relative'), T('भाव', 'House'), T('स्वामी', 'Lord'), T('तथ्य', 'Factors'), T('झुकाव', 'Tendency')], ilr, 'd sm')
+    else:
+        bfam += P('इस भाग के नियम दो-ग्रंथ जाँच में पास नहीं हुए, इसलिए कोई कथन नहीं दिया गया।', 'The rules for this part did not pass the two-work check, so no reading is given.')
+    bfam += f'<div class="note">{T("छोड़ा गया: D12 (माता-पिता) और D7 (संतान) से पढ़ना, और भाव की राशि से किसी रिश्तेदार का स्वभाव बताना — ये केवल एक ग्रंथ या आधुनिक प्रचलन में मिले। लग्नेश और रिश्ते के भाव-स्वामी की मित्रता से “व्यवहार” बताना भी केवल एक टीका में मिला।", "Left out: reading D12 (parents) and D7 (children), and describing a relative’s temperament from the sign on its house — these were found in one work only or in modern practice. Judging “attitude” from friendship between the Lagna lord and the relative’s house lord was found only in one commentary.")}</div>'
+    bfam += f'<div class="warn">{T("यह भाग किसी रिश्तेदार की सेहत, आयु या जीवन की घटनाओं की भविष्यवाणी नहीं करता।", "This part does not predict any relative’s health, lifespan or life events.")}</div>'
+    OMIT.append(('Relatives: D12/D7 readings, temperament from house sign, Lagna-lord friendship as attitude', 'one work or modern practice only'))
+    if not male: UNVER.append(('Jupiter as husband’s significator (women’s charts)', 'no classical source found; modern practice only'))
+    b10 += bnow + bfam
+    for n_, (key, (th, te), hs) in enumerate(AREAS, 3):
         o = f'<h3 class="s" id="la-{key}">10.{n_} {T(th, te)}</h3>'
         if key == 'personality':
             nh, ne = NAT.NATURE[c.lagna]; bh_, be_ = NAT.BODY[c.lagna]; sh_, se_ = NAT.STRENGTH[c.lagna]
@@ -657,18 +824,18 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
             nid = f'NAK-{nak+1:02d}'
             if nid in NTXT: x = plain_pt(nid, NTXT[nid]); o += (P(*because(x, f'जन्म नक्षत्र {NAK_HI[nak]} है', f'the birth nakshatra is {NAK_EN[nak]}')) if x else '')
         if key == 'children':
-            o += P('संतान का विचार 5वें भाव और गुरु से होता है। 5वें भाव के तथ्य और पुष्ट कथन खंड 10.3 में हैं; यहाँ गुरु की स्थिति दी गई है।', 'Children are judged from the 5th house and from Jupiter. The 5th-house facts and confirmed readings are in 10.3; Jupiter’s position is given here.')
+            o += P('संतान का विचार 5वें भाव और गुरु से होता है। 5वें भाव के तथ्य और पुष्ट कथन खंड 10.5 में हैं; यहाँ गुरु की स्थिति दी गई है।', 'Children are judged from the 5th house and from Jupiter. The 5th-house facts and confirmed readings are in 10.5; Jupiter’s position is given here.')
             o += P(f'गुरु {SIGNS_HI[c.sign("Jupiter")]} में, {c.house("Jupiter")}वें भाव में ({dgh("Jupiter")}); 5वें भाव से {(c.sign("Jupiter") - c.lagna - 4) % 12 + 1}वें।', f'Jupiter is in {SIGN_EN[c.sign("Jupiter")]}, the {ORD_EN[c.house("Jupiter")-1]} house ({dge("Jupiter")}); {ORD_EN[(c.sign("Jupiter") - c.lagna - 4) % 12]} from the 5th house.')
             o += P('संतान के समय या संख्या के बारे में कोई कथन नहीं दिया जाता।', 'No statement is made about the timing or number of children.')
         if key == 'social':
-            o += P(f'मित्र और लाभ 11वें भाव से देखे जाते हैं; उसके तथ्य खंड 10.4 में हैं। 11वें भाव में {savh(11)} अंक हैं ({sav_label(savh(11))})।', f'Friends and gains are read from the 11th house; its facts are in 10.4. The 11th house has {savh(11)} points ({sav_label(savh(11))}).')
+            o += P(f'मित्र और लाभ 11वें भाव से देखे जाते हैं; उसके तथ्य खंड 10.6 में हैं। 11वें भाव में {savh(11)} अंक हैं ({sav_label(savh(11))})।', f'Friends and gains are read from the 11th house; its facts are in 10.6. The 11th house has {savh(11)} points ({sav_label(savh(11))}).')
         pts_ = []
         for h in hs:
             o += house_fact(h); pts_ += house_pts(h)
         if pts_: o += '<ul class="pts">' + ''.join(f'<li>{T(*x)}</li>' for x in pts_) + '</ul>'
         elif hs: o += P('इस क्षेत्र के लिए कोई ऐसा फल-कथन नहीं बनता जो दो ग्रंथों से पुष्ट हो; ऊपर के तथ्य ही आधार हैं।', 'No reading for this area passed the two-work check; the facts above are the basis.')
         if key == 'health':
-            o += P('8वें और पहले भाव के तथ्य भी सेहत से जुड़े माने जाते हैं (खंड 10.1 और 10.11)।', 'The 1st and 8th houses are also linked with health (sections 10.1 and 10.11).')
+            o += P('8वें और पहले भाव के तथ्य भी सेहत से जुड़े माने जाते हैं (खंड 10.3 और 10.13)।', 'The 1st and 8th houses are also linked with health (sections 10.3 and 10.13).')
             o += f'<div class="warn">{T("यह रिपोर्ट किसी बीमारी की भविष्यवाणी नहीं करती। सेहत की कोई भी चिंता हो तो डॉक्टर से मिलें।", "This report does not predict any illness. For any health concern, see a doctor.")}</div>'
         if key == 'change':
             o += P('8वाँ भाव अचानक बदलाव, विरासत और छिपे विषयों का है। यह रिपोर्ट आयु या मृत्यु पर कोई कथन नहीं करती।', 'The 8th house covers sudden change, inheritance and hidden matters. This report makes no statement about lifespan or death.')
@@ -792,10 +959,10 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
     toc_items = [('', 'glance', T('एक नज़र में', 'At a glance'))]
     for k_, n_, th, te, _ in secs:
         toc_items.append((str(n_), k_, T(th, te)))
+        if k_ == 'areas': toc_items += [('10.1', 'now', T('जीवन की वर्तमान स्थिति', 'Current status of life')), ('10.2', 'family', T('परिवार और रिश्ते', 'Family and relationships'))]
         if k_ == 'method': toc_items += [('', 'checks', T('की गई जाँचें', 'Checks performed')), ('', 'limits', T('सीमाएँ', 'Limitations'))]
     toc = (f'<div class="toc"><h2 class="h" id="toc"><span>{T("विषय-सूची", "Contents")}</span></h2><ol>'
-           + ''.join(f'<li><span class="n">{n_}</span><span class="x"><a href="#{k_}">{t_}</a></span><span class="p">{pages_.get(k_, "")}</span></li>' for n_, k_, t_ in toc_items) + '</ol></div>')
-    mk = (lambda k_: f'<span class="pgk" aria-hidden="true">QQ{k_.upper()}QQ</span>') if pages is not None else (lambda k_: '')
+           + ''.join(f'<li{" class=\"sub\"" if "." in n_ else ""}><span class="n">{n_}</span><span class="x"><a href="#{k_}">{t_}</a></span><span class="p">{pages_.get(k_, "")}</span></li>' for n_, k_, t_ in toc_items) + '</ol></div>')
     glance_m = glance.replace('</h2>', '</h2>' + mk('glance'), 1)
     def add_mk(b_):
         for k2 in ('checks', 'limits'): b_ = b_.replace(f'id="{k2}">', f'id="{k2}">' + mk(k2), 1)

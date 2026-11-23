@@ -1,6 +1,9 @@
 """Glossary for the V5 full-format report: term key -> (Hindi name, English display, short Hindi meaning, short English meaning).
 term() expands a term on first use and records it so section 13 lists every term the report used."""
 G = {
+ 'bhavat_bhavam': ('भावात् भावम्', 'Bhavat bhavam', 'किसी भाव को लग्न मानकर उससे आगे गिनना', 'counting houses from a house as if it were the Lagna (e.g. the 9th from the 7th for the spouse’s father)'),
+ 'naisargika_karaka': ('नैसर्गिक कारक', 'Naisargika karaka', 'किसी रिश्ते या विषय का स्थायी सूचक ग्रह', 'the fixed natural significator planet of a relative or topic (e.g. the Sun for the father)'),
+ 'gochara_now': ('वर्तमान गोचर', 'Current transit', 'आज के दिन ग्रहों की राशि', 'where the planets are on today’s date'),
  'jyotish': ('ज्योतिष', 'Jyotish', 'भारतीय पारंपरिक ज्योतिष', 'traditional Indian astrology'),
  'kundali': ('कुंडली', 'Kundali', 'जन्म के समय ग्रहों का नक्शा', 'the birth chart: a map of the sky at birth'),
  'ayanamsa': ('अयनांश', 'Ayanamsa', 'सायन और निरयन राशिचक्र का अंतर', 'the offset between the tropical and the sidereal zodiac'),

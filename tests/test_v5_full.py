@@ -5,7 +5,8 @@
   4. No book/author/source references, no gemstone advice, no death prediction, no 'contact an astrologer' line.
   5. Disclaimers (entertainment only, no refunds, purchase at own risk) in English and Hindi; brand 'Shubham Kedia'; no astrologer title.
   6. Ashtakavarga: two separate calculations agree; SAV total 337.
-  7. The free preview still finds its three blocks; the time-reliability flag does not change the chart fingerprint.
+  7. Section 10 opens with 'Current status of life' (10.1) and 'Family and relationships' (10.2), with gender-aware spouse wording; relative rules pass the gate.
+  8. The free preview still finds its three blocks; the time-reliability flag does not change the chart fingerprint.
 Run: /workspace/kundali-venv/bin/python tests/test_v5_full.py"""
 import os, sys, re, json, datetime as dt, tempfile, secrets
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
@@ -50,6 +51,14 @@ for name, ch in FX["charts"].items():
             check(f"{tag}: brand without astrologer title", 'Shubham Kedia' in html and not re.search(r'(astrologer|ज्योतिषी|ज्योतिषाचार्य|pandit|पंडित)\W{0,3}Shubham', html, re.I))
             check(f"{tag}: ashtakavarga cross-check", R.av['ok'] and sum(R.av['sav']) == 337)
             check(f"{tag}: no template leaks", not re.search(r'\{[a-z_]+\}|None\b|\bnan\b', t))
+            check(f"{tag}: 10.1 current status + 10.2 family present, before the other life areas", 'id="now"' in html and 'id="family"' in html and html.index('id="areas"') < html.index('id="now"') < html.index('id="family"') < html.index('id="la-personality"'))
+            check(f"{tag}: TOC lists 10.1 and 10.2", R.toc.index('areas') < R.toc.index('now') < R.toc.index('family') < R.toc.index('timing'))
+            if L == 'en':
+                fam = html[html.index('id="family"'):html.index('id="la-personality"')]
+                if inp['gender'] == 'M': check(f"{tag}: male chart says Wife, not Husband", '>Wife<' in fam and 'Husband' not in fam)
+                else: check(f"{tag}: female chart says Husband, not Wife", '>Husband<' in fam and '>Wife<' not in fam)
+                check(f"{tag}: no fate/death wording in family section", not re.search(r'\b(die|dies|death|destroy|destruction|loss of (father|mother|wife|husband))\b', plain(fam).replace('lifespan or life events', ''), re.I))
+            check(f"{tag}: relative rules pass the gate", all(ok2(i) for i in ('REL-HOUSES', 'REL-KARAKA', 'REL-JUDGE')) and 'REL-JUDGE' in R.used)
             if L == 'en' and not sure:
                 import app
                 pv = app._preview(html, L, 'v5')
