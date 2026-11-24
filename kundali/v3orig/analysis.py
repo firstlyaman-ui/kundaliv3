@@ -130,8 +130,8 @@ class Facts:
         sec=[p for p in ('Mars','Mercury','Jupiter','Venus','Saturn') if s.from_moon(p)==2]
         twe=[p for p in ('Mars','Mercury','Jupiter','Venus','Saturn') if s.from_moon(p)==12]
         if sec and twe: Y.append(('durudhara',dict(a=sec,b=twe)))
-        elif sec: Y.append(('sunapha',dict(pl=sec)))
-        elif twe: Y.append(('anapha',dict(pl=twe)))
+        elif sec: Y.append(('sunapha',dict(a=sec)))
+        elif twe: Y.append(('anapha',dict(a=twe)))
         if any(s.h_of(p)==10 or s.from_moon(p)==10 for p in ('Jupiter','Venus','Mercury') if not P[p]['combust']):
             Y.append(('amala',{}))
         L9=s.lord(9)

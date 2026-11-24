@@ -4,10 +4,10 @@ import datetime as dt
 from ..engine import LORD, PL
 from kundali.lex import sign, pl, nak, ordh, lordn, area, short, dig, dlong, dmy, my, house_word, join
 from ..analysis import fyear, KENDRA, TRIKONA, DUSTHANA
-from kundali.interp.lib_a import LAGNA, RASHI, NAK
-from kundali.interp.lib_b import KARAKA, PH, DIG_MOD, RETRO, COMB, REMEDY, GEM, DAY, COLOR, TR
-from kundali.interp.lib_c import YOGA, HOW, VIP, PARI, OTHER, KEMA_CANC, KEMA_ON, SADE_PH, DHAIYA, FN
-from kundali.interp.topics import TOPIC, CHILD, CAREER_BY
+from .lib_a import LAGNA, RASHI, NAK
+from .lib_b import KARAKA, PH, DIG_MOD, RETRO, COMB, REMEDY, GEM, DAY, COLOR, TR
+from .lib_c import YOGA, HOW, VIP, PARI, OTHER, KEMA_CANC, KEMA_ON, SADE_PH, DHAIYA, FN
+from .topics import TOPIC, CHILD, CAREER_BY
 from ..heads_v3 import CAUTION
 from kundali.translit import d2l
 from ..i18n_dict import _syl
@@ -17,10 +17,10 @@ CAUTION_EN=dict(
  mantra="Mantra: 11 or 108 times as per your faith; the feeling matters more than the count.",
  health="These indications are not a substitute for medical advice; see a doctor for any health problem.",
  health_child="These indications are not a substitute for medical advice; if the child has any trouble, first see a paediatrician.",
- gem_adult="Wear any gemstone only after a full chart review (dasha, planetary strength and house placement). A gemstone is not a substitute for medicine, effort or good judgement.",
+ gem_adult="Wear any gemstone only after a full chart review (dasha, planetary strength and house placement) and on the advice of a qualified astrologer. A gemstone is not a substitute for medicine, effort or good judgement.",
  invest="This is not investment advice; it is only a tendency shown by the chart. Take any major financial decision after consulting a registered financial adviser.",
  santan="On children, the chart only shows tendencies; there is no guarantee or fixed timing. For every question on family planning and health, the doctor's advice is final.",
- gem="Wear any gemstone only after a full chart review (dasha, planetary strength and house placement). Children do not need gemstones.",
+ gem="Wear any gemstone only after a full chart review (dasha, planetary strength and house placement) and on the advice of a qualified astrologer. Children do not need gemstones.",
  disclaimer="This report is guidance based on astrological calculation and traditional principles; do not base any medical, legal or financial decision on it.",
  gana="Gana does not mean a good or bad nature; it is mainly used in guna matching.")
 BHAGYA_AGE={'Sun':22,'Moon':24,'Mars':28,'Mercury':32,'Jupiter':16,'Venus':25,'Saturn':36,'Rahu':42,'Ketu':48}
@@ -278,7 +278,7 @@ class Gen:
         return out
     # ====================================================== yogas
     def yogas(s):
-        F=s.F; Y=F.yogas(); sub=[]; sar=[]
+        F=s.F; Y=F.yogas(); sub=[]
         for key,d in Y:
             e=YOGA[key]; k={}
             for nm in ('a','b','p','by','n'):
@@ -292,8 +292,8 @@ class Gen:
             name=_f(s.t(e[0],e[1]),**k); body=_f(s.t(e[2],e[3]),**k)
             if key=='gajakesari' and not d.get('strong',True): body+=s.t(" (गुरु पर दबाव होने से फल मध्यम)"," (results moderate since Jupiter is under strain)")
             if key=='budhaditya' and d.get('combust'): body+=s.t(" बुध अस्त होने से फल प्रयास से खुलते हैं।"," Mercury is combust, so results open up with effort.")
-            if len(e)>=6: sar.append(_f(s.t(e[4],e[5]),**k))
             sub.append((name,body))
+        sar=[ _f(s.t(YOGA[k][4],YOGA[k][5])) for k,_ in Y]
         sar=list(dict.fromkeys(sar))[:3]
         h=dict(key='yoga',title=s.t('कुंडली के शुभ योग','Auspicious yogas in the chart'),
           formal=[s.t(f"इस कुंडली में शास्त्रीय नियमों से {len(Y)} योग पहचाने गए हैं। योग तभी पूर्ण फल देते हैं जब उनसे जुड़े ग्रहों की दशा चले और ग्रह बलवान हों।",f"{len(Y)} yogas were identified by classical rules. A yoga gives full results when the dasha of its planets runs and they are strong.") if Y else

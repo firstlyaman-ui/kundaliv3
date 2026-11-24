@@ -5,7 +5,7 @@ from .engine import SIGNS_HI, NAK_HI, PL_HI, AB_HI, AB, NAK
 from kundali.lex import SIGN_EN, MON_EN, MON_HI, ORD_HI, ORD_EN
 from kundali.translit import d2l
 DEVC='\u0900-\u097F'
-EN_PAGE=[('"पृष्ठ "','"Page "'),('निजी पत्रिका · PRIVATE','PRIVATE'),('शुभम केडिया','Shubham Kedia'),
+EN_PAGE=[('"पृष्ठ "','"Page "'),('निजी पत्रिका · PRIVATE','PRIVATE'),('शुभम केडिया, ज्योतिषी','Shubham Kedia, Astrologer'),
  ('खंड 1 · जन्म पत्रिका','Part 1 · Birth chart'),('खंड 2 · कुंडली फल','Part 2 · Chart reading'),('खंड 3 · तकनीकी परिशिष्ट','Part 3 · Technical appendix'),('content:"आरंभ"','content:"Front matter"')]
 
 # ---------- token map harvested from the (hi, en) pairs in the engine / library ----------
@@ -103,13 +103,13 @@ def _rv(m): return tr_text(m.group(1))+(' (R)' if m.group(2)=='व' else ' (C)')
 def _yog(m): return f'Antardashas of the current Yogini ({W.get(m.group(1),d2l(m.group(1)))})'
 @rule(r'^· जन्मकालीन दशा: (.+) · नारंगी पंक्ति = वर्तमान$')
 def _jd(m): return f'· Dasha at birth: {words(m.group(1))} · orange row = current'
-@rule(r'^षड्बल; अनुपात 1 से ऊपर = आवश्यक बल से अधिक। सबसे बलवान ग्रह: (.+)।$')
-def _sb(m): return f'Shadbala; ratio above 1 = more than the required strength. Strongest planet: {words(m.group(1))}.'
-@rule(r'^राहु/केतु मध्यम नोड से। स्पष्ट \(ट्रू\) नोड लेने पर ये वर्ग बदलते हैं: (.+)।$')
-def _tn(m): return f'Rahu/Ketu from the mean node. With the true node these vargas change: {words(m.group(1))}.'
+@rule(r'^षड्बल पायजेहोरा से; अनुपात 1 से ऊपर = आवश्यक बल से अधिक। सबसे बलवान ग्रह: (.+)।$')
+def _sb(m): return f'Shadbala from PyJHora; ratio above 1 = more than the required strength. Strongest planet: {words(m.group(1))}.'
+@rule(r'^राहु/केतु मध्यम नोड से। स्पष्ट \(ट्रू\) नोड लेने पर \(जैसे पाराशर्स लाइट में\) ये वर्ग बदलते हैं: (.+)।$')
+def _tn(m): return f'Rahu/Ketu from the mean node. With the true node (as in Parashara\'s Light) these vargas change: {words(m.group(1))}.'
 @rule(r'^घात चक्र परंपरागत रूप से सावधानी के दिन बताता है; इन दिनों में बड़े निर्णय सोच-समझकर लें। यह डरने की बात नहीं है। \(चंद्र राशि (\S+) की यह पंक्ति (.+)।\)$')
 def _gh(m):
-    src={'एक प्रकाशित संदर्भ-पत्रिका से मिलाई गई है':"has been checked against a published reference chart",
+    src={'पाराशर्स लाइट 6.1 की छपी पत्रिका से मिलाई गई है':"has been checked against a printed Parashara's Light 6.1 chart",
          'दो प्रकाशित पंचांग-तालिकाओं से मिलाई गई है (दोनों में यह पंक्ति एक जैसी है)':'has been checked against two published almanac tables (both give the same row)',
          'दो प्रकाशित पंचांग-तालिकाओं से मिलाई गई है':'has been checked against two published almanac tables',
          'दो प्रकाशित पंचांग-तालिकाओं से मिलाई गई है (घात चंद्र किसी तालिका में सिंह व किसी में वृश्चिक है)':'has been checked against two published almanac tables (the ghaat Moon is Leo in one table and Scorpio in the other)',
@@ -117,8 +117,8 @@ def _gh(m):
     return f'The ghaat chakra traditionally marks days for extra care; take big decisions on these days after careful thought. There is nothing to fear. (This row for Moon sign {W.get(m.group(1),m.group(1))} {src}.)'
 @rule(r'^भाव बदलने वाले ग्रह: (.+)$')
 def _bc(m): return 'Planets that change house: '+words(m.group(1))
-@rule(r'^शुभम केडिया · निजी पत्रिका, संस्करण 3 · तैयार: (.+)$')
-def _ft(m): return 'Shubham Kedia · private report, version 3 · prepared: '+dur(m.group(1))
+@rule(r'^शुभम केडिया, ज्योतिषी · निजी पत्रिका, संस्करण 3 · तैयार: (.+)$')
+def _ft(m): return 'Shubham Kedia, Astrologer · private report, version 3 · prepared: '+dur(m.group(1))
 @rule(r'^\(नक्षत्र के चारों: (.+)\)$')
 def _nm(m): return "(the nakshatra's four syllables: "+', '.join(_syl(x) for x in m.group(1).split(','))+')'
 @rule(r'^(.+?) – चरण (\d)$')

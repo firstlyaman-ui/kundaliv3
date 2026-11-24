@@ -1,6 +1,6 @@
 """Report Version 3 design layer (reusable): janam-patri look.
 Red rounded frame + gold hairline on every page (via @page background SVG), ॐ medallion header (margin box),
-named pages per खंड for the running section title, footer with brand / page / V3 / PRIVATE.
+named pages per खंड for the running section title, footer with astrologer / page / V3 / PRIVATE.
 Fixed planet colours, North-Indian chart with degrees and (व)/(अ) markers, Sudarshan wheel, key-value lists."""
 import subprocess, re, math, urllib.parse
 from pathlib import Path
@@ -17,7 +17,7 @@ def _frame_uri():
          f'<line x1="14" y1="279.5" x2="196" y2="279.5" stroke="{GOLD}" stroke-width="0.3"/></svg>')
     return 'data:image/svg+xml;utf8,'+urllib.parse.quote(svg)
 PAGES={'front':'आरंभ','jp':'खंड 1 · जन्म पत्रिका','phal':'खंड 2 · कुंडली फल','tech':'खंड 3 · तकनीकी परिशिष्ट'}
-def css(person_hdr,brand_hi='शुभम केडिया'):
+def css(person_hdr,brand_hi='शुभम केडिया, ज्योतिषी'):
     side=lambda txt:f'content:"{txt}"; font:600 9.6pt Martel, serif; color:{RED}; vertical-align:bottom; padding-bottom:4.2mm;'
     named=''.join(f'@page {k} {{ @top-right {{ {side(v)} }} }}\n' for k,v in PAGES.items())
     return f"""

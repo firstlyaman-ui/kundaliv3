@@ -170,7 +170,6 @@ WATERMARK = ("<style>body{isolation:isolate}body::after{content:'';position:fixe
              "opacity:.05;pointer-events:none;user-select:none;z-index:-1}"
              ".cover{isolation:isolate}.cover::after{content:'';position:absolute;left:50%;top:50%;width:52%;aspect-ratio:1;transform:translate(-50%,-50%);background:url(\"" + _WM_SVG + "\") center/contain no-repeat;opacity:.05;pointer-events:none;z-index:-1}"
              "@media print{body::after{width:100mm;height:100mm;opacity:.05;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>")
-PRINT_FIX += WATERMARK
 
 def _tokens(req: Request):
     raw = req.headers.get("x-unlock-token", "")
@@ -258,7 +257,7 @@ def report(r: ReportReq, request: Request):
     del inp, comp
     if not full: html = _preview(html, L, pay.SALE_VER)
     have = ",".join(sorted(grants)) if grants else "none"
-    return HTMLResponse(html.replace("</head>", PRINT_FIX + "</head>", 1),
+    return HTMLResponse(html.replace("</head>", PRINT_FIX + ("" if sv == "v3orig" else WATERMARK) + "</head>", 1),
                         headers={**NOSTORE, "X-KV3-Access": "full" if full else "preview", "X-KV3-Have": have, "X-KV3-Ver": sv,
                                  "Access-Control-Expose-Headers": "X-KV3-Access, X-KV3-Have, X-KV3-Ver"})
 
@@ -279,7 +278,7 @@ def pdf(r: ReportReq, request: Request):
     inp, L, now, comp = _build(r); sv = _serve_ver(r.ver, _grants(request, r))
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "r.pdf")
-        build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK if sv in ("v3orig", "v4", "v5") else "")
+        build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK if sv in ("v4", "v5") else "")
         data = open(out, "rb").read()
     fn = re.sub(r"[^A-Za-z0-9]+", "_", inp["name_en"]).strip("_") + f"_Kundali_{sv.upper()}_{L.upper()}.pdf"
     return Response(data, media_type="application/pdf",

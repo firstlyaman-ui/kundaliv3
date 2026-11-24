@@ -11,7 +11,7 @@ from .engine import YOGINI, VIM, LORD, PL, NAK_HI, PL_HI, AB_HI, SIGNS_HI
 from kundali.lex import PL_EN, SIGN_EN, NAK_EN, MON_EN, ORD_EN, sign as _sign
 from kundali.translit import name_hi as _name_hi, d2l
 from . import i18n
-from kundali import guna as _guna
+from . import guna as _guna
 from .i18n_dict import _syl
 
 WD_HI=['सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार','रविवार']
@@ -119,10 +119,10 @@ def make_P(F,R,lg,inp):
     P=dict(hdr=lg.plain(hdr_hi,hdr_en),hdr_html=g(t(hdr_hi,hdr_en)),gender=g(t(gen_hi,gen_en)),time_t=g(t(time_hi,time_en)),
         place_hi=g(t(ph,pe)),country_hi=g(t(inp['country_hi'],inp['country_en'])),family=None,
         strip=g(t(strip_hi,strip_en)),cover_line=g(t(cl_hi,cl_en)),
-        badge2=g(t('केवल मनोरंजन हेतु · कोई रिफ़ंड नहीं · ख़रीदारी अपने जोखिम पर','For entertainment only · No refunds · Purchase at your own risk')),
+        badge2=g(t('द्वि-इंजन सत्यापित (स्विस एफ़ेमेरिस + पायजेहोरा)','Dual-engine verified (Swiss Ephemeris + PyJHora)')),
         d9_note=g(t('आंतरिक बल, भविष्य में जीवनसाथी','inner strength; spouse in future') if child else t('जीवनसाथी, धर्म एवं आंतरिक बल','spouse, dharma and inner strength')),
         pl_ratio=None,adpd_mds=mds,
-        ver_title=t('सत्यापन: स्वतंत्र गणना से मिलान','Verification: independent cross-check'),
+        ver_title=t('सत्यापन: पायजेहोरा एवं स्वतंत्र पंचांग इंजन से मिलान','Verification: cross-check with PyJHora'),
         closing_wish=g(t('आपका एवं आपके परिवार का जीवन मंगलमय हो।','Wishing you and your family a happy and auspicious life.') if not child else t('बालक का जीवन स्वस्थ, सुखी एवं मंगलमय हो।','Wishing the child a healthy, happy and auspicious life.')),
         notes=notes,invocation=True,_per=per,_ph=ph,_pe=pe)
     return P
@@ -155,7 +155,7 @@ class WebReport(_Base):
         return o
     def cover(s):
         c,P,L=s.c,s.P,s.lg.L; b,it=chart_items_v3(c,1,'Asc'); T=s.T_
-        b1='' if L=='en' else '<div class="b1">शुभम केडिया</div>'
+        b1='' if L=='en' else '<div class="b1">शुभम केडिया, ज्योतिषी</div>'
         priv={'hi':'PRIVATE · निजी पत्रिका','en':'PRIVATE · PERSONAL CHART','bi':'PRIVATE · निजी पत्रिका'}[L]
         return f'''<div class="cover"><div class="f1"></div><div class="f2"></div><div class="f3"></div><div class="in">
 <div class="cv-ganesh">॥ श्री गणेशाय नमः ॥</div><div class="cv-om">{om_ornament(78)}</div>
@@ -164,7 +164,7 @@ class WebReport(_Base):
 <div class="cv-badges"><span class="cv-pill">{s.lg.g(PILL[L])}</span><span class="v3badge">V3<small>{T("संस्करण","Version")}</small></span><span class="cv-pill">{P["badge2"]}</span></div>
 <div class="cv-chart" style="width:92mm">{north_chart_v3(b,it,300,300,fs=16,numfs=12)}</div>
 <div class="cap" style="margin-top:0">{P["cover_line"]}</div>
-<div class="cv-saujanya"><div class="s">{T("सौजन्य","Courtesy")}</div>{b1}<div class="b2">Shubham Kedia</div>
+<div class="cv-saujanya"><div class="s">{T("सौजन्य","Courtesy")}</div>{b1}<div class="b2">Shubham Kedia, Astrologer</div>
 <div class="cv-date">{T("दिनांक: "+d_hi(s.PREPARED),"Date: "+s.lg.d(s.PREPARED) if L=="en" else "Date: "+f"{s.PREPARED.day} {MON_EN[s.PREPARED.month-1]} {s.PREPARED.year}")}</div><div class="cv-private">{s.lg.g(priv)}</div></div>
 </div></div>'''
     def mangalacharan(s):
@@ -366,7 +366,7 @@ def guna_sec(R):
     mt=('दोनों में मंगल की स्थिति समान श्रेणी की है, जिसे परंपरा में संतुलित माना जाता है।','Mars is placed in a similar category in both charts, which tradition treats as balanced.') if a1[0]==a2[0] else ('मंगल की स्थिति एक कुंडली में मांगलिक श्रेणी की है और दूसरी में नहीं; पूर्ण परिहार हेतु दोनों कुंडलियाँ साथ देखी जाती हैं।','Mars falls in the manglik category in one chart and not the other; for the full set of exceptions both charts are read together.')
     body+=f'<p class="formal"><b>{T("मांगलिक मिलान:","Manglik check:")}</b> {g(t(a1[1][0]+"; "+a2[1][0]+"। "+mt[0],a1[1][1]+"; "+a2[1][1]+". "+mt[1]))}</p>'
     body+=saral(g(t('गुण मिलान एक पारंपरिक औज़ार है, फ़ैसला नहीं। रिश्ते की असली मज़बूती आपसी समझ, सम्मान, बातचीत और परिवार के साथ से आती है।','Guna milan is a traditional tool, not a verdict. A relationship draws its real strength from understanding, respect, open talk and family support.')))
-    body+=sujhav(g(t('अंक कम हों तो चिंता न करें; दोनों की पूरी कुंडलियाँ (सप्तम भाव, शुक्र एवं गुरु) साथ देखें, और आपस में खुलकर बात करें।','If the score is low, do not worry; read both full charts together (7th house, Venus and Jupiter), and talk openly with each other.')))
+    body+=sujhav(g(t('अंक कम हों तो चिंता न करें; दोनों की पूरी कुंडलियाँ (सप्तम भाव, शुक्र एवं गुरु) साथ देखकर अनुभवी ज्योतिषी से बात करें, और आपस में खुलकर बात करें।','If the score is low, do not worry; have an experienced astrologer read both full charts together (7th house, Venus and Jupiter), and talk openly with each other.')))
     return title,body
 
 # ------------------------------------------------------------------ खंड 3 arguments (live verification against PyJHora)
@@ -388,16 +388,16 @@ def k3args(R):
         dd=_arcsec(c.pos['Rahu'],rs['7'])
         rows.append([T('राहु (मध्यम नोड)','Rahu (mean node)'),f'{g(lg.sg(c.sign("Rahu")))} {dms(c.pos["Rahu"]%30)}',f'{g(lg.sg(int(rs["7"]//30)))} {dms(rs["7"]%30)}',ok(f'{dd:.1f}″') if dd<120 else warn(T(f'{dd:.0f}″ · नोड मॉडल',f'{dd:.0f}″ · node model'))])
     sav=sum(pj['sav']); rows.append([T('अष्टकवर्ग','Ashtakavarga'),T(f'सर्वाष्टक {sav}',f'SAV {sav}'),T(f'सर्वाष्टक {sav}',f'SAV {sav}'),ok(T('मेल','match')) if sav==337 else warn(str(sav))])
-    rows.append([T('षड्बल','Shadbala'),'—',T('गणना से','from the calculation'),ok(T('गणना के मान दिखाए','calculated values shown'))])
+    rows.append([T('षड्बल','Shadbala'),'—',T('पायजेहोरा से','from PyJHora'),ok(T('पायजेहोरा के मान दिखाए','PyJHora values shown'))])
     rows.append([T('विंशोत्तरी दशा','Vimshottari dasha'),T('वास्तविक नाक्षत्र वर्ष','true sidereal year'),'—',ok(T('±1 दिन सामान्य','±1 day is normal'))])
-    body=table([T('विषय','Item'),T('हमारी गणना','Our calculation'),T('स्वतंत्र मिलान','Independent cross-check'),T('परिणाम','Result')],rows,'d')
-    body+=f'<p class="fn">{T("इस पत्रिका के लग्न एवं ग्रह-अंश दो स्वतंत्र गणनाओं से उसी समय मिलाए गए हैं; अंतर ऊपर कोणीय सेकंड (″) में है।","The ascendant and planet degrees in this chart were computed two independent ways at request time and compared; differences above are in arc-seconds (″).")}</p>'
+    body=table([T('विषय','Item'),T('हमारी गणना (स्विस एफ़ेमेरिस)','Our calculation (Swiss Ephemeris)'),T('पायजेहोरा मिलान','PyJHora cross-check'),T('परिणाम','Result')],rows,'d')
+    body+=f'<p class="fn">{T("इस पत्रिका के लग्न एवं ग्रह-अंश दो स्वतंत्र ज्योतिषीय इंजनों (स्विस एफ़ेमेरिस एवं पायजेहोरा) से उसी समय गणना करके मिलाए गए हैं; अंतर ऊपर कोणीय सेकंड (″) में है।","The ascendant and planet degrees in this chart were computed at request time by two independent engines (Swiss Ephemeris and PyJHora) and compared; differences above are in arc-seconds (″).")}</p>'
     k=R.F.cur_ad
-    dn=(f'<p class="formal">{T("विंशोत्तरी दशा की तिथियाँ अलग-अलग सॉफ़्टवेयर में प्रायः ±1 दिन (कभी-कभी प्रत्यंतर में 2–4 दिन) भिन्न आती हैं, क्योंकि वे वर्ष की लंबाई (365.25 दिन, 360 दिन अथवा वास्तविक नाक्षत्र सौर वर्ष 365.25636 दिन) एवं चंद्रमा की सेकंड-स्तर की स्थिति अलग-अलग लेते हैं। इस पत्रिका का नियम: वास्तविक नाक्षत्र सौर वर्ष।","Vimshottari dates often differ by ±1 day between programs (sometimes 2–4 days for pratyantars), because they use different year lengths (365.25 days, 360 days or the true sidereal solar year of 365.25636 days) and slightly different Moon positions. This chart uses the true sidereal solar year.")}</p>'
+    dn=(f'<p class="formal">{T("विंशोत्तरी दशा की तिथियाँ अलग-अलग सॉफ़्टवेयर में प्रायः ±1 दिन (कभी-कभी प्रत्यंतर में 2–4 दिन) भिन्न आती हैं, क्योंकि वे वर्ष की लंबाई (365.25 दिन, 360 दिन अथवा वास्तविक नाक्षत्र सौर वर्ष 365.25636 दिन) एवं चंद्रमा की सेकंड-स्तर की स्थिति अलग-अलग लेते हैं। इस पत्रिका का नियम: वास्तविक नाक्षत्र सौर वर्ष (जगन्नाथ होरा का मानक)।","Vimshottari dates often differ by ±1 day between programs (sometimes 2–4 days for pratyantars), because they use different year lengths (365.25 days, 360 days or the true sidereal solar year of 365.25636 days) and slightly different Moon positions. This chart uses the true sidereal solar year (the Jagannatha Hora standard).")}</p>'
         +f'<p class="formal">{g(t(f"उदाहरण: वर्तमान {PL_HI[k[0]]}–{PL_HI[k[1]]} अंतर्दशा हमारी गणना में {d_bi(R.T[k][0])} से {d_bi(R.T[k][1])} तक है; किसी अन्य वर्ष-मान वाले सॉफ़्टवेयर में यह एक दिन आगे-पीछे दिख सकती है। ग्रहों की राशि, नक्षत्र एवं फलादेश पर इसका कोई प्रभाव नहीं पड़ता।",f"Example: the current {k[0]}–{k[1]} antardasha runs from {d_bi(R.T[k][0])} to {d_bi(R.T[k][1])} in our calculation; software with another year length may show it a day earlier or later. This does not affect signs, nakshatras or readings."))}</p>'
         +saral(T('दशा की तारीख़ में एक दिन का फ़र्क़ सॉफ़्टवेयर के हिसाब-किताब का है, ग़लती नहीं।','A one-day difference in dasha dates comes from how the software counts, not from an error.')))
     loc=c.local; per=P['_per']
-    meth=[T('<b>स्वतंत्र मिलान:</b> लग्न एवं नवग्रह स्पष्ट दो स्वतंत्र गणनाओं से जाँचे गए हैं (ऊपर सत्यापन तालिका)।','<b>Independent check:</b> the ascendant and planet longitudes are checked two independent ways (verification table above).'),
+    meth=[T('<b>द्वि-इंजन मिलान:</b> लग्न एवं नवग्रह स्पष्ट स्विस एफ़ेमेरिस और पायजेहोरा दोनों से स्वतंत्र रूप से जाँचे गए हैं (ऊपर सत्यापन तालिका)।','<b>Dual-engine check:</b> the ascendant and planet longitudes are checked independently with Swiss Ephemeris and PyJHora (verification table above).'),
           g(t(f"<b>स्थान एवं समय:</b> {P['_ph']}, {coord(c.lat,'उ','द')}, {coord(c.lon,'पू','प')}; जन्म समय {per[0]} {hms(loc)} घंटे ({tz_label(c.tz)})।",f"<b>Place and time:</b> {P['_pe']}, {coord(c.lat,'N','S')}, {coord(c.lon,'E','W')}; birth time {hms(loc)} hrs ({per[1]}, UTC{'+' if c.tz>=0 else '−'}{int(abs(c.tz))}:{int(round(abs(c.tz)*60))%60:02d}).")),
           T('<b>गोपनीयता:</b> यह पत्रिका अनुरोध के समय बनाई गई है; जन्म-विवरण कहीं संग्रहीत नहीं किया गया।','<b>Privacy:</b> this chart was generated at request time; the birth details were not stored anywhere.')]
     return body,dn,meth
