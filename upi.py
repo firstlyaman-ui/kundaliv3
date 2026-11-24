@@ -17,9 +17,9 @@ from zoneinfo import ZoneInfo
 import requests
 import pay
 
-PRICE = 399                      # list price of the product on sale (V5), rupees (legacy name; the price table lives in pay.PRICES)
+PRICE = 251                      # list price of the product on sale (original V3), rupees (legacy name; the price table lives in pay.PRICES)
 PRICE_P = PRICE * 100            # paise (all money maths is in paise)
-PRODUCT_NAME = {"v3": "V3 report", "v4": "V4 report", "upg": "V3 → V5 upgrade", "v5": "V5 report"}
+PRODUCT_NAME = {"v3": "V3 report", "v4": "V4 report", "upg": "V3 → V5 upgrade", "v5": "V5 report", "v3orig": "V3 report"}
 def list_paise(product): return pay.PRICES[product]
 def amt(p):
     """Paise -> rupee string for UPI/display: 25100 -> '251', 22590 -> '225.90'."""
@@ -51,13 +51,13 @@ def demo_allowed():
     if m == "razorpay": return pay.demo_mode()
     return not upi_ready() and pay.demo_mode()
 def secret_ready(): return bool(_env("UNLOCK_TOKEN_SECRET"))
-def upi_uri(paise=PRICE_P, product="v5"):
+def upi_uri(paise=PRICE_P, product="v3orig"):
     if not upi_ready(): return None
-    tn = {"v3": "KundaliV3 report", "v4": "Kundali V4 report", "upg": "Kundali V5 upgrade", "v5": "Kundali V5 report"}.get(product, "Kundali V5 report")
+    tn = {"v3": "KundaliV3 report", "v4": "Kundali V4 report", "upg": "Kundali V5 upgrade", "v5": "Kundali V5 report", "v3orig": "Kundali V3 report"}.get(product, "Kundali V3 report")
     q = urllib.parse.urlencode({"pa": upi_id(), "pn": payee() or upi_id(), "am": amt(paise), "cu": "INR", "tn": tn},
                                quote_via=lambda v, *a: urllib.parse.quote(v, safe="@"))
     return "upi://pay?" + q
-def qr_svg(paise=PRICE_P, product="v5"):
+def qr_svg(paise=PRICE_P, product="v3orig"):
     import segno
     u = upi_uri(paise, product)
     if not u: return None
@@ -194,9 +194,9 @@ def strip_meta(b):
     except Exception: return None
     return c if c and sniff(c) == k else None
 
-def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=None, product="v5", upgrade_from=None):
+def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=None, product="v3orig", upgrade_from=None):
     """amount and coupon come from price() on the server; the coupon's terms are frozen into the request.
-    product (v3 | v4 | upg) and its list price are stored too, so approval issues the right unlock."""
+    product (v3orig on sale; legacy v3 | v4 | upg | v5) and its list price are stored too, so approval issues the right unlock."""
     if product not in pay.PRICES or not (0 < int(paise) <= pay.PRICES[product]): raise ValueError("product")
     st = store()
     shot = strip_meta(shot)
@@ -533,7 +533,7 @@ def list_page(recs, f="pending", msg="", limits=None):
     empty = '<div class="glass empty">No ' + E(f if f != "all" else "") + ' requests.</div>'
     body = (f'<header class="glass"><h1>KundaliV3 · UPI requests</h1>{_nav("req")}<div class="pill">{tabs}</div><span class="sp"></span>'
             f'<form method="post" action="/admin/logout"><button class="btn ghost">Sign out</button></form></header>'
-            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (V5 ₹{amt(pay.PRICES["v5"])}, V3 → V5 upgrade ₹{amt(pay.PRICES["upg"])}, less any coupon; older V3/V4 requests show their own list price).</div>{m}'
+            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (V3 ₹{amt(pay.PRICES["v3orig"])}, less any coupon; older V3/V4/V5 or upgrade requests show their own list price).</div>{m}'
             f'<div class="list">{"".join(cards) or empty}</div>')
     return _page("Requests", body)
 
@@ -562,10 +562,11 @@ def _expired(c):
     try: end = dt.datetime.combine(dt.date.fromisoformat(c["expires"]), dt.time(23, 59, 59), IST)
     except Exception: return True
     return _now() > end.timestamp()
-def price(code, product="v5"):
-    """Server-side price of a product (v3 | v4 | upg) from pay.PRICES. Returns (paise, coupon_terms|None, error|None).
+def price(code, product="v3orig"):
+    """Server-side price of a product from pay.PRICES (on sale) or pay.ALL_PRICES (legacy records). Returns (paise, coupon_terms|None, error|None).
     A bad code gives the product's full price plus an error."""
-    base = pay.PRICES[product]
+    if product not in pay.ALL_PRICES: raise ValueError("product")
+    base = pay.ALL_PRICES[product]
     code = norm_code(code)
     if not code: return base, None, None
     st = store()

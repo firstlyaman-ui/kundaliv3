@@ -4,8 +4,8 @@ function toks(){try{const n=Date.now()/1000;return JSON.parse(localStorage.getIt
 function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);a.unshift({t,exp});localStorage.setItem(TK,JSON.stringify(a.slice(0,8)))}catch(e){}}
 function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.length)h['X-Unlock-Token']=a.map(x=>x.t).join(',');return h}
 const locked=()=>st.access!=='full';
-const PR={v3:'251',v4:'399',upg:'148'};
-const wantProd=sel=>sel==='v3'?'v3':(st.have==='v3'?'upg':'v4');
+const PR={v3orig:'251'};
+const wantProd=sel=>'v3orig';
 function setLock(){const L=locked();$('unlock').hidden=!L;const pr=wantProd(st.ver);
  $('unl1').textContent=pr==='upg'?'Upgrade':'Unlock';$('unl2').textContent=pr==='upg'?' to V4':pr==='v4'?' V4 report':' full report';$('unl3').textContent=rs(PR[pr]);
  $('unlock').setAttribute('aria-label',pr==='upg'?'Upgrade to V4 for ₹148':pr==='v4'?'Unlock V4 report for ₹399':'Unlock full report for ₹251');['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});

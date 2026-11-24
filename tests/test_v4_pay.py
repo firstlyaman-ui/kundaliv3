@@ -18,6 +18,19 @@ def check(name, cond, extra=""):
     print(("PASS " if cond else "FAIL ") + name + ("" if cond or not extra else f" · {extra}")); cond or fails.append(name)
 
 # ---- price table ----
+# Sale-era suite. Current on-sale product is v3orig; see tests/test_v3orig_pay.py.
+if pay.PRICES != {"v3": 25100, "v4": 39900, "upg": 14800}:
+    print("SKIP test_v4_pay.py sale-era checks — current PRICES are", pay.PRICES)
+    check("legacy V3/V4/upgrade prices kept", pay.LEGACY_PRICES.get("v3")==25100 and pay.LEGACY_PRICES.get("v4")==39900 and pay.LEGACY_PRICES.get("upg")==14800)
+    A="A"*24
+    t3,_=pay.issue_unlock(A,"t","v3"); t4,_=pay.issue_unlock(A,"t","v4")
+    check("old V3 token still opens V3", pay.check_unlock(t3,A,"v3"))
+    check("old V4 token still opens V4 and V3", pay.check_unlock(t4,A,"v4") and pay.check_unlock(t4,A,"v3"))
+    check("v3orig is the product on sale", pay.PRICES=={"v3orig":25100})
+
+    print((chr(10)+"%d failed"%len(fails)) if fails else (chr(10)+"SKIPPED (legacy checks passed)"))
+    sys.exit(1 if fails else 0)
+
 check("price table exact", pay.PRICES == {"v3": 25100, "v4": 39900, "upg": 14800})
 check("upgrade = difference", pay.PRICES["upg"] == pay.PRICES["v4"] - pay.PRICES["v3"])
 check("grants", pay.GRANT == {"v3": "v3", "v4": "v4", "upg": "v4"})

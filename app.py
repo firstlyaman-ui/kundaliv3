@@ -23,7 +23,8 @@ from kundali.report import build_html, compute, norm_input
 from kundali.v4.report_v4 import build_html_v4
 from kundali.v5.report_v5 import build_html_v5      # earlier V5 layout (kept for tests / reference)
 from kundali.v5.report_v5full import build_html_v5full
-BUILD = {'v3': None, 'v4': build_html_v4, 'v5': build_html_v5full}   # None = V3 builder (build_html)
+from kundali.v3orig.report import build_html as build_html_v3orig
+BUILD = {'v3': None, 'v4': build_html_v4, 'v5': build_html_v5full, 'v3orig': build_html_v3orig}   # None = current V3 builder (build_html)
 
 app = FastAPI(title="KundaliV3", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
@@ -121,7 +122,7 @@ class Person(BaseModel):
 
 class ReportReq(Person):
     lang: str = Field(default="en", max_length=3)   # en / hi / bi
-    ver: str = Field(default="v5", pattern=r"^v[345]$")   # report version; not part of the chart fingerprint
+    ver: str = Field(default="v3orig", pattern=r"^(v3|v3orig|v4|v5)$")   # report version; not part of the chart fingerprint
     partner: Person | None = None
     time_sure: bool = False   # birth time from a record; enables D10/D7/D4/D12/D60. Not part of the chart fingerprint
 
@@ -174,19 +175,34 @@ PRINT_FIX += WATERMARK
 def _tokens(req: Request):
     raw = req.headers.get("x-unlock-token", "")
     return [t for t in raw[:4000].replace(" ", "").split(",") if t and len(t) <= 600][:8]
+def _grants(req: Request, r=None):
+    """Set of report versions this browser holds for this chart (empty if none)."""
+    bh = pay.bind_hash(r) if r is not None else None
+    return pay.granted_versions(_tokens(req), bh)
 def _level(req: Request, r=None):
-    """Highest unlock this browser holds for this chart: 0 none, 1 V3, 2 V4, 3 V5 (a higher unlock includes the lower ones)."""
+    """Highest classic unlock (0 none, 1 V3, 2 V4, 3 V5). v3orig is not on this ladder; use _grants."""
     bh = pay.bind_hash(r) if r is not None else None
     return max([pay.unlock_level(t, bh) for t in _tokens(req)] or [0])
+def _serve_ver(asked, grants):
+    """Version to serve. A buyer keeps the report they paid for (full), even when the page now asks for v3orig.
+    A higher classic token (V5/V4) may still request a lower classic version (V4/V3). v3orig is separate."""
+    grants = set(grants or ())
+    if asked in grants: return asked
+    if asked in pay.CLASSIC and any(pay.CLASSIC.get(g, 0) >= pay.CLASSIC[asked] for g in grants):
+        return asked
+    for v in ("v3orig", "v5", "v4", "v3"):
+        if v in grants: return v
+    return asked if asked in BUILD else pay.SALE_VER
+def _is_full(sv, grants):
+    if sv in grants: return True
+    if sv in pay.CLASSIC:
+        return any(pay.CLASSIC.get(g, 0) >= pay.CLASSIC[sv] for g in grants)
+    return False
 def _unlocked(req: Request, r=None):
-    if r is None: return _level(req, r) >= 1
-    lvl = _level(req, r); return lvl >= pay.LEVEL[_serve_ver(r.ver, lvl)]
+    grants = _grants(req, r)
+    if r is None: return bool(grants)
+    return _is_full(_serve_ver(r.ver, grants), grants)
 LEGACY_VER = {1: "v3", 2: "v4"}
-def _serve_ver(asked, lvl):
-    """Version to serve. V3/V4 are no longer sold, but a browser holding an old V3/V4 unlock for this chart keeps
-    getting the report it bought (full), even when the page now asks for V5."""
-    if lvl >= pay.LEVEL[asked]: return asked
-    return LEGACY_VER.get(lvl, asked)
 
 def _block(h, start):
     """Return the balanced <div>...</div> starting at index start."""
@@ -210,9 +226,9 @@ TEASE_CSS = """<style>.kv3lock{margin:10mm 0 6mm;padding:9mm 8mm;border-radius:2
 _CONSULT = {"en": '<p class="kv3note">This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</p>',
             "hi": '<p class="kv3note">यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।</p>',
             "bi": '<p class="kv3note">यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।<br>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</p>'}
-_BTN = {"v3": "Unlock full report · ₹251", "v4": "Unlock V4 report · ₹399", "upg": "Upgrade to V5 · ₹148", "v5": "Unlock full report · ₹399"}
-_BTN_HI = {"v5": "पूरी पत्रिका खोलें · ₹399", "v3": "पूरी पत्रिका खोलें · ₹251", "v4": "V4 पत्रिका खोलें · ₹399", "upg": "V5 में अपग्रेड करें · ₹148"}
-def _preview(html, L, product="v3"):
+_BTN = {"v3": "Unlock full report · ₹251", "v4": "Unlock V4 report · ₹399", "upg": "Upgrade to V5 · ₹148", "v5": "Unlock full report · ₹399", "v3orig": "Unlock full report · ₹251"}
+_BTN_HI = {"v5": "पूरी पत्रिका खोलें · ₹399", "v3": "पूरी पत्रिका खोलें · ₹251", "v4": "V4 पत्रिका खोलें · ₹399", "upg": "V5 में अपग्रेड करें · ₹148", "v3orig": "पूरी पत्रिका खोलें · ₹251"}
+def _preview(html, L, product="v3orig"):
     """Free preview: cover (with the lagna chart), At a glance, and 1.1 birth details. The rest is
     replaced by a blurred list of section titles; locked text is never sent."""
     head, body = html.split("<body>", 1)
@@ -235,13 +251,13 @@ def _preview(html, L, product="v3"):
 
 @app.post("/api/report", response_class=HTMLResponse)
 def report(r: ReportReq, request: Request):
-    lvl = _level(request, r); sv = _serve_ver(r.ver, lvl)
-    full = lvl >= pay.LEVEL[sv]
+    grants = _grants(request, r); sv = _serve_ver(r.ver, grants)
+    full = _is_full(sv, grants)
     inp, L, now, comp = _build(r)
     html, _ = (BUILD[sv] or build_html)(inp, L, now, comp)
     del inp, comp
-    if not full: html = _preview(html, L, "upg" if lvl == 1 else "v5")
-    have = {0: "none", 1: "v3", 2: "v4", 3: "v5"}[lvl]
+    if not full: html = _preview(html, L, pay.SALE_VER)
+    have = ",".join(sorted(grants)) if grants else "none"
     return HTMLResponse(html.replace("</head>", PRINT_FIX + "</head>", 1),
                         headers={**NOSTORE, "X-KV3-Access": "full" if full else "preview", "X-KV3-Have": have, "X-KV3-Ver": sv,
                                  "Access-Control-Expose-Headers": "X-KV3-Access, X-KV3-Have, X-KV3-Ver"})
@@ -260,10 +276,10 @@ def pdf(r: ReportReq, request: Request):
     if not _chrome():
         return JSONResponse({"error": "server_pdf_unavailable", "hint": "use_client_print"}, 501, headers=NOSTORE)
     from kundali.pdf_local import build_pdf
-    inp, L, now, comp = _build(r); sv = _serve_ver(r.ver, _level(request, r))
+    inp, L, now, comp = _build(r); sv = _serve_ver(r.ver, _grants(request, r))
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "r.pdf")
-        build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK if sv in ("v4", "v5") else "")
+        build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK if sv in ("v3orig", "v4", "v5") else "")
         data = open(out, "rb").read()
     fn = re.sub(r"[^A-Za-z0-9]+", "_", inp["name_en"]).strip("_") + f"_Kundali_{sv.upper()}_{L.upper()}.pdf"
     return Response(data, media_type="application/pdf",
@@ -330,26 +346,21 @@ def pay_config():
                          "upi": {"configured": upi.upi_ready(), "ready": upi.status_info() == "ok", "id": upi.upi_id() or None,
                                  "name": upi.payee() or None, "uri": upi.upi_uri()},
                          "coupons": upi.store() is not None,
-                         "amount": pay.PRICE_PAISE, "currency": "INR", "label": _BTN["v5"],
+                         "amount": pay.PRICE_PAISE, "currency": "INR", "label": _BTN[pay.SALE_VER],
                          "prices": {k: upi.amt(v) for k, v in pay.PRICES.items()}}, headers=NOSTORE)
 
 # ---- product + upgrade proof (all on the server) ----
-PRODUCTS = tuple(pay.PRICES)          # on sale: V5 only (V3, V4 and the V3->V4 upgrade are retired)
+PRODUCTS = tuple(pay.PRICES)          # on sale: original V3 only (V4, V5 and the V3->V5 upgrade are retired)
 def _effective(product, r, request, proof_ids=()):
-    """(product, error). On sale: V5, and 'upg' (V3 -> V5 at the difference). 'upg' needs proof for this chart: a valid
-    V3 unlock token for the same fingerprint, or an approved V3 UPI request id. Without proof (or for a V4 holder: no
-    V4 upgrade offer for now) it is sold as full V5. Someone who already holds V5 has nothing to buy."""
+    """(product, error). On sale: v3orig at ₹251. Retired products are rejected. Someone who already holds v3orig
+    for this chart has nothing to buy; holders of older V3/V4/V5 may still buy v3orig as a separate report."""
     if product not in PRODUCTS: return None, "bad_product"
-    if r is None: return "v5", None
-    lvl = _level(request, r)
-    if lvl >= pay.LEVEL["v5"]: return None, "already_v5"
-    if product != "upg": return product, None
-    if lvl == 1: return "upg", None
-    if lvl == 0 and any(upi.approved_v3_for(i, pay.bind_hash(r)) for i in list(proof_ids)[:5]): return "upg", None
-    return "v5", None
+    if r is None: return pay.SALE_VER, None
+    if pay.SALE_VER in _grants(request, r): return None, "already_v3orig"
+    return pay.SALE_VER, None
 
 @app.post("/api/pay/order")
-def pay_order(r: ReportReq, request: Request, coupon: str = Query("", max_length=40), product: str = Query("v5", max_length=4),
+def pay_order(r: ReportReq, request: Request, coupon: str = Query("", max_length=40), product: str = Query("v3orig", max_length=8),
               proof: str = Query("", max_length=200)):
     if pay.demo_mode():
         return JSONResponse({"error": "demo_mode"}, 409, headers=NOSTORE)
@@ -385,7 +396,7 @@ def pay_verify(v: VerifyReq):
     return JSONResponse({"token": tok, "exp": exp, "ver": ver}, headers=NOSTORE)
 
 @app.post("/api/pay/demo")
-def pay_demo(r: ReportReq, product: str = Query("v5", max_length=4)):
+def pay_demo(r: ReportReq, product: str = Query("v3orig", max_length=8)):
     """DEMO only (no Razorpay keys configured): no money is charged. Disabled once keys exist."""
     if not upi.demo_allowed():
         return JSONResponse({"error": "not_demo"}, 403, headers=NOSTORE)
@@ -414,7 +425,7 @@ import upi, asyncio, hmac as _hm, base64 as _b64, json as _json, time as _time, 
 def _ip(req: Request):
     return (req.headers.get("x-real-ip") or (req.headers.get("x-forwarded-for") or "").split(",")[0].strip()
             or (req.client.host if req.client else "?"))
-def _priced(code, product="v5"):
+def _priced(code, product="v3orig"):
     p, terms, err = upi.price(code, product)
     return p, terms, err
 CP_MSG = {"unknown": "This coupon code is not valid.", "expired": "This coupon has expired.",
@@ -422,7 +433,7 @@ CP_MSG = {"unknown": "This coupon code is not valid.", "expired": "This coupon h
 
 class CouponReq(BaseModel):
     code: str = Field(max_length=40)
-    product: str = Field(default="v5", max_length=4)
+    product: str = Field(default="v3orig", max_length=8)
     report: ReportReq | None = None
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/coupon/check")
@@ -441,12 +452,12 @@ def coupon_check(c: CouponReq, request: Request):
                          "free": p == 0, "label": (f'{terms["value"]}% off' if terms["type"] == "percent" else f'₹{terms["value"]} off'),
                          "expires": terms.get("expires"),
                          "upi_uri": upi.upi_uri(p, prod) if p else None}, headers=NOSTORE)
-PROD_MSG = {"bad_product": "This product is not on sale.", "already_v5": "The V5 report is already unlocked for this chart.", "already_v4": "The V4 report is already unlocked for this chart.",
+PROD_MSG = {"bad_product": "This product is not on sale.", "already_v3orig": "This report is already unlocked for this chart.", "already_v5": "The V5 report is already unlocked for this chart.", "already_v4": "The V4 report is already unlocked for this chart.",
             "already_v3": "The V3 report is already unlocked for this chart."}
 
 class QuoteReq(BaseModel):
     report: ReportReq
-    product: str = Field(default="v5", max_length=4)
+    product: str = Field(default="v3orig", max_length=8)
     coupon: str = Field(default="", max_length=40)
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/upi/quote")
@@ -473,7 +484,7 @@ def upi_quote(qr: QuoteReq, request: Request):
 class FreeReq(BaseModel):
     report: ReportReq
     coupon: str = Field(max_length=40)
-    product: str = Field(default="v5", max_length=4)
+    product: str = Field(default="v3orig", max_length=8)
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/coupon/free")
 def coupon_free(f: FreeReq, request: Request):
@@ -497,8 +508,8 @@ def coupon_free(f: FreeReq, request: Request):
 @app.get("/api/upi/qr.svg")
 def upi_qr(coupon: str = Query("", max_length=40), q: str = Query("", max_length=600)):
     """?q=<signed quote> (any product; the amount inside was computed and signed by the server) or the legacy
-    ?coupon= form, which prices the product on sale (V5)."""
-    prod = "v5"
+    ?coupon= form, which prices the product on sale (original V3)."""
+    prod = pay.SALE_VER
     if q:
         qt = pay.open_quote(q)
         if not qt: return JSONResponse({"error": "bad_quote"}, 400, headers=NOSTORE)
@@ -518,7 +529,7 @@ class UpiReq(BaseModel):
     coupon: str = Field(default="", max_length=40)
     shot: str = Field(max_length=4_500_000)     # base64 image, <= 3 MB decoded
     consent: bool = False                       # "I agree to the Terms, Privacy & No-Refund policy" box
-    product: str = Field(default="v5", max_length=4)
+    product: str = Field(default="v3orig", max_length=8)
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/upi/request")
 def upi_request(u: UpiReq, request: Request):

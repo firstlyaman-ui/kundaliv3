@@ -76,5 +76,17 @@ for ch in CHARTS:
             check(f"HI disclaimer · {label}", "मनोरंजन" in text and "रिफ़ंड" in text and "जोखिम" in text and "कोई रिफ़ंड नहीं" in text and text.count("योग्य ज्योतिषी से परामर्श") == 1)
         check(f"uses KB rules · {label}", len(set(R.used)) >= 30, str(len(set(R.used))))
 
+
+# ---- v3orig: first-text wording; only placeholders are checked here (Lahiri/Sripati stay).
+from kundali.v3orig.report import build_html as build_html_v3orig
+for ch in CHARTS:
+    for L in LANGS:
+        html, _ = build_html_v3orig(ch, L, NOW, None)
+        left = leftovers(html)
+        label = f"v3orig {ch['name_en']}/{L}"
+        check(f"no placeholders · {label}", not left, ",".join("{"+x+"}" for x in left))
+        for bad in ("{pl}", "{p}"):
+            check(f"no {bad} · {label}", bad not in html)
+
 print(f"\n{len(fails)} failed" if fails else f"\nALL PASSED ({2*len(CHARTS)*len(LANGS)} reports)")
 sys.exit(1 if fails else 0)

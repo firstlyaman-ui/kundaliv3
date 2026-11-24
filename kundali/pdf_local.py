@@ -20,6 +20,22 @@ def build_pdf(inp,L,now,comp,out_pdf,max_pass=4,ver='v3',head_extra=''):
             if p2==pages: break
             pages=p2
         return n,[k for k,_ in R.toc_titles if k not in p2],html
+    if ver == 'v3orig':
+        from .v3orig.report import build_html as _b
+        from .v3orig.i18n_dict import tr_text as _tr
+        def _kt(R,L):
+            out=[('glance','एक नज़र में')]+[(k,re.sub('<[^>]+>','',t)) for _,k,t in R.TOC]
+            if L=='en': out=[(k,_tr(t) or t) for k,t in out]
+            return out
+        for i in range(max_pass):
+            html,R=_b(inp,L,now,comp,pages)
+            if head_extra: html=html.replace('</head>',head_extra+'</head>',1)
+            open(hp,'w').write(html); print_pdf(hp,out_pdf)
+            p2,n=locate_pages(out_pdf,_kt(R,L),start=3)
+            if p2==pages: break
+            pages=p2
+        missing=[k for k,_ in _kt(R,L) if k not in p2]
+        return n,missing,html
     if ver in ('v4','v5classic'):   # V4 and the earlier V5 layout have no page-numbered contents page: one pass
         if ver=='v5classic':
             from .v5.report_v5 import build_html_v5 as _b

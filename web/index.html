@@ -350,10 +350,10 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
    <div class="f w12"><label for="p_place">Place of birth</label><input id="p_place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p_sug">
     <div class="sug glass" id="p_sug" role="listbox"></div><div class="coords" id="p_coords"><span class="hint">Pick a place from the list.</span></div></div>
   </div></div>
-  <div class="vpick"><span class="lbl" id="vl">Report version <span lang="hi">· रिपोर्ट संस्करण</span></span>
+  <div class="vpick"><span class="lbl" id="vl">Report <span lang="hi">· पत्रिका</span></span>
    <div class="seg" role="radiogroup" aria-labelledby="vl" data-seg="ver" style="display:grid"><span class="thumb"></span>
-    <button type="button" role="radio" aria-checked="true" data-v="v5">V5 · ₹399</button></div>
-   <p class="vnote" id="vnote"><b>V5:</b> full detailed report in 14 sections: charts in North and South Indian style, strengths, yogas, dasha, transits, life areas, 10-year timing, with points checked against two texts, and a couple section when a partner is added. <span lang="hi">14 खंडों में पूरी विस्तृत रिपोर्ट: उत्तर और दक्षिण भारतीय चार्ट, बल, योग, दशा, गोचर, जीवन के क्षेत्र, अगले 10 साल; दो ग्रंथों से जाँची बातें, और साथी जोड़ने पर जोड़ी का भाग।</span> Free preview. <span lang="hi">मुफ़्त नमूना।</span></p></div>
+    <button type="button" role="radio" aria-checked="true" data-v="v3orig">V3 · ₹251</button></div>
+   <p class="vnote" id="vnote"><b>V3 · ₹251</b> (incl. all taxes): the original full birth-chart report, in English, Hindi or bilingual. Free preview. <span lang="hi">मूल पूरी जन्म-पत्रिका, अंग्रेज़ी, हिंदी या द्विभाषी में। मुफ़्त नमूना। कर सहित ₹251।</span></p></div>
   <div class="err" id="err" role="alert"></div>
   <label class="consent savelocal"><input type="checkbox" id="savelocal"> <span>Save these details on this device. <span lang="hi">इन विवरणों को इस डिवाइस पर सहेजें।</span><small>Saved only in this browser, on this device. We never store them on our server. <span lang="hi">केवल इस डिवाइस के ब्राउज़र में रहता है। हमारे सर्वर पर नहीं सहेजा जाता।</span></small></span></label>
   <div class="actions">
@@ -362,7 +362,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   </div>
  </form>
  <section class="feat">
-  <div class="mat"><b>Detailed Vedic chart</b>Birth and divisional charts, dashas and yogas, in plain words. <b style="display:inline;font:inherit;font-weight:700">New: V4</b>: clearer, checked, with a 5-year outlook.</div>
+  <div class="mat"><b>Detailed Vedic chart</b>Birth and divisional charts, dashas and yogas, in plain words.</div>
   <div class="mat"><b>Three languages</b>English, हिंदी, or both side by side.</div>
   <div class="mat"><b>Print-ready</b>A4 PDF with the classic red frame.</div>
  </section>
@@ -382,8 +382,8 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang2"><span class="thumb"></span>
    <button type="button" role="radio" aria-checked="true" data-v="en">EN</button><button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिं</button><button type="button" role="radio" aria-checked="false" data-v="bi">Both</button></div>
   <div class="seg vseg" role="radiogroup" aria-label="Report version" data-seg="ver2"><span class="thumb"></span>
-   <button type="button" role="radio" aria-checked="true" data-v="v5">V5</button></div>
-  <button class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹399"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹399</span></button>
+   <button type="button" role="radio" aria-checked="true" data-v="v3orig">V3</button></div>
+  <button class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹251"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹251</span></button>
   <button class="btn ic" id="listen" aria-label="Listen to summary" title="Listen to summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button class="btn primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="lbl-t">Download PDF</span></button>
  </div>
@@ -394,8 +394,8 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <button class="btn ic x" id="payx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  <h3 id="payh">Unlock the full report</h3>
  <div class="prod" id="prod" role="radiogroup" aria-label="Choose report">
-  <button type="button" role="radio" aria-checked="true" data-p="v5"><b id="p4b">V5 · ₹399</b><small id="p4s">Full report, checked against two texts <span lang="hi">· पूरी पत्रिका, दो ग्रंथों से जाँची</span></small></button></div>
- <div class="pp"><s id="ppold" hidden>₹399</s><b id="ppnow">₹399</b><span id="ppnote">total for one report · incl. all taxes</span></div>
+  <button type="button" role="radio" aria-checked="true" data-p="v3orig"><b id="p4b">V3 · ₹251</b><small id="p4s">Full birth-chart report <span lang="hi">· पूरी जन्म-पत्रिका</span></small></button></div>
+ <div class="pp"><s id="ppold" hidden>₹251</s><b id="ppnow">₹251</b><span id="ppnote">total for one report · incl. all taxes</span></div>
  <ul><li id="ppinc"><span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span></li></ul>
  <form class="cpn" id="cpnf" autocomplete="off"><input id="cpn" maxlength="24" placeholder="Coupon code" aria-label="Coupon code" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="cpnapply" type="submit">Apply</button></form>
  <p class="cpnmsg" id="cpnmsg" role="status"></p>
@@ -403,7 +403,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <label class="consent" id="consentl"><input type="checkbox" id="agree"> <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a>, <a href="/privacy" target="_blank" rel="noopener">Privacy</a> &amp; <a href="/refund" target="_blank" rel="noopener">No-Refund policy</a>, and confirm I am 18+ or have a parent’s or guardian’s consent.</span></label>
  <div class="upi" id="upibox" hidden>
   <div class="upitop"><div class="qr" id="qrwrap"><img id="upiqr" alt="UPI QR code" width="148" height="148"></div>
-   <div class="upiinfo"><small>Pay <b id="upiamt">₹399</b> to</small><div class="upiid" id="upiid">[UPI ID to be set by owner]</div><small id="upinm"></small>
+   <div class="upiinfo"><small>Pay <b id="upiamt">₹251</b> to</small><div class="upiid" id="upiid">[UPI ID to be set by owner]</div><small id="upinm"></small>
     <a class="btn primary" id="upiopen" href="#">Open UPI app</a><small class="tip">Or scan the QR with any UPI app.</small></div></div>
   <a class="paidal" id="paidal" href="#utr">Paid already? Enter your UTR here <span lang="hi">· भुगतान कर चुके हैं? यहाँ UTR डालें</span></a>
   <p class="natip">Tick the box above to see the UPI QR and payment details.</p>
@@ -418,7 +418,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <p id="uwp">We have your payment details. We check each UPI payment by hand, usually within a few hours. Keep this tab open, or come back later on this device: the report unlocks automatically once approved.</p>
   <small id="uwid"></small><button class="btn ghost" id="uwnew" type="button">Submit a different payment</button></div>
  <div class="acts"><button class="btn primary" id="payfree" hidden>Unlock free with coupon</button>
-  <button class="btn primary" id="paygo">Unlock full report · ₹399</button>
+  <button class="btn primary" id="paygo">Unlock full report · ₹251</button>
   <button class="btn demo" id="paydemo" hidden>Demo payment (test mode, no money charged)</button>
   <button class="btn ghost" id="paycancel">Not now</button></div>
  <p class="fine hi" id="payhi" lang="hi">यह रिपोर्ट केवल मनोरंजन एवं मार्गदर्शन हेतु है; किसी परिणाम की गारंटी नहीं। कोई रिफ़ंड नहीं (अपग्रेड सहित)। ख़रीद आपके अपने जोखिम पर। महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श लें।</p>
@@ -625,7 +625,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
 <script>
-(()=>{const $=s=>document.getElementById(s);const st={ver:'v5',ver2:'v5',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false};
+(()=>{const $=s=>document.getElementById(s);const st={ver:'v3orig',ver2:'v3orig',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false};
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
 /* light/dark theme (Nagrik family) */
 (()=>{const root=document.documentElement,meta=document.querySelector('meta[name=theme-color]');
@@ -727,7 +727,7 @@ $('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keyd
  g.addEventListener('pointermove',e=>{if(y0==null)return;const d=Math.max(0,e.clientY-y0);s.style.transform=`translate(-50%,${d}px)`});
  g.addEventListener('pointerup',e=>{if(y0==null)return;const d=e.clientY-y0;y0=null;s.style.transition='';s.style.transform='';if(d>120)closeSheet()})})();
 /* PDF: server render when available, else the browser's print to PDF */
-const fname=()=>`${(st.last&&st.last.name||'Kundali').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_Kundali_${(st.ver||'v5').toUpperCase()}_${st.lang.toUpperCase()}.pdf`;
+const fname=()=>`${(st.last&&st.last.name||'Kundali').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_Kundali_${(st.ver||'v3orig').toUpperCase()}_${st.lang.toUpperCase()}.pdf`;
 $('pdf').onclick=async()=>{if(!st.last)return;const b=$('pdf');b.classList.add('busy');b.disabled=true;
  try{const r=await fetch('/api/pdf',{method:'POST',headers:H(),body:JSON.stringify({...st.last,lang:st.lang,ver:st.ver})});
   if(r.ok){const bl=await r.blob();const u=URL.createObjectURL(bl);const a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('PDF downloaded');return}
@@ -750,13 +750,13 @@ function toks(){try{const n=Date.now()/1000;return JSON.parse(localStorage.getIt
 function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);const rec={t,exp};const lb=st.last&&st.last.name;if(lb)rec.label=String(lb).slice(0,80);a.unshift(rec);localStorage.setItem(TK,JSON.stringify(a.slice(0,8)))}catch(e){}}
 function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.length)h['X-Unlock-Token']=a.map(x=>x.t).join(',');return h}
 const locked=()=>st.access!=='full';
-const PR={v5:'399',upg:'148'};   /* only V5 is on sale; prices also come from /api/pay/config */
-const wantProd=sel=>st.have==='v3'?'upg':'v5';   /* V3 buyers: upgrade at the difference; V4 buyers: no upgrade offer for now */
-function setLock(){const L=locked();$('unlock').hidden=!(L||st.have==='v3');   /* V3 buyers see their V3 report in full plus the V5 upgrade offer */const pr=wantProd(st.ver);
- $('unl1').textContent=pr==='upg'?'Upgrade':'Unlock';$('unl2').textContent=pr==='upg'?' to V5':' full report';$('unl3').textContent=rs(PR[pr]);
- $('unlock').setAttribute('aria-label',(pr==='upg'?'Upgrade to V5 for ₹':'Unlock full report for ₹')+PR[pr]);['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});
+const PR={v3orig:'251'};   /* only original V3 is on sale; prices also come from /api/pay/config */
+const wantProd=sel=>'v3orig';
+function setLock(){const L=locked();$('unlock').hidden=!L;const pr=wantProd(st.ver);
+ $('unl1').textContent='Unlock';$('unl2').textContent=' full report';$('unl3').textContent=rs(PR[pr]||PR.v3orig);
+ $('unlock').setAttribute('aria-label','Unlock full report for ₹'+(PR[pr]||PR.v3orig));['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});
  $('pdf').title=L?'Unlock to download the PDF':'';$('listen').title=L?'Unlock to listen':'Listen to summary'}
-st.pay={mode:'demo',test:true,methods:{upi:true,razorpay:false},demo:true,upi:{configured:false,ready:false},coupons:false};st.cp=null;st.ptab=null;st.q=null;st.cpcode='';st.paysel='v5';
+st.pay={mode:'demo',test:true,methods:{upi:true,razorpay:false},demo:true,upi:{configured:false,ready:false},coupons:false};st.cp=null;st.ptab=null;st.q=null;st.cpcode='';st.paysel='v3orig';
 fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;if(c.prices)Object.assign(PR,c.prices);payUI();upiPoll()}).catch(()=>payUI());
 const proofIds=()=>ureqs().filter(x=>x.s==='done').map(x=>x.id).slice(0,5);
 /* price quote: product, upgrade proof and coupon are all checked on the server */
@@ -772,8 +772,8 @@ const rs=v=>'₹'+v;
 function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'},demo=c.demo!=null?c.demo:c.mode==='demo',cp=st.cp,free=!!(cp&&cp.free);
  const q=st.q,lst=q?q.list:PR[wantProd(st.paysel)],fin=q?q.final:lst;
  $('prod').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.p===st.paysel));
- const up=wantProd()==='upg';$('p4b').textContent=up?'V5 · upgrade ₹'+PR.upg:'V5 · ₹'+PR.v5;
- $('payh').textContent=q&&q.product==='upg'?'Upgrade to V5 · V5 में अपग्रेड':'Unlock the full report · पूरी पत्रिका';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
+ $('p4b').textContent='V3 · ₹'+(PR.v3orig||'251');
+ $('payh').textContent='Unlock the full report · पूरी पत्रिका';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
  $('tpill').hidden=!c.test;$('cpnf').hidden=!c.coupons;$('cpnmsg').hidden=!c.coupons;
  $('ppold').hidden=fin===lst;$('ppold').textContent=rs(lst);$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':(cp?'total with coupon '+cp.code:q&&q.product==='upg'?'upgrade price for this chart':'total for one report')+' · incl. all taxes';
  $('ptabs').hidden=!(m.upi&&m.razorpay)||free;$('ptabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.ptab));
@@ -785,9 +785,9 @@ function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'
   $('uwid').textContent='Request '+w.id.slice(0,8)+'…'+(w.s==='pending'?' · checking every 15 s':'');$('uwnew').textContent=w.s==='rejected'?'Submit again':'Submit a different payment'}
  const u=c.upi||{},ok=!!u.configured;$('upiid').textContent=ok?u.id:'[UPI ID to be set by owner]';$('upiid').classList.toggle('ph',!ok);$('upinm').textContent=ok&&u.name?u.name:'';
  $('upiamt').textContent=rs(fin);$('qrwrap').classList.toggle('none',!ok);
- if(ok){const qs=q&&q.q?'/api/upi/qr.svg?q='+encodeURIComponent(q.q):'/api/upi/qr.svg'+(st.paysel==='v5'&&cp&&!free?'?coupon='+encodeURIComponent(cp.code):'');if(!$('upiqr').src.endsWith(qs))$('upiqr').src=qs;$('upiqr').hidden=false;$('qrwrap').firstChild.nodeType===3&&$('qrwrap').firstChild.remove()}
+ if(ok){const qs=q&&q.q?'/api/upi/qr.svg?q='+encodeURIComponent(q.q):'/api/upi/qr.svg'+(st.paysel==='v3orig'&&cp&&!free?'?coupon='+encodeURIComponent(cp.code):'');if(!$('upiqr').src.endsWith(qs))$('upiqr').src=qs;$('upiqr').hidden=false;$('qrwrap').firstChild.nodeType===3&&$('qrwrap').firstChild.remove()}
  else{$('upiqr').hidden=true;if($('qrwrap').firstChild.nodeType!==3)$('qrwrap').prepend('QR appears once the owner sets the UPI ID')}
- const uri=ok?((q&&q.upi_uri)||(st.paysel==='v5'?u.uri:null)):null;$('upiopen').href=uri||'#';$('upiopen').setAttribute('aria-disabled',uri?'false':'true');$('upiopen').textContent='Open UPI app · '+rs(fin);
+ const uri=ok?((q&&q.upi_uri)||(st.paysel==='v3orig'?u.uri:null)):null;$('upiopen').href=uri||'#';$('upiopen').setAttribute('aria-disabled',uri?'false':'true');$('upiopen').textContent='Open UPI app · '+rs(fin);
  $('upisend').disabled=!(ok&&u.ready);$('upisend').title=ok&&u.ready?'':'UPI payments are not set up yet';
  $('payfree').hidden=!free;$('paygo').hidden=free||!(m.razorpay&&st.ptab==='rzp');$('paygo').textContent='Pay '+rs(fin)+' · card, UPI, netbanking';
  $('paydemo').hidden=!demo||free;
@@ -826,7 +826,7 @@ $('upif').onsubmit=async e=>{e.preventDefault();const er=$('uerr'),b=$('upisend'
  busy(b,true);let shot;try{shot=await shrink(f)}catch(x){er.textContent=x==='type'?'Please choose an image file.':'Could not read that image. Try a JPG or PNG screenshot.';busy(b,false);return}
  try{const r=await fetch('/api/upi/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:{...st.last,ver:st.paysel},utr,contact:$('ucontact').value.trim(),coupon:st.cp&&!st.cp.free?st.cp.code:'',shot,consent:agreed(),product:st.q?st.q.product:wantProd(st.paysel),proof_ids:proofIds()})});
   const j=await r.json();if(!r.ok||!j.id){er.textContent=j.detail||'Could not submit. Please try again.';return}
-  usave([{id:j.id,ts:Date.now(),s:'pending',p:j.product||'v5'},...ureqs().filter(x=>x.s!=='rejected')]);$('upif').reset();payUI();upiPoll()}
+  usave([{id:j.id,ts:Date.now(),s:'pending',p:j.product||'v3orig'},...ureqs().filter(x=>x.s!=='rejected')]);$('upif').reset();payUI();upiPoll()}
  catch(x){er.textContent='Network problem. Please try again.'}finally{busy(b,false)}};
 $('uwnew').onclick=()=>{usave(ureqs().filter(x=>x.s!=='pending'&&x.s!=='rejected'));payUI()};
 let upiT=null;
@@ -839,7 +839,7 @@ async function upiPoll(){clearTimeout(upiT);const a=ureqs(),p=a.filter(x=>x.s===
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upiPoll()});
 let payFocus;
 function setVer(v){st.ver=v;segs.ver._set(v);segs.ver2._set(v)}
-async function openPay(){if(!st.last)return;payFocus=document.activeElement;st.paysel='v5';st.q=null;payUI();await quote();payUI();$('pay').classList.add('on');$('paybg').classList.add('on');
+async function openPay(){if(!st.last)return;payFocus=document.activeElement;st.paysel='v3orig';st.q=null;payUI();await quote();payUI();$('pay').classList.add('on');$('paybg').classList.add('on');
  setTimeout(()=>{const f=['payfree','paygo','paydemo','utr','paycancel'].map($).find(x=>x&&x.offsetParent);f&&f.focus({preventScroll:true})},60)}
 function closePay(){$('pay').classList.remove('on');$('paybg').classList.remove('on');payFocus&&payFocus.focus()}
 $('payx').onclick=closePay;$('paycancel').onclick=closePay;$('paybg').onclick=closePay;$('unlock').onclick=openPay;
@@ -856,7 +856,7 @@ function rzpLoad(){return window.Razorpay?Promise.resolve():new Promise((ok,no)=
 $('paygo').onclick=async()=>{if(needAgree())return;const b=$('paygo');busy(b,true);
  try{await rzpLoad();const qp=new URLSearchParams({product:st.q?st.q.product:wantProd(st.paysel),proof:proofIds().join(',')});if(st.cp&&!st.cp.free)qp.set('coupon',st.cp.code);
   const r=await fetch('/api/pay/order?'+qp,{method:'POST',headers:H(),body:JSON.stringify({...st.last,ver:st.paysel})});const o=await r.json();if(!r.ok)throw 0;
-  const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'KundaliV3',description:(st.q&&st.q.product==='upg'?'V3 to V5 upgrade':'V5 full report')+' · all languages',
+  const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'KundaliV3',description:'V3 report · all languages',
    theme:{color:'#D9542B',backdrop_color:'rgba(20,16,10,.45)'},modal:{ondismiss:()=>busy(b,false)},
    handler:async p=>{try{const v=await fetch('/api/pay/verify',{method:'POST',headers:H(),body:JSON.stringify({...p,order_token:o.order_token,report:{...st.last,ver:st.paysel}})});const j=await v.json();
     if(!v.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Payment received. Full report unlocked.',j.ver)}catch(e){toast('Payment could not be verified. If you were charged, contact us with the payment id.')}finally{busy(b,false)}}});
