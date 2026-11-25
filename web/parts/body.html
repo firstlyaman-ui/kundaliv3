@@ -15,6 +15,7 @@
  <section class="hero">
   <h1>Your full <span>janma patrika</span>, in the language you read.</h1>
   <p>Charts, dashas, yogas and simple remedies, in English, Hindi or both.</p>
+  <p>Calculated with Swiss Ephemeris, Lahiri ayanamsa and whole-sign houses. The same birth details always give the same report — not a random AI answer. No fear-based predictions, no paid question packs. Remedies are optional guidance, not guarantees. <span lang="hi">गणना Swiss Ephemeris, लाहिरी अयनांश और पूर्ण-राशि भाव से। एक ही जन्म विवरण से हर बार वही रिपोर्ट — कोई यादृच्छिक एआई उत्तर नहीं। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं।</span></p>
  </section>
  <form class="card mat" id="form" novalidate autocomplete="off">
   <h2>Birth details</h2>
@@ -64,7 +65,7 @@
 </main>
 <footer class="mat">
  <b>Privacy.</b> Your birth details are used only to compute this report in memory and are discarded as soon as it is sent back. They are never stored: there is no account, no cookies and no analytics. If you pay by UPI, we keep only what is needed to check your payment: your name, a one-way fingerprint of the birth details (not the details themselves), the UTR, the screenshot and the optional phone or email. Screenshots are deleted 7 days after we decide, and requests are deleted after 14 days if still pending or 90 days after a decision. Place search is sent to Open-Meteo's public geocoder. Full details: <a href="/privacy">Privacy policy</a>.<br>
- Report by <b>Shubham Kedia</b>. Astrology is a traditional guide, not a guarantee. It is not medical, legal or financial advice. <b>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</b>
+ Report by <b>Shubham Kedia</b>. Astrology is a traditional guide, not a guarantee. It is not medical, legal or financial advice. No fear-based predictions, no paid question packs. Remedies are optional guidance, not guarantees. <b>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</b>
  <span class="legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refund policy</a><a href="/contact">Contact</a><a href="/terms#grievance">Grievance Officer</a><a class="oss" href="/licence">Open-source licence</a></span>
  <span class="copy">© Shubham Kedia. All rights reserved (report text and design).</span>
 </footer>
@@ -92,10 +93,11 @@
   <button type="button" role="radio" aria-checked="true" data-p="v3orig"><b id="p4b">V3 · ₹251</b><small id="p4s">Full birth-chart report <span lang="hi">· पूरी जन्म-पत्रिका</span></small></button></div>
  <div class="pp"><s id="ppold" hidden>₹251</s><b id="ppnow">₹251</b><span id="ppnote">total for one report · incl. all taxes</span></div>
  <ul><li id="ppinc"><span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span></li></ul>
+ <p class="fine" id="payabout">Calculated with Swiss Ephemeris, Lahiri ayanamsa and whole-sign houses. The same birth details always give the same report. No fear-based predictions, no paid question packs. Remedies are optional guidance, not guarantees. <span lang="hi">गणना Swiss Ephemeris, लाहिरी अयनांश और पूर्ण-राशि भाव से। एक ही जन्म विवरण से हर बार वही रिपोर्ट। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं।</span></p>
  <form class="cpn" id="cpnf" autocomplete="off"><input id="cpn" maxlength="24" placeholder="Coupon code" aria-label="Coupon code" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="cpnapply" type="submit">Apply</button></form>
  <p class="cpnmsg" id="cpnmsg" role="status"></p>
  <div class="ptabs" id="ptabs" hidden role="tablist"><button type="button" class="on" data-m="upi" role="tab">Pay via UPI</button><button type="button" data-m="rzp" role="tab">Card / other</button></div>
- <label class="consent" id="consentl"><input type="checkbox" id="agree"> <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a>, <a href="/privacy" target="_blank" rel="noopener">Privacy</a> &amp; <a href="/refund" target="_blank" rel="noopener">No-Refund policy</a>, and confirm I am 18+ or have a parent’s or guardian’s consent.</span></label>
+ <label class="consent" id="consentl"><input type="checkbox" id="agree"> <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a>, <a href="/privacy" target="_blank" rel="noopener">Privacy</a> and <a href="/refund" target="_blank" rel="noopener">Refund policy</a> (no refund once the report is unlocked; payment problems can be raised within 7 days), and confirm I am 18+ or have a parent’s or guardian’s consent.</span></label>
  <div class="upi" id="upibox" hidden>
   <div class="upitop"><div class="qr" id="qrwrap"><img id="upiqr" alt="UPI QR code" width="148" height="148"></div>
    <div class="upiinfo"><small>Pay <b id="upiamt">₹251</b> to</small><div class="upiid" id="upiid">[UPI ID to be set by owner]</div><small id="upinm"></small>
@@ -116,8 +118,8 @@
   <button class="btn primary" id="paygo">Unlock full report · ₹251</button>
   <button class="btn demo" id="paydemo" hidden>Demo payment (test mode, no money charged)</button>
   <button class="btn ghost" id="paycancel">Not now</button></div>
- <p class="fine hi" id="payhi" lang="hi">यह रिपोर्ट केवल मनोरंजन एवं मार्गदर्शन हेतु है; किसी परिणाम की गारंटी नहीं। कोई रिफ़ंड नहीं (अपग्रेड सहित)। ख़रीद आपके अपने जोखिम पर। महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श लें।</p>
- <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. By paying you agree to the <a href="/terms">Terms</a>, <a href="/privacy">Privacy policy</a> and <a href="/refund">No-Refund policy</a>. <b>Purchase at your own risk.</b> For important life decisions, please consult a qualified astrologer.</p>
+ <p class="fine hi" id="payhi" lang="hi">यह रिपोर्ट केवल मनोरंजन एवं मार्गदर्शन हेतु है; किसी परिणाम की गारंटी नहीं। रिपोर्ट खुलने के बाद कोई रिफ़ंड नहीं (पुराने अपग्रेड सहित)। यदि धन हमारे खाते में पहुँच गया और रिपोर्ट नहीं खुली, या आपने दो बार भुगतान किया, तो 7 दिनों में UTR या भुगतान आईडी के साथ लिखें — हम रिपोर्ट खोलेंगे या बेमेल राशि लौटाएँगे। ख़रीद आपके अपने जोखिम पर। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं। महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श लें।</p>
+ <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. Once the full report is unlocked, the sale is final and there is no refund. If money reached us and the report was never unlocked, or you paid twice, write within 7 days with the UTR or payment id — we will unlock the report or return the unmatched amount. By paying you agree to the <a href="/terms">Terms</a>, <a href="/privacy">Privacy policy</a> and <a href="/refund">Refund policy</a>. <b>Purchase at your own risk.</b> For important life decisions, please consult a qualified astrologer.</p>
 </section>
 <div class="toast glass" id="toast" role="status"></div>
 <audio id="aud" hidden></audio>

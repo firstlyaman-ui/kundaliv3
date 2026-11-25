@@ -527,13 +527,13 @@ class UpiReq(BaseModel):
     contact: str = Field(default="", max_length=120)
     coupon: str = Field(default="", max_length=40)
     shot: str = Field(max_length=4_500_000)     # base64 image, <= 3 MB decoded
-    consent: bool = False                       # "I agree to the Terms, Privacy & No-Refund policy" box
+    consent: bool = False                       # "I agree to the Terms, Privacy and Refund policy" box
     product: str = Field(default="v3orig", max_length=8)
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/upi/request")
 def upi_request(u: UpiReq, request: Request):
     if not u.consent:
-        return JSONResponse({"error": "consent", "detail": "Please tick the box to agree to the Terms, Privacy and No-Refund policy."}, 400, headers=NOSTORE)
+        return JSONResponse({"error": "consent", "detail": "Please tick the box to agree to the Terms, Privacy and Refund policy."}, 400, headers=NOSTORE)
     why = upi.status_info()
     if why != "ok" or not upi.methods()["upi"]:
         return JSONResponse({"error": "upi_unavailable", "detail": "UPI payments are not set up yet."}, 503, headers=NOSTORE)

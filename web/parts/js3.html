@@ -48,11 +48,11 @@ function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'
  $('paydemo').hidden=!demo||free;
  $('payfine').innerHTML=(demo?'Test mode: '+(m.upi&&!ok?'the UPI ID is not set yet, so ':'')+'the demo button charges nothing. ':'')+
   (m.upi&&st.ptab==='upi'?'UPI payments are verified by hand before the report unlocks. Your birth details are never shared. ':'Secure checkout by Razorpay. Your birth details are not sent to Razorpay. ')+
-  'The unlock lasts 24 hours on this device. By paying you agree to the <a href="/terms">Terms</a>, <a href="/privacy">Privacy policy</a> and <a href="/refund">No-Refund policy</a>. <b>Purchase at your own risk.</b> For important life decisions, please consult a qualified astrologer.';
+  'The unlock lasts 24 hours on this device. Once the full report is unlocked, the sale is final and there is no refund. If money reached us and the report was never unlocked, or you paid twice, write within 7 days with the UTR or payment id — we will unlock the report or return the unmatched amount. By paying you agree to the <a href="/terms">Terms</a>, <a href="/privacy">Privacy policy</a> and <a href="/refund">Refund policy</a>. <b>Purchase at your own risk.</b> For important life decisions, please consult a qualified astrologer.';
  agreeUI()}
 const agreed=()=>$('agree').checked;
 function agreeUI(){const a=agreed();$('upibox').classList.toggle('na',!a);$('upiopen').tabIndex=a?0:-1;if(a)$('consentl').classList.remove('need')}
-function needAgree(){if(agreed())return false;const l=$('consentl');l.classList.add('need');l.scrollIntoView({block:'nearest',behavior:'smooth'});$('agree').focus({preventScroll:true});toast('Please tick the box to agree to the Terms, Privacy & No-Refund policy.');return true}
+function needAgree(){if(agreed())return false;const l=$('consentl');l.classList.add('need');l.scrollIntoView({block:'nearest',behavior:'smooth'});$('agree').focus({preventScroll:true});toast('Please tick the box to agree to the Terms, Privacy and Refund policy.');return true}
 $('agree').onchange=agreeUI;
 $('upiopen').addEventListener('click',e=>{if(needAgree())e.preventDefault()});
 $('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){st.ptab=b.dataset.m;payUI()}};

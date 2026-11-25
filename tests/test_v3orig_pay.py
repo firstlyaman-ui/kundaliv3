@@ -112,6 +112,12 @@ try:
     check("Terms price is ₹251", "₹251 per report" in terms and "₹399 per report for V5" not in terms)
     check("Terms retire V5 and the upgrade", "V5 is no longer sold" in terms and "upgrade is no longer offered" in terms)
     check("Terms keep no-refund and own-risk", "entertainment purposes only" in terms and "Purchase at your own risk" in terms and "no refund" in terms.lower())
+    check("Terms and Refund both state the 7-day payment-problem window", terms.lower().count("within 7 days") >= 2)
+    home = rq.get(base + "/").text
+    check("landing states the engine", "Swiss Ephemeris" in home and "Lahiri ayanamsa" in home and "whole-sign houses" in home)
+    check("landing: same birth details, same report", "same birth details always give the same report" in home)
+    check("landing: no fear-selling or question packs", "No fear-based predictions" in home and "no paid question packs" in home and "optional guidance, not guarantees" in home)
+    check("pay screen refund wording matches the policy", "sale is final and there is no refund" in home and "write within 7 days" in home and "Refund policy" in home and "No-Refund policy" not in home)
 
     r = post("/api/report", {**R, "ver": "v3orig"})
     check("preview is v3orig", r.headers.get("X-KV3-Ver") == "v3orig" and r.headers.get("X-KV3-Access") == "preview")
