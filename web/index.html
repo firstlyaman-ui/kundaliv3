@@ -277,6 +277,15 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 #unlocksbox:first-child,#savedui:only-child .unlocksbox,#savedui[hidden]+#unlocksbox{border-top:0;padding-top:0;margin-top:0}
 #form .consent.savelocal{margin:14px 0 0}
 @media (max-width:720px){.saved-acts .btn{flex:1 1 calc(50% - 8px)}}
+
+/* version switcher: links to each kept app version */
+.vnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;padding:7px 20px;border-bottom:1px solid var(--line);background:var(--paper2)}
+.vnav a{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font:600 12.5px/1.2 var(--sans);color:var(--ink2);text-decoration:none;border:1px solid transparent}
+.vnav a:hover{background:var(--card);border-color:var(--line)}
+.vnav a.on{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.vnav a.v6{border-color:var(--line)}
+.verbanner{margin:0;padding:8px 20px;font:500 13px/1.45 var(--sans);color:var(--ink2);background:var(--t-amber);border-bottom:1px solid var(--line)}
+@media (max-width:720px){.vnav{padding:6px 12px;gap:4px}.vnav a{padding:5px 8px;font-size:11.5px}.vnav a[data-appver=v6]{flex:1 1 100%}}
 </style></head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -291,6 +300,16 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  </div>
  <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </header>
+
+<nav class="vnav" aria-label="App versions">
+  <a href="/" data-appver="v3orig">V3 original</a>
+  <a href="/v3" data-appver="v3">V3 new</a>
+  <a href="/v4" data-appver="v4">V4</a>
+  <a href="/v5" data-appver="v5">V5</a>
+  <a href="/v6" data-appver="v6" class="v6">V6 - G1 Studio (30-page EN/HI/Hinglish)</a>
+</nav>
+<p class="verbanner" id="verBanner" hidden></p>
+
 <main>
  <section class="hero">
   <h1>Your full <span>janma patrika</span>, in the language you read.</h1>
@@ -864,6 +883,21 @@ $('paygo').onclick=async()=>{if(needAgree())return;const b=$('paygo');busy(b,tru
     if(!v.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Payment received. Full report unlocked.',j.ver)}catch(e){toast('Payment could not be verified. If you were charged, contact us with the payment id.')}finally{busy(b,false)}}});
   rz.on('payment.failed',()=>{toast('Payment failed. No money was taken.');busy(b,false)});rz.open()}
  catch(e){toast('Could not start the payment. Please try again.');busy(b,false)}};
+})();
+
+
+(function initAppVer(){
+  const map={"/":"v3orig","/v3orig":"v3orig","/v3":"v3","/v3new":"v3","/v4":"v4","/v5":"v5"};
+  const p=(location.pathname.replace(/\/+$/,"")||"/");
+  const cur=map[p]||"v3orig";
+  if(typeof setVer==="function") setVer(cur);
+  document.querySelectorAll(".vnav a[data-appver]").forEach(a=>a.classList.toggle("on", a.dataset.appver===cur));
+  const b=document.getElementById("verBanner");
+  const labels={v3orig:"V3 original",v3:"V3 new (later wording)",v4:"V4",v5:"V5"};
+  if(b){
+    if(cur==="v3orig"){b.hidden=true;b.textContent=""}
+    else{b.hidden=false;b.textContent="You are viewing "+labels[cur]+". Only V3 original is on sale (₹251). Older paid unlocks still open the report you bought."}
+  }
 })();
 
 document.getElementById('paidal').addEventListener('click',e=>{e.preventDefault();const u=document.getElementById('utr');u.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>u.focus({preventScroll:true}),250)});
