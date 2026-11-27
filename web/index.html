@@ -278,14 +278,15 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 #form .consent.savelocal{margin:14px 0 0}
 @media (max-width:720px){.saved-acts .btn{flex:1 1 calc(50% - 8px)}}
 
-/* version switcher: links to each kept app version */
-.vnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;padding:7px 20px;border-bottom:1px solid var(--line);background:var(--paper2)}
-.vnav a{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font:600 12.5px/1.2 var(--sans);color:var(--ink2);text-decoration:none;border:1px solid transparent}
-.vnav a:hover{background:var(--card);border-color:var(--line)}
-.vnav a.on{background:var(--acc);color:var(--acc-ink);border-color:transparent}
-.vnav a.v6{border-color:var(--line)}
-.verbanner{margin:0;padding:8px 20px;font:500 13px/1.45 var(--sans);color:var(--ink2);background:var(--t-amber);border-bottom:1px solid var(--line)}
-@media (max-width:720px){.vnav{padding:6px 12px;gap:4px}.vnav a{padding:5px 8px;font-size:11.5px}.vnav a[data-appver=v6]{flex:1 1 100%}}
+/* report version list in the birth-details form */
+.vlist{display:grid;gap:8px}
+.vlist button{display:grid;gap:4px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.vlist button[aria-checked=true]{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in oklab,var(--acc) 30%,transparent);background:var(--paper)}
+.vlist button b{font-size:14px;font-weight:700;color:var(--ink)}
+.vlist button small{font:500 12.5px/1.45 var(--sans);color:var(--muted)}
+.vlist button small [lang=hi]{display:block;margin-top:2px}
+.vpick .vlist{max-width:none}
+@media (max-width:640px){.stool .vseg{flex-wrap:wrap;max-width:none}.stool .vseg button{padding:7px 6px;font-size:11.5px}}
 </style></head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -301,14 +302,6 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </header>
 
-<nav class="vnav" aria-label="App versions">
-  <a href="/" data-appver="v3orig">V3 original</a>
-  <a href="/v3" data-appver="v3">V3 new</a>
-  <a href="/v4" data-appver="v4">V4</a>
-  <a href="/v5" data-appver="v5">V5</a>
-  <a href="/v6" data-appver="v6" class="v6">V6 - G1 Studio (30-page EN/HI/Hinglish)</a>
-</nav>
-<p class="verbanner" id="verBanner" hidden></p>
 
 <main>
  <section class="hero">
@@ -370,10 +363,15 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
    <div class="f w12"><label for="p_place">Place of birth</label><input id="p_place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p_sug">
     <div class="sug glass" id="p_sug" role="listbox"></div><div class="coords" id="p_coords"><span class="hint">Pick a place from the list.</span></div></div>
   </div></div>
-  <div class="vpick"><span class="lbl" id="vl">Report <span lang="hi">· पत्रिका</span></span>
-   <div class="seg" role="radiogroup" aria-labelledby="vl" data-seg="ver" style="display:grid"><span class="thumb"></span>
-    <button type="button" role="radio" aria-checked="true" data-v="v3orig">V3 · ₹251</button></div>
-   <p class="vnote" id="vnote"><b>V3 · ₹251</b> (incl. all taxes): the original full birth-chart report, in English, Hindi or bilingual. Free preview. <span lang="hi">मूल पूरी जन्म-पत्रिका, अंग्रेज़ी, हिंदी या द्विभाषी में। मुफ़्त नमूना। कर सहित ₹251।</span></p></div>
+  <div class="vpick"><span class="lbl" id="vl">Report version <span lang="hi">· रिपोर्ट संस्करण</span></span>
+   <div class="vlist" role="radiogroup" aria-labelledby="vl" data-seg="ver">
+    <button type="button" role="radio" aria-checked="true" data-v="v3orig"><b>V3 original · ₹251</b><small>The original full birth-chart report, in English, Hindi or bilingual. Free preview. <span lang="hi">मूल पूरी जन्म-पत्रिका, अंग्रेज़ी, हिंदी या द्विभाषी में। मुफ़्त नमूना।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v3"><b>V3 new</b><small>Later wording of the V3 report. Kept for reference, not on sale. <span lang="hi">V3 की बाद वाली भाषा। संदर्भ के लिए; बिक्री पर नहीं।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v4"><b>V4</b><small>Clearer, checked, with a 5-year outlook. Kept for reference, not on sale. <span lang="hi">साफ़ भाषा, जाँची हुई जानकारी, आने वाले 5 साल। संदर्भ के लिए; बिक्री पर नहीं।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v5"><b>V5</b><small>The later detailed V5 report. Kept for reference, not on sale. <span lang="hi">बाद वाली विस्तृत V5 रिपोर्ट। संदर्भ के लिए; बिक्री पर नहीं।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v6"><b>V6 Simple report (no charts, no jargon) <span lang="hi">· V6 सरल रिपोर्ट (बिना चित्र, बिना जटिल शब्दों के)</span></b><small>Plain-language 30-page profile in English, Hindi or Hinglish, without charts or technical terms. <span lang="hi">सादी भाषा में 30 पृष्ठों की प्रोफ़ाइल, अंग्रेज़ी, हिंदी या हिंग्लिश में, बिना कुंडली चित्र और बिना तकनीकी शब्दों के।</span></small></button>
+   </div>
+   <p class="vnote" id="vnote">Only V3 original is on sale (₹251, incl. all taxes). Every version has a free preview. Older paid unlocks still open the report you bought. <span lang="hi">केवल मूल V3 बिक्री पर है (कर सहित ₹251)। हर संस्करण का मुफ़्त नमूना। पहले खरीदे गए अनलॉक वही रिपोर्ट खोलते हैं।</span></p></div>
   <div class="err" id="err" role="alert"></div>
   <label class="consent savelocal"><input type="checkbox" id="savelocal"> <span>Save these details on this device. <span lang="hi">इन विवरणों को इस डिवाइस पर सहेजें।</span><small>Saved only in this browser, on this device. We never store them on our server. <span lang="hi">केवल इस डिवाइस के ब्राउज़र में रहता है। हमारे सर्वर पर नहीं सहेजा जाता।</span></small></span></label>
   <div class="actions">
@@ -402,7 +400,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang2"><span class="thumb"></span>
    <button type="button" role="radio" aria-checked="true" data-v="en">EN</button><button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिं</button><button type="button" role="radio" aria-checked="false" data-v="bi">Both</button></div>
   <div class="seg vseg" role="radiogroup" aria-label="Report version" data-seg="ver2"><span class="thumb"></span>
-   <button type="button" role="radio" aria-checked="true" data-v="v3orig">V3</button></div>
+   <button type="button" role="radio" aria-checked="true" data-v="v3orig" aria-label="V3 original">Orig</button><button type="button" role="radio" aria-checked="false" data-v="v3" aria-label="V3 new">New</button><button type="button" role="radio" aria-checked="false" data-v="v4" aria-label="V4">V4</button><button type="button" role="radio" aria-checked="false" data-v="v5" aria-label="V5">V5</button><button type="button" role="radio" aria-checked="false" data-v="v6" aria-label="V6 Simple report">V6</button></div>
   <button class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹251"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹251</span></button>
   <button class="btn ic" id="listen" aria-label="Listen to summary" title="Listen to summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button class="btn primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="lbl-t">Download PDF</span></button>
@@ -645,6 +643,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   root.KV3Saved = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
+<script src="/v6/engine.js"></script>
 <script>
 (()=>{const $=s=>document.getElementById(s);const st={ver:'v3orig',ver2:'v3orig',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false};
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
@@ -656,7 +655,7 @@ const RM=matchMedia('(prefers-reduced-motion:reduce)');
  document.getElementById('themeBtn').onclick=()=>set(root.dataset.theme==='dark'?'light':'dark')})();
 /* segmented controls with a sliding glass thumb */
 function segInit(seg){const k=seg.dataset.seg,th=seg.querySelector('.thumb'),bs=[...seg.querySelectorAll('button')];
- const place=()=>{const b=bs.find(x=>x.getAttribute('aria-checked')==='true')||bs[0];th.style.width=b.offsetWidth+'px';th.style.transform=`translateX(${b.offsetLeft-3}px)`;seg.style.setProperty('--tx',`translateX(${b.offsetLeft-3}px)`)};
+ const place=()=>{if(!th)return;const b=bs.find(x=>x.getAttribute('aria-checked')==='true')||bs[0];th.style.width=b.offsetWidth+'px';th.style.transform=`translateX(${b.offsetLeft-3}px)`;seg.style.setProperty('--tx',`translateX(${b.offsetLeft-3}px)`)};
  seg._set=v=>{bs.forEach(b=>b.setAttribute('aria-checked',b.dataset.v===v));st[k]=v;place()};
  bs.forEach(b=>{b.addEventListener('pointerdown',()=>seg.classList.add('pressing'));b.addEventListener('click',()=>{seg._set(b.dataset.v);seg.dispatchEvent(new CustomEvent('change',{detail:b.dataset.v}))})});
  addEventListener('pointerup',()=>seg.classList.remove('pressing'));
@@ -665,7 +664,7 @@ function segInit(seg){const k=seg.dataset.seg,th=seg.querySelector('.thumb'),bs=
 const segs={};document.querySelectorAll('[data-seg]').forEach(s=>segs[s.dataset.seg]=segInit(s));
 segs.lang.addEventListener('change',e=>{segs.lang2._set(e.detail)});
 segs.lang2.addEventListener('change',e=>{segs.lang._set(e.detail);if(st.last)generate(true)});
-segs.ver.addEventListener('change',e=>{segs.ver2._set(e.detail)});
+segs.ver.addEventListener('change',e=>{segs.ver2._set(e.detail);if(st.last)generate(true)});
 segs.ver2.addEventListener('change',e=>{segs.ver._set(e.detail);if(st.last)generate(true)});
 /* toolbar shrinks on scroll */
 addEventListener('scroll',()=>$('bar').classList.toggle('small',scrollY>24),{passive:true});
@@ -726,13 +725,17 @@ function maybeSaveLocal(){if(!($('savelocal')&&$('savelocal').checked))return;tr
 renderSaved();
 /* generate */
 const LT=['Planets, dashas and vargas','Panchang and yogas','Writing your reading','Laying out the pages'];
+function tzHoursFromName(tz,date,time){try{const d=new Date(Date.UTC(+(date||'').slice(0,4),11,15,12,0,0));const s=d.toLocaleString('en-US',{timeZone:tz||'Asia/Kolkata',timeZoneName:'longOffset'});const m=s.match(/GMT([+-])(\d{1,2})(?::?(\d{2}))?/);if(!m)return 5.5;return (m[1]==='-'?-1:1)*(+m[2]+(m[3]?+m[3]/60:0))}catch(e){return 5.5}}
+function g1Input(p){const tz=(typeof p.tz==='number'&&isFinite(p.tz))?p.tz:tzHoursFromName(p.tz_name||'Asia/Kolkata',p.date,p.time);return{name:p.name,gender:String(p.gender||'M').toUpperCase().startsWith('F')?'Female':'Male',dob:p.date,tob:p.time,place:p.place||'Birthplace',lat:+p.lat,lon:+p.lon,tz}}
 async function generate(regen){if(st.busy)return;let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}}
  catch(m){err(m);return}
  st.busy=true;$('go').classList.add('busy');$('load').classList.add('on');let i=0;$('loadt').textContent=LT[0];const iv=setInterval(()=>{$('loadt').textContent=LT[++i%LT.length]},1600);
- try{const r=await fetch('/api/report',{method:'POST',headers:H(),body:JSON.stringify(body)});
+ try{
+  if(st.ver==='v6'){if(!globalThis.KV3G1||typeof KV3G1.build!=='function')throw 'The simple report is still loading. Please try again.';st.html=KV3G1.build(g1Input(body),body.lang||st.lang);st.access='full';st.last=body;openSheet();setLock()}
+  else{const r=await fetch('/api/report',{method:'POST',headers:H(),body:JSON.stringify(body)});
   if(!r.ok){let m='Could not create the report. Please check the details and try again.';try{const j=await r.json();if(j.detail&&typeof j.detail==='string')m=j.detail;else if(Array.isArray(j.detail))m='Please check: '+j.detail.map(d=>d.loc.slice(-1)[0]).join(', ')}catch(e){}throw m}
   st.access=r.headers.get('X-KV3-Access')||'preview';st.have=r.headers.get('X-KV3-Have')||'none';st.html=await r.text();st.last=body;openSheet();setLock()}
- catch(m){err(typeof m==='string'?m:'Network error. Please try again.')}
+ }catch(m){err(typeof m==='string'?m:'Network error. Please try again.')}
  finally{clearInterval(iv);st.busy=false;$('go').classList.remove('busy');$('load').classList.remove('on')}}
 $('form').addEventListener('submit',e=>{e.preventDefault();maybeSaveLocal();generate(false)});
 /* sheet */
@@ -773,10 +776,11 @@ function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.len
 const locked=()=>st.access!=='full';
 const PR={v3orig:'251'};   /* only original V3 is on sale; prices also come from /api/pay/config */
 const wantProd=sel=>'v3orig';
-function setLock(){const L=locked();$('unlock').hidden=!L;const pr=wantProd(st.ver);
+function setLock(){const L=st.ver==='v6'?false:locked();$('unlock').hidden=!L;const pr=wantProd(st.ver);
  $('unl1').textContent='Unlock';$('unl2').textContent=' full report';$('unl3').textContent=rs(PR[pr]||PR.v3orig);
  $('unlock').setAttribute('aria-label','Unlock full report for ₹'+(PR[pr]||PR.v3orig));['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});
- $('pdf').title=L?'Unlock to download the PDF':'';$('listen').title=L?'Unlock to listen':'Listen to summary'}
+ $('listen').hidden=st.ver==='v6';$('pdf').title=st.ver==='v6'?'Print or save as PDF':(L?'Unlock to download the PDF':'');
+ $('listen').title=L?'Unlock to listen':'Listen to summary'}
 st.pay={mode:'demo',test:true,methods:{upi:true,razorpay:false},demo:true,upi:{configured:false,ready:false},coupons:false};st.cp=null;st.ptab=null;st.q=null;st.cpcode='';st.paysel='v3orig';
 fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;if(c.prices)Object.assign(PR,c.prices);payUI();upiPoll()}).catch(()=>payUI());
 const proofIds=()=>ureqs().filter(x=>x.s==='done').map(x=>x.id).slice(0,5);
@@ -867,7 +871,8 @@ $('payx').onclick=closePay;$('paycancel').onclick=closePay;$('paybg').onclick=cl
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pay').classList.contains('on')){e.stopImmediatePropagation();closePay()}},true);
 addEventListener('message',e=>{if(e.source===$('rep').contentWindow&&e.data&&e.data.kv3==='unlock')openPay()});
 const _pdf=$('pdf').onclick,_listen=$('listen').onclick;
-$('pdf').onclick=e=>locked()?openPay():_pdf(e);$('listen').onclick=e=>locked()&&!speaking?openPay():_listen(e);
+$('pdf').onclick=e=>{if(st.ver==='v6'){try{const w=$('rep').contentWindow;if(w){w.focus();w.print()}}catch(err){toast('Could not print the report.')}return}locked()?openPay():_pdf(e)};
+$('listen').onclick=e=>{if(st.ver==='v6')return;locked()&&!speaking?openPay():_listen(e)};
 async function unlocked(tok,exp,msg,ver){saveTok(tok,exp);if(typeof renderSaved==='function')renderSaved();closePay();toast(msg);await generate(true)}
 function busy(b,on){b.classList.toggle('busy',on);b.disabled=on}
 $('paydemo').onclick=async()=>{if(needAgree())return;const b=$('paydemo');busy(b,true);
@@ -883,21 +888,9 @@ $('paygo').onclick=async()=>{if(needAgree())return;const b=$('paygo');busy(b,tru
     if(!v.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Payment received. Full report unlocked.',j.ver)}catch(e){toast('Payment could not be verified. If you were charged, contact us with the payment id.')}finally{busy(b,false)}}});
   rz.on('payment.failed',()=>{toast('Payment failed. No money was taken.');busy(b,false)});rz.open()}
  catch(e){toast('Could not start the payment. Please try again.');busy(b,false)}};
-})();
-
-
-(function initAppVer(){
-  const map={"/":"v3orig","/v3orig":"v3orig","/v3":"v3","/v3new":"v3","/v4":"v4","/v5":"v5"};
-  const p=(location.pathname.replace(/\/+$/,"")||"/");
-  const cur=map[p]||"v3orig";
-  if(typeof setVer==="function") setVer(cur);
-  document.querySelectorAll(".vnav a[data-appver]").forEach(a=>a.classList.toggle("on", a.dataset.appver===cur));
-  const b=document.getElementById("verBanner");
-  const labels={v3orig:"V3 original",v3:"V3 new (later wording)",v4:"V4",v5:"V5"};
-  if(b){
-    if(cur==="v3orig"){b.hidden=true;b.textContent=""}
-    else{b.hidden=false;b.textContent="You are viewing "+labels[cur]+". Only V3 original is on sale (₹251). Older paid unlocks still open the report you bought."}
-  }
+  const _vmap={"/":"v3orig","/v3orig":"v3orig","/v3":"v3","/v3new":"v3","/v4":"v4","/v5":"v5","/v6":"v6"};
+  const _vp=(location.pathname.replace(/\/+$/,"")||"/");
+  setVer(_vmap[_vp]||"v3orig");
 })();
 
 document.getElementById('paidal').addEventListener('click',e=>{e.preventDefault();const u=document.getElementById('utr');u.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>u.focus({preventScroll:true}),250)});

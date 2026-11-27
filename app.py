@@ -34,8 +34,7 @@ import hashlib as _hl, base64 as _b64m, time as _t, threading as _th
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as _StarHTTP
 INDEX_HTML = (ROOT / "web" / "index.html").read_text()
-V6_HTML = (ROOT / "web" / "v6" / "index.html").read_text()
-APP_PAGES = {"/", "/v3", "/v3new", "/v3orig", "/v4", "/v5"}
+APP_PAGES = {"/", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v6"}
 def _h256(s): return "'sha256-" + _b64m.b64encode(_hl.sha256(s.encode()).digest()).decode() + "'"
 _RZP = "https://checkout.razorpay.com https://api.razorpay.com https://*.razorpay.com"
 CSP_APP = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in re.findall(r"<script>(.*?)</script>", INDEX_HTML, re.S))
@@ -45,12 +44,6 @@ CSP_APP = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in
            "frame-ancestors 'none'; upgrade-insecure-requests")
 CSP_DEFAULT = ("default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; "
                "img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
-def _v6_script_hashes():
-    return " ".join(_h256(x) for x in re.findall(r"<script>(.*?)</script>", V6_HTML, re.S))
-CSP_V6 = ("default-src 'self'; script-src 'self' https://cdn.tailwindcss.com 'unsafe-eval' " + _v6_script_hashes()
-          + "; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com; "
-            "img-src 'self' data: blob:; connect-src 'self' https://cdn.tailwindcss.com; worker-src 'none'; object-src 'none'; "
-            "base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests")
 SEC = {"Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
        "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
        "Referrer-Policy": "same-origin",
@@ -98,9 +91,7 @@ async def _security(request: Request, call_next):
     return _secure(resp, path)
 def _secure(resp, path):
     for k, v in SEC.items(): resp.headers.setdefault(k, v)
-    if path.rstrip("/") == "/v6":
-        csp = CSP_V6
-    elif path in APP_PAGES:
+    if path in APP_PAGES:
         csp = CSP_APP
     elif path.startswith("/admin"):
         csp = ("default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; script-src " + upi.ADMIN_JS_HASH +
@@ -718,16 +709,19 @@ def robots():
     return Response("User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /licence\nDisallow: /license\n", media_type="text/plain", headers={"Cache-Control": "public, max-age=3600"})
 
 
-@app.get("/v6", response_class=HTMLResponse)
-@app.get("/v6/", response_class=HTMLResponse, include_in_schema=False)
-def v6_page():
-    return HTMLResponse(V6_HTML, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_V6})
+@app.get("/v6/engine.js")
+def v6_engine():
+    js = (ROOT / "web" / "v6" / "engine.js").read_text()
+    return Response(js, media_type="application/javascript; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=300"})
 
 @app.get("/v3", response_class=HTMLResponse)
 @app.get("/v3new", response_class=HTMLResponse)
 @app.get("/v3orig", response_class=HTMLResponse)
 @app.get("/v4", response_class=HTMLResponse)
 @app.get("/v5", response_class=HTMLResponse)
+@app.get("/v6", response_class=HTMLResponse)
+@app.get("/v6/", response_class=HTMLResponse, include_in_schema=False)
 def version_page():
     return HTMLResponse(INDEX_HTML, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_APP})
 
