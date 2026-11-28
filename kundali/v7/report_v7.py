@@ -1,21 +1,26 @@
 """V7 Life timeline report.
 Same calculation base as the other versions: Swiss Ephemeris, Lahiri ayanamsa, whole-sign houses, mean node,
 true-sidereal-year Vimshottari. On top of that:
- (a) optional birth-time rectification from 4-6 known past events (search +-30 min, 2-min steps);
- (b) event timing: Vimshottari to pratyantar level + Jupiter/Saturn double transit + D9/D10/D7/D4;
- (c) Yogini dasha cross-check: a window is "strong" only when both dasha systems point to it;
- (d) Sarvashtakavarga + Varshphal (Tajik annual chart: annual ascendant and Muntha) grade every year;
+ (a) optional birth-time rectification from past events (search +-2 hours, coarse then fine;
+     KP cuspal sub-lords and D60; events weighted by the certainty the user entered);
+ (b) event timing: Vimshottari to pratyantar + Jupiter/Saturn double transit + D9/D10/D7/D4;
+ (c) Yogini and Jaimini Chara dasha cross-checks: a window is very strong only when all three agree;
+ (d) fuller Varshphal: year lord (Varsheshvara), a few Tajik yogas, Mudda dasha, month-by-month grades;
  (e) optional life questionnaire, used to avoid predicting things that are already false;
  (f) year-by-year table from birth to age 80, past years marked "check against your life";
- (g) high / medium / low confidence on every prediction; no death or disease predictions.
-Everything is rule-based and computed at request time; nothing is stored."""
+ (g) high / medium / low confidence on every prediction; no death or disease predictions;
+ plus family, money/career, gentle health windows, muhurta months, a one-page summary,
+ a downloadable calendar, and a feedback loop (ticks stored against the unlock token only).
+Everything except those optional ticks is rule-based and computed at request time."""
 import datetime as dt, html as _h, math, bisect
 from ..engine import (Chart, PL, SIGNS_HI, PL_HI, LORD, NAK, NAK_HI, YOGINI, yogini, varga_sign, body, asc_of, to_local)
 from ..lex import SIGN_EN, MON_EN
 MON_HI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर']
 YOG_HI = {y[0]: y[1] for y in YOGINI}; YOG_PL = {y[0]: y[2] for y in YOGINI}
-SPAN = 30          # rectification window, minutes either side
-STEP = 2           # minutes
+SPAN = 120         # rectification window, minutes either side
+COARSE = 10        # first pass, minutes
+STEP = 2           # fine pass, minutes
+FINE_RAD = 16      # fine window around the coarse best, minutes
 MIN_EVENTS = 4
 AGE_MAX = 80
 
@@ -119,7 +124,7 @@ def transit_touch(cc, kind, t):
     st = any((x - S) % 12 in (0, 2, 6, 9) for x in (hs, ls))
     return jt, st
 
-def score_at(cc, D, sig, kind, t):
+def score_at(cc, D, sig, kind, t, C=None):
     md, ad, pd = D.at(t)
     ds = (0.5 * dweight(cc, sig, md) + 1.0 * dweight(cc, sig, ad) + 0.7 * dweight(cc, sig, pd)) / 4.0
     jt, st = transit_touch(cc, kind, t)
@@ -129,19 +134,66 @@ def score_at(cc, D, sig, kind, t):
     ys = 1.0 if yw >= 2 else 0.5 if yw >= 1 else 0.0
     vim_ok = dweight(cc, sig, ad) >= 2.5 and (dweight(cc, sig, md) + dweight(cc, sig, pd)) >= 2.5
     yog_ok = dweight(cc, sig, YOG_PL[ya]) >= 2.5
-    return dict(ds=ds, ts=ts, ys=ys, jt=jt, st=st, vim_ok=vim_ok, yog_ok=yog_ok, lords=(md, ad, pd), yog=(ym, ya),
-                total=ds + ts + 0.5 * ys)
+    from .extra import chara_ok
+    ch_ok = bool(C is not None and chara_ok(cc, C, kind, t, KIND[kind]['h']))
+    return dict(ds=ds, ts=ts, ys=ys, jt=jt, st=st, vim_ok=vim_ok, yog_ok=yog_ok, chara_ok=ch_ok,
+                lords=(md, ad, pd), yog=(ym, ya),
+                total=ds + ts + 0.5 * ys + (0.4 if ch_ok else 0.0))
 
 def confidence(r):
-    n = int(r['vim_ok']) + int(r['jt'] and r['st']) + int(r['yog_ok'])
-    return 'high' if (n == 3 and r['ds'] >= 1.0) else 'medium' if n >= 2 else 'low'
+    n = int(r['vim_ok']) + int(r['yog_ok']) + int(bool(r.get('chara_ok')))
+    transit = r['jt'] and r['st']
+    if n == 3 and (transit or r['ds'] >= 1.0):
+        return 'high'
+    if n >= 2:
+        return 'medium'
+    return 'low'
+
+def strength_tag(r):
+    """very_strong only when Vimshottari, Yogini and Chara all agree."""
+    if r.get('vim_ok') and r.get('yog_ok') and r.get('chara_ok'):
+        return 'very_strong'
+    if r.get('vim_ok') and r.get('yog_ok'):
+        return 'strong'
+    return None
 
 def ev_date(e):
     return dt.datetime(e['year'], e.get('month') or 7, 15 if e.get('month') else 1, 12)
 
 # ------------------------------------------------------------------ (a) rectification
-def rectify(inp, base_local, events, gender):
+def _event_bundle(events, feedback):
     evs = [e for e in (events or []) if e.get('kind') in KIND]
+    for m in (feedback or []):
+        if m.get('kind') in KIND and m.get('year'):
+            evs.append(dict(kind=m['kind'], year=int(m['year']), month=m.get('month'), certainty='sure', from_fb=True))
+    return evs
+
+def _fit_at(inp, loc, evs, gender):
+    from .extra import Chara, ev_weight, kp_promise, d60_lagna
+    cc = mkchart(inp, loc)
+    D = Dasha(cc)
+    C = Chara(cc)
+    try:
+        kp = kp_promise(cc)
+    except Exception:
+        kp = None
+    tot = wsum = 0.0
+    for e in evs:
+        w = ev_weight(e)
+        sig = significators(cc, e['kind'], gender)
+        r = score_at(cc, D, sig, e['kind'], ev_date(e), C)
+        kps = 0.0
+        if kp and e['kind'] in kp:
+            a = kp[e['kind']]['ans']
+            kps = 1.0 if a == 'yes' else 0.35 if a == 'unclear' else 0.0
+        d60 = 0.5 if LORD[d60_lagna(cc)] in set(KIND[e['kind']]['kar']) else 0.0
+        tot += (r['total'] + 0.4 * kps + d60) * w
+        wsum += w
+    return tot / max(wsum, 0.01), cc, D, C, kp
+
+def rectify(inp, base_local, events, gender, feedback=None):
+    evs = _event_bundle(events, feedback)
+    evs = [e for e in evs if e.get('kind') in KIND]
     out = dict(done=False, n=len(evs), offset=0, conf=None, used=base_local, table=[], reason=None)
     if len(evs) < MIN_EVENTS:
         out['reason'] = 'few' if evs else 'none'
@@ -149,30 +201,41 @@ def rectify(inp, base_local, events, gender):
     evs = [e for e in evs if base_local.year <= e['year'] <= base_local.year + 100]
     if len(evs) < MIN_EVENTS:
         out['reason'] = 'bad_dates'; return out
-    res = []
-    for off in range(-SPAN, SPAN + 1, STEP):
+    # coarse +-2 h, then a fine 2-minute pass around the best point (and around 0)
+    offsets = set(range(-SPAN, SPAN + 1, COARSE)) | {0}
+    scored = {}
+    def score_off(off):
+        if off in scored:
+            return scored[off]
         loc = base_local + dt.timedelta(minutes=off)
-        cc = mkchart(inp, loc); D = Dasha(cc); tot = 0.0
-        for e in evs:
-            sig = significators(cc, e['kind'], gender)
-            r = score_at(cc, D, sig, e['kind'], ev_date(e))
-            tot += r['total'] * (1.0 if e.get('month') else 0.6)
-        res.append((off, tot / len(evs), cc.lagna, varga_sign(cc.asc, 9), varga_sign(cc.asc, 10)))
+        sc, cc, *_rest = _fit_at(inp, loc, evs, gender)
+        scored[off] = (off, sc, cc.lagna, varga_sign(cc.asc, 9), varga_sign(cc.asc, 10), varga_sign(cc.asc, 60))
+        return scored[off]
+    coarse = [score_off(o) for o in sorted(offsets)]
+    best_c = max(coarse, key=lambda x: (round(x[1], 6), -abs(x[0])))
+    lo = max(-SPAN, best_c[0] - FINE_RAD)
+    hi = min(SPAN, best_c[0] + FINE_RAD)
+    for o in range(lo, hi + 1, STEP):
+        score_off(o)
+    for o in range(max(-SPAN, -FINE_RAD), min(SPAN, FINE_RAD) + 1, STEP):
+        score_off(o)
+    res = list(scored.values())
     best = max(res, key=lambda x: (round(x[1], 6), -abs(x[0])))
-    s0 = next(x for x in res if x[0] == 0)[1]
+    s0 = scored[0][1]
     gain = (best[1] - s0) / max(s0, 0.05)
     plateau = [x[0] for x in res if x[1] >= best[1] * 0.97]
     width = (max(plateau) - min(plateau)) if plateau else 0
-    exact = sum(1 for e in evs if e.get('month'))
-    # conservative: a shift is accepted only with a clear gain; "high" needs six dated events
+    exact = sum(1 for e in evs if e.get('month') or (e.get('certainty') == 'sure'))
+    # conservative: a shift is accepted only with a clear gain; "high" needs six dated / sure events
     if best[0] == 0 or gain < 0.10:
         conf = 'medium' if (best[0] == 0 and exact >= MIN_EVENTS) else 'low'
         off = 0
     else:
-        conf = 'high' if (len(evs) >= 6 and exact >= 6 and gain >= 0.25) else 'medium' if (exact >= MIN_EVENTS) else 'low'
+        conf = 'high' if (len(evs) >= 6 and exact >= 6 and gain >= 0.25 and width <= 20) else 'medium' if (exact >= MIN_EVENTS) else 'low'
         off = best[0] if conf in ('high', 'medium') else 0
+    table = sorted(res, key=lambda x: -x[1])[:6]
     out.update(done=True, offset=off, best=best[0], conf=conf, gain=gain, width=width, s0=s0, sbest=best[1],
-               used=base_local + dt.timedelta(minutes=off), table=sorted(res, key=lambda x: -x[1])[:6], evs=evs)
+               used=base_local + dt.timedelta(minutes=off), table=table, evs=evs, span=SPAN)
     return out
 
 # ------------------------------------------------------------------ (d) SAV + Varshphal
@@ -222,7 +285,7 @@ def grade_year(cc, D, sav, vp, mid):
                 dsc=dsc, ss=ss, vs=vs)
 
 # ------------------------------------------------------------------ (b)+(c) event windows
-def windows(cc, D, kind, gender, birth, now, life):
+def windows(cc, D, kind, gender, birth, now, life, C=None):
     sig = significators(cc, kind, gender); k = KIND[kind]
     a0, a1 = k['age']
     lo = birth + dt.timedelta(days=365.25 * a0); hi = birth + dt.timedelta(days=365.25 * min(a1, AGE_MAX))
@@ -230,7 +293,7 @@ def windows(cc, D, kind, gender, birth, now, life):
     for a, b, key in D.lv[3]:
         if b < lo or a > hi: continue
         mid = a + (b - a) / 2
-        r = score_at(cc, D, sig, kind, mid)
+        r = score_at(cc, D, sig, kind, mid, C)
         if r['vim_ok'] or r['total'] >= 1.4:
             cand.append((r['total'], a, b, mid, r))
     cand.sort(key=lambda x: -x[0]); picked = []
@@ -240,7 +303,9 @@ def windows(cc, D, kind, gender, birth, now, life):
     picked.sort(key=lambda x: x[1])
     out = []
     for tot, a, b, mid, r in picked:
-        out.append(dict(kind=kind, start=a, end=b, mid=mid, r=r, conf=confidence(r), strong=r['vim_ok'] and r['yog_ok'], past=b < now))
+        tag = strength_tag(r)
+        out.append(dict(kind=kind, start=a, end=b, mid=mid, r=r, conf=confidence(r),
+                        strong=tag == 'strong', very_strong=tag == 'very_strong', tag=tag, past=b < now))
     return out, sig
 
 # ------------------------------------------------------------------ HTML
@@ -280,6 +345,19 @@ table.t7 td{padding:1.1mm 1.5mm;border:.5pt solid #ddd;vertical-align:top}table.
 .disc{font:9.4pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#3a2a20;border:.8pt solid #B8902F;border-radius:2mm;padding:2.5mm 4mm;margin-top:5mm;line-height:1.5}
 .small{font-size:9pt;color:#555}
 ul.pts{margin:1mm 0 3mm 5mm;padding:0}ul.pts li{margin:0 0 1.2mm}
+
+.sum{border:1pt solid #E3D3B0;border-radius:3mm;padding:3mm 3.5mm;margin:2mm 0 4mm;background:#FFFDF8;break-inside:avoid}
+.sum ol{margin:1mm 0 2mm 5mm;padding:0}.sum li{margin:0 0 1.4mm}
+.mb{display:flex;flex-wrap:wrap;gap:2px;margin-top:1.2mm}
+.mb i{flex:0 0 16px;width:16px;height:16px;border-radius:2px;font:700 7.2pt/16px 'Noto Sans',sans-serif;text-align:center;font-style:normal;color:#3a2a20}
+.mb i.g-strong{background:#cfe8dc}.mb i.g-average{background:#f0e4c4}.mb i.g-weak{background:#f3d5d0}
+.pill.very7{background:#124a38;color:#fff}
+.ans-yes{color:#1f5e47;font-weight:700}.ans-no{color:#7a2b22;font-weight:700}.ans-unclear{color:#6b4e12;font-weight:700}
+.fb{border:.8pt dashed #B8902F;border-radius:2mm;padding:2.5mm 3.5mm;margin:3mm 0;background:#fffaf0}
+.fb label{display:block;margin:1mm 0;font:10pt 'Noto Sans','Noto Sans Devanagari',sans-serif}
+.icsbtn{display:inline-block;margin:2mm 2mm 0 0;padding:1.5mm 3.5mm;border-radius:99px;background:#5E1224;color:#fff;font:700 9.5pt 'Noto Sans','Noto Sans Devanagari',sans-serif;text-decoration:none}
+#v7data{display:none}
+@media screen and (max-width:640px){.mb i{flex-basis:20px;width:20px;height:20px;line-height:20px;font-size:9px}.sum{padding:3mm}}
 @media screen and (max-width:640px){body{font-size:15px}.v7cover{padding:10mm 4mm 8mm}.v7cover .t1{font-size:24px}.v7cover .nm{font-size:21px}
  h2.h{font-size:19px}h3.s{font-size:16px}table.t7{font-size:12.5px}.kv7{font-size:13.5px;grid-template-columns:minmax(0,auto) minmax(0,1fr)}
  .yt,.win{font-size:13px}.yr{grid-template-columns:52px minmax(0,1fr)}.pill{font-size:11px}
@@ -294,10 +372,18 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     events = inp.get('events') or []
     life = inp.get('life') or {}
     base = dt.datetime(inp['Y'], inp['M'], inp['D'], inp['h'], inp['mi'], inp.get('s', 0))
-    rect = rectify(inp, base, events, gender)
+    feedback = inp.get('feedback') or []
+    rect = rectify(inp, base, events, gender, feedback)
     used = rect['used']
     cc = computed[0] if (computed and rect['offset'] == 0) else mkchart(inp, used)
-    D = Dasha(cc); sav = sav_of(cc)
+    from .extra import (Chara, year_lord, tajik_yogas, mudda_year, month_grades, theme_windows,
+                        FAMILY, job_vs_business, health_windows, muhurta_months, remedies, kp_promise,
+                        to_ics, MONEY_KIND, KP_Q)
+    D = Dasha(cc); C = Chara(cc); sav = sav_of(cc)
+    try:
+        kp = kp_promise(cc)
+    except Exception:
+        kp = None
     birth = cc.local
     nm_en = inp['name_en']; nm_hi = inp.get('name_hi') or nm_en
     place = inp.get('place_short_en') or inp.get('place_en', ''); place_hi = inp.get('place_short_hi') or place
@@ -315,9 +401,9 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     allw = {}
     for kd in PRED_KINDS:
         if kd == 'job' and job == 'retired':
-            w, _ = windows(cc, D, kd, gender, birth, now, life); w = [x for x in w if x['past']]
+            w, _ = windows(cc, D, kd, gender, birth, now, life, C); w = [x for x in w if x['past']]
         else:
-            w, _ = windows(cc, D, kd, gender, birth, now, life)
+            w, _ = windows(cc, D, kd, gender, birth, now, life, C)
         allw[kd] = w
     def label_for(wd):
         kd = wd['kind']; base_hi, base_en = KIND[kd]['hi'], KIND[kd]['en']
@@ -343,10 +429,27 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
         start = vp['start']; end = to_local(cc._jd_for_years(age + 1, 'truesid'), cc.tz)
         mid = start + (end - start) / 2
         g = grade_year(cc, D, sav, vp, mid)
+        yl = year_lord(cc, age, vp)
+        vp['ylord'] = yl
+        mud = mudda_year(cc, vp)
+        yogas = tajik_yogas(cc, vp, yl)
+        months = month_grades(cc, D, C, sav, vp, yl, mud, now)
         evs = [w for kd in allw for w in allw[kd] if start <= w['mid'] < end]
         years.append(dict(age=age, start=start, end=end, mid=mid, vp=vp, g=g, evs=evs,
+                          ylord=yl, mudda=mud, yogas=yogas, months=months,
                           past=end < now, now=start <= now < end, rep=[e for e in events if e['year'] == start.year or e['year'] == end.year and (e.get('month') or 7) < end.month]))
     ythis = next((y for y in years if y['now']), None)
+    # other theme windows
+    fam = {}
+    for fk, spec in FAMILY.items():
+        fam[fk], _ = theme_windows(cc, D, C, spec['h'], spec['kar'], spec['vn'], spec['vh'], birth, now, age=(0, 80), n=4, gap=600)
+    inc, _ = theme_windows(cc, D, C, [2, 11], ['Jupiter', 'Venus'], 10, 11, birth, now, age=(18, 75), n=5, gap=500)
+    lean, _ = theme_windows(cc, D, C, [6, 8, 12], ['Saturn', 'Rahu'], 10, 6, birth, now, age=(18, 75), n=4, gap=700)
+    jvb = job_vs_business(cc, life)
+    hwins, area_l, area_6 = health_windows(cc, D, C, birth, now)
+    muh = muhurta_months(cc, D, C, now, horizon=18)
+    ylord_now = ythis['ylord'] if ythis else LORD[cc.lagna]
+    rems = remedies(cc, D, now, ylord_now)
 
     # ---------------- cover
     try:
@@ -369,8 +472,9 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
           (T('जन्म नक्षत्र', 'Birth star'), T(NAK_HI[int(cc.pos['Moon'] // (40 / 3))], NAK[int(cc.pos['Moon'] // (40 / 3))])),
           (T('अभी विंशोत्तरी दशा', 'Vimshottari now'), ' – '.join(lg.pl(p) for p in cur)),
           (T('अभी योगिनी दशा', 'Yogini now'), ' – '.join(T(YOG_HI[y], y) for y in ycur)),
+          (T('अभी चर दशा', 'Chara now'), ' – '.join(lg.sg(x) for x in C.at(now))),
           (T('जन्म-समय', 'Birth time'), rect_line)]
-    if ythis: gl.append((T('इस साल का ग्रेड', 'This year'), pill('g-' + ythis['g']['grade'], T(*GRADE[ythis['g']['grade']])) + ' ' + cpill(ythis['g']['conf'])))
+    if ythis: gl.append((T('इस साल का ग्रेड', 'This year'), pill('g-' + ythis['g']['grade'], T(*GRADE[ythis['g']['grade']])) + ' ' + cpill(ythis['g']['conf']) + ' · ' + T('वर्षेश्वर ', 'Year lord ') + lg.pl(ythis['ylord'])))
     glance = (f'<div class="sec" id="glance"><h2 class="h" id="glance_h"><span class="n"></span><span>{T("एक नज़र में", "At a glance")}</span></h2>'
               '<div class="kv7">' + ''.join(f'<b>{a}</b><span>{b}</span>' for a, b in gl) + '</div>'
               + f'<p class="note">{P("हर भविष्यवाणी पर भरोसे का स्तर (ऊँचा / मध्यम / कम) लिखा है। बीते सालों पर “अपने जीवन से मिलाएँ” लिखा है: वहाँ आप ख़ुद जाँच सकते हैं कि रिपोर्ट कितनी सही बैठती है।", "Every prediction carries a confidence level (high / medium / low). Past years are marked “check against your life”, so you can see for yourself how well the report fits.")}</p></div>')
@@ -390,14 +494,14 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
         b1 += f'<p>{P("जन्म-समय में कुछ मिनट का अंतर भी नवांश (D9), दशमांश (D10) और दशा की तारीख़ों को बदल सकता है। अगली बार 4 से 6 पक्की घटनाएँ (विवाह, पहली नौकरी, संतान, घर, स्थान-परिवर्तन) देकर समय की जाँच करवा सकते हैं।", "Even a few minutes of birth-time error can change the D9, D10 and the dasha dates. You can enter 4 to 6 firm past events (marriage, first job, child, home, move) to have the time checked.")}</p>'
     else:
         if rect['offset']:
-            b1 += f'<p class="note">{P(f"आपकी {rect["n"]} घटनाओं से ±{SPAN} मिनट में हर {STEP} मिनट पर जाँच की गई। सबसे अच्छा मेल {tm(used)} पर मिला ({rect["offset"]:+d} मिनट)। यह रिपोर्ट इसी सुधरे समय पर बनी है।", f"Your {rect["n"]} events were tested against every {STEP}-minute step within ±{SPAN} minutes. The best fit is {tm(used)} ({rect["offset"]:+d} min). This report uses the corrected time.")} {cpill(rect["conf"])}</p>'
+            b1 += f'<p class="note">{P(f"आपकी {rect["n"]} घटनाओं से ±2 घंटे में पहले मोटे चरण में, फिर हर {STEP} मिनट पर जाँच की गई। सबसे अच्छा मेल {tm(used)} पर मिला ({rect["offset"]:+d} मिनट)। यह रिपोर्ट इसी सुधरे समय पर बनी है।", f"Your {rect["n"]} events were first scanned across ±2 hours, then checked every {STEP} minutes near the best fit. The best fit is {tm(used)} ({rect["offset"]:+d} min). This report uses the corrected time.")} {cpill(rect["conf"])}</p>'
         elif rect.get('best', 0) and rect['conf'] == 'low':
             b1 += f'<p class="warn">{P(f"सबसे अच्छा मेल {rect["best"]:+d} मिनट पर मिला, पर अंतर बहुत छोटा या अस्थिर है, इसलिए दिया गया समय ही रखा गया।", f"The best fit was at {rect["best"]:+d} min, but the margin is small or unstable, so the entered time was kept.")} {cpill("low")}</p>'
         else:
             b1 += f'<p class="note">{P(f"आपकी {rect["n"]} घटनाओं से ±{SPAN} मिनट में जाँच की गई। दिया गया समय उतना ही अच्छा या बेहतर बैठता है, इसलिए वही रखा गया।", f"Your {rect["n"]} events were tested within ±{SPAN} minutes. The entered time fits as well as or better than any nearby time, so it was kept.")} {cpill(rect["conf"])}</p>'
-        rows = ''.join(f'<tr><td>{o:+d} {T("मि.", "min")}</td><td>{tm(base + dt.timedelta(minutes=o))}</td><td>{sc:.2f}</td><td>{lg.sg(l1)}</td><td>{lg.sg(n9)}</td><td>{lg.sg(n10)}</td></tr>' for o, sc, l1, n9, n10 in rect['table'])
-        b1 += (f'<div class="tw"><table class="t7"><tr><th>{T("अंतर", "Shift")}</th><th>{T("समय", "Time")}</th><th>{T("मेल अंक", "Fit score")}</th><th>{T("लग्न", "Asc")}</th><th>D9</th><th>D10</th></tr>{rows}</table></div>'
-               f'<p class="small">{P("मेल अंक = हर घटना की तारीख़ पर दशा (महादशा, अंतर्दशा, प्रत्यंतर), गुरु-शनि का दोहरा गोचर और योगिनी दशा, उस घटना के भाव और वर्ग-कुंडली से कितने मेल खाते हैं। यह एक नियम-आधारित अनुमान है, प्रमाण नहीं।", "Fit score = how well the dasha (maha, antar, pratyantar), the Jupiter–Saturn double transit and the Yogini dasha at each event date match that event’s house and divisional chart. It is a rule-based estimate, not proof.")}</p>')
+        rows = ''.join(f'<tr><td>{o:+d} {T("मि.", "min")}</td><td>{tm(base + dt.timedelta(minutes=o))}</td><td>{sc:.2f}</td><td>{lg.sg(l1)}</td><td>{lg.sg(n9)}</td><td>{lg.sg(n10)}</td><td>{lg.sg(n60)}</td></tr>' for o, sc, l1, n9, n10, n60 in rect['table'])
+        b1 += (f'<div class="tw"><table class="t7"><tr><th>{T("अंतर", "Shift")}</th><th>{T("समय", "Time")}</th><th>{T("मेल अंक", "Fit score")}</th><th>{T("लग्न", "Asc")}</th><th>D9</th><th>D10</th><th>D60</th></tr>{rows}</table></div>'
+               f'<p class="small">{P("मेल अंक = हर घटना की तारीख़ पर विंशोत्तरी, योगिनी और चर दशा, गुरु-शनि का दोहरा गोचर, KP भाव-उपस्वामी, D60, और आपकी दी हुई पक्का/लगभग-पक्का वज़न। यह एक नियम-आधारित अनुमान है, प्रमाण नहीं। खोज ±2 घंटे तक सीमित है।", "Fit score = how well Vimshottari, Yogini and Chara, the Jupiter–Saturn double transit, the KP cuspal sub-lord and D60 at each event date match that event, weighted by the certainty you entered. It is a rule-based estimate, not proof. The search is limited to ±2 hours.")}</p>')
         evrows = ''.join(f'<li>{T(KIND[e["kind"]]["hi"], KIND[e["kind"]]["en"])}: {(lg.ym(ev_date(e)) if e.get("month") else e["year"])}</li>' for e in rect['evs'])
         b1 += f'<h3 class="s">{T("आपकी दी हुई घटनाएँ", "Events you entered")}</h3><ul class="pts">{evrows}</ul>'
     s1 = S('janma', 1, 'जन्म विवरण और जन्म-समय की जाँच', 'Birth details and birth-time check', b1)
@@ -413,9 +517,9 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
         if kids is not None: q.append(T(f'संतान: {kids}', f'Children: {kids}') + ' — ' + T('संतान की खिड़कियाँ इसी हिसाब से लिखी गईं।', 'child windows are worded to match.'))
         if sibs is not None: q.append(T(f'भाई-बहन: {sibs}', f'Siblings: {sibs}') + ' — ' + T('भाई-बहन की संख्या पर कोई भविष्यवाणी नहीं की गई।', 'no prediction is made about the number of siblings.'))
         if health: q.append(T('स्वास्थ्य: ', 'Health: ') + T(*HL[health]) + ' — ' + T('यह रिपोर्ट किसी बीमारी की भविष्यवाणी नहीं करती।', 'this report makes no disease predictions.'))
-    b2 = (f'<ul class="pts"><li>{P("<b>भरोसा ऊँचा</b>: विंशोत्तरी दशा, गुरु-शनि का दोहरा गोचर और योगिनी दशा तीनों एक साथ इशारा करते हैं।", "<b>High confidence</b>: the Vimshottari dasha, the Jupiter–Saturn double transit and the Yogini dasha all point the same way.")}</li>'
+    b2 = (f'<ul class="pts"><li>{P("<b>भरोसा ऊँचा</b>: विंशोत्तरी, योगिनी और चर दशा तीनों एक साथ इशारा करते हैं, और गोचर भी साथ देता है।", "<b>High confidence</b>: Vimshottari, Yogini and Chara all point the same way, and the transit agrees or the dasha score is strong.")}</li>'
           f'<li>{P("<b>मध्यम</b>: तीन में से दो इशारे मिलते हैं। <b>कम</b>: केवल एक इशारा।", "<b>Medium</b>: two of the three agree. <b>Low</b>: only one points there.")}</li>'
-          f'<li>{P("<b>मज़बूत (दोनों दशाएँ)</b>: केवल तब लिखा है जब विंशोत्तरी और योगिनी दोनों दशाएँ उसी विषय की ओर इशारा करें।", "<b>Strong (both dashas)</b> is shown only when the Vimshottari and the Yogini dasha both point to the same theme.")}</li>'
+          f'<li>{P("<b>बहुत मज़बूत</b> केवल तब लिखा है जब विंशोत्तरी, योगिनी और चर — तीनों दशाएँ — एक ही विषय की ओर इशारा करें। “मज़बूत (दो दशाएँ)” तब है जब विंशोत्तरी और योगिनी सहमत हों, चर नहीं।", "<b>Very strong</b> is shown only when Vimshottari, Yogini and Chara — all three dashas — point to the same theme. “Strong (two dashas)” means Vimshottari and Yogini agree but Chara does not.")}</li>'
           f'<li>{P("साल का ग्रेड (मज़बूत / औसत / कमज़ोर) दशा-स्वामियों, उस साल गुरु-शनि जिस राशि में हैं उसके सर्वाष्टक अंकों, और वर्षफल (मुंथा) से बना है।", "The year grade (strong / average / weak) combines the dasha lords, the Sarvashtakavarga points of the signs Jupiter and Saturn occupy that year, and the Varshphal (Muntha).")}</li>'
           f'<li>{P("मृत्यु, गंभीर बीमारी या पक्की घटनाओं की कोई भविष्यवाणी नहीं की जाती। हर बात संभावना है, गारंटी नहीं।", "No prediction of death, serious illness or certain events is made. Every statement is a tendency, not a guarantee.")}</li></ul>')
     b2 += f'<h3 class="s">{T("आपकी जीवन-जानकारी", "Your life answers")}</h3>'
@@ -440,7 +544,7 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     b3 += f'<h3 class="s">{T("प्रत्यंतर दशाएँ", "Pratyantar (sub-sub periods)")}: {lg.pl(cur[0])} – {lg.pl(cur[1])}</h3>'
     b3 += '<div class="tw"><table class="t7"><tr><th>' + T('प्रत्यंतर', 'Pratyantar') + '</th><th>' + T('से', 'From') + '</th><th>' + T('तक', 'To') + '</th></tr>' + ''.join(
         f'<tr><td>{lg.pl(k[2])}{(" " + pill("now", T("अभी", "now"))) if a <= now < b else ""}</td><td>{lg.d(a)}</td><td>{lg.d(b)}</td></tr>' for a, b, k in pdl) + '</table></div>'
-    s3 = S('dasha', 3, 'विंशोत्तरी दशा (प्रत्यंतर तक)', 'Vimshottari dasha (to pratyantar level)', b3)
+    s3 = S('dasha', 5, 'विंशोत्तरी दशा (प्रत्यंतर तक)', 'Vimshottari dasha (to pratyantar level)', b3)
 
     # ---------------- 4 Yogini cross-check
     yrows = ''
@@ -448,9 +552,16 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
         if b < birth: continue
         if a > birth + dt.timedelta(days=365.25 * (AGE_MAX + 1)): break
         yrows += f'<tr{" class=now" if a <= now < b else ""}><td>{T(YOG_HI[k[0]], k[0])} ({lg.pl(YOG_PL[k[0]])})</td><td>{lg.d(max(a, birth))}</td><td>{lg.d(b)}</td></tr>'
-    b4 = f'<p>{P("योगिनी दशा (36 साल का चक्र, 8 योगिनियाँ) दूसरी, स्वतंत्र समय-पद्धति है। हर योगिनी का एक ग्रह-स्वामी है। जब विंशोत्तरी और योगिनी दोनों के स्वामी उसी विषय के ग्रह हों, तभी उस समय को “मज़बूत (दोनों दशाएँ)” कहा गया है। जैमिनी चर दशा इस रिपोर्ट में नहीं जोड़ी गई।", "The Yogini dasha (a 36-year cycle of 8 yoginis) is a second, independent timing system. Each yogini has a planet as its lord. A window is called “strong (both dashas)” only when the Vimshottari and the Yogini lords both belong to that theme. Jaimini Chara dasha is not included in this report.")}</p>'
+    b4 = f'<p>{P("योगिनी दशा (36 साल का चक्र, 8 योगिनियाँ) दूसरी स्वतंत्र समय-पद्धति है। चर दशा (जैमिनी, के.एन. राव क्रम) तीसरी है: यह राशि-आधारित है, ग्रह-आधारित नहीं। “बहुत मज़बूत” केवल तब लिखा है जब तीनों पद्धतियाँ एक ही विषय की ओर इशारा करें।", "The Yogini dasha (a 36-year cycle of 8 yoginis) is a second, independent timing system. Chara dasha (Jaimini, K.N. Rao progression) is the third: it is sign-based, not planet-based. “Very strong” is used only when all three systems point to the same theme.")}</p>'
     b4 += f'<div class="tw"><table class="t7"><tr><th>{T("योगिनी (स्वामी)", "Yogini (lord)")}</th><th>{T("से", "From")}</th><th>{T("तक", "To")}</th></tr>{yrows}</table></div>'
-    s4 = S('yogini', 4, 'योगिनी दशा से मिलान', 'Yogini dasha cross-check', b4)
+    crows = ''
+    for a, b, sg in C.maha:
+        if b < birth: continue
+        if a > birth + dt.timedelta(days=365.25 * (AGE_MAX + 1)): break
+        crows += f'<tr{" class=now" if a <= now < b else ""}><td>{lg.sg(sg)}</td><td>{lg.d(max(a, birth))}</td><td>{lg.d(b)}</td></tr>'
+    b4 += f'<h3 class="s">{T("चर दशा (के.एन. राव क्रम)", "Chara dasha (K.N. Rao progression)")}</h3>'
+    b4 += f'<div class="tw"><table class="t7"><tr><th>{T("राशि", "Sign")}</th><th>{T("से", "From")}</th><th>{T("तक", "To")}</th></tr>{crows}</table></div>'
+    s4 = S('yogini', 6, 'योगिनी और चर दशा से मिलान', 'Yogini and Chara dasha cross-check', b4)
 
     # ---------------- 5 divisional charts used
     vr = ''
@@ -463,7 +574,7 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     b5 += f'<div class="tw"><table class="t7"><tr><th>{T("वर्ग", "Chart")}</th><th>{T("विषय", "Theme")}</th><th>{T("लग्न", "Asc")}</th><th>{T("भाव · राशि · स्वामी", "House · sign · lord")}</th><th>{T("ग्रह", "Planets")}</th></tr>{vr}</table></div>'
     if not inp.get('time_sure') and not (rect['done'] and rect['conf'] in ('high', 'medium')):
         b5 += f'<p class="warn">{P("जन्म-समय पक्का नहीं बताया गया और सुधार भी नहीं हुआ, इसलिए D10, D7 और D4 पर आधारित बातों का भरोसा अपने आप कम माना जाना चाहिए।", "The birth time was not marked as confirmed and was not rectified, so anything resting on the D10, D7 and D4 should be treated as less reliable.")}</p>'
-    s5 = S('vargas', 5, 'प्रयुक्त वर्ग-कुंडलियाँ: D9, D10, D7, D4', 'Divisional charts used: D9, D10, D7, D4', b5)
+    s5 = S('vargas', 7, 'प्रयुक्त वर्ग-कुंडलियाँ: D9, D10, D7, D4', 'Divisional charts used: D9, D10, D7, D4', b5)
 
     # ---------------- 6 event timing
     b6 = f'<p>{P("हर विषय के लिए वे प्रत्यंतर-दशाएँ चुनी गईं जिनमें दशा-स्वामी उस विषय के ग्रह हैं; फिर उस समय गुरु और शनि का गोचर (दोहरा गोचर) और योगिनी दशा जाँची गई। तारीख़ें प्रत्यंतर की शुरुआत और अंत हैं।", "For each theme, the pratyantar periods whose lords are that theme’s planets were selected; then the Jupiter and Saturn transit at that time (double transit) and the Yogini dasha were checked. Dates are the start and end of the pratyantar.")}</p>'
@@ -476,13 +587,13 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
             r = wd['r']; hi_, en_, note = label_for(wd)
             when = f'{lg.ym(wd["start"])} – {lg.ym(wd["end"])}'
             age = int((wd['mid'] - birth).days / 365.25)
-            tags = cpill(wd['conf']) + (pill('strong7', T('मज़बूत (दोनों दशाएँ)', 'Strong (both dashas)')) if wd['strong'] else '') + (pill('past', T('बीता हुआ: अपने जीवन से मिलाएँ', 'Past: check against your life')) if wd['past'] else '')
+            tags = cpill(wd['conf']) + (pill('very7', T('बहुत मज़बूत (तीनों दशाएँ)', 'Very strong (all three dashas)')) if wd.get('very_strong') else pill('strong7', T('मज़बूत (दो दशाएँ)', 'Strong (two dashas)')) if wd.get('strong') else '') + (pill('past', T('बीता हुआ: अपने जीवन से मिलाएँ', 'Past: check against your life')) if wd['past'] else '')
             why = (T('दशा', 'Dasha') + ': ' + ' – '.join(lg.pl(p) for p in r['lords']) + ' · ' + T('योगिनी', 'Yogini') + ': ' + T(YOG_HI[r['yog'][1]], r['yog'][1]) +
                    ' · ' + T('गुरु', 'Jupiter') + (' ✓' if r['jt'] else ' –') + ' ' + T('शनि', 'Saturn') + (' ✓' if r['st'] else ' –'))
             b6 += f'<div class="win"><div class="when">{when} · {T("आयु", "age")} {age} {tags}</div><div class="why">{why}</div>' + (f'<div class="small">{P(*note)}</div>' if note else '') + '</div>'
         b6 += '</div>'
     b6 += f'<p class="small">{P("माता-पिता के निधन या बीमारी जैसी बातें केवल जन्म-समय जाँचने के लिए (आपकी दी हुई पिछली घटनाओं के रूप में) इस्तेमाल होती हैं; इनकी भविष्यवाणी नहीं की जाती।", "Events such as a parent’s death or an illness are used only to check the birth time (as past events you entered); they are never predicted.")}</p>'
-    s6 = S('events', 6, 'घटनाओं का समय', 'Event timing', b6)
+    s6 = S('events', 8, 'घटनाओं का समय', 'Event timing', b6)
 
     # ---------------- 7 year by year
     yt = ''
@@ -493,16 +604,23 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
         evs = ''
         for wd in y['evs']:
             hi_, en_, _n = label_for(wd)
-            evs += f'<div class="ev">• {T(hi_, en_)} {cpill(wd["conf"])}{pill("strong7", T("दोनों दशाएँ", "both dashas")) if wd["strong"] else ""}</div>'
+            evs += f'<div class="ev">• {T(hi_, en_)} {cpill(wd["conf"])}{pill("very7", T("तीनों दशाएँ", "all three")) if wd.get("very_strong") else pill("strong7", T("दो दशाएँ", "two dashas")) if wd.get("strong") else ""}</div>'
         for e in y['rep']:
             evs += f'<div class="ev small">◦ {T("आपने बताया", "You reported")}: {T(KIND[e["kind"]]["hi"], KIND[e["kind"]]["en"])}</div>'
         sav_t = (f' · SAV {g["jp"]}/{g["sp"]}' if g['jp'] is not None else '')
+        mud_now = next((p for a,b,p in y['mudda'] if a <= (now if y['now'] else y['mid']) < b), y['mudda'][0][2])
+        mb = ''.join(f'<i class="g-{m["grade"]}" title="{MON_EN[m["i"]]}">{ (MON_EN[m["i"]][:1] if L=="en" else str(m["i"]+1)) }</i>' for m in y['months'])
+        yog_t = ''
+        if y['yogas']:
+            yg = y['yogas'][0]
+            yog_t = ' · ' + T('इथसाल' if yg['yoga']=='ithasala' else 'ईसर्फ', yg['yoga'].title()) + f' {lg.pl(yg["a"])}/{lg.pl(yg["b"])}'
         yt += (f'<div class="yr{st}"><div class="y">{y["start"].year}<small>{T("आयु", "age")} {y["age"]}</small></div><div class="d">'
                f'<div>{pill("g-" + g["grade"], T(*GRADE[g["grade"]]))}{cpill(g["conf"])} {lab}</div>'
-               f'<div class="m">{lg.pl(g["md"])}–{lg.pl(g["ad"])} · {T("गुरु", "Ju")} {(g["J"] - cc.lagna) % 12 + 1} · {T("शनि", "Sa")} {(g["S"] - cc.lagna) % 12 + 1}{sav_t} · {T("मुंथा", "Muntha")} {vp["mh"]}</div>{evs}</div></div>')
-    b7 = (f'<p>{P("हर पंक्ति एक जन्मदिन से अगले जन्मदिन (सूर्य की वापसी) तक का साल है। “गुरु 5” का अर्थ है गुरु उस साल लग्न से पाँचवें भाव में; SAV उन राशियों के सर्वाष्टक अंक (गुरु/शनि) हैं, 28 से ऊपर आसान माना जाता है; मुंथा वर्षफल कुंडली में मुंथा का भाव है।", "Each row is one year from a birthday to the next (Sun return). “Ju 5” means Jupiter is in the 5th house from the ascendant that year; SAV is the Sarvashtakavarga points of those signs (Jupiter/Saturn), above 28 is considered easier; Muntha is the Muntha’s house in the annual (Varshphal) chart.")}</p>'
+               f'<div class="m">{T("वर्षेश्वर", "Year lord")} {lg.pl(y["ylord"])} · {T("मुद्दा", "Mudda")} {lg.pl(mud_now)} · {lg.pl(g["md"])}–{lg.pl(g["ad"])} · {T("गुरु", "Ju")} {(g["J"] - cc.lagna) % 12 + 1} · {T("शनि", "Sa")} {(g["S"] - cc.lagna) % 12 + 1}{sav_t} · {T("मुंथा", "Muntha")} {vp["mh"]}{yog_t}</div>'
+               f'<div class="mb" aria-label="{T("महीनों का ग्रेड", "month grades")}">{mb}</div>{evs}</div></div>')
+    b7 = (f'<p>{P("हर पंक्ति एक जन्मदिन से अगले जन्मदिन (सूर्य की वापसी) तक का साल है। वर्षेश्वर पाँच अधिकारियों में से वार्षिक कुंडली की गरिमा और दृष्टि से चुना गया है (पूरी पंचवर्गीय-बल पद्धति नहीं)। मुद्दा उसी साल की संक्षिप्त विंशोत्तरी है। रंगीन वर्ग बारह सौर महीने हैं (मज़बूत / औसत / कमज़ोर), मुद्दा स्वामी और गुरु-शनि गोचर से। यह पूरा मास-प्रवेश नहीं है।", "Each row is one year from a birthday to the next (Sun return). The year lord (Varsheshvara) is chosen from the five officers by dignity and aspect in the annual chart (not the full Panchavargeeya-bala method). Mudda is that year’s compressed Vimshottari. The coloured squares are twelve solar months (strong / average / weak) from the Mudda lord and Jupiter–Saturn transits; they are not a full Maasa-pravesh chart.")}</p>'
           f'<div class="yt">{yt}</div>')
-    s7 = S('years', 7, 'साल-दर-साल: जन्म से 80 वर्ष तक', 'Year by year: birth to age 80', b7)
+    s7 = S('years', 13, 'साल-दर-साल: जन्म से 80 वर्ष तक', 'Year by year: birth to age 80', b7)
 
     # ---------------- 8 SAV + Varshphal
     if sav:
@@ -515,24 +633,158 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     for y in years:
         if not (y['now'] or (y['start'] > now and y['age'] <= (ythis['age'] + 2 if ythis else 2))): continue
         vp = y['vp']
-        vrows += f'<tr><td>{lg.d(vp["start"])}</td><td>{lg.sg(vp["alag"])}</td><td>{lg.sg(vp["muntha"])} · {vp["mh"]}</td><td>{lg.pl(vp["lord"])} · {vp["lordh"]}</td><td>{T(*GRADE[y["g"]["grade"]])}</td></tr>'
+        vrows += f'<tr><td>{lg.d(vp["start"])}</td><td>{lg.sg(vp["alag"])}</td><td>{lg.sg(vp["muntha"])} · {vp["mh"]}</td><td>{lg.pl(y["ylord"])}</td><td>{lg.pl(vp["lord"])} · {vp["lordh"]}</td><td>{T(*GRADE[y["g"]["grade"]])}</td></tr>'
     b8 += f'<h3 class="s">{T("वर्षफल (ताजिक वार्षिक कुंडली)", "Varshphal (Tajik annual chart)")}</h3>'
-    b8 += f'<p>{P("वर्षफल कुंडली उस क्षण की है जब सूर्य जन्म के समय वाली (निरयण) जगह पर लौटता है, जन्म-स्थान के लिए। यहाँ वार्षिक लग्न, मुंथा (जन्म-लग्न से हर साल एक राशि आगे) और वार्षिक लग्न-स्वामी का भाव लिया गया है। पूरी पंचाधिकारी पद्धति से वर्षेश नहीं निकाला गया।", "The Varshphal chart is cast for the moment the Sun returns to its birth (sidereal) position, at the birthplace. It uses the annual ascendant, the Muntha (one sign on from the birth ascendant each year) and the house of the annual ascendant’s lord. The year lord by the full Panchadhikari method is not computed.")}</p>'
-    if vrows: b8 += f'<div class="tw"><table class="t7"><tr><th>{T("वर्ष-प्रवेश", "Year starts")}</th><th>{T("वार्षिक लग्न", "Annual Asc")}</th><th>{T("मुंथा · भाव", "Muntha · house")}</th><th>{T("लग्नेश · भाव", "Asc lord · house")}</th><th>{T("ग्रेड", "Grade")}</th></tr>{vrows}</table></div>'
-    s8 = S('sav', 8, 'सर्वाष्टकवर्ग और वर्षफल', 'Sarvashtakavarga and Varshphal', b8)
+    b8 += f'<p>{P("वर्षफल कुंडली उस क्षण की है जब सूर्य जन्म के समय वाली (निरयण) जगह पर लौटता है, जन्म-स्थान के लिए। यहाँ वार्षिक लग्न, मुंथा, वार्षिक लग्नेश, वर्षेश्वर (पाँच अधिकारियों में से गरिमा और दृष्टि से, बिना पूरी पंचवर्गीय-बल के) और मुद्दा दशा ली गई है। कुछ ताजिक योग (इथसाल / ईसर्फ) भी दिखते हैं।", "The Varshphal chart is cast for the moment the Sun returns to its birth (sidereal) position, at the birthplace. It uses the annual ascendant, the Muntha, the annual lagna lord, a Varsheshvara chosen from the five officers by dignity and aspect (without full Panchavargeeya-bala), and the Mudda dasha. A few Tajik yogas (Ithasala / Esarpha) are also shown.")}</p>'
+    if vrows: b8 += f'<div class="tw"><table class="t7"><tr><th>{T("वर्ष-प्रवेश", "Year starts")}</th><th>{T("वार्षिक लग्न", "Annual Asc")}</th><th>{T("मुंथा · भाव", "Muntha · house")}</th><th>{T("वर्षेश्वर", "Year lord")}</th><th>{T("लग्नेश · भाव", "Asc lord · house")}</th><th>{T("ग्रेड", "Grade")}</th></tr>{vrows}</table></div>'
+    s8 = S('sav', 14, 'सर्वाष्टकवर्ग और वर्षफल', 'Sarvashtakavarga and Varshphal', b8)
 
-    # ---------------- 9 method + limits
+
+    def render_wins(wins, title_hi, title_en, intro_hi, intro_en):
+        body = f'<p>{P(intro_hi, intro_en)}</p>'
+        if not wins:
+            return body + f'<p class="small">{P("इस विषय पर स्पष्ट खिड़की नहीं मिली।", "No clear window was found for this theme.")}</p>'
+        body += f'<h3 class="s">{T(title_hi, title_en)}</h3>'
+        for wd in wins:
+            age = int((wd['mid'] - birth).days / 365.25)
+            tags = cpill(wd['conf'])
+            if wd.get('tag') == 'very_strong':
+                tags += pill('very7', T('बहुत मज़बूत (तीनों दशाएँ)', 'Very strong (all three dashas)'))
+            elif wd.get('tag') == 'strong':
+                tags += pill('strong7', T('मज़बूत (दो दशाएँ)', 'Strong (two dashas)'))
+            if wd['past']:
+                tags += pill('past', T('बीता हुआ: अपने जीवन से मिलाएँ', 'Past: check against your life'))
+            when = f"{lg.ym(wd['start'])} – {lg.ym(wd['end'])}"
+            md, ad, pd = wd['r']['lords']
+            why = T('दशा', 'Dasha') + f': {lg.pl(md)} – {lg.pl(ad)} – {lg.pl(pd)}'
+            body += f'<div class="win"><div class="when">{when} · {T("आयु", "age")} {age} {tags}</div><div class="why">{why}</div></div>'
+        return body
+
+    # ---------------- 3 one-page summary
+    flat = [dict(wd, label_hi=KIND[wd['kind']]['hi'], label_en=KIND[wd['kind']]['en']) for kd in PRED_KINDS for wd in allw[kd]]
+    future = [w for w in flat if not w['past']]
+    future.sort(key=lambda w: ({'high':0,'medium':1,'low':2}[w['conf']], w['start']))
+    top5 = (future or sorted(flat, key=lambda w: w['start']))[:5]
+    REM_HI = {'timing': 'अगली अनुकूल खिड़की में ही बड़ा कदम उठाएँ, जल्दबाज़ी में नहीं।',
+              'charity': 'वैकल्पिक दान: उस ग्रह से जुड़ी साधारण सेवा (भूखे को भोजन, या ज़रूरतमंद की मदद) — यह चिकित्सा नहीं है।',
+              'remember': 'वैकल्पिक स्मरण: वर्षेश्वर या लग्नेश का नाम जप / एक छोटा रोज़ का अनुष्ठान, यदि आप चाहें।'}
+    REM_EN = {'timing': 'Take a large step in the next favourable window, not in a hurry.',
+              'charity': 'Optional charity linked to that planet (a meal, or help for someone in need) — this is not medical advice.',
+              'remember': 'Optional remembrance: a short daily recitation of the year lord or lagna lord, if you wish.'}
+    rem_html = ''.join(f'<li>{T(REM_HI[k], REM_EN[k])} ({lg.pl(p)})</li>' for k, p in rems)
+    top_html = ''.join(
+        f'<li>{T(w["label_hi"], w["label_en"])}: {lg.ym(w["start"])} – {lg.ym(w["end"])} {cpill(w["conf"])}'
+        + (pill('very7', T('बहुत मज़बूत', 'Very strong')) if w.get('very_strong') else '') + '</li>'
+        for w in top5)
+    bsum = (f'<div class="sum"><h3 class="s" style="margin-top:0">{T("पाँच मुख्य खिड़कियाँ", "Five main windows")}</h3>'
+            + (f'<ol>{top_html}</ol>' if top_html else f'<p>{P("कोई आगे की खिड़की नहीं बनी।", "No upcoming window was formed.")}</p>')
+            + f'<h3 class="s">{T("तीन वैकल्पिक उपाय", "Three optional remedies")}</h3><ol>{rem_html}</ol>'
+            + f'<p class="small">{P("ये उपाय इच्छा से हैं, गारंटी नहीं। स्वास्थ्य, क़ानून या पैसे के फ़ैसले इन पर न लें।", "These remedies are optional, not guarantees. Do not base health, legal or financial decisions on them.")}</p>'
+            + f'<p><a class="icsbtn" data-kv3="ics" href="#">{T("मुख्य तिथियों का कैलेंडर डाउनलोड करें (.ics)", "Download a calendar of key dates (.ics)")}</a></p></div>')
+    ssum = S('summary', 3, 'एक पृष्ठ का सार', 'One-page summary', bsum)
+
+    # ---------------- 4 KP yes/no
+    ANS = {'yes': ('हाँ', 'Yes'), 'no': ('स्पष्ट नहीं / नहीं', 'No'), 'unclear': ('स्पष्ट नहीं', 'Not clearly')}
+    # map 'no' display slightly softer in Hindi already
+    bkp = f'<p>{P("कृष्णमूर्ति पद्धति (KP) के अनुसार संबंधित भाव के कस्प के उप-स्वामी से “हाँ / स्पष्ट नहीं / नहीं”। यह जन्म-कुंडली का वादा है, समय नहीं। KP प्लासिडस कस्प इस्तेमाल करता है; बाकी रिपोर्ट पूर्ण-राशि भाव पर है। यह एक सरलीकृत नियम है (कस्प उप-स्वामी और उसके नक्षत्र-स्वामी के भाव), पूरी KP स्टार-लॉर्ड श्रृंखला नहीं।", "A “yes / not clearly / no” from the Krishnamurti (KP) cuspal sub-lord of the relevant house. This is a natal promise, not a timing. KP uses Placidus cusps; the rest of this report uses whole-sign houses. The rule is simplified (the cusp sub-lord and its star-lord’s houses), not the full KP star-lord chain.")}</p>'
+    if kp:
+        rows = ''
+        for key, spec in KP_Q.items():
+            a = kp[key]
+            cls = 'ans-yes' if a['ans']=='yes' else 'ans-no' if a['ans']=='no' else 'ans-unclear'
+            rows += (f'<tr><td>{T(spec["hi"], spec["en"])}</td><td class="{cls}">{T(*ANS[a["ans"]])}</td>'
+                     f'<td>{lg.pl(a["star"])} / {lg.pl(a["sub"])}</td><td>{cpill(a["conf"])}</td></tr>')
+        bkp += f'<div class="tw"><table class="t7"><tr><th>{T("विषय", "Theme")}</th><th>{T("वादा", "Promise")}</th><th>{T("नक्षत्र / उप-स्वामी", "Star / sub-lord")}</th><th>{T("भरोसा", "Confidence")}</th></tr>{rows}</table></div>'
+    else:
+        bkp += f'<p class="warn">{P("KP कस्प इस बार गणना नहीं हो सके।", "KP cusps could not be computed this time.")}</p>'
+    skp = S('kp', 4, 'KP कस्प उप-स्वामी: हाँ या नहीं', 'KP cuspal sub-lord: yes or no', bkp)
+
+    # ---------------- 9 family
+    bfam = f'<p>{P("माता-पिता नवम/चतुर्थ भाव और द्वादशांश (D12) से, भाई-बहन तृतीय/एकादश और द्रेष्काण (D3) से, संतान पंचम और सप्तमांश (D7) से। ये संबंधों पर ध्यान वाले समय हैं, किसी की मृत्यु या बीमारी की भविष्यवाणी नहीं।", "Parents from the 9th/4th and D12, siblings from the 3rd/11th and D3, children from the 5th and D7. These are periods that highlight those relationships, not predictions of anyone’s death or illness.")}</p>'
+    for fk, spec in FAMILY.items():
+        bfam += render_wins(fam[fk], spec['hi'], spec['en'], '', '')
+    if sibs is not None:
+        bfam += f'<p class="note">{P(f"आपने भाई-बहन: {sibs} बताया। खिड़कियाँ संबंधों के समय के रूप में पढ़ें।", f"You reported {sibs} sibling(s). Read the windows as relationship periods.")}</p>'
+    if kids is not None:
+        bfam += f'<p class="note">{P(f"आपने संतान: {kids} बताई।", f"You reported {kids} child(ren).")}</p>'
+    sfam = S('family', 9, 'परिवार की समयरेखा', 'Family timeline', bfam)
+
+    # ---------------- 10 money / career
+    SIDE = {'service': ('नौकरी / सेवा की ओर', 'towards a job or service'),
+            'business': ('व्यापार / स्व-उद्यम की ओर', 'towards business or self-employment'),
+            'mixed': ('मिश्रित संकेत', 'mixed indications')}
+    bmon = f'<p>{P("आय द्वितीय, एकादश और दशमांश (D10) से; कम आय या कर्ज़-भुगतान वाले साल षष्ठ, अष्टम, द्वादश से। “कमज़ोर साल” का अर्थ क़र्ज़ की भविष्यवाणी नहीं, दबाव या भुगतान का समय है।", "Income from the 2nd, 11th and D10; lean or repayment-heavy years from the 6th, 8th and 12th. A “lean year” is not a prediction of debt — it is a period of pressure or repayment.")}</p>'
+    stated = jvb.get('stated')
+    side_t = T(*SIDE[jvb['side']])
+    if stated == 'business' and jvb['side'] == 'service':
+        side_t += ' — ' + T('आपने व्यापार बताया, इसलिए खिड़कियाँ व्यापार के रूप में पढ़ी गईं।', 'You reported a business, so windows are worded that way.')
+    elif stated == 'salaried' and jvb['side'] == 'business':
+        side_t += ' — ' + T('आपने नौकरी बताई, इसलिए खिड़कियाँ नौकरी के रूप में पढ़ी गईं।', 'You reported a salaried job, so windows are worded that way.')
+    bmon += f'<p>{P("दशमांश, द्वितीय और एकादश से संकेत: ", "From D10, the 2nd and the 11th the chart leans ")}<b>{side_t}</b> · D10 {T("दशमेश", "10th lord")} {lg.pl(jvb["d10_lord"])}.</p>'
+    bmon += render_wins(inc, 'आय के अच्छे समय', 'Income peaks', '', '')
+    bmon += render_wins(lean, 'कम आय या भुगतान के साल', 'Lean or repayment-heavy years', '', '')
+    smon = S('money', 10, 'धन और करियर', 'Money and career', bmon)
+
+    # ---------------- 11 health (gentle)
+    bhl = f'<div class="warn">{P("<b>डॉक्टर से सलाह लें।</b> यह खंड बीमारी या मृत्यु की भविष्यवाणी नहीं करता। यहाँ केवल कम ऊर्जा वाले समय और शरीर के वे क्षेत्र हैं जिन पर शास्त्रीय कालपुरुष से सामान्य ध्यान दिया जाता है। किसी भी लक्षण पर चिकित्सक से मिलें।", "<b>Please consult a doctor.</b> This section does not predict disease or death. It only marks lower-vitality periods and body areas that classical Kalapurusha associations flag for general care. See a physician for any symptom.")}</div>'
+    bhl += f'<p>{P(f"लग्न से शरीर क्षेत्र: {area_l[1]}। षष्ठ भाव से: {area_6[1]}। इन्हें सामान्य सतर्कता के रूप में पढ़ें।", f"From the lagna, the body area is the {area_l[0]}. From the 6th house: the {area_6[0]}. Read these as general areas to take care of.")}</p>'
+    bhl += render_wins(hwins, 'कम ऊर्जा वाले समय', 'Lower-vitality periods',
+                       'ये समय थकान या कम ऊर्जा से जुड़े हो सकते हैं, किसी रोग के नाम के साथ नहीं।',
+                       'These periods may coincide with lower energy or vitality, not with any named disease.')
+    if health == 'ongoing':
+        bhl += f'<p class="note">{P("आपने चल रही स्वास्थ्य स्थिति बताई: खिड़कियाँ आराम और जाँच के समय के रूप में पढ़ें, नए रोग के रूप में नहीं।", "You reported an ongoing condition: read the windows as times for rest and check-ups, not as a new disease.")}</p>'
+    shl = S('health', 11, 'स्वास्थ्य: कम ऊर्जा वाले समय', 'Health: lower-vitality periods', bhl)
+
+    # ---------------- 12 muhurta
+    bmu = f'<p>{P("आने वाले 18 महीनों में विवाह, संपत्ति और व्यापार शुरू करने के लिए अपेक्षाकृत अनुकूल महीने। यह एक शुभ मुहूर्त (एक तारीख़) का चुनाव नहीं है — केवल वे महीने जिनमें दशा और गुरु का गोचर साथ देते हैं।", "Relatively favourable months in the next 18 months to start looking at marriage, property or business. This is not the election of a single muhurta date — only months where the dasha and Jupiter’s transit give support.")}</p>'
+    MUH = {'marriage': ('विवाह की योजना', 'Marriage plans'), 'property': ('संपत्ति की योजना', 'Property plans'), 'business': ('व्यापार की योजना', 'Business plans')}
+    for k, (hi, en) in MUH.items():
+        rows = muh.get(k) or []
+        bmu += f'<h3 class="s">{T(hi, en)}</h3>'
+        if not rows:
+            bmu += f'<p class="small">{P("इस अवधि में स्पष्ट अनुकूल महीना नहीं मिला।", "No clearly favourable month was found in this period.")}</p>'
+        for r in rows:
+            bmu += f'<div class="win"><div class="when">{lg.ym(r["start"])} {cpill(r["conf"])}</div></div>'
+    smu = S('muhurta', 12, 'आने वाले अनुकूल महीने', 'Favourable months ahead', bmu)
+
+    # ---------------- 15 feedback
+    past_flat = [w for w in flat if w['past']]
+    fb_items = ''
+    for i, w in enumerate(past_flat):
+        rec = any((m.get('kind')==w['kind'] and int(m.get('year') or 0)==w['start'].year) for m in feedback)
+        fb_items += (f'<label><input type="checkbox" class="v7tick" data-kind="{w["kind"]}" data-year="{w["start"].year}" data-month="{w["start"].month}" {"checked" if rec else ""}> '
+                     f'{T(w["label_hi"], w["label_en"])}: {lg.ym(w["start"])} – {lg.ym(w["end"])} {cpill(w["conf"])}</label>')
+    bfb = f'<div class="fb" id="v7fb"><p>{P("जो पिछली खिड़कियाँ आपके जीवन से मिलीं, उन्हें चिह्नित करें। रिपोर्ट जन्म-समय जाँच और भरोसे का स्तर दोबारा निकालेगी। आपके टिक unlock टोकन से जुड़कर रखे जाते हैं, नाम या जन्म-विवरण के साथ नहीं, और टोकन खत्म होने पर मिट जाते हैं।", "Tick the past windows that matched your life. The report will recalculate the birth-time check and the confidence levels. Your ticks are stored against the unlock token only, not with your name or birth details, and lapse when the token expires.")}</p>'
+    if fb_items:
+        bfb += fb_items + f'<p><button type="button" class="icsbtn" data-kv3="feedback">{T("मिलान भेजें और रिपोर्ट दोबारा बनाएँ", "Send matches and rebuild the report")}</button></p>'
+    else:
+        bfb += f'<p class="small">{P("मिलान करने के लिए अभी कोई पिछली खिड़की नहीं है।", "There is no past window to match yet.")}</p>'
+    bfb += '</div>'
+    sfb = S('feedback', 15, 'आपके जीवन से मिलान', 'Check against your life', bfb)
+
+    import json as _json
+    v7payload = dict(
+        windows=[{'kind': w['kind'], 'start': w['start'].isoformat(), 'end': w['end'].isoformat(),
+                  'conf': w['conf'], 'past': w['past'], 'label_en': KIND[w['kind']]['en'], 'label_hi': KIND[w['kind']]['hi']}
+                 for kd in PRED_KINDS for w in allw[kd]],
+        muhurta={k: [{'start': r['start'].isoformat(), 'end': r['end'].isoformat(), 'conf': r['conf']} for r in rows]
+                 for k, rows in muh.items()},
+        top=[{'kind': w['kind'], 'start': w['start'].isoformat(), 'end': w['end'].isoformat(), 'conf': w['conf']} for w in top5],
+    )
+    data_tag = f'<script type="application/json" id="v7data">{_x(_json.dumps(v7payload, ensure_ascii=False))}</script>'
+
+    # ---------------- 16 method + limits
     lims = [P('यह रिपोर्ट नियमों से बनी है, किसी ज्योतिषी के हाथ से नहीं। “भरोसा ऊँचा” का अर्थ है कि कई ज्योतिषीय इशारे एक साथ मिलते हैं, यह नहीं कि घटना पक्की है।', 'This report is rule-based, not hand-written by an astrologer. “High confidence” means several astrological signals agree, not that an event is certain.'),
             P('किसी एक व्यक्ति के जीवन की सटीक तारीख़ें बताना संभव नहीं है। खिड़कियाँ कुछ हफ़्तों से कुछ महीनों की होती हैं और कई बार किसी खिड़की में कुछ नहीं होता।', 'Exact dates in one person’s life cannot be predicted. Windows are weeks to months long, and sometimes nothing happens in a window.'),
-            P(f'जन्म-समय सुधार केवल ±{SPAN} मिनट में, {STEP} मिनट के क़दम से, आपकी दी हुई घटनाओं पर होता है। घटनाओं के साल/महीने ग़लत हों तो सुधरा समय भी ग़लत होगा।', f'Rectification searches only ±{SPAN} minutes in {STEP}-minute steps, using the events you entered. If an event’s year or month is wrong, the corrected time will be wrong too.'),
-            P('योगिनी दशा से मिलान किया गया है; जैमिनी चर दशा नहीं। वर्षफल सरल रूप में है (वार्षिक लग्न, मुंथा, लग्नेश), पूरी ताजिक पद्धति नहीं।', 'The cross-check uses the Yogini dasha; Jaimini Chara dasha is not included. The Varshphal is simplified (annual ascendant, Muntha, ascendant lord), not the full Tajik method.'),
+            P(f'जन्म-समय सुधार ±2 घंटे में पहले मोटे चरण में, फिर हर {STEP} मिनट पर होता है, आपकी दी हुई घटनाओं (और उनकी पक्का/लगभग-पक्का वज़न) पर। घटनाओं के साल/महीने ग़लत हों तो सुधरा समय भी ग़लत होगा।', f'Rectification first scans ±2 hours, then every {STEP} minutes near the best fit, using the events you entered and the certainty you marked. If an event’s year or month is wrong, the corrected time will be wrong too.'),
+            P('तीसरी समय-पद्धति चर दशा (के.एन. राव क्रम) है; अन्य जैमिनी विधियाँ (चार दशा आदि) नहीं जोड़ी गईं। वर्षेश्वर पंचवर्गीय-बल की पूरी गणना के बिना चुना गया है; महीने मुद्दा और गोचर से ग्रेड हैं, पूरे मास-प्रवेश नहीं। जन्म-समय जाँच केवल ±2 घंटे तक है और गलत घटना-तारीख़ों से प्रभावित हो सकती है। KP हाउस प्लासिडस कस्प पर आधारित है, जबकि बाकी रिपोर्ट पूर्ण-राशि भाव इस्तेमाल करती है।', 'The third timing system is Chara dasha (K.N. Rao progression); other Jaimini methods (such as Chara karaka dasha) are not included. The year lord is chosen without the full Panchavargeeya-bala calculation; months are graded from Mudda and transits, not from a full Maasa-pravesh chart. Birth-time correction only searches ±2 hours and is sensitive to wrong event dates. KP uses Placidus cusps, while the rest of the report uses whole-sign houses.'),
             P('मृत्यु, आयु या बीमारी की कोई भविष्यवाणी नहीं की जाती। स्वास्थ्य, क़ानून या पैसे के फ़ैसले इस रिपोर्ट पर न लें।', 'No prediction of death, lifespan or disease is made. Do not base health, legal or financial decisions on this report.')]
     b9 = f'<ul class="pts">' + ''.join(f'<li>{x}</li>' for x in lims) + '</ul>'
     b9 += (f'<div class="disc">{P("<b>ज़रूरी सूचना:</b> यह रिपोर्ट केवल मार्गदर्शन और आध्यात्मिक रुचि के लिए है। ज्योतिष एक पारंपरिक विश्वास-पद्धति है; इसके फल प्रमाणित नहीं किए जा सकते और किसी परिणाम की गारंटी नहीं दी जाती। यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।", "<b>Disclaimer:</b> This report is for guidance and spiritual interest only. Astrology is a traditional belief system; its results cannot be verified and no outcome is guaranteed. This is a computer-generated report. For important life decisions, please consult a qualified astrologer.")}'
            f'<br><br>© Shubham Kedia</div>')
-    s9 = S('method', 9, 'पद्धति और सीमाएँ', 'Method and limits', b9)
+    s9 = S('method', 16, 'पद्धति और सीमाएँ', 'Method and limits', b9)
 
-    body_ = cover + glance + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + s9
+    body_ = cover + glance + s1 + s2 + ssum + skp + s3 + s4 + s5 + s6 + sfam + smon + shl + smu + s7 + s8 + sfb + s9 + data_tag
     title = T(f'{nm_hi} · जीवन-समयरेखा (V7)', f'{nm_en} · Life timeline (V7)')
     html = (f'<!doctype html><html lang="{"en" if L == "en" else "hi"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{_x(title)}</title>'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -540,4 +792,6 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
             f'<style>{CSS}</style></head><body>{body_}</body></html>')
     class _R: pass
     R = _R(); R.rect = rect; R.years = years; R.windows = allw; R.used = used; R.sav = sav
+    R.kp = kp; R.family = fam; R.muhurta = muh; R.top = top5; R.ics = to_ics(
+        [dict(w, label_en=KIND[w['kind']]['en']) for kd in PRED_KINDS for w in allw[kd]], muh, nm_en, now)
     return html, R

@@ -288,10 +288,10 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 .vlist button small [lang=hi]{display:block;margin-top:2px}
 .vpick .vlist{max-width:none}
 .v7box{display:grid;gap:8px;margin-top:6px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--paper)}.v7box[hidden]{display:none}.v7box .lbl{font-size:13px;font-weight:600;color:var(--ink2)}.v7box em{font-style:normal;font-weight:500;color:var(--muted)}
-.evlist{display:grid;gap:8px}.evrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 92px 36px;gap:6px;align-items:center}.evrow select,.evrow input,.lq select,.lq input{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.evlist{display:grid;gap:8px}.evrow{display:grid;grid-template-columns:minmax(0,1.4fr) 76px 86px minmax(0,1fr) 36px;gap:6px;align-items:center}.evrow select,.evrow input,.lq select,.lq input{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .evrow .evx{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:18px;line-height:1}
 .evadd{justify-self:start}.lq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.lq label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2);min-width:0}
-@media (max-width:480px){.evrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}.evrow .evk{grid-column:1/-1}}
+@media (max-width:480px){.evrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}.evrow .evk,.evrow .evc{grid-column:1/-1}}
 @media (max-width:900px){.stool{width:calc(100% - 20px);max-width:none;flex-wrap:wrap;justify-content:center;row-gap:3px;border-radius:22px}.stool .vseg{order:9;flex:1 1 100%;display:flex;max-width:none}.stool .vseg button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:11.5px}}
 </style></head>
 <body>
@@ -380,7 +380,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
    <p class="vnote" id="vnote">Each version is a separate purchase (incl. all taxes), with a free preview. An unlock opens that version only. Bought V2.1, V3 original, V3 new, V4 or V5 earlier? Your unlock now opens the combined version. <span lang="hi">हर संस्करण अलग खरीदना होता है (सभी कर सहित), मुफ़्त नमूने के साथ। अनलॉक केवल उसी संस्करण को खोलता है। पहले V2.1, मूल V3, नई V3, V4 या V5 ख़रीदी थी? आपका अनलॉक अब उसका संयुक्त संस्करण खोलता है।</span></p>
    <div class="v7box" id="v7box" hidden>
     <span class="lbl">Life events for birth-time check <span lang="hi">· जन्म-समय जाँच के लिए जीवन की घटनाएँ</span> <em>(optional · वैकल्पिक)</em></span>
-    <p class="vnote">Add 4 to 6 past events you are sure of. The report searches ±30 minutes around your birth time and shows the corrected time and its confidence. Without events the report still works and says the time was not checked. <span lang="hi">4 से 6 पक्की पिछली घटनाएँ जोड़ें। रिपोर्ट आपके जन्म-समय के ±30 मिनट में खोज कर सुधरा समय और उसका भरोसा दिखाती है। घटनाओं के बिना भी रिपोर्ट बनती है और बताती है कि समय जाँचा नहीं गया।</span></p>
+    <p class="vnote">Add up to 6 past events and how sure you are of each date. The report searches ±2 hours around your birth time (with KP sub-lords and D60) and shows the corrected time and its confidence. Without events the report still works and says the time was not checked. <span lang="hi">6 तक पिछली घटनाएँ और हर तारीख़ का भरोसा जोड़ें। रिपोर्ट आपके जन्म-समय के ±2 घंटे में (KP उप-स्वामी और D60 के साथ) खोज कर सुधरा समय और उसका भरोसा दिखाती है। घटनाओं के बिना भी रिपोर्ट बनती है और बताती है कि समय जाँचा नहीं गया।</span></p>
     <div class="evlist" id="evlist"></div>
     <button type="button" class="btn ghost evadd" id="evadd">+ Add event <span lang="hi">· घटना जोड़ें</span></button>
     <span class="lbl" style="margin-top:6px">A few questions about your life <span lang="hi">· आपके जीवन के बारे में कुछ प्रश्न</span> <em>(optional · वैकल्पिक)</em></span>
@@ -754,9 +754,9 @@ const EVK=[['marriage','Marriage · विवाह'],['job','First job / new jo
 const MONS=['Month · महीना','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function v7box(){const b=$('v7box');if(b)b.hidden=st.ver!=='v7';if(st.ver==='v7'&&$('evlist')&&!$('evlist').children.length)evAdd()}
 function evAdd(){const L=$('evlist');if(!L||L.children.length>=6)return;const r=document.createElement('div');r.className='evrow';
- r.innerHTML='<select class="evk" aria-label="Event type">'+EVK.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select><input class="evy" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Year · वर्ष" aria-label="Year"><select class="evm" aria-label="Month">'+MONS.map((t,i)=>'<option value="'+(i||'')+'">'+t+'</option>').join('')+'</select><button type="button" class="evx" aria-label="Remove event">×</button>';
+ r.innerHTML='<select class="evk" aria-label="Event type">'+EVK.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select><input class="evy" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Year · वर्ष" aria-label="Year"><select class="evm" aria-label="Month">'+MONS.map((t,i)=>'<option value="'+(i||'')+'">'+t+'</option>').join('')+'</select><select class="evc" aria-label="How sure"><option value="sure">Sure · पक्का</option><option value="fairly" selected>Fairly · लगभग पक्का</option><option value="approx">Approx · अनुमान</option></select><button type="button" class="evx" aria-label="Remove event">×</button>';
  r.querySelector('.evx').onclick=()=>{r.remove();$('evadd').hidden=false};L.appendChild(r);$('evadd').hidden=L.children.length>=6}
-function v7extras(){const ev=[];document.querySelectorAll('#evlist .evrow').forEach(r=>{const y=parseInt(r.querySelector('.evy').value,10);if(!y)return;if(y<1800||y>2100)throw 'Check the year of each life event.';const m=parseInt(r.querySelector('.evm').value,10);ev.push(m?{kind:r.querySelector('.evk').value,year:y,month:m}:{kind:r.querySelector('.evk').value,year:y})});
+function v7extras(){const ev=[];document.querySelectorAll('#evlist .evrow').forEach(r=>{const y=parseInt(r.querySelector('.evy').value,10);if(!y)return;if(y<1800||y>2100)throw 'Check the year of each life event.';const m=parseInt(r.querySelector('.evm').value,10);ev.push(Object.assign(m?{kind:r.querySelector('.evk').value,year:y,month:m}:{kind:r.querySelector('.evk').value,year:y},{certainty:(r.querySelector('.evc')||{value:'fairly'}).value||'fairly'}))});
  const life={};const v=id=>$(id)?$(id).value.trim():'';if(v('lq_job'))life.job=v('lq_job');if(v('lq_marital'))life.marital=v('lq_marital');if(v('lq_health'))life.health=v('lq_health');
  const n=id=>{const x=v(id);if(x==='')return null;const k=parseInt(x,10);return isNaN(k)?null:Math.max(0,Math.min(15,k))};if(n('lq_sib')!==null)life.siblings=n('lq_sib');if(n('lq_kids')!==null)life.children=n('lq_kids');
  return {events:ev.slice(0,6),life:Object.keys(life).length?life:null}}
@@ -780,7 +780,21 @@ $('form').addEventListener('submit',e=>{e.preventDefault();maybeSaveLocal();gene
 let lastFocus;
 function fit(){const f=$('rep');try{const d=f.contentDocument;if(!d||!d.documentElement)return;const w=f.clientWidth,m=w<=640;d.documentElement.style.zoom=(!m&&w<860)?(w/860).toFixed(3):'';const c=d.querySelector('body>.cover');if(c){if(m){const z=w/793.7,pd=parseFloat(getComputedStyle(d.body).paddingLeft)||0;c.style.zoom=z.toFixed(4);c.style.margin='0 0 '+(24/z).toFixed(1)+'px '+(-pd/z).toFixed(1)+'px'}else{c.style.zoom='';c.style.margin=''}}}catch(e){}}
 addEventListener('resize',fit);
-function openSheet(){const f=$('rep');f.onload=()=>{fit();try{const b=f.contentDocument.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay)}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
+
+function hookV7(d){if(!d)return;
+ const ics=d.querySelector('[data-kv3=ics]');
+ if(ics) ics.addEventListener('click',async ev=>{ev.preventDefault();if(!st.last||st.ver!=='v7'||st.access!=='full')return;
+  try{const r=await fetch('/api/v7/calendar',{method:'POST',headers:H(),body:JSON.stringify(st.last)});
+   if(!r.ok)throw 0;const blob=await r.blob();const a=document.createElement('a');
+   a.href=URL.createObjectURL(blob);a.download='KundaliV3_V7_dates.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+  catch(e){toast('Could not download the calendar. Please try again.')}});
+ const fb=d.querySelector('[data-kv3=feedback]');
+ if(fb) fb.addEventListener('click',async ev=>{ev.preventDefault();
+  const matches=[...d.querySelectorAll('.v7tick:checked')].map(x=>({kind:x.dataset.kind,year:parseInt(x.dataset.year,10),month:parseInt(x.dataset.month,10)||undefined}));
+  try{const r=await fetch('/api/v7/feedback',{method:'POST',headers:H(),body:JSON.stringify({report:st.last,matches})});
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw 0;toast(j.stored===false?'Matches applied for this rebuild only (not saved on the server).':'Matches saved. Rebuilding the report…');generate(true)}
+  catch(e){toast('Could not save the matches. Please try again.')}})}
+function openSheet(){const f=$('rep');f.onload=()=>{fit();try{const d=f.contentDocument;const b=d.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay);hookV7(d)}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
 function closeSheet(){$('sheet').classList.remove('on');$('sbg').classList.remove('on');document.body.style.overflow='';stopAudio();setTimeout(()=>{if($('sheet').classList.contains('on'))return;$('rep').srcdoc='';st.html=null},RM.matches?0:650);lastFocus&&lastFocus.focus()}
 $('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 /* swipe down on the grabber to dismiss */

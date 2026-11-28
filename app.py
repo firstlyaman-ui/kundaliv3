@@ -58,7 +58,7 @@ SEC = {"Strict-Transport-Security": "max-age=63072000; includeSubDomains; preloa
 BODY_CAP = {"/api/upi/request": 5_000_000}
 BODY_DEFAULT = 64_000
 # per-IP limits per instance: (requests, seconds)
-RATE = {"/api/report": (30, 60), "/api/pdf": (10, 60), "/api/tts": (20, 60), "/api/upi/request": (6, 600),
+RATE = {"/api/report": (30, 60), "/api/pdf": (10, 60), "/api/tts": (20, 60), "/api/v7/": (20, 60), "/api/upi/request": (6, 600),
         "/api/upi/status": (60, 60), "/api/upi/quote": (30, 60), "/api/v6/ticket": (30, 60), "/api/coupon/": (20, 60), "/api/pay/": (30, 60), "/admin/login": (10, 60)}
 _hits, _hlock = {}, _th.Lock()
 def _rate_key(path):
@@ -135,6 +135,13 @@ class LifeEvent(BaseModel):
     kind: str = Field(pattern=r"^(marriage|job|child|property|move|education|parent|health)$")
     year: int = Field(ge=1800, le=2100)
     month: int | None = Field(default=None, ge=1, le=12)
+    certainty: str | None = Field(default=None, pattern=r"^(sure|fairly|approx)$")
+
+class FeedbackTick(BaseModel):
+    """V7 only: a past window the buyer ticked as matching their life. Stored against the unlock token only."""
+    kind: str = Field(pattern=r"^(marriage|job|child|property|move|education|parent|health|father|mother|siblings|children|income|lean)$")
+    year: int = Field(ge=1800, le=2100)
+    month: int | None = Field(default=None, ge=1, le=12)
 class LifeAnswers(BaseModel):
     """V7 only: short optional questionnaire used to avoid predicting things that are already false."""
     job: str | None = Field(default=None, pattern=r"^(salaried|business|student|homemaker|not_working|retired)$")
@@ -152,6 +159,7 @@ class ReportReq(Person):
     time_sure: bool = False   # birth time from a record; enables D10/D7/D4/D12/D60. Not part of the chart fingerprint
     events: list[LifeEvent] | None = Field(default=None, max_length=6)   # V7 rectification events (optional)
     life: LifeAnswers | None = None                                      # V7 questionnaire (optional)
+    feedback: list[FeedbackTick] | None = Field(default=None, max_length=20)  # V7 ticks; not part of the fingerprint
     @field_validator("ver")
     @classmethod
     def _canon_ver(cls, v): return pay.canon(v) or "v3"
@@ -184,6 +192,7 @@ def _build(r: ReportReq, pages=None):
     if r.ver == "v7":
         inp["events"] = [e.model_dump() for e in (r.events or [])]
         inp["life"] = r.life.model_dump() if r.life else {}
+        inp["feedback"] = [m.model_dump() for m in (r.feedback or [])]
     now = dt.datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
     inp = norm_input(inp)
     comp = compute(inp, now)
@@ -272,12 +281,32 @@ def _preview(html, L, product="v3"):
              + _CONSULT[L] + '</div>')
     return head.replace("</head>", TEASE_CSS + "</head>", 1) + "<body>" + "".join(parts) + tease + "</body></html>"
 
+
+def _v7_feedback(inp, r, request):
+    """Merge token-stored ticks with any ticks in the request. No birth details are stored."""
+    try:
+        from kundali.v7.extra import load_feedback
+        tok = request.headers.get("X-Unlock-Token") or ""
+        stored = load_feedback(tok, pay.bind_hash(r)) if tok else []
+    except Exception:
+        stored = []
+    extra = list(inp.get("feedback") or [])
+    seen, merged = set(), []
+    for m in extra + stored:
+        k = (m.get("kind"), m.get("year"), m.get("month"))
+        if k in seen: continue
+        seen.add(k); merged.append(m)
+    inp = dict(inp); inp["feedback"] = merged
+    return inp
+
 @app.post("/api/report", response_class=HTMLResponse)
 def report(r: ReportReq, request: Request):
     if r.ver == "v6": return JSONResponse({"error": "v6_client"}, 400, headers=NOSTORE)   # V6 is rendered in the browser
     grants = _grants(request, r); sv = _serve_ver(r.ver, grants)
     full = _is_full(sv, grants)
     inp, L, now, comp = _build(r)
+    if sv == "v7" and full:
+        inp = _v7_feedback(inp, r, request)
     html, _ = BUILD[sv](inp, L, now, comp)
     del inp, comp
     if not full: html = _preview(html, L, sv)
@@ -302,12 +331,52 @@ def pdf(r: ReportReq, request: Request):
         return JSONResponse({"error": "server_pdf_unavailable", "hint": "use_client_print"}, 501, headers=NOSTORE)
     from kundali.pdf_local import build_pdf
     inp, L, now, comp = _build(r); sv = _serve_ver(r.ver, _grants(request, r))
+    if sv == "v7": inp = _v7_feedback(inp, r, request)
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "r.pdf")
         build_pdf(inp, L, now, comp, out, ver=sv, head_extra="" if sv == "v3" else WATERMARK, builder=BUILD[sv])
         data = open(out, "rb").read()
     fn = re.sub(r"[^A-Za-z0-9]+", "_", inp["name_en"]).strip("_") + f"_Kundali_{sv.upper()}_{L.upper()}.pdf"
     return Response(data, media_type="application/pdf",
+                    headers={**NOSTORE, "Content-Disposition": f'attachment; filename="{fn}"'})
+
+
+class V7FeedbackReq(BaseModel):
+    report: ReportReq
+    matches: list[FeedbackTick] = Field(default_factory=list, max_length=20)
+
+@app.post("/api/v7/feedback")
+def v7_feedback(body: V7FeedbackReq, request: Request):
+    """Save which past V7 windows the buyer ticked as matches. Keyed by the unlock token, not by name."""
+    r = body.report
+    if pay.canon(r.ver) != "v7":
+        return JSONResponse({"error": "not_v7"}, 400, headers=NOSTORE)
+    if not _unlocked(request, r):
+        return JSONResponse({"error": "locked", "detail": "Unlock V7 to send matches."}, 402, headers=NOSTORE)
+    tok = request.headers.get("X-Unlock-Token") or ""
+    matches = [m.model_dump() for m in (body.matches or [])][:20]
+    from kundali.v7.extra import save_feedback
+    stored = False
+    try:
+        stored = bool(save_feedback(tok, pay.bind_hash(r), matches))
+    except Exception:
+        stored = False
+    return JSONResponse({"ok": True, "stored": stored, "n": len(matches)}, headers=NOSTORE)
+
+@app.post("/api/v7/calendar")
+def v7_calendar(r: ReportReq, request: Request):
+    """Download an .ics calendar of upcoming V7 windows and favourable months. Paid V7 only."""
+    if pay.canon(r.ver) != "v7":
+        return JSONResponse({"error": "not_v7"}, 400, headers=NOSTORE)
+    if not _unlocked(request, r):
+        return JSONResponse({"error": "locked", "detail": "Unlock V7 to download the calendar."}, 402, headers=NOSTORE)
+    inp, L, now, comp = _build(r)
+    inp = _v7_feedback(inp, r, request)
+    html, R = BUILD["v7"](inp, L, now, comp)
+    del html, inp, comp
+    ics = getattr(R, "ics", None) or "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
+    fn = re.sub(r"[^A-Za-z0-9]+", "_", r.name.strip())[:40] + "_KundaliV3_V7.ics"
+    return Response(ics.encode("utf-8"), media_type="text/calendar",
                     headers={**NOSTORE, "Content-Disposition": f'attachment; filename="{fn}"'})
 
 class TTSReq(BaseModel):

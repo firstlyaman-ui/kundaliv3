@@ -86,7 +86,9 @@ try:
     from app import ReportReq
     bh = pay.bind_hash(ReportReq(**R)); bh2 = pay.bind_hash(ReportReq(**R2))
     check("V7 events/questionnaire are not part of the chart fingerprint",
-          bh == pay.bind_hash(ReportReq(**R, ver="v7", events=[{"kind": "job", "year": 2015, "month": 3}], life={"marital": "married"})))
+          bh == pay.bind_hash(ReportReq(**R, ver="v7", events=[{"kind": "job", "year": 2015, "month": 3, "certainty": "sure"}], life={"marital": "married"})))
+    check("V7 feedback ticks are not part of the chart fingerprint",
+          bh == pay.bind_hash(ReportReq(**R, ver="v7", feedback=[{"kind": "job", "year": 2015, "month": 3}])))
     T = {p: pay.issue_unlock(bh, "x", p)[0] for p in PRODS}
     T2 = {p: pay.issue_unlock(bh2, "x", p)[0] for p in PRODS}
     TOLD = {o: pay._sign({"h": bh, "exp": int(time.time()) + 3600, "langs": "en,hi,bi", "pid": "old", "v": o}, "unlock") for o in OLD}
@@ -135,7 +137,7 @@ try:
 
     terms = rq.get(base + "/terms").text + rq.get(base + "/refund").text
     check("Terms list every price", all(x in terms for x in ("V2 ₹499", "V3 ₹351", "V4+V5 ₹599", "₹299", "₹699")) and "Five report versions" in terms and "opens that version only" in terms)
-    check("Terms explain old unlocks and V7 limits", "earlier V3 original or V3 new unlock opens V3" in terms and "never stored" in terms and "no prediction of death" in terms)
+    check("Terms explain old unlocks and V7 limits", "earlier V3 original or V3 new unlock opens V3" in terms and "never stored" in terms and "no prediction of death" in terms and "unlock token" in terms and "±2 hours" in terms)
     check("Terms keep no-refund and own-risk", "entertainment purposes only" in terms and "Purchase at your own risk" in terms and "no refund" in terms.lower())
     check("Terms drop old prices", not any(x in terms for x in ("₹251", "₹451", "₹551", "₹651", "Seven report versions")))
     home = rq.get(base + "/").text
@@ -144,7 +146,7 @@ try:
     check("home: selector order V2, V3, V4+V5, V6, V7", all(x > 0 for x in order) and order == sorted(order), str(order))
     check("home: retired versions not offered", all(f'data-v="{o}"' not in home for o in ("v21", "v3orig", "v4", "v5")))
     check("home: V6 has no 30-page claim", "30-page" not in home and "30 पृष्ठ" not in home and "about 4 printed pages" in home)
-    check("home: V7 form fields", 'id="v7box"' in home and 'id="evlist"' in home and 'id="lq_marital"' in home)
+    check("home: V7 form fields", 'id="v7box"' in home and 'id="evlist"' in home and 'id="lq_marital"' in home and "±2 hours" in home and "evc" in home)
     check("home: V6 label + Hindi", "V6 Simple report (no charts, no jargon)" in home and "V6 सरल रिपोर्ट" in home and "V7 जीवन-समयरेखा" in home)
     for path in ("/v2", "/v21", "/v2.1", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v45", "/v6", "/v7"):
         rr = rq.get(base + path)
@@ -183,15 +185,19 @@ try:
     # V7
     p7 = post("/api/report", {**R, "ver": "v7"})
     check("v7 preview: ₹699, cover + glance + birth-time block, no timeline", p7.status_code == 200 and "₹699" in p7.text and 'data-product="v7"' in p7.text
-          and 'id="glance"' in p7.text and 'id="janma"' in p7.text and 'id="years"' not in p7.text and 'class="yr' not in p7.text and 'id="events"' not in p7.text)
+          and 'id="glance"' in p7.text and 'id="janma"' in p7.text and 'id="years"' not in p7.text and 'class="yr' not in p7.text and 'id="events"' not in p7.text and 'id="summary"' not in p7.text and 'id="feedback"' not in p7.text)
     f7 = post("/api/report", {**R, "ver": "v7"}, T["v7"])
     t7 = f7.text
     check("v7 full without events: says rectification not done", f7.headers.get("X-KV3-Access") == "full" and "rectification was not done" in t7)
     check("v7 has year rows birth to 80", t7.count('class="yr') == 81 and "age 80" in t7)
     check("v7 past years labelled", "check against your life" in t7)
     check("v7 confidence on every window", t7.count('class="win"') > 0 and t7.count('class="win"') <= t7.count("Confidence: "))
-    check("v7 sections: dasha to pratyantar, yogini, vargas, SAV + Varshphal", all(f'id="{k}"' in t7 for k in ("dasha", "yogini", "vargas", "events", "years", "sav", "method")) and "Pratyantar" in t7 and "Muntha" in t7)
-    check("v7 makes no death/disease claims", not any(w in t7.lower() for w in ("will die", "death will", "you will get cancer", "fatal")))
+    check("v7 sections include Chara, Varshphal year lord, KP, family, money, health, muhurta, summary, feedback",
+          all(f'id="{k}"' in t7 for k in ("summary", "kp", "dasha", "yogini", "vargas", "events", "family", "money", "health", "muhurta", "years", "sav", "feedback", "method"))
+          and "Pratyantar" in t7 and "Muntha" in t7 and "Year lord" in t7 and "Chara dasha" in t7 and "consult a doctor" in t7.lower()
+          and "Very strong" in t7 and "all three" in t7.lower() and 'id="v7data"' in t7)
+    check("v7 makes no death/disease claims", not any(w in t7.lower() for w in ("will die", "death will", "you will get cancer", "fatal", "you will have cancer")))
+    check("v7 full report carries no private reading text", not any(w in t7.lower() for w in ("ram chandra", "monica", "prabhav", "preeti", "surabhi", "vaibhav", "kedia's family")))
     EV = [{"kind": "education", "year": 2013, "month": 5}, {"kind": "job", "year": 2014, "month": 8}, {"kind": "marriage", "year": 2019, "month": 2},
           {"kind": "move", "year": 2020, "month": 10}, {"kind": "child", "year": 2022, "month": 6}]
     LQ = {"job": "salaried", "marital": "married", "siblings": 1, "children": 1, "health": "none"}
@@ -209,6 +215,17 @@ try:
         check(f"v7 {L}: Hindi text", "जीवन-समयरेखा" in tl and "साल-दर-साल" in tl and ("अपने जीवन से मिलाएँ" in tl))
     r = post("/api/report", {**R, "ver": "v7"}, T2["v7"])
     check("another chart's V7 token gives preview", r.headers.get("X-KV3-Access") == "preview")
+    evs = [{**e, "certainty": "sure"} for e in EV]
+    te2 = post("/api/report", {**R, "ver": "v7", "events": evs, "life": LQ}, T["v7"]).text
+    check("v7 certainty is accepted and ±2 hours is described", "±2 hours" in te2 or "±2 घंटे" in te2 or "2 hours" in te2)
+    cal = post("/api/v7/calendar", {**R, "ver": "v7"}, T["v7"])
+    check("v7 calendar is ics and paid-only", cal.status_code == 200 and "BEGIN:VCALENDAR" in cal.text and "BEGIN:VEVENT" in cal.text, cal.text[:120])
+    check("v7 calendar refused without unlock", post("/api/v7/calendar", {**R, "ver": "v7"}).status_code == 402)
+    fb = post("/api/v7/feedback", {"report": {**R, "ver": "v7"}, "matches": [{"kind": "job", "year": 2014, "month": 8}]}, T["v7"])
+    check("v7 feedback saved against the token", fb.status_code == 200 and fb.json().get("ok") is True and fb.json().get("stored") is True, str(fb.text)[:200])
+    check("v7 feedback refused without unlock", post("/api/v7/feedback", {"report": {**R, "ver": "v7"}, "matches": []}).status_code == 402)
+    rebuilt = post("/api/report", {**R, "ver": "v7", "events": evs, "life": LQ}, T["v7"]).text
+    check("v7 rebuild sees stored ticks", 'data-kind="job"' in rebuilt and "checked" in rebuilt)
     check("report v6 is not built on the server", post("/api/report", {**R, "ver": "v6"}).status_code == 400)
 
     # V6: gated full text

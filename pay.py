@@ -64,7 +64,7 @@ def _open(tok: str, purpose: str):
 
 def bind_hash(req) -> str:
     """Keyed hash of the birth input (all languages share it). Not reversible without the server secret."""
-    d = req.model_dump(exclude={"lang", "ver", "time_sure", "events", "life"})   # version, time-reliability flag and the optional V7 events / life questionnaire are not part of the chart fingerprint
+    d = req.model_dump(exclude={"lang", "ver", "time_sure", "events", "life", "feedback"})   # version, flags, optional V7 events / questionnaire / feedback ticks are not part of the chart fingerprint
     def canon(p):
         if not p: return None
         return {k: (round(v, 5) if isinstance(v, float) else (v.strip() if isinstance(v, str) else v))
