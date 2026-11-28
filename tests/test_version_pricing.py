@@ -168,7 +168,7 @@ try:
     check("v2 locked preview sends no chapter text", all(w not in pv.text for w in ("In simple words", "सरल शब्दों में", "Suggestion:", "सुझाव:", 'class="sujhav"', 'class="saral"')))
     check("v2 combined: Hindi first, every V2 chapter plus V2.1 extras and technical part", fv.text.find('id="hi_nature"') != -1 and fv.text.find('id="hi_nature"') < fv.text.find('id="en_nature"')
           and 'id="en_yogas"' in fv.text and 'id="tech_shadbala"' in fv.text and 'id="en_career"' in fv.text and 'id="appx"' in fv.text and "REPORT VERSION 2 (V2 + V2.1)" in fv.text)
-    check("v2 full report carries no private reading text", not any(w in fv.text.lower() for w in ("ram chandra", "monica", "prabhav", "preeti", "surabhi", "kedia's family")))
+    check("v2 full report carries no private reading text", not any(w in fv.text.lower() for w in ("ram chandra", "monica", "prabhav", "preeti", "surabhi", "vaibhav", "kedia's family")))
     # V3 combined
     f3 = post("/api/report", {**R, "ver": "v3"}, T["v3"]).text
     check("v3 combined: verification table + method notes + dual-engine badge", 'id="satyapan"' in f3 and "3.10" in f3 and "Method of calculation" in f3 and "Dual-engine verified" in f3 and "PyJHora" in f3)

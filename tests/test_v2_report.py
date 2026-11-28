@@ -20,7 +20,7 @@ for (v, l), h in H.items():
     check(f"{v}/{l}: cover brand, version badge", "SHUBHAM KEDIA · ASTROLOGER" in t and ("REPORT VERSION 2 · संस्करण 2" in t if v == "v2" else "REPORT VERSION 2.1 · संस्करण 2.1" in t))
     check(f"{v}/{l}: input details are on the cover", "Aarav Mehta" in t or "आरव" in t)
     check(f"{v}/{l}: North-Indian chart is drawn", "<svg" in h and 'class="chartcard"' in h)
-    check(f"{v}/{l}: no private names or stray version text", not re.search(r"ram chandra|monica|prabhav|preeti|surabhi|rc_v2|sk_v2|kundaliv3|Traceback", t, re.I))
+    check(f"{v}/{l}: no private names or stray version text", not re.search(r"ram chandra|monica|prabhav|preeti|surabhi|vaibhav|rc_v2|sk_v2|kundaliv3|Traceback", t, re.I))
     check(f"{v}/{l}: no placeholders or template leaks", not re.search(r"\{\{|\}\}|None|undefined|nan\b|TODO", t))
     n_sec = len(re.findall(r'<div class="sec" id="(?:hi|en)_', h)); want = len(LIFE) - 1 + (len(EXTRA21) + len(FOCUS21) if v == "v21" else 0) + len(TIME) + len(END)
     check(f"{v}/{l}: chapter count ({n_sec})", n_sec == want * (2 if l == "bi" else 1), f"want {want}")
