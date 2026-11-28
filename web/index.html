@@ -287,6 +287,11 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 .vlist button b .vp{color:var(--acc);white-space:nowrap}
 .vlist button small [lang=hi]{display:block;margin-top:2px}
 .vpick .vlist{max-width:none}
+.v7box{display:grid;gap:8px;margin-top:6px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--paper)}.v7box[hidden]{display:none}.v7box .lbl{font-size:13px;font-weight:600;color:var(--ink2)}.v7box em{font-style:normal;font-weight:500;color:var(--muted)}
+.evlist{display:grid;gap:8px}.evrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 92px 36px;gap:6px;align-items:center}.evrow select,.evrow input,.lq select,.lq input{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.evrow .evx{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:18px;line-height:1}
+.evadd{justify-self:start}.lq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.lq label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2);min-width:0}
+@media (max-width:480px){.evrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}.evrow .evk{grid-column:1/-1}}
 @media (max-width:900px){.stool{width:calc(100% - 20px);max-width:none;flex-wrap:wrap;justify-content:center;row-gap:3px;border-radius:22px}.stool .vseg{order:9;flex:1 1 100%;display:flex;max-width:none}.stool .vseg button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:11.5px}}
 </style></head>
 <body>
@@ -366,15 +371,28 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   </div></div>
   <div class="vpick"><span class="lbl" id="vl">Report version <span lang="hi">· रिपोर्ट संस्करण</span></span>
    <div class="vlist" role="radiogroup" aria-labelledby="vl" data-seg="ver">
-    <button type="button" role="radio" aria-checked="false" data-v="v2"><b>V2 <span class="vp" data-pr="v2">· ₹499</span></b><small>Numbered chapters on life areas, Hindi first, then English, with a birth chart. <span lang="hi">जीवन के क्षेत्रों पर क्रमांकित अध्याय, पहले हिंदी फिर English, जन्म कुंडली के साथ।</span></small></button>
-    <button type="button" role="radio" aria-checked="false" data-v="v21"><b>V2.1 <span class="vp" data-pr="v21">· ₹499</span></b><small>V2 plus birth star, yogas, doshas, gemstones and a technical part. <span lang="hi">V2 के साथ जन्म नक्षत्र, योग, दोष, रत्न और तकनीकी भाग।</span></small></button>
-    <button type="button" role="radio" aria-checked="true" data-v="v3orig"><b>V3 original <span class="vp" data-pr="v3orig">· ₹251</span></b><small>The original full birth-chart report, in English, Hindi or bilingual. <span lang="hi">मूल पूरी जन्म-पत्रिका, अंग्रेज़ी, हिंदी या द्विभाषी में।</span></small></button>
-    <button type="button" role="radio" aria-checked="false" data-v="v3"><b>V3 new <span class="vp" data-pr="v3">· ₹351</span></b><small>Later wording of the V3 report, in English, Hindi or bilingual. <span lang="hi">V3 की बाद वाली भाषा, अंग्रेज़ी, हिंदी या द्विभाषी में।</span></small></button>
-    <button type="button" role="radio" aria-checked="false" data-v="v4"><b>V4 <span class="vp" data-pr="v4">· ₹451</span></b><small>Clearer, checked, with a 5-year outlook. <span lang="hi">साफ़ भाषा, जाँची हुई जानकारी, आने वाले 5 साल।</span></small></button>
-    <button type="button" role="radio" aria-checked="false" data-v="v5"><b>V5 <span class="vp" data-pr="v5">· ₹551</span></b><small>The later detailed V5 report. <span lang="hi">बाद वाली विस्तृत V5 रिपोर्ट।</span></small></button>
-    <button type="button" role="radio" aria-checked="false" data-v="v6"><b>V6 Simple report (no charts, no jargon) <span lang="hi">· V6 सरल रिपोर्ट (बिना चित्र, बिना जटिल शब्दों के)</span> <span class="vp" data-pr="v6">· ₹651</span></b><small>Plain-language 30-page profile in English, Hindi or Hinglish, without charts or technical terms. <span lang="hi">सादी भाषा में 30 पृष्ठों की प्रोफ़ाइल, अंग्रेज़ी, हिंदी या हिंग्लिश में, बिना कुंडली चित्र और बिना तकनीकी शब्दों के।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v2"><b>V2 <span class="vp" data-pr="v2">· ₹499</span></b><small>Book-style reading: V2 and V2.1 combined. Life-area chapters, Hindi first then English, plus birth star, yogas, doshas, gemstones and the technical tables. <span lang="hi">पुस्तक-शैली फलादेश: V2 और V2.1 एक साथ। जीवन के क्षेत्रों पर अध्याय, पहले हिंदी फिर English, साथ में नक्षत्र, योग, दोष, रत्न और तकनीकी तालिकाएँ।</span></small></button>
+    <button type="button" role="radio" aria-checked="true" data-v="v3"><b>V3 <span class="vp" data-pr="v3">· ₹351</span></b><small>Full janma patrika: V3 original and V3 new combined. Clear wording, all charts and dashas, plus the verification table and calculation notes. <span lang="hi">पूरी जन्म-पत्रिका: मूल V3 और नई V3 एक साथ। साफ़ भाषा, सभी कुंडलियाँ और दशाएँ, साथ में सत्यापन तालिका और गणना-विवरण।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v45"><b>V4+V5 <span class="vp" data-pr="v45">· ₹599</span></b><small>Simple-language summary first (V4), then the full detailed report (V5): all 12 houses, source-checked lines, 10-year timing windows and a glossary. <span lang="hi">पहले आसान भाषा में सार (V4), फिर पूरी विस्तृत रिपोर्ट (V5): सभी 12 भाव, जाँचे हुए कथन, 10 साल की समय-खिड़कियाँ और शब्दावली।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v6"><b>V6 Simple report (no charts, no jargon) <span lang="hi">· V6 सरल रिपोर्ट (बिना चित्र, बिना जटिल शब्दों के)</span> <span class="vp" data-pr="v6">· ₹299</span></b><small>A short plain-language profile: 10 brief chapters, about 4 printed pages in each language (English, Hindi or Hinglish), without charts or technical terms. <span lang="hi">छोटी, सादी भाषा की प्रोफ़ाइल: 10 छोटे अध्याय, हर भाषा में लगभग 4 छपे पृष्ठ (अंग्रेज़ी, हिंदी या हिंग्लिश), बिना कुंडली चित्र और तकनीकी शब्दों के।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v7"><b>V7 Life timeline <span lang="hi">· V7 जीवन-समयरेखा</span> <span class="vp" data-pr="v7">· ₹699</span></b><small>Year-by-year timeline from birth to age 80, with optional birth-time correction from your past events, event windows, two dasha systems and a confidence level on every prediction. <span lang="hi">जन्म से 80 वर्ष तक साल-दर-साल समयरेखा, आपकी पिछली घटनाओं से वैकल्पिक जन्म-समय सुधार, घटनाओं की खिड़कियाँ, दो दशा-पद्धतियाँ और हर भविष्यवाणी पर भरोसे का स्तर।</span></small></button>
    </div>
-   <p class="vnote" id="vnote">Each version is a separate purchase (incl. all taxes), with a free preview. An unlock opens that version only. <span lang="hi">हर संस्करण अलग खरीदना होता है (सभी कर सहित), मुफ़्त नमूने के साथ। अनलॉक केवल उसी संस्करण को खोलता है।</span></p></div>
+   <p class="vnote" id="vnote">Each version is a separate purchase (incl. all taxes), with a free preview. An unlock opens that version only. Bought V2.1, V3 original, V3 new, V4 or V5 earlier? Your unlock now opens the combined version. <span lang="hi">हर संस्करण अलग खरीदना होता है (सभी कर सहित), मुफ़्त नमूने के साथ। अनलॉक केवल उसी संस्करण को खोलता है। पहले V2.1, मूल V3, नई V3, V4 या V5 ख़रीदी थी? आपका अनलॉक अब उसका संयुक्त संस्करण खोलता है।</span></p>
+   <div class="v7box" id="v7box" hidden>
+    <span class="lbl">Life events for birth-time check <span lang="hi">· जन्म-समय जाँच के लिए जीवन की घटनाएँ</span> <em>(optional · वैकल्पिक)</em></span>
+    <p class="vnote">Add 4 to 6 past events you are sure of. The report searches ±30 minutes around your birth time and shows the corrected time and its confidence. Without events the report still works and says the time was not checked. <span lang="hi">4 से 6 पक्की पिछली घटनाएँ जोड़ें। रिपोर्ट आपके जन्म-समय के ±30 मिनट में खोज कर सुधरा समय और उसका भरोसा दिखाती है। घटनाओं के बिना भी रिपोर्ट बनती है और बताती है कि समय जाँचा नहीं गया।</span></p>
+    <div class="evlist" id="evlist"></div>
+    <button type="button" class="btn ghost evadd" id="evadd">+ Add event <span lang="hi">· घटना जोड़ें</span></button>
+    <span class="lbl" style="margin-top:6px">A few questions about your life <span lang="hi">· आपके जीवन के बारे में कुछ प्रश्न</span> <em>(optional · वैकल्पिक)</em></span>
+    <p class="vnote">Used only so the report does not predict things that are already untrue for you. Not stored. <span lang="hi">केवल इसलिए कि रिपोर्ट ऐसी बात न कहे जो आपके लिए पहले से ग़लत है। सहेजा नहीं जाता।</span></p>
+    <div class="lq">
+     <label>Work <span lang="hi">· काम</span><select id="lq_job"><option value="">—</option><option value="salaried">Salaried job · नौकरी</option><option value="business">Business · व्यापार</option><option value="student">Student · विद्यार्थी</option><option value="homemaker">Homemaker · गृहिणी/गृहस्थ</option><option value="not_working">Not working now · अभी काम नहीं</option><option value="retired">Retired · सेवानिवृत्त</option></select></label>
+     <label>Marital status <span lang="hi">· वैवाहिक स्थिति</span><select id="lq_marital"><option value="">—</option><option value="single">Single · अविवाहित</option><option value="married">Married · विवाहित</option><option value="divorced">Divorced · तलाक़शुदा</option><option value="widowed">Widowed · विधवा/विधुर</option></select></label>
+     <label>Siblings <span lang="hi">· भाई-बहन</span><input id="lq_sib" type="number" min="0" max="15" inputmode="numeric" placeholder="—"></label>
+     <label>Children <span lang="hi">· संतान</span><input id="lq_kids" type="number" min="0" max="15" inputmode="numeric" placeholder="—"></label>
+     <label>Health history <span lang="hi">· स्वास्थ्य</span><select id="lq_health"><option value="">—</option><option value="none">No major issue · कोई बड़ी समस्या नहीं</option><option value="ongoing">Ongoing condition · चल रही समस्या</option><option value="past_major">Past major illness/surgery · पहले बड़ी बीमारी/ऑपरेशन</option></select></label>
+    </div>
+   </div></div>
   <div class="err" id="err" role="alert"></div>
   <label class="consent savelocal"><input type="checkbox" id="savelocal"> <span>Save these details on this device. <span lang="hi">इन विवरणों को इस डिवाइस पर सहेजें।</span><small>Saved only in this browser, on this device. We never store them on our server. <span lang="hi">केवल इस डिवाइस के ब्राउज़र में रहता है। हमारे सर्वर पर नहीं सहेजा जाता।</span></small></span></label>
   <div class="actions">
@@ -403,8 +421,8 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang2"><span class="thumb"></span>
    <button type="button" role="radio" aria-checked="true" data-v="en">EN</button><button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिं</button><button type="button" role="radio" aria-checked="false" data-v="bi">Both</button></div>
   <div class="seg vseg" role="radiogroup" aria-label="Report version" data-seg="ver2"><span class="thumb"></span>
-   <button type="button" role="radio" aria-checked="false" data-v="v2" aria-label="V2">V2</button><button type="button" role="radio" aria-checked="false" data-v="v21" aria-label="V2.1">V2.1</button><button type="button" role="radio" aria-checked="true" data-v="v3orig" aria-label="V3 original">Orig</button><button type="button" role="radio" aria-checked="false" data-v="v3" aria-label="V3 new">New</button><button type="button" role="radio" aria-checked="false" data-v="v4" aria-label="V4">V4</button><button type="button" role="radio" aria-checked="false" data-v="v5" aria-label="V5">V5</button><button type="button" role="radio" aria-checked="false" data-v="v6" aria-label="V6 Simple report">V6</button></div>
-  <button class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹251"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹251</span></button>
+   <button type="button" role="radio" aria-checked="false" data-v="v2" aria-label="V2">V2</button><button type="button" role="radio" aria-checked="true" data-v="v3" aria-label="V3">V3</button><button type="button" role="radio" aria-checked="false" data-v="v45" aria-label="V4+V5">V4+5</button><button type="button" role="radio" aria-checked="false" data-v="v6" aria-label="V6 Simple report">V6</button><button type="button" role="radio" aria-checked="false" data-v="v7" aria-label="V7 Life timeline">V7</button></div>
+  <button class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹351"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹351</span></button>
   <button class="btn ic" id="listen" aria-label="Listen to summary" title="Listen to summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button class="btn primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="lbl-t">Download PDF</span></button>
  </div>
@@ -415,8 +433,8 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <button class="btn ic x" id="payx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  <h3 id="payh">Unlock the full report</h3>
  <div class="prod" id="prod" role="radiogroup" aria-label="Choose report">
-  <button type="button" role="radio" aria-checked="true" data-p="v3orig"><b id="p4b">V3 · ₹251</b><small id="p4s">Full birth-chart report <span lang="hi">· पूरी जन्म-पत्रिका</span></small></button></div>
- <div class="pp"><s id="ppold" hidden>₹251</s><b id="ppnow">₹251</b><span id="ppnote">total for one report · incl. all taxes</span></div>
+  <button type="button" role="radio" aria-checked="true" data-p="v3"><b id="p4b">V3 · ₹351</b><small id="p4s">Full birth-chart report <span lang="hi">· पूरी जन्म-पत्रिका</span></small></button></div>
+ <div class="pp"><s id="ppold" hidden>₹351</s><b id="ppnow">₹351</b><span id="ppnote">total for one report · incl. all taxes</span></div>
  <ul><li id="ppinc"><span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span></li></ul>
  <p class="fine" id="payabout">Calculated with Swiss Ephemeris, Lahiri ayanamsa and whole-sign houses. The same birth details always give the same report. No fear-based predictions, no paid question packs. Remedies are optional guidance, not guarantees. <span lang="hi">गणना Swiss Ephemeris, लाहिरी अयनांश और पूर्ण-राशि भाव से। एक ही जन्म विवरण से हर बार वही रिपोर्ट। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं।</span></p>
  <form class="cpn" id="cpnf" autocomplete="off"><input id="cpn" maxlength="24" placeholder="Coupon code" aria-label="Coupon code" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="cpnapply" type="submit">Apply</button></form>
@@ -648,7 +666,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 </script>
 <script src="/v6/engine.js"></script>
 <script>
-(()=>{const $=s=>document.getElementById(s);const st={ver:'v3orig',ver2:'v3orig',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false};
+(()=>{const $=s=>document.getElementById(s);const st={ver:'v3',ver2:'v3',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false};
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
 /* light/dark theme (Nagrik family) */
 (()=>{const root=document.documentElement,meta=document.querySelector('meta[name=theme-color]');
@@ -667,8 +685,8 @@ function segInit(seg){const k=seg.dataset.seg,th=seg.querySelector('.thumb'),bs=
 const segs={};document.querySelectorAll('[data-seg]').forEach(s=>segs[s.dataset.seg]=segInit(s));
 segs.lang.addEventListener('change',e=>{segs.lang2._set(e.detail)});
 segs.lang2.addEventListener('change',e=>{segs.lang._set(e.detail);if(st.last)generate(true)});
-segs.ver.addEventListener('change',e=>{segs.ver2._set(e.detail);if(st.last)generate(true)});
-segs.ver2.addEventListener('change',e=>{segs.ver._set(e.detail);if(st.last)generate(true)});
+segs.ver.addEventListener('change',e=>{segs.ver2._set(e.detail);v7box();if(st.last)generate(true)});
+segs.ver2.addEventListener('change',e=>{segs.ver._set(e.detail);v7box();if(st.last)generate(true)});
 /* toolbar shrinks on scroll */
 addEventListener('scroll',()=>$('bar').classList.toggle('small',scrollY>24),{passive:true});
 /* place search: Open-Meteo geocoder (English + Hindi names) */
@@ -731,7 +749,20 @@ const LT=['Planets, dashas and vargas','Panchang and yogas','Writing your readin
 function tzHoursFromName(tz,date,time){try{const d=new Date(Date.UTC(+(date||'').slice(0,4),11,15,12,0,0));const s=d.toLocaleString('en-US',{timeZone:tz||'Asia/Kolkata',timeZoneName:'longOffset'});const m=s.match(/GMT([+-])(\d{1,2})(?::?(\d{2}))?/);if(!m)return 5.5;return (m[1]==='-'?-1:1)*(+m[2]+(m[3]?+m[3]/60:0))}catch(e){return 5.5}}
 function g1Input(p){const tz=(typeof p.tz==='number'&&isFinite(p.tz))?p.tz:tzHoursFromName(p.tz_name||'Asia/Kolkata',p.date,p.time);return{name:p.name,gender:String(p.gender||'M').toUpperCase().startsWith('F')?'Female':'Male',dob:p.date,tob:p.time,place:p.place||'Birthplace',lat:+p.lat,lon:+p.lon,tz}}
 function loadV6(k){return new Promise((ok,no)=>{if(typeof KV3G1.build==='function')return ok();const s=document.createElement('script');s.src='/api/v6/full.js?k='+encodeURIComponent(k);s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function generate(regen){if(st.busy)return;let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}}
+/* V7: optional life events (birth-time check) and life questions; never stored */
+const EVK=[['marriage','Marriage · विवाह'],['job','First job / new job · नौकरी'],['child','Birth of a child · संतान का जन्म'],['property','Bought home, land or vehicle · घर/ज़मीन/वाहन'],['move','Moved city or abroad · स्थान-परिवर्तन/विदेश'],['education','Degree or exam result · शिक्षा/परीक्षा'],['parent','Loss of a parent · माता/पिता का निधन'],['health','Major illness or surgery · बड़ी बीमारी/ऑपरेशन']];
+const MONS=['Month · महीना','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function v7box(){const b=$('v7box');if(b)b.hidden=st.ver!=='v7';if(st.ver==='v7'&&$('evlist')&&!$('evlist').children.length)evAdd()}
+function evAdd(){const L=$('evlist');if(!L||L.children.length>=6)return;const r=document.createElement('div');r.className='evrow';
+ r.innerHTML='<select class="evk" aria-label="Event type">'+EVK.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select><input class="evy" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Year · वर्ष" aria-label="Year"><select class="evm" aria-label="Month">'+MONS.map((t,i)=>'<option value="'+(i||'')+'">'+t+'</option>').join('')+'</select><button type="button" class="evx" aria-label="Remove event">×</button>';
+ r.querySelector('.evx').onclick=()=>{r.remove();$('evadd').hidden=false};L.appendChild(r);$('evadd').hidden=L.children.length>=6}
+function v7extras(){const ev=[];document.querySelectorAll('#evlist .evrow').forEach(r=>{const y=parseInt(r.querySelector('.evy').value,10);if(!y)return;if(y<1800||y>2100)throw 'Check the year of each life event.';const m=parseInt(r.querySelector('.evm').value,10);ev.push(m?{kind:r.querySelector('.evk').value,year:y,month:m}:{kind:r.querySelector('.evk').value,year:y})});
+ const life={};const v=id=>$(id)?$(id).value.trim():'';if(v('lq_job'))life.job=v('lq_job');if(v('lq_marital'))life.marital=v('lq_marital');if(v('lq_health'))life.health=v('lq_health');
+ const n=id=>{const x=v(id);if(x==='')return null;const k=parseInt(x,10);return isNaN(k)?null:Math.max(0,Math.min(15,k))};if(n('lq_sib')!==null)life.siblings=n('lq_sib');if(n('lq_kids')!==null)life.children=n('lq_kids');
+ return {events:ev.slice(0,6),life:Object.keys(life).length?life:null}}
+$('evadd')&&($('evadd').onclick=evAdd);
+async function generate(regen){if(st.busy)return;let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}
+  delete body.events;delete body.life;if(st.ver==='v7'){const x=v7extras();if(x.events.length)body.events=x.events;if(x.life)body.life=x.life}}
  catch(m){err(m);return}
  st.busy=true;$('go').classList.add('busy');$('load').classList.add('on');let i=0;$('loadt').textContent=LT[0];const iv=setInterval(()=>{$('loadt').textContent=LT[++i%LT.length]},1600);
  try{
@@ -758,7 +789,7 @@ $('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keyd
  g.addEventListener('pointermove',e=>{if(y0==null)return;const d=Math.max(0,e.clientY-y0);s.style.transform=`translate(-50%,${d}px)`});
  g.addEventListener('pointerup',e=>{if(y0==null)return;const d=e.clientY-y0;y0=null;s.style.transition='';s.style.transform='';if(d>120)closeSheet()})})();
 /* PDF: server render when available, else the browser's print to PDF */
-const fname=()=>`${(st.last&&st.last.name||'Kundali').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_Kundali_${(st.ver||'v3orig').toUpperCase()}_${st.lang.toUpperCase()}.pdf`;
+const fname=()=>`${(st.last&&st.last.name||'Kundali').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_Kundali_${(st.ver||'v3').toUpperCase()}_${st.lang.toUpperCase()}.pdf`;
 $('pdf').onclick=async()=>{if(!st.last)return;const b=$('pdf');b.classList.add('busy');b.disabled=true;
  try{const r=await fetch('/api/pdf',{method:'POST',headers:H(),body:JSON.stringify({...st.last,lang:st.lang,ver:st.ver})});
   if(r.ok){const bl=await r.blob();const u=URL.createObjectURL(bl);const a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('PDF downloaded');return}
@@ -781,17 +812,18 @@ function toks(){try{const n=Date.now()/1000;return JSON.parse(localStorage.getIt
 function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);const rec={t,exp};const lb=st.last&&st.last.name;if(lb)rec.label=String(lb).slice(0,80);a.unshift(rec);localStorage.setItem(TK,JSON.stringify(a.slice(0,8)))}catch(e){}}
 function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.length)h['X-Unlock-Token']=a.map(x=>x.t).join(',');return h}
 const locked=()=>st.access!=='full';
-const PR={v2:'499',v21:'499',v3orig:'251',v3:'351',v4:'451',v5:'551',v6:'651'};   /* every version is its own paid product; the server price table (/api/pay/config) overrides these */
-const VN={v2:'V2',v21:'V2.1',v3orig:'V3 original',v3:'V3 new',v4:'V4',v5:'V5',v6:'V6 Simple report'};
-const VD={v2:'Numbered life-area chapters, Hindi then English <span lang="hi">· जीवन के क्षेत्रों पर अध्याय, हिंदी फिर English</span>',v21:'V2 plus yogas, doshas and a technical part <span lang="hi">· V2 के साथ योग, दोष और तकनीकी भाग</span>',v3orig:'Full birth-chart report <span lang="hi">· पूरी जन्म-पत्रिका</span>',v3:'Later V3 wording <span lang="hi">· V3 की बाद वाली भाषा</span>',v4:'Clearer report with a 5-year outlook <span lang="hi">· साफ़ भाषा, आने वाले 5 साल</span>',v5:'Detailed V5 report <span lang="hi">· विस्तृत V5 रिपोर्ट</span>',v6:'Plain-language 30-page profile, no charts <span lang="hi">· सादी भाषा, बिना चित्र</span>'};
-const wantProd=sel=>PR[sel]?sel:'v3orig';
+const PR={v2:'499',v3:'351',v45:'599',v6:'299',v7:'699'};   /* every version is its own paid product; the server price table (/api/pay/config) overrides these */
+const VN={v2:'V2',v3:'V3',v45:'V4+V5',v6:'V6 Simple report',v7:'V7 Life timeline'};
+const VD={v2:'Book-style reading, V2 + V2.1 <span lang="hi">· पुस्तक-शैली, V2 + V2.1</span>',v3:'Full janma patrika, original + new <span lang="hi">· पूरी जन्म-पत्रिका, मूल + नई</span>',v45:'Simple summary, then the full detailed report <span lang="hi">· पहले आसान सार, फिर पूरी विस्तृत रिपोर्ट</span>',v6:'Short plain-language profile, no charts <span lang="hi">· छोटी सादी प्रोफ़ाइल, बिना चित्र</span>',v7:'Year-by-year life timeline to age 80 <span lang="hi">· 80 वर्ष तक साल-दर-साल समयरेखा</span>'};
+const VALIAS={v21:'v2','v2.1':'v2',v3orig:'v3',v3new:'v3',v4:'v45',v5:'v45',upg:'v45'};
+const wantProd=sel=>{sel=VALIAS[sel]||sel;return PR[sel]?sel:'v3'};
 function priceTags(){document.querySelectorAll('.vp[data-pr]').forEach(s=>{const v=PR[s.dataset.pr];if(v)s.textContent='· ₹'+v})}
 function setLock(){const L=locked();$('unlock').hidden=!L;const pr=wantProd(st.ver);
  $('unl1').textContent='Unlock';$('unl2').textContent=' full report';$('unl3').textContent=rs(PR[pr]);
  $('unlock').setAttribute('aria-label','Unlock '+VN[pr]+' full report for ₹'+PR[pr]);['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});
  $('listen').hidden=st.ver==='v6';$('pdf').title=L?'Unlock to download the PDF':(st.ver==='v6'?'Print or save as PDF':'');
  $('listen').title=L?'Unlock to listen':'Listen to summary'}
-st.pay={mode:'demo',test:true,methods:{upi:true,razorpay:false},demo:true,upi:{configured:false,ready:false},coupons:false};st.cp=null;st.ptab=null;st.q=null;st.cpcode='';st.paysel='v3orig';
+st.pay={mode:'demo',test:true,methods:{upi:true,razorpay:false},demo:true,upi:{configured:false,ready:false},coupons:false};st.cp=null;st.ptab=null;st.q=null;st.cpcode='';st.paysel='v3';
 fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;if(c.prices)Object.assign(PR,c.prices);priceTags();setLock();payUI();upiPoll()}).catch(()=>payUI());
 const proofIds=()=>ureqs().filter(x=>x.s==='done').map(x=>x.id).slice(0,5);
 /* price quote: product, upgrade proof and coupon are all checked on the server */
@@ -807,7 +839,7 @@ const rs=v=>'₹'+v;
 function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'},demo=c.demo!=null?c.demo:c.mode==='demo',cp=st.cp,free=!!(cp&&cp.free);
  const q=st.q,lst=q?q.list:PR[wantProd(st.paysel)],fin=q?q.final:lst;
  $('prod').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.p===st.paysel));
- {$('ppinc').innerHTML=st.paysel==='v6'?'<span>The full 30-page report in English, Hindi and Hinglish, with print or save as PDF · <span lang="hi">पूरी 30 पृष्ठों की रिपोर्ट, अंग्रेज़ी, हिंदी और हिंग्लिश में, प्रिंट या PDF के साथ</span></span>':'<span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span>';const pb=$('prod').querySelector('button');pb.dataset.p=st.paysel;pb.setAttribute('aria-checked','true');$('p4b').textContent=VN[st.paysel]+' · ₹'+PR[st.paysel];$('p4s').innerHTML=VD[st.paysel]}
+ {$('ppinc').innerHTML=st.paysel==='v6'?'<span>All 10 chapters (about 4 printed pages per language) in English, Hindi and Hinglish, with print or save as PDF · <span lang="hi">सभी 10 अध्याय (हर भाषा में लगभग 4 छपे पृष्ठ), अंग्रेज़ी, हिंदी और हिंग्लिश में, प्रिंट या PDF के साथ</span></span>':st.paysel==='v7'?'<span>The full year-by-year timeline, event windows, dasha tables and the birth-time check, in English, Hindi and bilingual, with PDF · <span lang="hi">पूरी साल-दर-साल समयरेखा, घटनाओं की खिड़कियाँ, दशा तालिकाएँ और जन्म-समय जाँच, हिंदी, अंग्रेज़ी व द्विभाषी में, PDF के साथ</span></span>':'<span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span>';const pb=$('prod').querySelector('button');pb.dataset.p=st.paysel;pb.setAttribute('aria-checked','true');$('p4b').textContent=VN[st.paysel]+' · ₹'+PR[st.paysel];$('p4s').innerHTML=VD[st.paysel]}
  $('payh').textContent='Unlock the full report · पूरी पत्रिका';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
  $('tpill').hidden=!c.test;$('cpnf').hidden=!c.coupons;$('cpnmsg').hidden=!c.coupons;
  $('ppold').hidden=fin===lst;$('ppold').textContent=rs(lst);$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':(cp?'total with coupon '+cp.code:q&&q.product==='upg'?'upgrade price for this chart':'total for one report')+' · incl. all taxes';
@@ -820,9 +852,9 @@ function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'
   $('uwid').textContent='Request '+w.id.slice(0,8)+'…'+(w.s==='pending'?' · checking every 15 s':'');$('uwnew').textContent=w.s==='rejected'?'Submit again':'Submit a different payment'}
  const u=c.upi||{},ok=!!u.configured;$('upiid').textContent=ok?u.id:'[UPI ID to be set by owner]';$('upiid').classList.toggle('ph',!ok);$('upinm').textContent=ok&&u.name?u.name:'';
  $('upiamt').textContent=rs(fin);$('qrwrap').classList.toggle('none',!ok);
- if(ok){const qs=q&&q.q?'/api/upi/qr.svg?q='+encodeURIComponent(q.q):'/api/upi/qr.svg'+(st.paysel==='v3orig'&&cp&&!free?'?coupon='+encodeURIComponent(cp.code):'');if(!$('upiqr').src.endsWith(qs))$('upiqr').src=qs;$('upiqr').hidden=false;$('qrwrap').firstChild.nodeType===3&&$('qrwrap').firstChild.remove()}
+ if(ok){const qs=q&&q.q?'/api/upi/qr.svg?q='+encodeURIComponent(q.q):'/api/upi/qr.svg'+(st.paysel==='v3'&&cp&&!free?'?coupon='+encodeURIComponent(cp.code):'');if(!$('upiqr').src.endsWith(qs))$('upiqr').src=qs;$('upiqr').hidden=false;$('qrwrap').firstChild.nodeType===3&&$('qrwrap').firstChild.remove()}
  else{$('upiqr').hidden=true;if($('qrwrap').firstChild.nodeType!==3)$('qrwrap').prepend('QR appears once the owner sets the UPI ID')}
- const uri=ok?((q&&q.upi_uri)||(st.paysel==='v3orig'?u.uri:null)):null;$('upiopen').href=uri||'#';$('upiopen').setAttribute('aria-disabled',uri?'false':'true');$('upiopen').textContent='Open UPI app · '+rs(fin);
+ const uri=ok?((q&&q.upi_uri)||(st.paysel==='v3'?u.uri:null)):null;$('upiopen').href=uri||'#';$('upiopen').setAttribute('aria-disabled',uri?'false':'true');$('upiopen').textContent='Open UPI app · '+rs(fin);
  $('upisend').disabled=!(ok&&u.ready);$('upisend').title=ok&&u.ready?'':'UPI payments are not set up yet';
  $('payfree').hidden=!free;$('paygo').hidden=free||!(m.razorpay&&st.ptab==='rzp');$('paygo').textContent='Pay '+rs(fin)+' · card, UPI, netbanking';
  $('paydemo').hidden=!demo||free;
@@ -861,7 +893,7 @@ $('upif').onsubmit=async e=>{e.preventDefault();const er=$('uerr'),b=$('upisend'
  busy(b,true);let shot;try{shot=await shrink(f)}catch(x){er.textContent=x==='type'?'Please choose an image file.':'Could not read that image. Try a JPG or PNG screenshot.';busy(b,false);return}
  try{const r=await fetch('/api/upi/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:{...st.last,ver:st.paysel},utr,contact:$('ucontact').value.trim(),coupon:st.cp&&!st.cp.free?st.cp.code:'',shot,consent:agreed(),product:st.q?st.q.product:wantProd(st.paysel),proof_ids:proofIds()})});
   const j=await r.json();if(!r.ok||!j.id){er.textContent=j.detail||'Could not submit. Please try again.';return}
-  usave([{id:j.id,ts:Date.now(),s:'pending',p:j.product||'v3orig'},...ureqs().filter(x=>x.s!=='rejected')]);$('upif').reset();payUI();upiPoll()}
+  usave([{id:j.id,ts:Date.now(),s:'pending',p:j.product||'v3'},...ureqs().filter(x=>x.s!=='rejected')]);$('upif').reset();payUI();upiPoll()}
  catch(x){er.textContent='Network problem. Please try again.'}finally{busy(b,false)}};
 $('uwnew').onclick=()=>{usave(ureqs().filter(x=>x.s!=='pending'&&x.s!=='rejected'));payUI()};
 let upiT=null;
@@ -873,7 +905,7 @@ async function upiPoll(){clearTimeout(upiT);const a=ureqs(),p=a.filter(x=>x.s===
  upiT=setTimeout(upiPoll,p.some(x=>Date.now()-x.ts<180000)?15000:45000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upiPoll()});
 let payFocus;
-function setVer(v){st.ver=v;segs.ver._set(v);segs.ver2._set(v)}
+function setVer(v){v=VALIAS[v]||v;st.ver=v;segs.ver._set(v);segs.ver2._set(v);v7box()}
 async function openPay(){if(!st.last)return;payFocus=document.activeElement;st.paysel=wantProd(st.ver);st.q=null;payUI();await quote();payUI();$('pay').classList.add('on');$('paybg').classList.add('on');
  setTimeout(()=>{const f=['payfree','paygo','paydemo','utr','paycancel'].map($).find(x=>x&&x.offsetParent);f&&f.focus({preventScroll:true})},60)}
 function closePay(){$('pay').classList.remove('on');$('paybg').classList.remove('on');payFocus&&payFocus.focus()}
@@ -898,9 +930,9 @@ $('paygo').onclick=async()=>{if(needAgree())return;const b=$('paygo');busy(b,tru
     if(!v.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Payment received. Full report unlocked.',j.ver)}catch(e){toast('Payment could not be verified. If you were charged, contact us with the payment id.')}finally{busy(b,false)}}});
   rz.on('payment.failed',()=>{toast('Payment failed. No money was taken.');busy(b,false)});rz.open()}
  catch(e){toast('Could not start the payment. Please try again.');busy(b,false)}};
-  const _vmap={"/":"v3orig","/v2":"v2","/v21":"v21","/v2.1":"v21","/v3orig":"v3orig","/v3":"v3","/v3new":"v3","/v4":"v4","/v5":"v5","/v6":"v6"};
+  const _vmap={"/":"v3","/v2":"v2","/v21":"v2","/v2.1":"v2","/v3orig":"v3","/v3":"v3","/v3new":"v3","/v4":"v45","/v5":"v45","/v45":"v45","/v6":"v6","/v7":"v7"};
   const _vp=(location.pathname.replace(/\/+$/,"")||"/");
-  setVer(_vmap[_vp]||"v3orig");
+  setVer(_vmap[_vp]||"v3");
 })();
 
 document.getElementById('paidal').addEventListener('click',e=>{e.preventDefault();const u=document.getElementById('utr');u.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>u.focus({preventScroll:true}),250)});

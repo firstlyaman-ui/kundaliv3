@@ -1,4 +1,4 @@
-/* V6 simple report: free PREVIEW only (public). The full 30-page text is not in this file.
+/* V6 simple report: free PREVIEW only (public). The full text is not in this file.
    It is served by the server (GET /api/v6/full.js?k=<ticket>) only after a paid V6 unlock,
    and then adds KV3G1.build(input, lang). */
 (function (global) {
@@ -21,8 +21,8 @@
          'समय-रेखा: यह दौर और अगले 10 वर्ष', 'रोज़ की व्यावहारिक आदतें']
   };
   const T = {
-    en: { h: 'The full report is locked', sub: (n) => n + ' sections in plain language, in English, Hindi and Hinglish (30 pages).', btn: (p) => 'Unlock full report · ₹' + p, note: 'This is a computer-generated report. For important life decisions, please consult a qualified person.', lbl: ['Name', 'Gender', 'Date of birth', 'Time of birth', 'Place of birth'], title: 'Simple report preview' },
-    hi: { h: 'पूरी रिपोर्ट लॉक है', sub: (n) => n + ' खंड, सादी भाषा में, अंग्रेज़ी, हिंदी और हिंग्लिश में (30 पृष्ठ)।', btn: (p) => 'पूरी रिपोर्ट खोलें · ₹' + p, note: 'यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य व्यक्ति से परामर्श अवश्य लें।', lbl: ['नाम', 'लिंग', 'जन्म तिथि', 'जन्म समय', 'जन्म स्थान'], title: 'सरल रिपोर्ट नमूना' }
+    en: { h: 'The full report is locked', sub: (n) => n + ' short sections in plain language, about 4 printed pages in each language (English, Hindi or Hinglish).', btn: (p) => 'Unlock full report · ₹' + p, note: 'This is a computer-generated report. For important life decisions, please consult a qualified person.', lbl: ['Name', 'Gender', 'Date of birth', 'Time of birth', 'Place of birth'], title: 'Simple report preview' },
+    hi: { h: 'पूरी रिपोर्ट लॉक है', sub: (n) => n + ' छोटे खंड, सादी भाषा में, हर भाषा में लगभग 4 छपे पृष्ठ (अंग्रेज़ी, हिंदी या हिंग्लिश)।', btn: (p) => 'पूरी रिपोर्ट खोलें · ₹' + p, note: 'यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य व्यक्ति से परामर्श अवश्य लें।', lbl: ['नाम', 'लिंग', 'जन्म तिथि', 'जन्म समय', 'जन्म स्थान'], title: 'सरल रिपोर्ट नमूना' }
   };
   const CSS = '*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}'
     + 'body{margin:0 auto;max-width:44rem;padding:68px 18px 40px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Noto Sans Devanagari",sans-serif;color:#1f2937;background:#fff;line-height:1.7;font-size:16px;text-align:left;overflow-wrap:anywhere}'

@@ -8,8 +8,13 @@ def _key_titles(R,L):
     out=[('glance','एक नज़र में')]+[(k,re.sub('<[^>]+>','',t)) for _,k,t in R.TOC]
     if L=='en': out=[(k,tr_text(t) or t) for k,t in out]
     return out
-def build_pdf(inp,L,now,comp,out_pdf,max_pass=4,ver='v3',head_extra=''):
+def build_pdf(inp,L,now,comp,out_pdf,max_pass=4,ver='v3',head_extra='',builder=None):
     d=tempfile.mkdtemp(); hp=os.path.join(d,'r.html'); pages={}
+    if builder is not None:   # combined versions (V2, V3, V4+V5) and V7: one pass, contents link to the sections
+        html,R=builder(inp,L,now,comp)
+        if head_extra: html=html.replace('</head>',head_extra+'</head>',1)
+        open(hp,'w').write(html); print_pdf(hp,out_pdf)
+        return None,[],html
     if ver=='v5':   # current V5 format: contents page with page numbers (two-pass)
         from .v5.report_v5full import build_html_v5full as _b
         for i in range(max_pass):

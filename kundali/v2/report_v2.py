@@ -257,7 +257,7 @@ def _toc(halves, tech, v21, L):
 def build(inp, L='en', now=None, computed=None, ver='v2'):
     inp = norm_input(inp); now = now or dt.datetime.now()
     c, pj, tr, F = computed or compute(inp, now)
-    v21 = ver == 'v21'; vn = '2.1' if v21 else '2'
+    v21 = ver in ('v21', 'v2c'); vn = '2' if ver == 'v2c' else ('2.1' if v21 else '2')   # v2c = V2 combined: V2.1 content, V2 label
     partner = None
     if inp.get('partner'):
         q = dict(inp['partner']); q['name_en'] = ' '.join(w[:1].upper() + w[1:] for w in q['name_en'].split())
@@ -271,6 +271,7 @@ def build(inp, L='en', now=None, computed=None, ver='v2'):
     janma = RL.SECS[(1, 'janma')][1]; graha = RL.SECS[(1, 'graha')][1]
     janma_t = RL.SECS[(1, 'janma')][0]; graha_t = RL.SECS[(1, 'graha')][0]
     cover = _cover(RL, vn, vn)
+    if ver == 'v2c': cover = cover.replace('REPORT VERSION 2 · संस्करण 2</div>', 'REPORT VERSION 2 (V2 + V2.1) · संस्करण 2</div>', 1)
     # chapters, Hindi first then English
     langs = ['hi', 'en'] if L == 'bi' else [L]
     body, tocs, labs = '', [], []

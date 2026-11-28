@@ -16,16 +16,19 @@ from fastapi import FastAPI, HTTPException, Request, Query
 sys.path.insert(0, str(ROOT))
 import pay, legal
 from fastapi.responses import HTMLResponse, Response, JSONResponse, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 import logging
 logging.basicConfig(level=logging.INFO)
 from kundali.report import build_html, compute, norm_input
 from kundali.v4.report_v4 import build_html_v4
 from kundali.v5.report_v5 import build_html_v5      # earlier V5 layout (kept for tests / reference)
 from kundali.v5.report_v5full import build_html_v5full
-from kundali.v3orig.report import build_html as build_html_v3orig
+from kundali.v3orig.report import build_html as build_html_v3orig   # used inside the V3 combined builder
 from kundali.v2.report_v2 import build_html_v2, build_html_v21
-BUILD = {'v3': None, 'v4': build_html_v4, 'v5': build_html_v5full, 'v3orig': build_html_v3orig, 'v2': build_html_v2, 'v21': build_html_v21}   # None = current V3 builder (build_html)
+from kundali.combined.merge import build_html_v2c, build_html_v3c, build_html_v45
+from kundali.v7.report_v7 import build_html_v7
+# Final lineup: V2 combined, V3 combined, V4+V5, V6 (built in the browser) and V7 life timeline.
+BUILD = {'v2': build_html_v2c, 'v3': build_html_v3c, 'v45': build_html_v45, 'v7': build_html_v7}
 
 app = FastAPI(title="KundaliV3", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
@@ -35,7 +38,7 @@ import hashlib as _hl, base64 as _b64m, time as _t, threading as _th
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as _StarHTTP
 INDEX_HTML = (ROOT / "web" / "index.html").read_text()
-APP_PAGES = {"/", "/v2", "/v21", "/v2.1", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v6"}
+APP_PAGES = {"/", "/v2", "/v21", "/v2.1", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v45", "/v6", "/v7"}
 def _h256(s): return "'sha256-" + _b64m.b64encode(_hl.sha256(s.encode()).digest()).decode() + "'"
 _RZP = "https://checkout.razorpay.com https://api.razorpay.com https://*.razorpay.com"
 CSP_APP = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in re.findall(r"<script>(.*?)</script>", INDEX_HTML, re.S))
@@ -127,11 +130,31 @@ class Person(BaseModel):
     name_hi: str | None = Field(default=None, max_length=80)
     place_hi: str | None = Field(default=None, max_length=160)
 
+class LifeEvent(BaseModel):
+    """V7 only: one known past event for birth-time rectification. Not stored; not part of the chart fingerprint."""
+    kind: str = Field(pattern=r"^(marriage|job|child|property|move|education|parent|health)$")
+    year: int = Field(ge=1800, le=2100)
+    month: int | None = Field(default=None, ge=1, le=12)
+class LifeAnswers(BaseModel):
+    """V7 only: short optional questionnaire used to avoid predicting things that are already false."""
+    job: str | None = Field(default=None, pattern=r"^(salaried|business|student|homemaker|not_working|retired)$")
+    marital: str | None = Field(default=None, pattern=r"^(single|married|divorced|widowed)$")
+    siblings: int | None = Field(default=None, ge=0, le=15)
+    children: int | None = Field(default=None, ge=0, le=15)
+    health: str | None = Field(default=None, pattern=r"^(none|ongoing|past_major)$")
+
 class ReportReq(Person):
     lang: str = Field(default="en", max_length=3)   # en / hi / bi
-    ver: str = Field(default="v3orig", pattern=r"^(v2|v21|v3|v3orig|v4|v5|v6)$")   # report version (v6 is built in the browser; the server only prices and unlocks it); not part of the chart fingerprint
+    # report version (v6 is built in the browser; the server only prices and unlocks it); not part of the chart fingerprint.
+    # Retired names (v21, v3orig, v3new, v4, v5) are accepted and mapped to the combined version.
+    ver: str = Field(default="v3", pattern=r"^(v2|v21|v2\.1|v3|v3orig|v3new|v4|v5|v45|upg|v6|v7)$")
     partner: Person | None = None
     time_sure: bool = False   # birth time from a record; enables D10/D7/D4/D12/D60. Not part of the chart fingerprint
+    events: list[LifeEvent] | None = Field(default=None, max_length=6)   # V7 rectification events (optional)
+    life: LifeAnswers | None = None                                      # V7 questionnaire (optional)
+    @field_validator("ver")
+    @classmethod
+    def _canon_ver(cls, v): return pay.canon(v) or "v3"
 
 def _inp(p: Person):
     try:
@@ -158,6 +181,9 @@ def _build(r: ReportReq, pages=None):
     inp = _inp(r)
     if r.partner: inp["partner"] = _inp(r.partner)
     inp["time_sure"] = bool(getattr(r, "time_sure", False))
+    if r.ver == "v7":
+        inp["events"] = [e.model_dump() for e in (r.events or [])]
+        inp["life"] = r.life.model_dump() if r.life else {}
     now = dt.datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
     inp = norm_input(inp)
     comp = compute(inp, now)
@@ -222,13 +248,14 @@ _BTN = {k: f"Unlock full report · ₹{v // 100}" for k, v in pay.ALL_PRICES.ite
 _BTN["upg"] = "Upgrade to V5 · ₹148"
 _BTN_HI = {k: f"पूरी पत्रिका खोलें · ₹{v // 100}" for k, v in pay.ALL_PRICES.items()}
 _BTN_HI["upg"] = "V5 में अपग्रेड करें · ₹148"
-def _preview(html, L, product="v3orig"):
+def _preview(html, L, product="v3"):
     """Free preview: cover (with the lagna chart), At a glance, and 1.1 birth details. The rest is
     replaced by a blurred list of section titles; locked text is never sent."""
     head, body = html.split("<body>", 1)
     parts = []
     v2 = product in ("v2", "v21")   # V2 / V2.1: the cover and the birth-details block are free; the chapters are locked
-    for mk in (('<div class="v2cw">', 'id="v2jp"') if v2 else ('<div class="cover">', 'id="glance"', 'id="janma"')):
+    marks = ('<div class="v2cw">', 'id="v2jp"') if v2 else (('<div class="v7cover">', 'id="glance"', 'id="janma"') if product == "v7" else ('<div class="cover">', 'id="glance"', 'id="janma"'))
+    for mk in marks:
         i = body.find(mk) if mk.startswith("<div") else _divstart(body, mk)
         if i >= 0: parts.append(_block(body, i))
     if v2 and len(parts) == 2: parts[1] = '<div class="v2">' + parts[1] + '</div>'
@@ -251,11 +278,11 @@ def report(r: ReportReq, request: Request):
     grants = _grants(request, r); sv = _serve_ver(r.ver, grants)
     full = _is_full(sv, grants)
     inp, L, now, comp = _build(r)
-    html, _ = (BUILD[sv] or build_html)(inp, L, now, comp)
+    html, _ = BUILD[sv](inp, L, now, comp)
     del inp, comp
     if not full: html = _preview(html, L, sv)
     have = ",".join(sorted(grants)) if grants else "none"
-    return HTMLResponse(html.replace("</head>", PRINT_FIX + ("" if sv == "v3orig" else WATERMARK) + "</head>", 1),
+    return HTMLResponse(html.replace("</head>", PRINT_FIX + ("" if sv == "v3" else WATERMARK) + "</head>", 1),
                         headers={**NOSTORE, "X-KV3-Access": "full" if full else "preview", "X-KV3-Have": have, "X-KV3-Ver": sv,
                                  "Access-Control-Expose-Headers": "X-KV3-Access, X-KV3-Have, X-KV3-Ver"})
 
@@ -277,7 +304,7 @@ def pdf(r: ReportReq, request: Request):
     inp, L, now, comp = _build(r); sv = _serve_ver(r.ver, _grants(request, r))
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "r.pdf")
-        build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK if sv in ("v2", "v21", "v4", "v5") else "")
+        build_pdf(inp, L, now, comp, out, ver=sv, head_extra="" if sv == "v3" else WATERMARK, builder=BUILD[sv])
         data = open(out, "rb").read()
     fn = re.sub(r"[^A-Za-z0-9]+", "_", inp["name_en"]).strip("_") + f"_Kundali_{sv.upper()}_{L.upper()}.pdf"
     return Response(data, media_type="application/pdf",
@@ -348,16 +375,17 @@ def pay_config():
                          "prices": {k: upi.amt(v) for k, v in pay.PRICES.items()}}, headers=NOSTORE)
 
 # ---- product + upgrade proof (all on the server) ----
-PRODUCTS = tuple(pay.PRICES)          # on sale: V3 original, V3 new, V4, V5, V6 (the V3->V5 upgrade is retired)
+PRODUCTS = tuple(pay.PRICES)          # on sale: V2, V3, V4+V5, V6, V7 (retired names map to these through pay.canon)
 def _effective(product, r, request, proof_ids=()):
     """(product, error). Each version is its own product with its own price. Someone who already holds this
     version for this chart has nothing to buy; holding another version changes nothing."""
+    product = pay.canon(product)
     if product not in PRODUCTS: return None, "bad_product"
     if r is not None and product in _grants(request, r): return None, "already_" + product
     return product, None
 
 @app.post("/api/pay/order")
-def pay_order(r: ReportReq, request: Request, coupon: str = Query("", max_length=40), product: str = Query("v3orig", max_length=8),
+def pay_order(r: ReportReq, request: Request, coupon: str = Query("", max_length=40), product: str = Query("v3", max_length=8),
               proof: str = Query("", max_length=200)):
     if pay.demo_mode():
         return JSONResponse({"error": "demo_mode"}, 409, headers=NOSTORE)
@@ -393,10 +421,11 @@ def pay_verify(v: VerifyReq):
     return JSONResponse({"token": tok, "exp": exp, "ver": ver}, headers=NOSTORE)
 
 @app.post("/api/pay/demo")
-def pay_demo(r: ReportReq, product: str = Query("v3orig", max_length=8)):
+def pay_demo(r: ReportReq, product: str = Query("v3", max_length=8)):
     """DEMO only (no Razorpay keys configured): no money is charged. Disabled once keys exist."""
     if not upi.demo_allowed():
         return JSONResponse({"error": "not_demo"}, 403, headers=NOSTORE)
+    product = pay.canon(product)
     if product not in PRODUCTS: return JSONResponse({"error": "bad_product"}, 400, headers=NOSTORE)
     ver = pay.GRANT[product]
     tok, exp = pay.issue_unlock(pay.bind_hash(r), "demo_" + os.urandom(6).hex(), ver)
@@ -422,7 +451,7 @@ import upi, asyncio, hmac as _hm, base64 as _b64, json as _json, time as _time, 
 def _ip(req: Request):
     return (req.headers.get("x-real-ip") or (req.headers.get("x-forwarded-for") or "").split(",")[0].strip()
             or (req.client.host if req.client else "?"))
-def _priced(code, product="v3orig"):
+def _priced(code, product="v3"):
     p, terms, err = upi.price(code, product)
     return p, terms, err
 CP_MSG = {"unknown": "This coupon code is not valid.", "expired": "This coupon has expired.",
@@ -430,7 +459,7 @@ CP_MSG = {"unknown": "This coupon code is not valid.", "expired": "This coupon h
 
 class CouponReq(BaseModel):
     code: str = Field(max_length=40)
-    product: str = Field(default="v3orig", max_length=8)
+    product: str = Field(default="v3", max_length=8)
     report: ReportReq | None = None
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/coupon/check")
@@ -453,7 +482,7 @@ PROD_MSG = {"bad_product": "This product is not on sale.", **{"already_" + k: "T
 
 class QuoteReq(BaseModel):
     report: ReportReq
-    product: str = Field(default="v3orig", max_length=8)
+    product: str = Field(default="v3", max_length=8)
     coupon: str = Field(default="", max_length=40)
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/upi/quote")
@@ -480,7 +509,7 @@ def upi_quote(qr: QuoteReq, request: Request):
 class FreeReq(BaseModel):
     report: ReportReq
     coupon: str = Field(max_length=40)
-    product: str = Field(default="v3orig", max_length=8)
+    product: str = Field(default="v3", max_length=8)
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/coupon/free")
 def coupon_free(f: FreeReq, request: Request):
@@ -525,7 +554,7 @@ class UpiReq(BaseModel):
     coupon: str = Field(default="", max_length=40)
     shot: str = Field(max_length=4_500_000)     # base64 image, <= 3 MB decoded
     consent: bool = False                       # "I agree to the Terms, Privacy and Refund policy" box
-    product: str = Field(default="v3orig", max_length=8)
+    product: str = Field(default="v3", max_length=8)
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/upi/request")
 def upi_request(u: UpiReq, request: Request):
@@ -708,7 +737,7 @@ def v6_engine():
 
 @app.post("/api/v6/ticket")
 def v6_ticket(r: ReportReq, request: Request):
-    """V6 is a paid product like the others. The free preview is public (/v6/engine.js); the full 30-page text
+    """V6 is a paid product like the others. The free preview is public (/v6/engine.js); the full text
     lives only in a gated file. A valid V6 unlock for THIS chart gets a short-lived ticket to load it."""
     if "v6" not in _grants(request, r):
         return JSONResponse({"error": "locked", "detail": "Unlock the V6 report to read it."}, 402, headers=NOSTORE)
@@ -729,7 +758,9 @@ def v6_full(k: str = Query("", max_length=600)):
 @app.get("/v3orig", response_class=HTMLResponse)
 @app.get("/v4", response_class=HTMLResponse)
 @app.get("/v5", response_class=HTMLResponse)
+@app.get("/v45", response_class=HTMLResponse)
 @app.get("/v6", response_class=HTMLResponse)
+@app.get("/v7", response_class=HTMLResponse)
 @app.get("/v6/", response_class=HTMLResponse, include_in_schema=False)
 def version_page():
     return HTMLResponse(INDEX_HTML, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_APP})
