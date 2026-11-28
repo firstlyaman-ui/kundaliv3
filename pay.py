@@ -5,14 +5,15 @@ import os, hmac, hashlib, json, time, base64, secrets, logging
 import requests
 
 # Server-side price table (paise). The client never sends an amount or a version that is trusted.
-PRICES = {"v3orig": 25100}                              # ON SALE: original V3 report text, ₹251 tax-inclusive
-LEGACY_PRICES = {"v3": 25100, "v4": 39900, "v5": 39900, "upg": 14800}  # retired: still honour tokens and UPI records
+# Every report version is its own paid product (tax-inclusive, paise). An unlock opens that version only.
+PRICES = {"v3orig": 25100, "v3": 35100, "v4": 45100, "v5": 55100, "v6": 65100}
+LEGACY_PRICES = {"upg": 14800}                          # retired V3->V5 upgrade: still honoured on old UPI records
 ALL_PRICES = {**LEGACY_PRICES, **PRICES}
-GRANT = {"v3": "v3", "v4": "v4", "upg": "v5", "v5": "v5", "v3orig": "v3orig"}
-LEVEL = {"v3": 1, "v4": 2, "v5": 3, "v3orig": 1}         # classic ladder v3<v4<v5; v3orig is a separate product (not on the ladder)
+GRANT = {"v3": "v3", "v4": "v4", "upg": "v5", "v5": "v5", "v3orig": "v3orig", "v6": "v6"}
+LEVEL = {"v3": 1, "v4": 2, "v5": 3, "v3orig": 1, "v6": 1}   # kept for old callers; no version opens another one any more
 PRICE_PAISE = PRICES["v3orig"]
-SALE_VER = "v3orig"
-CLASSIC = {"v3": 1, "v4": 2, "v5": 3}
+SALE_VER = "v3orig"                                      # default version of the page and of /api/pay/config
+CLASSIC = {}                                             # the old V3<V4<V5 ladder is retired: one unlock = one version
 TOKEN_TTL = 24 * 3600
 ORDER_TTL = 2 * 3600
 log = logging.getLogger("kv3.pay")
@@ -85,15 +86,8 @@ def granted_versions(tokens, bh: str | None = None) -> set:
     return {v for t in tokens if (v := token_ver(t, bh))}
 
 def check_unlock(tok: str, bh: str | None = None, need: str = "v3"):
-    """Classic ladder only (v3/v4/v5): a higher token opens a lower classic version. v3orig is checked by token_ver."""
-    if need == "v3orig":
-        return token_ver(tok, bh) == "v3orig"
-    if need not in CLASSIC:
-        return False
-    v = token_ver(tok, bh)
-    if v == "v3orig":
-        return False
-    return unlock_level(tok, bh) >= CLASSIC[need]
+    """A token opens exactly the version it was bought for."""
+    return need in PRICES and token_ver(tok, bh) == need
 
 def sign_quote(product: str, paise: int, bh: str, coupon: str = ""):
     """Short-lived signed price for the UPI QR image (an <img> cannot send headers). Amount always comes from the server."""
@@ -106,7 +100,7 @@ def create_order(bh: str, amount_paise: int = PRICE_PAISE, coupon: str = "", pro
     """amount_paise is always computed on the server (coupon applied there), never taken from the client."""
     receipt = "kv3_" + secrets.token_hex(10)
     if product not in PRICES: raise ValueError("product")
-    notes = {"product": {"v3orig": "Kundali V3 report", "v5": "Kundali V5 full report", "upg": "Kundali V3 to V5 upgrade", "v3": "Kundali V3 report", "v4": "Kundali V4 report"}.get(product, "Kundali report")}
+    notes = {"product": {"v3orig": "Kundali V3 original report", "v3": "Kundali V3 new report", "v4": "Kundali V4 report", "v5": "Kundali V5 full report", "v6": "Kundali V6 simple report"}.get(product, "Kundali report")}
     if coupon: notes["coupon"] = coupon
     r = requests.post("https://api.razorpay.com/v1/orders", auth=(key_id(), key_secret()), timeout=15,
                       json={"amount": int(amount_paise), "currency": "INR", "receipt": receipt, "notes": notes})
@@ -137,3 +131,11 @@ def verify_webhook(raw: bytes, sig: str):
     if not s: return None
     want = hmac.new(s.encode(), raw, hashlib.sha256).hexdigest()
     return hmac.compare_digest(want, sig or "")
+
+V6_TICKET_TTL = 600
+def sign_v6_ticket(bh: str):
+    """Short-lived ticket that lets the browser load the gated V6 renderer (a <script src> cannot send headers)."""
+    return _sign({"h": bh, "exp": int(time.time()) + V6_TICKET_TTL, "v": "v6"}, "v6js")
+def open_v6_ticket(k: str):
+    p = _open(k, "v6js")
+    return p if p and p.get("v") == "v6" else None

@@ -1,296 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kundali G1 Studio — 30-Page Plain-Language Profile (EN / HI / Hinglish)</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <style>
-    :root {
-      --ink: #1e293b;
-      --accent: #8c4a27;
-      --paper: #f8f7f4;
-      --border: #d6d3cb;
-    }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Noto Sans Devanagari', sans-serif;
-      background: #f3f1ec;
-      color: #1f2937;
-    }
-    .serif-head {
-      font-family: Georgia, 'Noto Serif Devanagari', 'Times New Roman', serif;
-    }
-    .lang-hi {
-      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
-      line-height: 1.85;
-      letter-spacing: 0;
-    }
-    .lang-hi h1, .lang-hi h2, .lang-hi h3 {
-      font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', Georgia, serif;
-      letter-spacing: 0;
-    }
-    .report-sheet {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 20px rgba(30, 41, 59, 0.06);
-    }
-    .report-section h2 {
-      font-family: Georgia, 'Noto Serif Devanagari', serif;
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--ink);
-      border-bottom: 2px solid var(--accent);
-      padding-bottom: 0.35rem;
-      margin-top: 1.75rem;
-      margin-bottom: 0.75rem;
-    }
-    .report-section h3 {
-      font-family: Georgia, 'Noto Serif Devanagari', serif;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin-top: 1.15rem;
-      margin-bottom: 0.45rem;
-    }
-    .report-section p {
-      margin-bottom: 0.75rem;
-      line-height: 1.68;
-    }
-    .report-section ul {
-      list-style: disc;
-      padding-left: 1.35rem;
-      margin-bottom: 0.9rem;
-    }
-    .report-section li {
-      margin-bottom: 0.45rem;
-      line-height: 1.62;
-    }
-    .report-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 0.85rem 0 1.1rem 0;
-      font-size: 0.92rem;
-    }
-    .report-table th {
-      background: var(--ink);
-      color: #ffffff;
-      text-align: left;
-      padding: 0.55rem 0.7rem;
-      font-weight: 600;
-    }
-    .report-table td {
-      padding: 0.55rem 0.7rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-    .report-table tbody tr:nth-child(even) {
-      background: var(--paper);
-    }
-    .callout-box {
-      background: var(--paper);
-      border-left: 4px solid var(--accent);
-      border-radius: 4px;
-      padding: 0.85rem 1rem;
-      margin: 1rem 0;
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
-    .part-divider {
-      border-top: 3px double var(--border);
-      margin-top: 2.5rem;
-      padding-top: 2rem;
-    }
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 18mm 16mm 18mm 16mm;
-      }
-      body {
-        background: #ffffff !important;
-        font-size: 11pt;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .report-sheet {
-        box-shadow: none !important;
-        border: none !important;
-        padding: 0 !important;
-        max-width: 100% !important;
-      }
-      .print-page-break {
-        page-break-before: always;
-        break-before: page;
-        border-top: none !important;
-        margin-top: 0 !important;
-        padding-top: 0 !important;
-      }
-      .report-section h2, .report-section h3 {
-        page-break-after: avoid;
-        break-after: avoid;
-      }
-      .callout-box, tr {
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      .lang-hi {
-        font-size: 11.8pt;
-        line-height: 1.92;
-      }
-    }
-  </style>
-</head>
-<body class="min-h-screen">
-<nav class="kv3-vnav no-print" aria-label="KundaliV3 app versions">
-  <a href="/">V3 original</a>
-  <a href="/v3">V3 new</a>
-  <a href="/v4">V4</a>
-  <a href="/v5">V5</a>
-  <a href="/v6" aria-current="page">V6 - G1 Studio</a>
-</nav>
-<style>
-  .kv3-vnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;padding:7px 16px;background:#1e293b;border-bottom:1px solid #334155;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif}
-  .kv3-vnav a{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font:600 12.5px/1.2 inherit;color:#e2e8f0;text-decoration:none;border:1px solid transparent}
-  .kv3-vnav a:hover{background:#334155}
-  .kv3-vnav a[aria-current=page]{background:#8c4a27;color:#fff}
-</style>
-
-  <!-- Top Bar -->
-  <header class="no-print sticky top-0 z-30 bg-[#1e293b] text-white border-b border-slate-700 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-[#8c4a27] flex items-center justify-center font-bold text-sm tracking-wide">G1</div>
-        <div>
-          <div class="font-bold text-base leading-tight">Kundali G1 Studio</div>
-          <div class="text-xs text-slate-300">Plain-Language Trilingual Report Generator (EN · हिन्दी · Hinglish)</div>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnPrintPdf" type="button" class="px-3.5 py-2 rounded-lg bg-[#8c4a27] hover:bg-[#a2572f] text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
-          Print / Save 30-Page PDF
-        </button>
-        <button id="btnCopyText" type="button" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
-          Copy Text
-        </button>
-        <button id="btnDownloadHtml" type="button" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
-          Download HTML
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Toast notification -->
-  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-[#1e293b] text-white text-sm px-4 py-2.5 rounded-lg shadow-lg border border-slate-600"></div>
-
-  <div class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- Left Column: Birth Details Input Panel -->
-    <aside class="no-print lg:col-span-4 bg-white rounded-xl border border-[#d6d3cb] shadow-sm p-5 lg:sticky lg:top-20">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="serif-head text-lg font-bold text-[#1e293b]">Birth Details</h2>
-        <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#f8f7f4] text-[#8c4a27] border border-[#d6d3cb]">Version G1</span>
-      </div>
-      <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-        Uses Sidereal Lahiri calculations internally, then translates everything into everyday English, Hindi, and Hinglish—with zero charts, zero jargon, and zero commercial remedies.
-      </p>
-
-      <!-- Quick Verified Presets -->
-      <div class="mb-4">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Quick Test Profiles</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="presetVedang" type="button" class="px-2.5 py-2 rounded-lg border border-[#d6d3cb] bg-[#f8f7f4] hover:border-[#8c4a27] text-left transition cursor-pointer">
-            <div class="text-xs font-bold text-[#1e293b]">Vedang Agrawal</div>
-            <div class="text-[11px] text-slate-500">4 Jul 2019 · 04:06 PM</div>
-          </button>
-          <button id="presetShubham" type="button" class="px-2.5 py-2 rounded-lg border border-[#d6d3cb] bg-[#f8f7f4] hover:border-[#8c4a27] text-left transition cursor-pointer">
-            <div class="text-xs font-bold text-[#1e293b]">Shubham Kedia</div>
-            <div class="text-[11px] text-slate-500">25 Oct 1991 · 05:02 AM</div>
-          </button>
-        </div>
-      </div>
-
-      <form id="birthForm" class="space-y-3">
-        <div>
-          <label for="inputName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-          <input id="inputName" type="text" required value="Vedang Agrawal" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#8c4a27]">
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="inputGender" class="block text-xs font-semibold text-slate-700 mb-1">Gender</label>
-            <select id="inputGender" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#8c4a27]">
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-            </select>
-          </div>
-          <div>
-            <label for="inputDob" class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
-            <input id="inputDob" type="date" required value="2019-07-04" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#8c4a27]">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="inputTob" class="block text-xs font-semibold text-slate-700 mb-1">Exact Time (24h)</label>
-            <input id="inputTob" type="time" required value="16:06" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#8c4a27]">
-          </div>
-          <div>
-            <label for="inputTz" class="block text-xs font-semibold text-slate-700 mb-1">Timezone (UTC+)</label>
-            <input id="inputTz" type="number" step="0.25" required value="5.5" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#8c4a27]">
-          </div>
-        </div>
-
-        <div>
-          <label for="cityPreset" class="block text-xs font-semibold text-slate-700 mb-1">City Quick-Select</label>
-          <select id="cityPreset" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#8c4a27]">
-            <option value="custom">— Choose a city or type custom below —</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="inputPlace" class="block text-xs font-semibold text-slate-700 mb-1">Place of Birth</label>
-          <input id="inputPlace" type="text" required value="Bahraich, Uttar Pradesh, India" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#8c4a27]">
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="inputLat" class="block text-xs font-semibold text-slate-700 mb-1">Latitude (°N)</label>
-            <input id="inputLat" type="number" step="0.0001" required value="27.5743" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#8c4a27]">
-          </div>
-          <div>
-            <label for="inputLon" class="block text-xs font-semibold text-slate-700 mb-1">Longitude (°E)</label>
-            <input id="inputLon" type="number" step="0.0001" required value="81.5959" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#8c4a27]">
-          </div>
-        </div>
-
-        <button id="btnGenerate" type="submit" class="w-full py-2.5 px-4 rounded-lg bg-[#1e293b] hover:bg-slate-800 text-white font-semibold text-sm transition cursor-pointer shadow-sm">
-          Generate Version G1 Report
-        </button>
-      </form>
-
-      <!-- Live Calculation Summary Strip -->
-      <div id="calcBadge" class="mt-4 p-3 rounded-lg bg-[#f8f7f4] border border-[#d6d3cb] text-xs text-slate-700 space-y-1">
-        <div class="font-bold text-[#1e293b]">Calculation Check (Internal)</div>
-        <div id="calcSummaryText">Computing sidereal profile...</div>
-      </div>
-    </aside>
-
-    <!-- Right Column: Report Preview & Tabs -->
-    <main class="lg:col-span-8">
-      <!-- Language Tabs -->
-      <div class="no-print bg-white rounded-xl border border-[#d6d3cb] p-2 mb-4 flex flex-wrap items-center gap-1.5 shadow-sm">
-        <button id="tabEn" type="button" data-tab="en" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">English (10p)</button>
-        <button id="tabHi" type="button" data-tab="hi" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">हिन्दी / Hindi (10p)</button>
-        <button id="tabHl" type="button" data-tab="hl" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Hinglish (10p)</button>
-        <button id="tabAll" type="button" data-tab="all" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ml-auto">Full 30-Page View</button>
-      </div>
-
-      <!-- Report Sheet -->
-      <article id="reportContainer" class="report-sheet rounded-xl p-6 sm:p-10"></article>
-    </main>
-  </div>
-
-<script>
-(function () {
+/* V6 simple-report FULL renderer. Served only to a paid V6 unlock (GET /api/v6/full.js?k=<ticket>).
+   Adds KV3G1.build(input, lang) -> full HTML document for the report sheet. */
+(function (global) {
   'use strict';
 
   // Verified coordinates for quick city selection
@@ -358,7 +68,7 @@
     const T = (jd - 2451545.0) / 36525.0;
     const ayan = lahiriAyanamsa(jd);
 
-    // 1. Tropical Sun (Meeus Ch. 25)
+    // 1. Tropical Sun (Meeus algorithm)
     const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
     const M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
     const C = (1.914602 - 0.004817 * T) * Math.sin(M * D2R)
@@ -366,7 +76,7 @@
             + 0.000289 * Math.sin(3 * M * D2R);
     const sunTrop = norm360(L0 + C);
 
-    // 2. Tropical Moon (Meeus Ch. 47 primary terms)
+    // 2. Tropical Moon (Meeus algorithm, primary terms)
     const Lp = norm360(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T);
     const D  = norm360(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T);
     const Mm = norm360(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T);
@@ -539,9 +249,9 @@
     return `
       <div class="report-section lang-en">
         <div class="border-b-2 border-[#8c4a27] pb-4 mb-5">
-          <div class="text-xs font-bold uppercase tracking-widest text-[#8c4a27] mb-1">Part I — English Edition (Pages 1–10)</div>
+          <div class="text-xs font-bold uppercase tracking-widest text-[#8c4a27] mb-1">Part I: English Edition (Pages 1–10)</div>
           <h1 class="serif-head text-2xl sm:text-3xl font-bold text-[#1e293b]">${name}: Complete Plain-English Personal Profile</h1>
-          <p class="text-sm text-slate-600 mt-1">An honest, everyday-language guide to ${first}'s nature, health, learning style, behavior, future strengths, and 10-year timeline—written with zero charts, zero astrology jargon, and zero sugarcoating.</p>
+          <p class="text-sm text-slate-600 mt-1">An honest, everyday-language guide to ${first}'s nature, health, learning style, behavior, future strengths, and 10-year timeline, written with zero charts, zero astrology jargon, and zero sugarcoating.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#f8f7f4] border border-[#d6d3cb] border-l-4 border-l-[#1e293b] rounded p-4 text-sm mb-5">
@@ -563,8 +273,8 @@
         <p>${first} has a core personality that is naturally <strong>${rp.core}</strong>. People who meet ${p.obj} casually notice ${p.pos} composed presence and observant nature, while those closest to ${p.obj} see how deeply ${p.sub} weighs fairness, respect, and personal standards.</p>
         <ul>
           <li><strong>How ${p.sub} thinks:</strong> ${p.Sub} prefers clear reasoning and real substance over empty small talk. When treated with genuine respect, ${p.sub} cooperates warmly; when pushed bluntly without explanation, quiet resistance surfaces quickly.</li>
-          <li><strong>Emotional style:</strong> ${p.Sub} feels loyalty and pride strongly. Public criticism or unfair comparison stings far more than ${p.sub} usually lets on—calm, private conversation always unlocks ${p.pos} best side.</li>
-          <li><strong>Honest blind spot:</strong> Watch for <em>${rp.blind}</em>—catching this habit early prevents avoidable friction at home and in ${isChild ? 'school' : 'work'}.</li>
+          <li><strong>Emotional style:</strong> ${p.Sub} feels loyalty and pride strongly. Public criticism or unfair comparison stings far more than ${p.sub} usually lets on, calm, private conversation always unlocks ${p.pos} best side.</li>
+          <li><strong>Honest blind spot:</strong> Watch for <em>${rp.blind}</em>, catching this habit early prevents avoidable friction at home and in ${isChild ? 'school' : 'work'}.</li>
         </ul>
 
         <table class="report-table">
@@ -572,12 +282,12 @@
           <tbody>
             <tr><td>Naturally ${rp.core}; strong staying power once committed.</td><td>Tendency toward ${rp.blind}.</td></tr>
             <tr><td>Sharp eye for detail, fairness, and practical problem-solving.</td><td>Can pull back quietly or sound blunt when overtired or criticized.</td></tr>
-            <tr><td>Reliable loyalty toward people who prove sincere over time.</td><td>Shortcuts rarely pay off—consistent routine outperforms luck.</td></tr>
+            <tr><td>Reliable loyalty toward people who prove sincere over time.</td><td>Shortcuts rarely pay off, consistent routine outperforms luck.</td></tr>
           </tbody>
         </table>
 
         <h2>2. Health, Energy &amp; Daily Routine (In Detail)</h2>
-        <p>${first} has solid baseline recovery power, yet ${p.pos} body responds noticeably to daily rhythm, food quality, and unspoken stress. <em>(General tendencies only—never medical diagnoses.)</em></p>
+        <p>${first} has solid baseline recovery power, yet ${p.pos} body responds noticeably to daily rhythm, food quality, and unspoken stress. <em>(General tendencies only, never medical diagnoses.)</em></p>
         <ul>
           <li><strong>Primary areas to watch:</strong> ${rp.health.charAt(0).toUpperCase() + rp.health.slice(1)}.</li>
           <li><strong>Sleep and nervous energy:</strong> Putting screens away 45 minutes before bed protects deep sleep and keeps next-day mood and focus steady.</li>
@@ -593,12 +303,12 @@
         </ul>
 
         <h2>4. Behavior: At Home, With Parents &amp; With Others (In Detail)</h2>
-        <p><strong>Toward Mother &amp; Home:</strong> Deep underlying loyalty and need for a peaceful, well-ordered home. Because home feels safest, tiredness or frustration often shows up there first—patience works far better than immediate lectures.</p>
+        <p><strong>Toward Mother &amp; Home:</strong> Deep underlying loyalty and need for a peaceful, well-ordered home. Because home feels safest, tiredness or frustration often shows up there first, patience works far better than immediate lectures.</p>
         <p><strong>Toward Father &amp; Elders:</strong> Respects competence, fairness, and integrity, while holding an independent mind. Open discussion as equals builds lasting admiration; rigid commands trigger stubborn pushback.</p>
-        <p><strong>With Friends, ${isChild ? 'Teachers &amp; Classmates' : 'Colleagues &amp; Peers'}:</strong> Selective about deep trust—prefers a small circle of genuine, reliable people over a loud crowd. Learning to soften blunt honesty with one warm sentence makes every relationship smoother.</p>
+        <p><strong>With Friends, ${isChild ? 'Teachers &amp; Classmates' : 'Colleagues &amp; Peers'}:</strong> Selective about deep trust, prefers a small circle of genuine, reliable people over a loud crowd. Learning to soften blunt honesty with one warm sentence makes every relationship smoother.</p>
 
         <h2>5. Career, Money &amp; Long-Term Future</h2>
-        <p>${isChild ? `<em>(Long-term adult tendencies)</em> ` : ''}Structured, high-skill fields (${rp.study}) reward ${first} far better than chaotic or purely speculative bets. Lifetime earning potential builds steadily through skill, reliability, and networks—avoiding high-leverage shortcuts or impulsive lending protects long-term savings.</p>
+        <p>${isChild ? `<em>(Long-term adult tendencies)</em> ` : ''}Structured, high-skill fields (${rp.study}) reward ${first} far better than chaotic or purely speculative bets. Lifetime earning potential builds steadily through skill, reliability, and networks, avoiding high-leverage shortcuts or impulsive lending protects long-term savings.</p>
 
         <h2>6. Relationships, Marriage &amp; Adult Partnerships</h2>
         <p>In close adult partnerships, ${first} values loyalty, practical teamwork, and mutual respect over drama. Two habits keep relationships thriving: sharing stress out loud before going silent, and keeping a calm tone during disagreements.</p>
@@ -613,7 +323,7 @@
         <table class="report-table">
           <thead><tr><th style="width:28%">Life Window</th><th style="width:72%">Plain-Language Outlook &amp; Focus</th></tr></thead>
           <tbody>
-            <tr><td><strong>Current Chapter</strong><br>${fmtDate(c.activeDasha.start)} – ${fmtDate(c.activeDasha.end)}</td><td>Primary developmental chapter right now—emphasizes building core habits, ${isChild ? 'school confidence, and steady routines' : 'career traction, financial discipline, and calm communication'}.</td></tr>
+            <tr><td><strong>Current Chapter</strong><br>${fmtDate(c.activeDasha.start)} – ${fmtDate(c.activeDasha.end)}</td><td>Primary developmental chapter right now, emphasizes building core habits, ${isChild ? 'school confidence, and steady routines' : 'career traction, financial discipline, and calm communication'}.</td></tr>
             <tr><td><strong>Next Major Shift</strong><br>${fmtDate(c.nextDasha.start)} – ${fmtDate(c.nextDasha.end)}</td><td>A fresh multi-year chapter opens new priorities, learning curves, and expansion opportunities as long-term plans mature.</td></tr>
             <tr><td><strong>Key Pressure Watch</strong><br>${c.peakWindow ? c.peakWindow.label : 'Next 10 Years'}</td><td>${heavyText}</td></tr>
           </tbody>
@@ -621,13 +331,13 @@
 
         <h2>10. Practical Everyday Habits &amp; Sources</h2>
         <ul>
-          <li><strong>The 5-second speech pause:</strong> Take one slow breath before replying when annoyed—softens sharp tone immediately.</li>
+          <li><strong>The 5-second speech pause:</strong> Take one slow breath before replying when annoyed, softens sharp tone immediately.</li>
           <li><strong>Daily movement &amp; regular sleep:</strong> Protects mood, digestion, and mental clarity better than any complex routine.</li>
           <li><strong>Quiet generosity &amp; respect:</strong> Treating elders, mentors, and helpers politely, and sharing books or meals with those in need, builds lasting steadiness.</li>
         </ul>
         <div class="callout-box">
           <div class="font-bold text-[#1e293b] mb-1">Sources &amp; Non-Commercial Disclosure</div>
-          Computed in-browser using Sidereal Lahiri (Chitra Paksha) algorithms with 2025–2038 slow-planet transit dates grounded in Drik Panchang and Prakash Astrologer. No gemstones, paid rituals, or commercial services are recommended. For reflection and planning only—not medical, legal, or guaranteed predictive advice.
+          Computed in-browser using Sidereal Lahiri (Chitra Paksha) algorithms with 2025–2038 slow-planet transit dates grounded in Drik Panchang and Prakash Astrologer. No gemstones, paid rituals, or commercial services are recommended. For reflection and planning only, not medical, legal, or guaranteed predictive advice.
         </div>
       </div>
     `;
@@ -640,17 +350,17 @@
     const first = name.split(' ')[0];
     const borderNote = c.borderSensitive
       ? `<strong>1. जन्म समय की संवेदनशीलता:</strong> ${first} का जन्म समय एक सीमा के बहुत करीब है। यदि ${fmtTime12(c.input.tob)} में <strong>6 से 7 मिनट</strong> का अंतर हो, तो कुछ स्वभाव और समय के संकेत बदल सकते हैं।`
-      : `<strong>1. जन्म समय की स्थिरता:</strong> ${first} का जन्म समय अपनी सीमा के भीतर काफी सुरक्षित है — 10–15 मिनट का अंतर होने पर भी मुख्य स्वभाव और संरचना स्थिर रहती है।`;
+      : `<strong>1. जन्म समय की स्थिरता:</strong> ${first} का जन्म समय अपनी सीमा के भीतर काफी सुरक्षित है, 10–15 मिनट का अंतर होने पर भी मुख्य स्वभाव और संरचना स्थिर रहती है।`;
     const heavyText = c.peakWindow
-      ? `एक महत्वपूर्ण 7-वर्षीय परीक्षा व परिपक्वता चक्र का मुख्य दबाव <strong>${c.peakWindow.label}</strong> के बीच रहेगा — इस दौरान नियमित दिनचर्या, पूरी नींद और धैर्य सबसे बड़ा सहारा बनेंगे।`
+      ? `एक महत्वपूर्ण 7-वर्षीय परीक्षा व परिपक्वता चक्र का मुख्य दबाव <strong>${c.peakWindow.label}</strong> के बीच रहेगा, इस दौरान नियमित दिनचर्या, पूरी नींद और धैर्य सबसे बड़ा सहारा बनेंगे।`
       : `अगला दशक नियमित प्रयास, साफ दिनचर्या और टिकाऊ कौशल निर्माण को पुरस्कृत करेगा।`;
 
     return `
       <div class="report-section lang-hi" lang="hi">
         <div class="border-b-2 border-[#8c4a27] pb-4 mb-5">
-          <div class="text-xs font-bold text-[#8c4a27] mb-1">भाग II — हिन्दी संस्करण (पृष्ठ 11–20)</div>
+          <div class="text-xs font-bold text-[#8c4a27] mb-1">भाग II: हिन्दी संस्करण (पृष्ठ 11–20)</div>
           <h1 class="text-2xl sm:text-3xl font-bold text-[#1e293b]">${name}: सरल हिन्दी व्यक्तिगत प्रोफ़ाइल</h1>
-          <p class="text-sm text-slate-600 mt-1">${first} के स्वभाव, सेहत, पढ़ाई, व्यवहार, भविष्य की ताकत और अगले 10 वर्षों की सीधी, ईमानदार और आसान भाषा में रिपोर्ट — बिना किसी कुंडली चार्ट, कठिन ज्योतिष शब्द या बढ़ा-चढ़ाकर की गई बातों के।</p>
+          <p class="text-sm text-slate-600 mt-1">${first} के स्वभाव, सेहत, पढ़ाई, व्यवहार, भविष्य की ताकत और अगले 10 वर्षों की सीधी, ईमानदार और आसान भाषा में रिपोर्ट, बिना किसी कुंडली चार्ट, कठिन ज्योतिष शब्द या बढ़ा-चढ़ाकर की गई बातों के।</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#f8f7f4] border border-[#d6d3cb] border-l-4 border-l-[#1e293b] rounded p-4 text-sm mb-5">
@@ -672,7 +382,7 @@
         <p>${first} का मूल स्वभाव स्वाभाविक रूप से <strong>${rp.core}</strong> है। पहली बार मिलने वाले लोग उनकी सधी हुई समझ और संतुलन से प्रभावित होते हैं, जबकि करीब से जानने वाले देखते हैं कि वे न्याय, सम्मान और अपने मानकों को कितनी गहराई से महत्व देते हैं।</p>
         <ul>
           <li><strong>सोचने का तरीका:</strong> उन्हें खोखली बातों के बजाय साफ तर्क और ठोस तथ्य पसंद हैं। सम्मान और कारण के साथ कही बात वे आसानी से स्वीकार करते हैं; बिना वजह दबाव डालने पर वे भीतर से विरोध करते हैं।</li>
-          <li><strong>भावनात्मक पक्ष:</strong> वे वफादारी और स्वाभिमान को गहराई से महसूस करते हैं। सबके सामने आलोचना या तुलना उन्हें चुभ जाती है — शांत और निजी बातचीत हमेशा उनका सबसे अच्छा रूप बाहर लाती है।</li>
+          <li><strong>भावनात्मक पक्ष:</strong> वे वफादारी और स्वाभिमान को गहराई से महसूस करते हैं। सबके सामने आलोचना या तुलना उन्हें चुभ जाती है, शांत और निजी बातचीत हमेशा उनका सबसे अच्छा रूप बाहर लाती है।</li>
           <li><strong>सुधारने योग्य आदत:</strong> <em>${rp.blind}</em> पर समय रहते ध्यान देना घर और ${isChild ? 'स्कूल' : 'कार्यस्थल'} दोनों जगह अनावश्यक तनाव बचाएगा।</li>
         </ul>
 
@@ -681,12 +391,12 @@
           <tbody>
             <tr><td>स्वभाव से ${rp.core}; ठान लेने पर लंबे समय तक टिकने की क्षमता।</td><td>${rp.blind} की प्रवृत्ति।</td></tr>
             <tr><td>बारीकी पर पैनी नज़र, निष्पक्षता और व्यावहारिक समस्या-समाधान।</td><td>थकान या आलोचना में चुप होकर दूरी बनाना या रूखा बोल देना।</td></tr>
-            <tr><td>सच्चे और भरोसेमंद लोगों के प्रति गहरी वफादारी।</td><td>शॉर्टकट से नुकसान — नियमित दिनचर्या हमेशा सबसे अच्छा फल देती है।</td></tr>
+            <tr><td>सच्चे और भरोसेमंद लोगों के प्रति गहरी वफादारी।</td><td>शॉर्टकट से नुकसान, नियमित दिनचर्या हमेशा सबसे अच्छा फल देती है।</td></tr>
           </tbody>
         </table>
 
         <h2>2. सेहत, ऊर्जा और दैनिक दिनचर्या (विस्तार से)</h2>
-        <p>${first} की बुनियादी रोग-प्रतिरोधक क्षमता अच्छी है, लेकिन उनका शरीर अनियमित दिनचर्या, भोजन की गुणवत्ता और मन में दबे तनाव पर जल्दी प्रतिक्रिया देता है। <em>(केवल सामान्य प्रवृत्तियाँ — चिकित्सकीय निदान नहीं।)</em></p>
+        <p>${first} की बुनियादी रोग-प्रतिरोधक क्षमता अच्छी है, लेकिन उनका शरीर अनियमित दिनचर्या, भोजन की गुणवत्ता और मन में दबे तनाव पर जल्दी प्रतिक्रिया देता है। <em>(केवल सामान्य प्रवृत्तियाँ, चिकित्सकीय निदान नहीं।)</em></p>
         <ul>
           <li><strong>ध्यान देने योग्य क्षेत्र:</strong> ${rp.health}।</li>
           <li><strong>नींद और मानसिक शांति:</strong> सोने से 45 मिनट पहले मोबाइल/स्क्रीन बंद रखने से गहरी नींद आती है और अगले दिन मूड व ध्यान बेहतर रहता है।</li>
@@ -702,12 +412,12 @@
         </ul>
 
         <h2>4. व्यवहार: घर पर, माता-पिता के साथ और दूसरों के साथ (विस्तार से)</h2>
-        <p><strong>माँ और घर के प्रति:</strong> घर की शांति और परिवार के प्रति गहरा जुड़ाव। चूँकि घर सबसे सुरक्षित स्थान है, इसलिए थकान या चिड़चिड़ाहट सबसे पहले वहीं दिख सकती है — तुरंत डाँटने के बजाय धैर्य रखना ज़्यादा काम करता है।</p>
+        <p><strong>माँ और घर के प्रति:</strong> घर की शांति और परिवार के प्रति गहरा जुड़ाव। चूँकि घर सबसे सुरक्षित स्थान है, इसलिए थकान या चिड़चिड़ाहट सबसे पहले वहीं दिख सकती है, तुरंत डाँटने के बजाय धैर्य रखना ज़्यादा काम करता है।</p>
         <p><strong>पिता और बड़ों के प्रति:</strong> वे अनुभव और ईमानदारी का सम्मान करते हैं, पर अपनी स्वतंत्र राय रखते हैं। बराबरी और तर्क से बातचीत करने पर गहरा सम्मान बनता है; कठोर आदेश से ज़िद बढ़ती है।</p>
-        <p><strong>दोस्तों और ${isChild ? 'शिक्षकों' : 'सहकर्मियों'} के साथ:</strong> गहरे भरोसे के मामले में चुनिंदा — भीड़ के बजाय कुछ सच्चे और भरोसेमंद साथी पसंद करते हैं। सीधी बात को विनम्र शब्दों में कहना उनके रिश्तों को बहुत सहज बनाएगा।</p>
+        <p><strong>दोस्तों और ${isChild ? 'शिक्षकों' : 'सहकर्मियों'} के साथ:</strong> गहरे भरोसे के मामले में चुनिंदा, भीड़ के बजाय कुछ सच्चे और भरोसेमंद साथी पसंद करते हैं। सीधी बात को विनम्र शब्दों में कहना उनके रिश्तों को बहुत सहज बनाएगा।</p>
 
         <h2>5. करियर, पैसा और लंबा भविष्य</h2>
-        <p>${isChild ? '<em>(वयस्क जीवन की लंबी प्रवृत्तियाँ)</em> ' : ''}व्यवस्थित और कौशल-आधारित क्षेत्र (${rp.study}) उन्हें सबसे बेहतर परिणाम देते हैं। जीवन भर की आय मेहनत, भरोसे और अच्छे संपर्कों से स्थिर रूप से बढ़ती है — जोखिम भरे शॉर्टकट या बिना सोचे उधार से बचना बचत को सुरक्षित रखता है।</p>
+        <p>${isChild ? '<em>(वयस्क जीवन की लंबी प्रवृत्तियाँ)</em> ' : ''}व्यवस्थित और कौशल-आधारित क्षेत्र (${rp.study}) उन्हें सबसे बेहतर परिणाम देते हैं। जीवन भर की आय मेहनत, भरोसे और अच्छे संपर्कों से स्थिर रूप से बढ़ती है, जोखिम भरे शॉर्टकट या बिना सोचे उधार से बचना बचत को सुरक्षित रखता है।</p>
 
         <h2>6. रिश्ते, विवाह और वयस्क साझेदारी</h2>
         <p>करीबी रिश्तों और साझेदारी में ${first} दिखावे से ज़्यादा वफादारी, व्यावहारिक सहयोग और आपसी सम्मान को महत्व देते हैं। चिंता के समय चुप होने के बजाय खुलकर बात करना और मतभेद में शांत लहज़ा रखना रिश्तों की सबसे बड़ी कुंजी है।</p>
@@ -722,7 +432,7 @@
         <table class="report-table">
           <thead><tr><th style="width:28%">समय अवधि</th><th style="width:72%">आसान भाषा में मार्गदर्शन</th></tr></thead>
           <tbody>
-            <tr><td><strong>वर्तमान अध्याय</strong><br>${fmtDate(c.activeDasha.start)} – ${fmtDate(c.activeDasha.end)}</td><td>यह वर्तमान मुख्य विकास दौर है — ${isChild ? 'पढ़ाई की नींव, आत्मविश्वास और नियमित आदतें पक्की करने का समय।' : 'करियर गति, आर्थिक अनुशासन और शांत संवाद मज़बूत करने का समय।'}</td></tr>
+            <tr><td><strong>वर्तमान अध्याय</strong><br>${fmtDate(c.activeDasha.start)} – ${fmtDate(c.activeDasha.end)}</td><td>यह वर्तमान मुख्य विकास दौर है, ${isChild ? 'पढ़ाई की नींव, आत्मविश्वास और नियमित आदतें पक्की करने का समय।' : 'करियर गति, आर्थिक अनुशासन और शांत संवाद मज़बूत करने का समय।'}</td></tr>
             <tr><td><strong>अगला बड़ा मोड़</strong><br>${fmtDate(c.nextDasha.start)} – ${fmtDate(c.nextDasha.end)}</td><td>नया बहु-वर्षीय अध्याय नई प्राथमिकताएँ, सीखने के अवसर और दीर्घकालिक विस्तार लेकर आएगा।</td></tr>
             <tr><td><strong>दबाव का ध्यान बिंदु</strong><br>${c.peakWindow ? c.peakWindow.label : 'अगले 10 वर्ष'}</td><td>${heavyText}</td></tr>
           </tbody>
@@ -749,17 +459,17 @@
     const first = name.split(' ')[0];
     const borderNote = c.borderSensitive
       ? `<strong>1. Birth time ki sensitivity:</strong> ${first} ka rising time ek border ke bilkul paas hai. Agar ${fmtTime12(c.input.tob)} mein <strong>6 se 7 minute</strong> ka farq ho, toh personality aur timing ki kuch baatein shift ho sakti hain.`
-      : `<strong>1. Birth time ki stability:</strong> ${first} ka birth time apne zone ke andar kaafi solid hai — 10–15 minute ka farq hone par bhi core personality aur structure nahi badalta.`;
+      : `<strong>1. Birth time ki stability:</strong> ${first} ka birth time apne zone ke andar kaafi solid hai, 10–15 minute ka farq hone par bhi core personality aur structure nahi badalta.`;
     const heavyText = c.peakWindow
-      ? `Ek important 7-saal ka test-and-maturity cycle <strong>${c.peakWindow.label}</strong> ke beech peak par rahega — is dauran fixed routine, poori neend aur patience sabse bada sahara banenge.`
+      ? `Ek important 7-saal ka test-and-maturity cycle <strong>${c.peakWindow.label}</strong> ke beech peak par rahega, is dauran fixed routine, poori neend aur patience sabse bada sahara banenge.`
       : `Agla 10-saal ka daur steady effort, clear daily habits aur durable skills build karne ko reward karega.`;
 
     return `
       <div class="report-section lang-hinglish">
         <div class="border-b-2 border-[#8c4a27] pb-4 mb-5">
-          <div class="text-xs font-bold uppercase tracking-widest text-[#8c4a27] mb-1">Part III — Hinglish Edition (Pages 21–30)</div>
+          <div class="text-xs font-bold uppercase tracking-widest text-[#8c4a27] mb-1">Part III: Hinglish Edition (Pages 21–30)</div>
           <h1 class="serif-head text-2xl sm:text-3xl font-bold text-[#1e293b]">${name}: Asaan Hinglish Personal Profile</h1>
-          <p class="text-sm text-slate-600 mt-1">${first} ka nature, health, padhai, behavior, future strengths aur agle 10 saal ka timeline bilkul seedhi aur normal roz-marra ki bhasha mein — bina kisi chart, mushkil astrology words ya sugarcoating ke.</p>
+          <p class="text-sm text-slate-600 mt-1">${first} ka nature, health, padhai, behavior, future strengths aur agle 10 saal ka timeline bilkul seedhi aur normal roz-marra ki bhasha mein, bina kisi chart, mushkil astrology words ya sugarcoating ke.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#f8f7f4] border border-[#d6d3cb] border-l-4 border-l-[#1e293b] rounded p-4 text-sm mb-5">
@@ -781,7 +491,7 @@
         <p>${first} ka core nature naturally <strong>${rp.core}</strong> hai. Pehli baar milne wale log unki composed presence aur samajh se impress hote hain, jabki ghar ke log jaante hain ki woh fairness, self-respect aur apne standards ko kitna deeply value karte hain.</p>
         <ul>
           <li><strong>Sochne ka tarika:</strong> Unhe khokhli baaton ke bajay clear logic aur real substance pasand hai. Respect aur reason ke saath kahi baat woh aasani se maante hain; bina wajah strict order chalane par andar se resistance aati hai.</li>
-          <li><strong>Emotional style:</strong> Woh loyalty aur pride gehrai se feel karte hain. Sabke saamne daantna ya compare karna unhe chubh jaata hai — akele mein shaant baat hamesha unka best side bahar laati hai.</li>
+          <li><strong>Emotional style:</strong> Woh loyalty aur pride gehrai se feel karte hain. Sabke saamne daantna ya compare karna unhe chubh jaata hai, akele mein shaant baat hamesha unka best side bahar laati hai.</li>
           <li><strong>Sudharne wali habit:</strong> <em>${rp.blind}</em> par dhyaan rakhna ghar aur ${isChild ? 'school' : 'workplace'} dono jagah bekaar ki friction rokega.</li>
         </ul>
 
@@ -790,12 +500,12 @@
           <tbody>
             <tr><td>Naturally ${rp.core}; ek baar thaan lein toh lambe time tak tikte hain.</td><td>${rp.blind} ki tendency.</td></tr>
             <tr><td>Detail par tez nazar, fairness aur practical problem-solving.</td><td>Thakan ya criticism mein chup hokar door jaana ya blunt bol dena.</td></tr>
-            <tr><td>Sachche aur reliable logon ke liye gehri loyalty.</td><td>Shortcuts fail hote hain — steady daily routine hamesha jeetti hai.</td></tr>
+            <tr><td>Sachche aur reliable logon ke liye gehri loyalty.</td><td>Shortcuts fail hote hain, steady daily routine hamesha jeetti hai.</td></tr>
           </tbody>
         </table>
 
         <h2>2. Health, Energy Aur Daily Routine (Detail Mein)</h2>
-        <p>${first} ki basic recovery power achhi hai, par unki body daily rhythm, khane ki quality aur andar dabe stress par jaldi react karti hai. <em>(Sirf general tendencies — medical diagnosis nahi.)</em></p>
+        <p>${first} ki basic recovery power achhi hai, par unki body daily rhythm, khane ki quality aur andar dabe stress par jaldi react karti hai. <em>(Sirf general tendencies, medical diagnosis nahi.)</em></p>
         <ul>
           <li><strong>Dhyaan dene wale areas:</strong> ${rp.health}.</li>
           <li><strong>Neend aur mental calm:</strong> Sone se 45 minute pehle screens band rakhna gehri neend aur next-day focus ke liye bahut zaroori hai.</li>
@@ -811,12 +521,12 @@
         </ul>
 
         <h2>4. Behavior: Ghar Par, Parents Ke Saath Aur Doosron Ke Saath (Detail Mein)</h2>
-        <p><strong>Mummy Aur Ghar Ke Saath:</strong> Ghar ki shaanti aur family ke liye gehra lagaav. Kyunki ghar sabse safe lagta hai, thakan ya chidchidapan sabse pehle wahin dikh sakta hai — turant lecture ke bajay thoda patience zyada kaam karta hai.</p>
+        <p><strong>Mummy Aur Ghar Ke Saath:</strong> Ghar ki shaanti aur family ke liye gehra lagaav. Kyunki ghar sabse safe lagta hai, thakan ya chidchidapan sabse pehle wahin dikh sakta hai, turant lecture ke bajay thoda patience zyada kaam karta hai.</p>
         <p><strong>Papa Aur Badon Ke Saath:</strong> Woh experience aur honesty ki izzat karte hain, par apni independent soch rakhte hain. Respectful discussion se lifelong bond banta hai; strict orders se zidd badhti hai.</p>
-        <p><strong>Friends Aur ${isChild ? 'Teachers' : 'Colleagues'} Ke Saath:</strong> Close trust mein selective — bheed ke bajay 2–3 loyal log pasand karte hain. Seedhi baat ko polite tone mein rakhna har rishte ko smooth banata hai.</p>
+        <p><strong>Friends Aur ${isChild ? 'Teachers' : 'Colleagues'} Ke Saath:</strong> Close trust mein selective, bheed ke bajay 2–3 loyal log pasand karte hain. Seedhi baat ko polite tone mein rakhna har rishte ko smooth banata hai.</p>
 
         <h2>5. Career, Paisa Aur Long-Term Future</h2>
-        <p>${isChild ? '<em>(Bade hone ke baad ke long-term tendencies)</em> ' : ''}Structured aur high-skill fields (${rp.study}) unhe best growth dete hain. Lifetime income mehnat, reliability aur networks se steadily badhti hai — high-risk shortcuts ya bina paperwork udhaar se bachna wealth ko safe rakhta hai.</p>
+        <p>${isChild ? '<em>(Bade hone ke baad ke long-term tendencies)</em> ' : ''}Structured aur high-skill fields (${rp.study}) unhe best growth dete hain. Lifetime income mehnat, reliability aur networks se steadily badhti hai, high-risk shortcuts ya bina paperwork udhaar se bachna wealth ko safe rakhta hai.</p>
 
         <h2>6. Relationships, Shaadi Aur Adult Partnerships</h2>
         <p>Close adult rishton mein ${first} dikhawe se zyada loyalty, practical teamwork aur mutual respect ko value karte hain. Stress ke time chup hone ke bajay khulkar baat karna aur disagreement mein narm tone rakhna sabse badi key hai.</p>
@@ -831,7 +541,7 @@
         <table class="report-table">
           <thead><tr><th style="width:28%">Time Window</th><th style="width:72%">Asaan Bhasha Mein Outlook</th></tr></thead>
           <tbody>
-            <tr><td><strong>Current Chapter</strong><br>${fmtDate(c.activeDasha.start)} – ${fmtDate(c.activeDasha.end)}</td><td>Abhi ka main developmental daur — ${isChild ? 'school confidence, reading aur daily routine strong banane ka time.' : 'career momentum, financial discipline aur calm communication build karne ka time.'}</td></tr>
+            <tr><td><strong>Current Chapter</strong><br>${fmtDate(c.activeDasha.start)} – ${fmtDate(c.activeDasha.end)}</td><td>Abhi ka main developmental daur, ${isChild ? 'school confidence, reading aur daily routine strong banane ka time.' : 'career momentum, financial discipline aur calm communication build karne ka time.'}</td></tr>
             <tr><td><strong>Next Major Shift</strong><br>${fmtDate(c.nextDasha.start)} – ${fmtDate(c.nextDasha.end)}</td><td>Naya multi-year chapter nayi priorities, learning curves aur growth opportunities lekar aayega.</td></tr>
             <tr><td><strong>Pressure Watch</strong><br>${c.peakWindow ? c.peakWindow.label : 'Agle 10 Saal'}</td><td>${heavyText}</td></tr>
           </tbody>
@@ -851,181 +561,31 @@
     `;
   }
 
-  // --- App State & UI Wiring ---
-  let activeTab = 'en';
-  let lastComputed = null;
+  const REPORT_CSS = "\n:root{--ink:#1e293b;--accent:#8c4a27;--paper:#f8f7f4;--border:#d6d3cb}\nhtml,body{margin:0;padding:0}\nbody{font-family:Inter,-apple-system,BlinkMacSystemFont,'Noto Sans Devanagari',sans-serif;background:#fff;color:#1f2937;line-height:1.65;padding:8px 4px 32px}\n.serif-head{font-family:Georgia,'Noto Serif Devanagari','Times New Roman',serif}\n.lang-hi{font-family:'Noto Sans Devanagari',Inter,sans-serif;line-height:1.85;letter-spacing:0}\n.lang-hi h1,.lang-hi h2,.lang-hi h3{font-family:'Noto Serif Devanagari','Noto Sans Devanagari',Georgia,serif;letter-spacing:0}\n.report-section h2{font-family:Georgia,'Noto Serif Devanagari',serif;font-size:1.3rem;font-weight:700;color:var(--ink);border-bottom:2px solid var(--accent);padding-bottom:.35rem;margin-top:1.75rem;margin-bottom:.75rem}\n.report-section h3{font-family:Georgia,'Noto Serif Devanagari',serif;font-size:1.05rem;font-weight:700;color:var(--ink);margin-top:1.15rem;margin-bottom:.45rem}\n.report-section p{margin-bottom:.75rem;line-height:1.68}\n.report-section ul{list-style:disc;padding-left:1.35rem;margin-bottom:.9rem}\n.report-section li{margin-bottom:.45rem;line-height:1.62}\n.report-table{width:100%;border-collapse:collapse;margin:.85rem 0 1.1rem;font-size:.92rem}\n.report-table th{background:var(--ink);color:#fff;text-align:left;padding:.55rem .7rem;font-weight:600}\n.report-table td{padding:.55rem .7rem;border-bottom:1px solid var(--border);vertical-align:top}\n.report-table tbody tr:nth-child(even){background:var(--paper)}\n.callout-box{background:var(--paper);border-left:4px solid var(--accent);border-radius:4px;padding:.85rem 1rem;margin:1rem 0;font-size:.95rem;line-height:1.6}\n.part-divider{border-top:3px double var(--border);margin-top:2.5rem;padding-top:2rem}\n.font-bold{font-weight:700}\n.mb-1{margin-bottom:.25rem}\n.mb-5{margin-bottom:1.25rem}\n.text-sm{font-size:.875rem;line-height:1.5}\n.text-xs{font-size:.75rem;line-height:1.4}\n.text-2xl{font-size:1.5rem;line-height:1.3}\n.sm\\\\:text-3xl{font-size:1.5rem;line-height:1.3}\n@media (min-width:640px){.sm\\\\:text-3xl{font-size:1.875rem}.sm\\\\:grid-cols-2{grid-template-columns:1fr 1fr}}\n.text-\\\\[\\\\#1e293b\\\\],.text-\\\\[\\#1e293b\\\\]{color:#1e293b}\n.text-\\\\[\\\\#8c4a27\\\\],.text-\\\\[\\#8c4a27\\\\]{color:#8c4a27}\n.text-slate-600{color:#475569}\n.mt-1{margin-top:.25rem}\n.mt-1\\\\.5{margin-top:.375rem}\n.pb-4{padding-bottom:1rem}\n.p-4{padding:1rem}\n.grid{display:grid}\n.grid-cols-1{grid-template-columns:1fr}\n.gap-2{gap:.5rem}\n.bg-\\\\[\\\\#f8f7f4\\\\],.bg-\\\\[\\#f8f7f4\\\\]{background:#f8f7f4}\n.border{border:1px solid var(--border)}\n.border-\\\\[\\\\#d6d3cb\\\\],.border-\\\\[\\#d6d3cb\\\\]{border-color:#d6d3cb}\n.border-b-2{border-bottom-width:2px;border-bottom-style:solid}\n.border-\\\\[\\\\#8c4a27\\\\],.border-\\\\[\\#8c4a27\\\\]{border-color:#8c4a27}\n.border-l-4{border-left-width:4px;border-left-style:solid}\n.border-l-\\\\[\\\\#1e293b\\\\],.border-l-\\\\[\\#1e293b\\\\]{border-left-color:#1e293b}\n.rounded{border-radius:4px}\n.uppercase{text-transform:uppercase}\n.tracking-widest{letter-spacing:.1em}\n.print-page-break{page-break-before:always;break-before:page}\n@media print{\n  @page{size:A4 portrait;margin:16mm}\n  body{background:#fff;padding:0}\n  .print-page-break{page-break-before:always;break-before:page}\n  .callout-box,tr{break-inside:avoid}\n}\n";
 
-  const citySelect = document.getElementById('cityPreset');
-  CITIES.forEach((city, idx) => {
-    const opt = document.createElement('option');
-    opt.value = String(idx);
-    opt.textContent = city.name;
-    citySelect.appendChild(opt);
-  });
+  // Layout fixes: left-aligned, readable line length, safe wrapping, no sideways scroll.
+  const FIX_CSS = "\n*,*::before,*::after{box-sizing:border-box}\nhtml{-webkit-text-size-adjust:100%;text-size-adjust:100%}\nbody{max-width:44rem;margin:0 auto;padding:68px 18px 48px;font-size:16px;line-height:1.7;text-align:left;overflow-wrap:anywhere;word-break:normal;hyphens:manual;overflow-x:hidden}\nbody *{max-width:100%;text-align:left;overflow-wrap:anywhere;word-break:normal;letter-spacing:normal}\n.text-xs{letter-spacing:.06em}\nh1,h2,h3{line-height:1.3}\nh1.serif-head{font-size:1.6rem}\n.report-section h2{font-size:1.2rem}\n.report-table{table-layout:fixed;width:100%}\n.report-table th,.report-table td{overflow-wrap:anywhere;hyphens:manual}\n.lang-hi{line-height:1.9}\nimg,svg,table{max-width:100%}\n@media (max-width:480px){body{padding:64px 14px 40px;font-size:15.5px}.report-table{font-size:.86rem}.report-table th,.report-table td{padding:.5rem .45rem}h1.serif-head{font-size:1.4rem}.report-section h2{font-size:1.1rem}}\n@media print{body{max-width:none;padding:0;font-size:11pt;overflow:visible}}\n";
 
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.remove('hidden');
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+  function htmlFor(computed, lang) {
+    const en = renderEnglish(computed);
+    const hi = renderHindi(computed);
+    const hl = renderHinglish(computed);
+    if (lang === 'hi') return hi;
+    if (lang === 'en') return en;
+    return en + '<div class="part-divider print-page-break">' + hi + '</div>'
+         + '<div class="part-divider print-page-break">' + hl + '</div>';
   }
 
-  function updateTabStyles() {
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      const isAct = btn.dataset.tab === activeTab;
-      btn.classList.toggle('bg-[#1e293b]', isAct);
-      btn.classList.toggle('text-white', isAct);
-      btn.classList.toggle('text-slate-700', !isAct);
-      btn.classList.toggle('hover:bg-[#f8f7f4]', !isAct);
-    });
+  function build(input, lang) {
+    if (!input || !input.dob || !input.tob) throw new Error('Missing birth details');
+    const computed = computeChart(input);
+    const body = htmlFor(computed, lang || 'en');
+    const title = (input.name || 'Profile') + ' - Simple report';
+    return '<!DOCTYPE html><html lang="' + ((lang === 'hi') ? 'hi' : 'en') + '"><head><meta charset="utf-8">'
+      + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+      + '<title>' + title.replace(/</g, '') + '</title>'
+      + '<style>' + REPORT_CSS + FIX_CSS + '</style></head><body>' + body + '</body></html>';
   }
 
-  function renderView() {
-    if (!lastComputed) return;
-    const container = document.getElementById('reportContainer');
-    const enHtml = renderEnglish(lastComputed);
-    const hiHtml = renderHindi(lastComputed);
-    const hlHtml = renderHinglish(lastComputed);
-
-    if (activeTab === 'en') {
-      container.innerHTML = enHtml;
-    } else if (activeTab === 'hi') {
-      container.innerHTML = hiHtml;
-    } else if (activeTab === 'hl') {
-      container.innerHTML = hlHtml;
-    } else {
-      container.innerHTML =
-        enHtml +
-        `<div class="part-divider print-page-break">${hiHtml}</div>` +
-        `<div class="part-divider print-page-break">${hlHtml}</div>`;
-    }
-    updateTabStyles();
-  }
-
-  function runGeneration() {
-    const input = {
-      name: document.getElementById('inputName').value.trim() || 'Profile',
-      gender: document.getElementById('inputGender').value,
-      dob: document.getElementById('inputDob').value,
-      tob: document.getElementById('inputTob').value,
-      place: document.getElementById('inputPlace').value.trim() || 'India',
-      lat: parseFloat(document.getElementById('inputLat').value) || 27.5743,
-      lon: parseFloat(document.getElementById('inputLon').value) || 81.5959,
-      tz: parseFloat(document.getElementById('inputTz').value) || 5.5
-    };
-    lastComputed = computeChart(input);
-    const c = lastComputed;
-    const borderFlag = c.borderSensitive ? 'Near border (6–7 min sensitive)' : 'Stable (well inside zone)';
-    document.getElementById('calcSummaryText').innerHTML =
-      `<div>Lahiri offset: <strong>${c.ayan.toFixed(2)}°</strong> · Rising: <strong>${SIGNS[c.lagnaSign]} ${c.lagnaDeg.toFixed(1)}°</strong></div>` +
-      `<div>Moon zone: <strong>${SIGNS[c.moonSign]}</strong> · Stability: <strong>${borderFlag}</strong></div>` +
-      `<div>Active chapter: <strong>${fmtDate(c.activeDasha.start)} – ${fmtDate(c.activeDasha.end)}</strong></div>`;
-    renderView();
-    try { localStorage.setItem('kundali_g1_last', JSON.stringify(input)); } catch (e) {}
-  }
-
-  function loadPreset(preset) {
-    document.getElementById('inputName').value = preset.name;
-    document.getElementById('inputGender').value = preset.gender;
-    document.getElementById('inputDob').value = preset.dob;
-    document.getElementById('inputTob').value = preset.tob;
-    document.getElementById('inputPlace').value = preset.place;
-    document.getElementById('inputLat').value = preset.lat;
-    document.getElementById('inputLon').value = preset.lon;
-    document.getElementById('inputTz').value = preset.tz;
-    runGeneration();
-    showToast(`Loaded ${preset.name}`);
-  }
-
-  citySelect.addEventListener('change', () => {
-    const idx = parseInt(citySelect.value, 10);
-    if (!Number.isNaN(idx) && CITIES[idx]) {
-      const c = CITIES[idx];
-      document.getElementById('inputPlace').value = c.name;
-      document.getElementById('inputLat').value = c.lat;
-      document.getElementById('inputLon').value = c.lon;
-      document.getElementById('inputTz').value = c.tz;
-    }
-  });
-
-  document.getElementById('birthForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    runGeneration();
-    showToast('Version G1 trilingual report updated.');
-  });
-
-  document.getElementById('presetVedang').addEventListener('click', () => {
-    loadPreset({
-      name: 'Vedang Agrawal', gender: 'Male', dob: '2019-07-04', tob: '16:06',
-      place: 'Bahraich, Uttar Pradesh, India', lat: 27.5743, lon: 81.5959, tz: 5.5
-    });
-  });
-
-  document.getElementById('presetShubham').addEventListener('click', () => {
-    loadPreset({
-      name: 'Shubham Kedia', gender: 'Male', dob: '1991-10-25', tob: '05:02',
-      place: 'Barhni, Siddharthnagar, Uttar Pradesh, India', lat: 27.4972, lon: 82.7861, tz: 5.5
-    });
-  });
-
-  document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeTab = btn.dataset.tab;
-      renderView();
-    });
-  });
-
-  document.getElementById('btnPrintPdf').addEventListener('click', () => {
-    const prevTab = activeTab;
-    activeTab = 'all';
-    renderView();
-    setTimeout(() => {
-      window.print();
-      activeTab = prevTab;
-      renderView();
-    }, 150);
-  });
-
-  document.getElementById('btnCopyText').addEventListener('click', () => {
-    const txt = document.getElementById('reportContainer').innerText || '';
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(() => showToast('Report text copied!')).catch(() => fallbackCopy(txt));
-    } else {
-      fallbackCopy(txt);
-    }
-  });
-
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); showToast('Report text copied!'); } catch (e) { showToast('Copy unavailable in this browser.'); }
-    document.body.removeChild(ta);
-  }
-
-  document.getElementById('btnDownloadHtml').addEventListener('click', () => {
-    if (!lastComputed) return;
-    const prevTab = activeTab;
-    activeTab = 'all';
-    renderView();
-    const content = document.getElementById('reportContainer').innerHTML;
-    activeTab = prevTab;
-    renderView();
-    const fileHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${lastComputed.input.name} — Version G1 Report</title><style>body{font-family:Inter,'Noto Sans Devanagari',sans-serif;max-width:820px;margin:0 auto;padding:28px;color:#1f2937;line-height:1.65;}h1,h2,h3{font-family:Georgia,'Noto Serif Devanagari',serif;color:#1e293b;}h2{border-bottom:2px solid #8c4a27;padding-bottom:4px;margin-top:24px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#1e293b;color:#fff;text-align:left;padding:8px;}td{padding:8px;border-bottom:1px solid #d6d3cb;}.callout-box{background:#f8f7f4;border-left:4px solid #8c4a27;padding:12px 16px;margin:14px 0;}@media print{.print-page-break{page-break-before:always;}}</style></head><body>${content}</body></html>`;
-    const blob = new Blob([fileHtml], { type: 'text/html;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${lastComputed.input.name.replace(/\s+/g, '_')}_Version_G1_Report.html`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    showToast('Downloaded standalone 30-page HTML!');
-  });
-
-  // Initialize on load with Vedang Agrawal (04:06 PM)
-  runGeneration();
-})();
-</script>
-</body>
-</html>
+  global.KV3G1 = Object.assign(global.KV3G1 || {}, { build: build, computeChart: computeChart, fullLoaded: true });
+})(typeof globalThis !== 'undefined' ? globalThis : this);

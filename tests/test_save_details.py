@@ -57,8 +57,8 @@ for eid, label in (
 
 check("no inline event-handler attributes in markup (CSP-safe)",
       not re.search(r"\son[a-z]+\s*=", markup, re.I))
-check("exactly two bare <script> tags (hashed inline scripts only)",
-      "<script " not in html.lower() and html.count("<script>") == 2 and html.count("</script>") == 2)
+check("exactly two bare <script> tags (hashed inline scripts only) plus the same-origin V6 preview engine",
+      html.lower().count("<script ") == 1 and '<script src="/v6/engine.js"></script>' in html and html.count("<script>") == 2 and html.count("</script>") == 3)
 
 csp = app.CSP_APP
 m = re.search(r"script-src ([^;]+)", csp)
