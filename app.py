@@ -24,7 +24,8 @@ from kundali.v4.report_v4 import build_html_v4
 from kundali.v5.report_v5 import build_html_v5      # earlier V5 layout (kept for tests / reference)
 from kundali.v5.report_v5full import build_html_v5full
 from kundali.v3orig.report import build_html as build_html_v3orig
-BUILD = {'v3': None, 'v4': build_html_v4, 'v5': build_html_v5full, 'v3orig': build_html_v3orig}   # None = current V3 builder (build_html)
+from kundali.v2.report_v2 import build_html_v2, build_html_v21
+BUILD = {'v3': None, 'v4': build_html_v4, 'v5': build_html_v5full, 'v3orig': build_html_v3orig, 'v2': build_html_v2, 'v21': build_html_v21}   # None = current V3 builder (build_html)
 
 app = FastAPI(title="KundaliV3", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
@@ -34,7 +35,7 @@ import hashlib as _hl, base64 as _b64m, time as _t, threading as _th
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as _StarHTTP
 INDEX_HTML = (ROOT / "web" / "index.html").read_text()
-APP_PAGES = {"/", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v6"}
+APP_PAGES = {"/", "/v2", "/v21", "/v2.1", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v6"}
 def _h256(s): return "'sha256-" + _b64m.b64encode(_hl.sha256(s.encode()).digest()).decode() + "'"
 _RZP = "https://checkout.razorpay.com https://api.razorpay.com https://*.razorpay.com"
 CSP_APP = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in re.findall(r"<script>(.*?)</script>", INDEX_HTML, re.S))
@@ -128,7 +129,7 @@ class Person(BaseModel):
 
 class ReportReq(Person):
     lang: str = Field(default="en", max_length=3)   # en / hi / bi
-    ver: str = Field(default="v3orig", pattern=r"^(v3|v3orig|v4|v5|v6)$")   # report version (v6 is built in the browser; the server only prices and unlocks it); not part of the chart fingerprint
+    ver: str = Field(default="v3orig", pattern=r"^(v2|v21|v3|v3orig|v4|v5|v6)$")   # report version (v6 is built in the browser; the server only prices and unlocks it); not part of the chart fingerprint
     partner: Person | None = None
     time_sure: bool = False   # birth time from a record; enables D10/D7/D4/D12/D60. Not part of the chart fingerprint
 
@@ -226,11 +227,13 @@ def _preview(html, L, product="v3orig"):
     replaced by a blurred list of section titles; locked text is never sent."""
     head, body = html.split("<body>", 1)
     parts = []
-    for mk in ('<div class="cover">', 'id="glance"', 'id="janma"'):
+    v2 = product in ("v2", "v21")   # V2 / V2.1: the cover and the birth-details block are free; the chapters are locked
+    for mk in (('<div class="v2cw">', 'id="v2jp"') if v2 else ('<div class="cover">', 'id="glance"', 'id="janma"')):
         i = body.find(mk) if mk.startswith("<div") else _divstart(body, mk)
         if i >= 0: parts.append(_block(body, i))
-    if len(parts) == 3: parts[2] = '<div class="pg-jp">' + parts[2] + '</div>'
-    j = body.find('id="janma"')
+    if v2 and len(parts) == 2: parts[1] = '<div class="v2">' + parts[1] + '</div>'
+    elif len(parts) == 3: parts[2] = '<div class="pg-jp">' + parts[2] + '</div>'
+    j = body.find('id="v2jp"' if v2 else 'id="janma"')
     titles = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(1))).strip()
               for m in re.finditer(r'<h2 class="h"[^>]*>(.*?)</h2>', body[j + 10:], re.S)]
     t = {"en": ("The full report is locked", f"{len(titles)} more sections, Download PDF and audio, in English, Hindi and Bilingual."),
@@ -274,7 +277,7 @@ def pdf(r: ReportReq, request: Request):
     inp, L, now, comp = _build(r); sv = _serve_ver(r.ver, _grants(request, r))
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "r.pdf")
-        build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK if sv in ("v4", "v5") else "")
+        build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK if sv in ("v2", "v21", "v4", "v5") else "")
         data = open(out, "rb").read()
     fn = re.sub(r"[^A-Za-z0-9]+", "_", inp["name_en"]).strip("_") + f"_Kundali_{sv.upper()}_{L.upper()}.pdf"
     return Response(data, media_type="application/pdf",
@@ -718,6 +721,9 @@ def v6_full(k: str = Query("", max_length=600)):
     js = (ROOT / "web" / "v6" / "full.js").read_text()
     return Response(js, media_type="application/javascript; charset=utf-8", headers=NOSTORE)
 
+@app.get("/v2", response_class=HTMLResponse)
+@app.get("/v21", response_class=HTMLResponse)
+@app.get("/v2.1", response_class=HTMLResponse)
 @app.get("/v3", response_class=HTMLResponse)
 @app.get("/v3new", response_class=HTMLResponse)
 @app.get("/v3orig", response_class=HTMLResponse)

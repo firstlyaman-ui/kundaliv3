@@ -1,4 +1,4 @@
-"""Every report version is its own paid product: V3 original ₹251, V3 new ₹351, V4 ₹451, V5 ₹551, V6 simple report ₹651.
+"""Every report version is its own paid product: V2 ₹499, V2.1 ₹499, V3 original ₹251, V3 new ₹351, V4 ₹451, V5 ₹551, V6 simple report ₹651.
 An unlock opens that version only. Old v3orig unlocks keep working. V6 full text is gated server-side.
 Local store only, fictional chart, made-up UTRs.
 Run: /workspace/kundali-venv/bin/python tests/test_version_pricing.py"""
@@ -16,8 +16,8 @@ fails = []
 def check(name, cond, extra=""):
     print(("PASS " if cond else "FAIL ") + name + ("" if cond or not extra else f" · {extra}")); cond or fails.append(name)
 
-PRODS = ["v3orig", "v3", "v4", "v5", "v6"]
-WANT = {"v3orig": 25100, "v3": 35100, "v4": 45100, "v5": 55100, "v6": 65100}
+PRODS = ["v2", "v21", "v3orig", "v3", "v4", "v5", "v6"]
+WANT = {"v2": 49900, "v21": 49900, "v3orig": 25100, "v3": 35100, "v4": 45100, "v5": 55100, "v6": 65100}
 check("price table", pay.PRICES == WANT, str(pay.PRICES))
 check("only the retired upgrade is legacy", pay.LEGACY_PRICES == {"upg": 14800})
 check("each product grants itself", all(pay.GRANT[p] == p for p in PRODS))
@@ -72,7 +72,7 @@ try:
     def post(path, j, tk=None, **kw):
         return rq.post(base + path, json=j, headers={"X-Unlock-Token": tk} if tk else {}, timeout=180, **kw)
     cfg = rq.get(base + "/api/pay/config").json()
-    check("config prices", cfg.get("prices") == {"v3orig": "251", "v3": "351", "v4": "451", "v5": "551", "v6": "651"}, str(cfg.get("prices")))
+    check("config prices", cfg.get("prices") == {"v2": "499", "v21": "499", "v3orig": "251", "v3": "351", "v4": "451", "v5": "551", "v6": "651"}, str(cfg.get("prices")))
     Q = lambda prod, tk=None, coupon="": post("/api/upi/quote", {"report": {**R, "ver": prod}, "product": prod, "coupon": coupon}, tk)
     for p in PRODS:
         j = Q(p).json()
@@ -94,19 +94,33 @@ try:
     check("QR forged quote refused", rq.get(base + "/api/upi/qr.svg", params={"q": qq["q"][:-4] + "AAAA"}).status_code == 400)
 
     terms = rq.get(base + "/terms").text + rq.get(base + "/refund").text
-    check("Terms list every price", all(s in terms for s in ("₹251", "₹351", "₹451", "₹551", "₹651")) and "one version only" in terms or "opens that version only" in terms)
+    check("Terms list every price", all(s in terms for s in ("V2 ₹499", "V2.1 ₹499", "₹251", "₹351", "₹451", "₹551", "₹651")) and "Seven report versions" in terms and "one version only" in terms or "opens that version only" in terms)
     check("Terms keep no-refund and own-risk", "entertainment purposes only" in terms and "Purchase at your own risk" in terms and "no refund" in terms.lower())
     home = rq.get(base + "/").text
     check("home: every price next to its version", all(f'data-pr="{p}">· ₹{WANT[p]//100}' in home for p in PRODS))
     check("home: no version tab bar, no 'not on sale'", 'class="vnav"' not in home and "not on sale" not in home and "Only V3 original is on sale" not in home)
     check("home: V6 label", "V6 Simple report (no charts, no jargon)" in home and "V6 सरल रिपोर्ट" in home)
 
-    ENG = {"v3orig", "v3", "v4", "v5"}
+    ENG = {"v2", "v21", "v3orig", "v3", "v4", "v5"}
     for have in sorted(ENG):
         for ask in sorted(ENG):
             r = post("/api/report", {**R, "ver": ask}, T[have])
             full = r.headers.get("X-KV3-Access") == "full"
             check(f"{have} token + ask {ask}: " + ("full" if have == ask else "preview only"), full == (have == ask) and r.headers.get("X-KV3-Ver") == ask, str(dict(r.headers)))
+    # V2 / V2.1: server-built, gated like V3-V5; one price, two separate products
+    for ver in ("v2", "v21"):
+        pv = post("/api/report", {**R, "ver": ver, "lang": "bi"}); fv = post("/api/report", {**R, "ver": ver, "lang": "bi"}, T[ver])
+        check(f"{ver} locked preview: price ₹499, own product, cover and birth details only",
+              "Unlock full report · ₹499" in pv.text and f'data-product="{ver}"' in pv.text and 'id="v2jp"' in pv.text and "REPORT VERSION" in pv.text
+              and 'id="hi_nature"' not in pv.text and 'id="en_career"' not in pv.text and "tech_" not in pv.text and len(pv.text) < len(fv.text) * 0.5, str(len(pv.text)))
+        check(f"{ver} locked preview sends no chapter text", all(w not in pv.text for w in ("In simple words", "सरल शब्दों में", "Suggestion:", "सुझाव:", 'class="sujhav"', 'class="saral"', "sade sati")))
+        check(f"{ver} full report: Hindi first, then English, contents, North chart, brand", fv.headers.get("X-KV3-Access") == "full"
+              and fv.text.find('id="hi_nature"') != -1 and fv.text.find('id="hi_nature"') < fv.text.find('id="en_nature"')
+              and "SHUBHAM KEDIA · ASTROLOGER" in fv.text and ("REPORT VERSION 2 · संस्करण 2" in fv.text or "REPORT VERSION 2.1 · संस्करण 2.1" in fv.text)
+              and 'id="toc"' in fv.text and "<svg" in fv.text)
+        check(f"{ver} full report carries no private reading text", not any(w in fv.text.lower() for w in ("ram chandra", "monica", "prabhav", "preeti", "surabhi", "kedia's family")))
+    f21 = post("/api/report", {**R, "ver": "v21", "lang": "bi"}, T["v21"]).text; f2 = post("/api/report", {**R, "ver": "v2", "lang": "bi"}, T["v2"]).text
+    check("V2.1 has the extra chapters and technical part; V2 has not", 'id="en_yogas"' in f21 and 'id="tech_shadbala"' in f21 and 'id="en_yogas"' not in f2 and "tech_shadbala" not in f2)
     r = post("/api/report", {**R, "ver": "v4"}, T2["v4"])
     check("another chart's V4 token gives preview", r.headers.get("X-KV3-Access") == "preview")
     r = post("/api/report", {**R, "ver": "v3orig"}, T["v3orig"])

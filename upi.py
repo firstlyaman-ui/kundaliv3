@@ -19,7 +19,7 @@ import pay
 
 PRICE = 251                      # list price of the product on sale (original V3), rupees (legacy name; the price table lives in pay.PRICES)
 PRICE_P = PRICE * 100            # paise (all money maths is in paise)
-PRODUCT_NAME = {"v3": "V3 new report", "v4": "V4 report", "upg": "V3 → V5 upgrade", "v5": "V5 report", "v3orig": "V3 original report", "v6": "V6 simple report"}
+PRODUCT_NAME = {"v2": "V2 report", "v21": "V2.1 report", "v3": "V3 new report", "v4": "V4 report", "upg": "V3 → V5 upgrade", "v5": "V5 report", "v3orig": "V3 original report", "v6": "V6 simple report"}
 def list_paise(product): return pay.PRICES[product]
 def amt(p):
     """Paise -> rupee string for UPI/display: 25100 -> '251', 22590 -> '225.90'."""
@@ -53,7 +53,7 @@ def demo_allowed():
 def secret_ready(): return bool(_env("UNLOCK_TOKEN_SECRET"))
 def upi_uri(paise=PRICE_P, product="v3orig"):
     if not upi_ready(): return None
-    tn = {"v3": "Kundali V3 new report", "v4": "Kundali V4 report", "upg": "Kundali V5 upgrade", "v5": "Kundali V5 report", "v3orig": "Kundali V3 report", "v6": "Kundali V6 simple report"}.get(product, "Kundali V3 report")
+    tn = {"v2": "Kundali V2 report", "v21": "Kundali V2.1 report", "v3": "Kundali V3 new report", "v4": "Kundali V4 report", "upg": "Kundali V5 upgrade", "v5": "Kundali V5 report", "v3orig": "Kundali V3 report", "v6": "Kundali V6 simple report"}.get(product, "Kundali V3 report")
     q = urllib.parse.urlencode({"pa": upi_id(), "pn": payee() or upi_id(), "am": amt(paise), "cu": "INR", "tn": tn},
                                quote_via=lambda v, *a: urllib.parse.quote(v, safe="@"))
     return "upi://pay?" + q
@@ -533,7 +533,7 @@ def list_page(recs, f="pending", msg="", limits=None):
     empty = '<div class="glass empty">No ' + E(f if f != "all" else "") + ' requests.</div>'
     body = (f'<header class="glass"><h1>KundaliV3 · UPI requests</h1>{_nav("req")}<div class="pill">{tabs}</div><span class="sp"></span>'
             f'<form method="post" action="/admin/logout"><button class="btn ghost">Sign out</button></form></header>'
-            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (V3 original ₹{amt(pay.PRICES["v3orig"])}, V3 new ₹{amt(pay.PRICES["v3"])}, V4 ₹{amt(pay.PRICES["v4"])}, V5 ₹{amt(pay.PRICES["v5"])}, V6 ₹{amt(pay.PRICES["v6"])}, less any coupon; older requests show the list price they were made at).</div>{m}'
+            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (V2 ₹{amt(pay.PRICES["v2"])}, V2.1 ₹{amt(pay.PRICES["v21"])}, V3 original ₹{amt(pay.PRICES["v3orig"])}, V3 new ₹{amt(pay.PRICES["v3"])}, V4 ₹{amt(pay.PRICES["v4"])}, V5 ₹{amt(pay.PRICES["v5"])}, V6 ₹{amt(pay.PRICES["v6"])}, less any coupon; older requests show the list price they were made at).</div>{m}'
             f'<div class="list">{"".join(cards) or empty}</div>')
     return _page("Requests", body)
 

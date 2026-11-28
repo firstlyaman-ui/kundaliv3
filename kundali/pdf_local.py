@@ -36,6 +36,12 @@ def build_pdf(inp,L,now,comp,out_pdf,max_pass=4,ver='v3',head_extra=''):
             pages=p2
         missing=[k for k,_ in _kt(R,L) if k not in p2]
         return n,missing,html
+    if ver in ('v2','v21'):   # V2 / V2.1: one pass (contents link to the chapters; page numbers are in the page footer)
+        from .v2.report_v2 import build_html_v2 as _b2, build_html_v21 as _b21
+        html,R=(_b2 if ver=='v2' else _b21)(inp,L,now,comp)
+        if head_extra: html=html.replace('</head>',head_extra+'</head>',1)
+        open(hp,'w').write(html); print_pdf(hp,out_pdf)
+        return None,[],html
     if ver in ('v4','v5classic'):   # V4 and the earlier V5 layout have no page-numbered contents page: one pass
         if ver=='v5classic':
             from .v5.report_v5 import build_html_v5 as _b

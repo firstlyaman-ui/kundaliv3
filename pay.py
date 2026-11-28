@@ -6,11 +6,11 @@ import requests
 
 # Server-side price table (paise). The client never sends an amount or a version that is trusted.
 # Every report version is its own paid product (tax-inclusive, paise). An unlock opens that version only.
-PRICES = {"v3orig": 25100, "v3": 35100, "v4": 45100, "v5": 55100, "v6": 65100}
+PRICES = {"v2": 49900, "v21": 49900, "v3orig": 25100, "v3": 35100, "v4": 45100, "v5": 55100, "v6": 65100}
 LEGACY_PRICES = {"upg": 14800}                          # retired V3->V5 upgrade: still honoured on old UPI records
 ALL_PRICES = {**LEGACY_PRICES, **PRICES}
-GRANT = {"v3": "v3", "v4": "v4", "upg": "v5", "v5": "v5", "v3orig": "v3orig", "v6": "v6"}
-LEVEL = {"v3": 1, "v4": 2, "v5": 3, "v3orig": 1, "v6": 1}   # kept for old callers; no version opens another one any more
+GRANT = {"v2": "v2", "v21": "v21", "v3": "v3", "v4": "v4", "upg": "v5", "v5": "v5", "v3orig": "v3orig", "v6": "v6"}
+LEVEL = {"v2": 1, "v21": 1, "v3": 1, "v4": 2, "v5": 3, "v3orig": 1, "v6": 1}   # kept for old callers; no version opens another one any more
 PRICE_PAISE = PRICES["v3orig"]
 SALE_VER = "v3orig"                                      # default version of the page and of /api/pay/config
 CLASSIC = {}                                             # the old V3<V4<V5 ladder is retired: one unlock = one version
@@ -100,7 +100,7 @@ def create_order(bh: str, amount_paise: int = PRICE_PAISE, coupon: str = "", pro
     """amount_paise is always computed on the server (coupon applied there), never taken from the client."""
     receipt = "kv3_" + secrets.token_hex(10)
     if product not in PRICES: raise ValueError("product")
-    notes = {"product": {"v3orig": "Kundali V3 original report", "v3": "Kundali V3 new report", "v4": "Kundali V4 report", "v5": "Kundali V5 full report", "v6": "Kundali V6 simple report"}.get(product, "Kundali report")}
+    notes = {"product": {"v2": "Kundali V2 report", "v21": "Kundali V2.1 report", "v3orig": "Kundali V3 original report", "v3": "Kundali V3 new report", "v4": "Kundali V4 report", "v5": "Kundali V5 full report", "v6": "Kundali V6 simple report"}.get(product, "Kundali report")}
     if coupon: notes["coupon"] = coupon
     r = requests.post("https://api.razorpay.com/v1/orders", auth=(key_id(), key_secret()), timeout=15,
                       json={"amount": int(amount_paise), "currency": "INR", "receipt": receipt, "notes": notes})
