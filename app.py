@@ -25,10 +25,10 @@ from kundali.v5.report_v5 import build_html_v5      # earlier V5 layout (kept fo
 from kundali.v5.report_v5full import build_html_v5full
 from kundali.v3orig.report import build_html as build_html_v3orig   # used inside the V3 combined builder
 from kundali.v2.report_v2 import build_html_v2, build_html_v21
-from kundali.combined.merge import build_html_v2c, build_html_v3c, build_html_v45
+from kundali.combined.merge import build_html_v2c, build_html_v3c, build_html_v45, build_html_v6_all
 from kundali.v7.report_v7 import build_html_v7
 # Final lineup: V2 combined, V3 combined, V4+V5, V6 (built in the browser) and V7 life timeline.
-BUILD = {'v2': build_html_v2c, 'v3': build_html_v3c, 'v45': build_html_v45, 'v7': build_html_v7}
+BUILD = {'v2': build_html_v6_all, 'v3': build_html_v6_all, 'v45': build_html_v6_all, 'v6': build_html_v6_all, 'v7': build_html_v7}
 
 app = FastAPI(title="KundaliV3", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
@@ -41,9 +41,10 @@ INDEX_HTML = (ROOT / "web" / "index.html").read_text()
 APP_PAGES = {"/", "/v2", "/v21", "/v2.1", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v45", "/v6", "/v7"}
 def _h256(s): return "'sha256-" + _b64m.b64encode(_hl.sha256(s.encode()).digest()).decode() + "'"
 from kundali.v7.lifebook import SCRIPT as _V7_VIEW_JS
+from kundali.combined.merge import V6ALL_JS_BODY as _V6_TABS_JS
 _RZP = "https://checkout.razorpay.com https://api.razorpay.com https://*.razorpay.com"
 CSP_APP = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in re.findall(r"<script>(.*?)</script>", INDEX_HTML, re.S))
-           + " " + _h256(_V7_VIEW_JS)
+           + " " + _h256(_V7_VIEW_JS) + " " + _h256(_V6_TABS_JS)
            + f" {_RZP}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; "
            f"img-src 'self' data: blob: {_RZP}; media-src 'self' blob:; connect-src 'self' https://geocoding-api.open-meteo.com {_RZP}; "
            f"frame-src 'self' {_RZP}; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' {_RZP}; "
@@ -136,6 +137,16 @@ class Person(BaseModel):
     name_hi: str | None = Field(default=None, max_length=80)
     place_hi: str | None = Field(default=None, max_length=160)
 
+    @field_validator("date")
+    @classmethod
+    def _sane_birth_date(cls, v):
+        """Reject impossible dates early with a clear message instead of failing deep inside a report."""
+        try: d = dt.date.fromisoformat(v)
+        except ValueError: raise ValueError("Not a real calendar date.")
+        if d.year < 1900: raise ValueError("Births before 1900 are not supported.")
+        if d > dt.date.today() + dt.timedelta(days=1): raise ValueError("The birth date is in the future.")
+        return v
+
 class LifeEvent(BaseModel):
     """V7 only: one known past event for birth-time rectification. Not stored; not part of the chart fingerprint."""
     kind: str = Field(pattern=r"^(marriage|job|child|property|move|education|parent|health)$")
@@ -160,7 +171,7 @@ class ReportReq(Person):
     lang: str = Field(default="en", max_length=3)   # en / hi / bi
     # report version (v6 is built in the browser; the server only prices and unlocks it); not part of the chart fingerprint.
     # Retired names (v21, v3orig, v3new, v4, v5) are accepted and mapped to the combined version.
-    ver: str = Field(default="v3", pattern=r"^(v2|v21|v2\.1|v3|v3orig|v3new|v4|v5|v45|upg|v6|v7)$")
+    ver: str = Field(default="v6", pattern=r"^(v2|v21|v2\.1|v3|v3orig|v3new|v4|v5|v45|upg|v6|v7)$")
     partner: Person | None = None
     time_sure: bool = False   # birth time from a record; enables D10/D7/D4/D12/D60. Not part of the chart fingerprint
     events: list[LifeEvent] | None = Field(default=None, max_length=6)   # V7 rectification events (optional)
@@ -170,7 +181,7 @@ class ReportReq(Person):
     v7_calc: dict | None = None   # optional ayanamsa/node/year; not part of the fingerprint
     @field_validator("ver")
     @classmethod
-    def _canon_ver(cls, v): return pay.canon(v) or "v3"
+    def _canon_ver(cls, v): return pay.canon(v) or "v6"
 
 def _inp(p: Person):
     try:
@@ -194,7 +205,6 @@ def _inp(p: Person):
 
 def _build(r: ReportReq, pages=None):
     L = r.lang if r.lang in ("en", "hi", "bi", "hl") else "en"
-    if L == "hl" and pay.canon(r.ver) != "v7": L = "bi"
     inp = _inp(r)
     if r.partner: inp["partner"] = _inp(r.partner)
     inp["time_sure"] = bool(getattr(r, "time_sure", False))
@@ -209,7 +219,19 @@ def _build(r: ReportReq, pages=None):
     comp = compute(inp, now)
     return inp, L, now, comp
 
-PRINT_FIX = """<style>@media screen{html{background:#e9e4dc}body{box-sizing:content-box;width:178mm;margin:24px auto 64px;padding:0 16mm 16mm;background:#FFFDF6;box-shadow:0 12px 40px -8px rgba(60,40,20,.25);border-radius:4px}body>.cover{margin:0 -16mm 12mm}}@media screen and (max-width:640px){html{background:#FFFDF6}body{width:auto;margin:0;padding:0 clamp(12px,4vw,24px) 24px;box-shadow:none;border-radius:0;font-size:clamp(14px,3.9vw,15.5px);line-height:1.6;overflow-x:hidden}body>.cover{margin:0 calc(-1*clamp(12px,4vw,24px)) 8mm}h1.khand{font-size:clamp(21px,6.2vw,28px)}h2.h{font-size:clamp(16.5px,4.8vw,19.5px)}h3.s,h3.dl{font-size:clamp(15px,4.3vw,16.5px)}.formal,.saral,.sujhav,.phase p,.qa .a,.vt .card,.versus .box{font-size:clamp(14px,3.9vw,15.5px)}table.d,table.g,.kvt.wide{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}table.d.wide{table-layout:auto;font-size:12px}table.d.wide td,table.d.wide th{overflow-wrap:normal;white-space:nowrap}.kv,.versus,.glance,.toc .cols{grid-template-columns:1fr!important}.charts.c3,.charts.c4,.grid5,.gk{grid-template-columns:1fr 1fr!important}.grid3{grid-template-columns:1fr 1fr!important}.gl{columns:1}.shloka-box{width:auto}.cv-saujanya{width:auto}.kvt td.k{white-space:normal}.orn{margin-left:8mm;margin-right:8mm}.lifebar{font-size:11px}.legend span{white-space:normal}.lifebar div{font-size:6.4pt;overflow-wrap:anywhere;padding:0 1px}}</style>"""
+
+def _html_to_hinglish(html: str) -> str:
+    """Convert visible Devanagari text nodes in an HTML report to conversational Hinglish
+    while preserving HTML tags, attributes, <style>, <script>, and <svg> structure."""
+    from kundali.v7.authentic import hi_to_hinglish
+    parts = re.split(r'(<style\b[^>]*>.*?</style>|<script\b[^>]*>.*?</script>|<[^>]+>)', html, flags=re.S | re.I)
+    for i in range(0, len(parts), 2):
+        if parts[i] and re.search(r'[\u0900-\u097F]', parts[i]):
+            parts[i] = hi_to_hinglish(parts[i])
+    out = ''.join(parts)
+    return re.sub(r'<html\s+lang="hi"', '<html lang="en"', out, count=1)
+
+PRINT_FIX = """<style>@media screen{html{background:#e9e4dc}body{box-sizing:content-box;width:178mm;margin:24px auto 64px;padding:0 16mm 16mm;background:#FFFDF6;box-shadow:0 12px 40px -8px rgba(60,40,20,.25);border-radius:4px}body>.cover{margin:0 -16mm 12mm}}@media screen and (max-width:640px){html{background:#FFFDF6}body{width:auto;margin:0;padding:0 clamp(12px,4vw,24px) 24px;box-shadow:none;border-radius:0;font-size:clamp(14px,3.9vw,15.5px);line-height:1.6;overflow-x:hidden}body>.cover{margin:0 calc(-1*clamp(12px,4vw,24px)) 8mm}h1.khand{font-size:clamp(21px,6.2vw,28px)}h2.h{font-size:clamp(16.5px,4.8vw,19.5px)}h3.s,h3.dl{font-size:clamp(15px,4.3vw,16.5px)}.formal,.saral,.sujhav,.phase p,.qa .a,.vt .card,.versus .box{font-size:clamp(14px,3.9vw,15.5px)}table.d,table.g,.kvt.wide{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}table.d.wide{table-layout:auto;font-size:12px}table.d.wide td,table.d.wide th{overflow-wrap:normal;white-space:nowrap}.kv,.versus,.glance,.toc .cols{grid-template-columns:1fr!important}.charts.c3,.charts.c4,.grid5,.gk{grid-template-columns:1fr 1fr!important}.grid3{grid-template-columns:1fr 1fr!important}.gl{columns:1}.shloka-box{width:auto}.cv-saujanya{width:auto}.kvt td.k{white-space:normal}.orn{margin-left:8mm;margin-right:8mm}.lifebar{font-size:11px}.legend span{white-space:normal}.lifebar div{font-size:6.4pt;overflow-wrap:anywhere;padding:0 1px}}@media print{@page{@bottom-center{content:counter(page);font-size:9pt;color:#6b5a48}}@page :first{@bottom-center{content:none}}h1,h2,h3{break-after:avoid;page-break-after:avoid}svg,.charts,.card,.box,.note,.warn,tr{break-inside:avoid;page-break-inside:avoid}}</style>"""
 
 # "SK" watermark: thin circle + letters, very faint, behind the text, on screen and on EVERY printed page
 # (position:fixed repeats on each page in print). Inline SVG data URI, no external asset.
@@ -321,19 +343,63 @@ def _v7_feedback(inp, r, request):
 
 @app.post("/api/report", response_class=HTMLResponse)
 def report(r: ReportReq, request: Request):
-    if r.ver == "v6": return JSONResponse({"error": "v6_client"}, 400, headers=NOSTORE)   # V6 is rendered in the browser
     grants = _grants(request, r); sv = _serve_ver(r.ver, grants)
     full = _is_full(sv, grants)
     inp, L, now, comp = _build(r)
     if sv == "v7" and full:
         inp = _v7_feedback(inp, r, request)
-    html, _ = BUILD[sv](inp, L, now, comp)
+    build_L = "hi" if (L == "hl" and sv != "v7") else L
+    html, _ = BUILD[sv](inp, build_L, now, comp)
+    if L == "hl" and sv != "v7":
+        html = _html_to_hinglish(html)
     del inp, comp
     if not full: html = _preview(html, L, sv)
     have = ",".join(sorted(grants)) if grants else "none"
     return HTMLResponse(html.replace("</head>", PRINT_FIX + ("" if sv == "v3" else WATERMARK) + "</head>", 1),
                         headers={**NOSTORE, "X-KV3-Access": "full" if full else "preview", "X-KV3-Have": have, "X-KV3-Ver": sv,
                                  "Access-Control-Expose-Headers": "X-KV3-Access, X-KV3-Have, X-KV3-Ver"})
+
+
+def _hydrate_v6_pdf(html: str, inp: dict, L: str) -> str:
+    """Server-side paid PDF helper: inject full.js + exact Swiss Ephemeris data so headless Chrome
+    renders 100% of Part 1 (V6 Simple) and all 4 parts when exporting /api/pdf for V6."""
+    if 'id="v6simple-mount"' not in html:
+        return html
+    try:
+        import json as _json, swisseph as _swe
+        from kundali.engine import jd_ut, asc_of, body
+        _jd = jd_ut(inp["Y"], inp["M"], inp["D"], inp["h"], inp["mi"], inp["s"], inp["tz"])
+        sweph = {
+            "ayan": round(float(_swe.get_ayanamsa_ut(_jd)), 6),
+            "lagna": round(float(asc_of(_jd, inp["lat"], inp["lon"])[0]), 6),
+            "moon": round(float(body(_jd, "Moon")[0]), 6),
+            "sun": round(float(body(_jd, "Sun")[0]), 6),
+            "rahu": round(float(body(_jd, "Rahu")[0]), 6),
+            "ketu": round(float(body(_jd, "Ketu")[0]), 6),
+        }
+        v6_in = {
+            "name": inp["name_en"],
+            "gender": "Female" if inp["gender"] == "F" else "Male",
+            "dob": f'{inp["Y"]:04d}-{inp["M"]:02d}-{inp["D"]:02d}',
+            "tob": f'{inp["h"]:02d}:{inp["mi"]:02d}',
+            "place": inp["place_en"],
+            "lat": inp["lat"],
+            "lon": inp["lon"],
+            "tz": inp["tz"],
+            "sweph": sweph,
+        }
+        full_js = (ROOT / "web" / "v6" / "full.js").read_text(encoding="utf-8")
+        boot = (
+            f'<script>{full_js}\n'
+            f'(function(){{try{{document.documentElement.classList.add("v6-print-all");'
+            f'var d=globalThis.KV3G1&&KV3G1.build({_json.dumps(v6_in, ensure_ascii=False)},{_json.dumps(L)});'
+            f'var m=d&&d.match(/<body[^>]*>([\\s\\S]*?)<\\/body>/i);'
+            f'var el=document.getElementById("v6simple-mount");'
+            f'if(m&&el)el.innerHTML=m[1];}}catch(e){{}}}})();</script>'
+        )
+        return html.replace('</body>', boot + '</body>', 1)
+    except Exception:
+        return html
 
 def _chrome():
     for c in ("google-chrome", "chromium", "chromium-browser"):
@@ -344,7 +410,6 @@ def _chrome():
 def pdf(r: ReportReq, request: Request):
     """Server PDF (two-pass TOC page numbers) where headless Chrome exists.
     On Vercel there is no Chrome: returns 501 and the client prints instead. Paid only."""
-    if r.ver == "v6": return JSONResponse({"error": "v6_client", "hint": "use_client_print"}, 501, headers=NOSTORE)
     if not _unlocked(request, r):
         return JSONResponse({"error": "locked", "detail": "Unlock the full report to download the PDF."}, 402, headers=NOSTORE)
     if not _chrome():
@@ -354,7 +419,13 @@ def pdf(r: ReportReq, request: Request):
     if sv == "v7": inp = _v7_feedback(inp, r, request)
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "r.pdf")
-        build_pdf(inp, L, now, comp, out, ver=sv, head_extra="" if sv == "v3" else WATERMARK, builder=BUILD[sv])
+        def _pdf_builder(i_, l_, n_, c_, pg=None):
+            bl = "hi" if (l_ == "hl" and sv != "v7") else l_
+            h_, r_ = BUILD[sv](i_, bl, n_, c_, pg) if pg is not None else BUILD[sv](i_, bl, n_, c_)
+            if l_ == "hl" and sv != "v7": h_ = _html_to_hinglish(h_)
+            if sv == "v6": h_ = _hydrate_v6_pdf(h_, i_, l_)
+            return h_, r_
+        build_pdf(inp, L, now, comp, out, ver=sv, head_extra="" if sv == "v3" else WATERMARK, builder=_pdf_builder)
         data = open(out, "rb").read()
     fn = re.sub(r"[^A-Za-z0-9]+", "_", inp["name_en"]).strip("_") + f"_Kundali_{sv.upper()}_{L.upper()}.pdf"
     return Response(data, media_type="application/pdf",
@@ -832,7 +903,25 @@ def v6_ticket(r: ReportReq, request: Request):
     lives only in a gated file. A valid V6 unlock for THIS chart gets a short-lived ticket to load it."""
     if "v6" not in _grants(request, r):
         return JSONResponse({"error": "locked", "detail": "Unlock the V6 report to read it."}, 402, headers=NOSTORE)
-    return JSONResponse({"k": pay.sign_v6_ticket(pay.bind_hash(r)), "ttl": pay.V6_TICKET_TTL}, headers=NOSTORE)
+    chart = None
+    try:
+        import swisseph as _swe
+        from kundali.engine import jd_ut, asc_of, body
+        _i = _inp(r)
+        _jd = jd_ut(_i["Y"], _i["M"], _i["D"], _i["h"], _i["mi"], _i["s"], _i["tz"])
+        chart = {
+            "ayan": round(float(_swe.get_ayanamsa_ut(_jd)), 6),
+            "lagna": round(float(asc_of(_jd, _i["lat"], _i["lon"])[0]), 6),
+            "moon": round(float(body(_jd, "Moon")[0]), 6),
+            "sun": round(float(body(_jd, "Sun")[0]), 6),
+            "rahu": round(float(body(_jd, "Rahu")[0]), 6),
+            "ketu": round(float(body(_jd, "Ketu")[0]), 6),
+        }
+    except Exception:
+        chart = None
+    out = {"k": pay.sign_v6_ticket(pay.bind_hash(r)), "ttl": pay.V6_TICKET_TTL}
+    if chart: out["chart"] = chart
+    return JSONResponse(out, headers=NOSTORE)
 
 @app.get("/api/v6/full.js")
 def v6_full(k: str = Query("", max_length=600)):

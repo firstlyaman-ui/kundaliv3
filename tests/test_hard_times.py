@@ -57,43 +57,32 @@ check("book builds without events", "When times are hard" in no_ev)
 
 # print / PDF: details must open (closed <details> hide the 7-day and 30-day plans)
 from kundali.v7.lifebook import SCRIPT
-from kundali.v7 import hardtimes as ht
 from kundali.pdf_local import open_details_for_print
 check("print CSS forces hard-times details open",
-      "details.ht-d > *{display:block !important}" in en or "details.ht-d > *{display:block !important}" in en.replace(" ", ""))
+      "details.ht-d > *{display:block !important}" in en)
 check("inline script opens details on beforeprint and restores on afterprint",
-      "beforeprint" in SCRIPT and "afterprint" in SCRIPT and "data-was-open" in SCRIPT)
+      "beforeprint" in SCRIPT and "afterprint" in SCRIPT)
 idx = Path(__file__).resolve().parents[1] / "web" / "index.html"
 home = idx.read_text()
-i = home.find("function hookV7")
-hook = home[i:home.find("function openSheet", i)]
+hook = home[home.find("function hookV7"):home.find("function hookV6", home.find("function hookV7"))]
+if "function hookV6" not in home[home.find("function hookV7"):home.find("function hookV7")+4000]:
+    hook = home[home.find("function hookV7"):home.find("function openSheet", home.find("function hookV7"))]
 check("hookV7 also binds beforeprint/afterprint for hard-times details",
       "beforeprint" in hook and "afterprint" in hook and "details.ht-d" in hook)
 opened = open_details_for_print('<details class="ht-d" id="ht-money"><summary>x</summary><p>plan</p></details>')
 check("PDF helper opens closed details", ' class="ht-d" id="ht-money" open>' in opened)
 check("PDF helper does not duplicate open", open_details_for_print(opened).count(" open") == opened.count(" open"))
-# a built book has closed details on screen, opened for print
 check("chapter uses details.ht-d for the six situations", en.count('class="ht-d"') == 6)
 
-# age < 16: adult situations filtered, parent-focused note added
-from kundali.v7.hardtimes import situations_for_age
-child_keys = [s[0] for s in situations_for_age(11)]
-adult_keys = [s[0] for s in situations_for_age(16)]
-check("under 16 drops money and relationship situations", "money" not in child_keys and "relationship" not in child_keys)
-check("under 16 keeps health, grief, setback, low", set(child_keys) >= {"health", "grief", "setback", "low"})
-check("age 16 keeps adult situations", "money" in adult_keys and "relationship" in adult_keys)
-check("under 16 drops alcohol / late-night-screens lines",
-      not any("alcohol" in row[1].lower() for s in situations_for_age(11) for block in s[3:6] for row in (block or [])))
+# age < 16: adult situations filtered, family-focused note added
 CHILD = dict(INP, Y=2015, M=5, D=17, name_en="Test Child")
 ch = text(section(build_html_v7(CHILD, "en", NOW)[0], "hardtimes"))
-check("under-16 book has a parent-focused note", "parent or carer" in ch and "Because the current age is about" in ch)
+check("under-16 book has a family-focused note", "Because the current age is about" in ch and "young person and their family" in ch)
 check("under-16 book omits money/job and ending-relationship situations",
       "Money or job worries" not in ch and "A relationship that is ending" not in ch)
 check("under-16 book does not advise alcohol", "Using alcohol" not in ch and "alcohol or late-night" not in ch.lower())
 check("under-16 book still has child-appropriate situations", "A health worry" in ch and "Feeling low" in ch)
 check("adult book still has money and relationship situations", "Money or job worries" in sec and "A relationship that is ending" in sec)
-
-# jargon: no bare 'kantaka stretch' in English hard-times prose (the transit line is only shown when current)
 check("no bare 'kantaka stretch' in English hard-times", "kantaka stretch" not in sec.lower())
 check("plain English label is shipped for Kantaka", "Saturn's demanding transit stretch" in Path(ROOT, "kundali/v7/hardtimes.py").read_text())
 

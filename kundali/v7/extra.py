@@ -496,20 +496,19 @@ def muhurta_months(cc, D, C, now, horizon=18):
 
 
 def remedies(cc, D, now, ylord=None):
-    """Three optional, non-medical suggestions tied to the current dasha / year lord."""
+    """Three optional, non-medical suggestions tied to the current dasha / year lord. Each uses a DIFFERENT planet
+    (earlier the sub-period lord and the year lord were often the same, so one practice was printed twice)."""
     md, ad, pd = D.at(now)
-    seen, focus = set(), []
-    for p in (ad, md, ylord or 'Jupiter'):
-        if p and p not in seen:
-            seen.add(p); focus.append(p)
-    tips = []
-    # 1 timing
-    tips.append(('timing', ad or md))
-    # 2 charity associated with a functional malefic if present, else Jupiter
-    mal = next((p for p in (md, ad) if p in ('Saturn', 'Rahu', 'Mars', 'Ketu')), 'Jupiter')
-    tips.append(('charity', mal))
-    # 3 recitation / remembrance of the year lord or lagna lord
-    tips.append(('remember', ylord or LORD[cc.lagna]))
+    used = set()
+    def pick(*cands):
+        for p in cands:
+            if p and p not in used:
+                used.add(p); return p
+        return 'Jupiter'
+    mal = next((p for p in (md, ad) if p in ('Saturn', 'Rahu', 'Mars', 'Ketu')), None)
+    tips = [('timing', pick(ad, md, LORD[cc.lagna])),
+            ('charity', pick(mal, md, 'Jupiter', 'Venus')),
+            ('remember', pick(ylord, LORD[cc.lagna], 'Venus', 'Sun', 'Mercury', 'Saturn', 'Mars'))]
     return tips[:3]
 
 

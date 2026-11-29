@@ -17,14 +17,14 @@ fails = []
 def check(name, cond, extra=""):
     print(("PASS " if cond else "FAIL ") + name + ("" if cond or not extra else f" · {extra}")); cond or fails.append(name)
 
-PRODS = ["v2", "v3", "v45", "v6", "v7"]
-WANT = {"v2": 49900, "v3": 35100, "v45": 59900, "v6": 29900, "v7": 69900}
-OLD = {"v21": "v2", "v3orig": "v3", "v4": "v45", "v5": "v45", "upg": "v45"}
+PRODS = ["v6", "v7"]
+WANT = {"v6": 59900, "v7": 69900}
+OLD = {"v2": "v6", "v21": "v6", "v3": "v6", "v3orig": "v6", "v4": "v6", "v5": "v6", "v45": "v6", "upg": "v6"}
 check("price table", pay.PRICES == WANT, str(pay.PRICES))
-check("retired products kept only as legacy prices", set(pay.LEGACY_PRICES) == {"upg", "v21", "v3orig", "v4", "v5"})
+check("retired products kept only as legacy prices", set(pay.LEGACY_PRICES) == {"v2", "v21", "v3", "v3orig", "v4", "v5", "v45", "upg"})
 check("each product grants itself", all(pay.GRANT[p] == p for p in PRODS))
 check("retired products grant the combined version", all(pay.GRANT[o] == n for o, n in OLD.items()))
-check("canon maps paths and names", [pay.canon(x) for x in ("v2.1", "v3new", "V5", "v7", "nope")] == ["v2", "v3", "v45", "v7", None])
+check("canon maps paths and names", [pay.canon(x) for x in ("v2", "v2.1", "v3new", "V5", "v45", "v6", "v7", "nope")] == ["v6", "v6", "v6", "v6", "v6", "v6", "v7", None])
 for p in PRODS: check(f"no-coupon price {p}", upi.price("", p) == (WANT[p], None, None))
 
 A, B = "A" * 24, "B" * 24
@@ -36,7 +36,7 @@ for o, n in OLD.items():
     old = pay._sign({"h": A, "exp": 9999999999, "langs": "en,hi,bi", "pid": "old", "v": o}, "unlock")
     check(f"old {o} token opens {n} only", [q for q in PRODS if pay.check_unlock(old, A, q)] == [n])
 legacy = pay._sign({"h": A, "exp": 9999999999, "langs": "en,hi,bi", "pid": "old"}, "unlock")
-check("legacy token (no v) opens V3 only", [q for q in PRODS if pay.check_unlock(legacy, A, q)] == ["v3"])
+check("legacy token (no v) opens V6 only", [q for q in PRODS if pay.check_unlock(legacy, A, q)] == ["v6"])
 q = pay.sign_quote("v7", 69900, A)
 check("quote for v7 opens 69900", pay.open_quote(q)["a"] == 69900)
 check("quote cannot exceed the product price", pay.open_quote(pay.sign_quote("v6", 69900, A)) is None)
@@ -50,7 +50,7 @@ for p in PRODS:
     for c in ("SHUBH10", "FLAT50"):
         got, terms, err = upi.price(c, p)
         check(f"coupon {c} on {p} is whole rupees and below list", err is None and got % 100 == 0 and 0 < got < WANT[p], str(got))
-check("FLAT50 on v6 = ₹249", upi.price("FLAT50", "v6")[0] == 24900)
+check("FLAT50 on v6 = ₹549", upi.price("FLAT50", "v6")[0] == 54900)
 check("unknown coupon gives full price + error", upi.price("NOPE", "v7") == (69900, None, "unknown"))
 for i, p in enumerate(PRODS):
     h = chr(67 + i) * 24
@@ -98,7 +98,7 @@ try:
     def post(path, j, tk=None, **kw):
         return rq.post(base + path, json=j, headers={"X-Unlock-Token": tk} if tk else {}, timeout=240, **kw)
     cfg = rq.get(base + "/api/pay/config").json()
-    check("config prices", cfg.get("prices") == {"v2": "499", "v3": "351", "v45": "599", "v6": "299", "v7": "699"}, str(cfg.get("prices")))
+    check("config prices", cfg.get("prices") == {"v6": "599", "v7": "699"}, str(cfg.get("prices")))
     Q = lambda prod, tk=None, coupon="": post("/api/upi/quote", {"report": {**R, "ver": prod}, "product": prod, "coupon": coupon}, tk)
     for p in PRODS:
         j = Q(p).json()

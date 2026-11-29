@@ -8,12 +8,12 @@ import requests
 # Final lineup: five products, each its own paid unlock (tax-inclusive, paise). An unlock opens that version only.
 #   v2  = V2 combined (V2 + V2.1)        v3  = V3 combined (V3 original + V3 new)
 #   v45 = V4+V5 combined                 v6  = V6 simple report        v7 = V7 life book
-PRICES = {"v2": 49900, "v3": 35100, "v45": 59900, "v6": 29900, "v7": 69900}
-# Retired products: still priced so pending UPI requests made at those prices can be approved; they grant the combined version.
-LEGACY_PRICES = {"upg": 14800, "v21": 49900, "v3orig": 25100, "v4": 45100, "v5": 55100}
+PRICES = {"v6": 59900, "v7": 69900}
+# Retired products: still priced so pending UPI requests made at those prices can be approved; they grant the merged V6 Complete Collection.
+LEGACY_PRICES = {"v2": 49900, "v21": 49900, "v3": 35100, "v3orig": 25100, "v4": 45100, "v5": 55100, "v45": 59900, "upg": 14800}
 ALL_PRICES = {**LEGACY_PRICES, **PRICES}
-# Old version names -> the combined version that replaced them (paths, ?product=, ver, old tokens and old UPI records).
-ALIAS = {"v21": "v2", "v2.1": "v2", "v3orig": "v3", "v3new": "v3", "v4": "v45", "v5": "v45", "upg": "v45"}
+# Old version names -> the merged V6 Complete Collection (paths, ?product=, ver, old tokens and old UPI records).
+ALIAS = {"v2": "v6", "v21": "v6", "v2.1": "v6", "v3": "v6", "v3orig": "v6", "v3new": "v6", "v4": "v6", "v5": "v6", "v45": "v6", "upg": "v6"}
 def canon(v):
     """Canonical (on-sale) version for any current or retired version name; unknown -> None."""
     v = (v or "").strip().lower()
@@ -21,8 +21,8 @@ def canon(v):
     return v if v in PRICES else None
 GRANT = {**{k: k for k in PRICES}, **ALIAS}       # every product (current or retired) grants its combined version
 LEVEL = {k: 1 for k in PRICES}                     # kept for old callers; no version opens another one
-PRICE_PAISE = PRICES["v3"]
-SALE_VER = "v3"                                          # default version of the page and of /api/pay/config
+PRICE_PAISE = PRICES["v6"]
+SALE_VER = "v6"                                          # default version of the page and of /api/pay/config
 CLASSIC = {}                                             # the old V3<V4<V5 ladder is retired: one unlock = one version
 TOKEN_TTL = 24 * 3600
 ORDER_TTL = 2 * 3600
@@ -74,7 +74,7 @@ def bind_hash(req) -> str:
     c = {"a": canon(d), "p": canon(partner)}
     return _b64(hmac.new(_secret(), b"bind|" + json.dumps(c, sort_keys=True, ensure_ascii=False).encode(), hashlib.sha256).digest()[:18])
 
-def issue_unlock(bh: str, pid: str, ver: str = "v3"):
+def issue_unlock(bh: str, pid: str, ver: str = "v6"):
     ver = canon(ver) or ""
     if ver not in LEVEL: raise ValueError("ver")
     exp = int(time.time()) + TOKEN_TTL
@@ -92,12 +92,12 @@ def token_ver(tok: str, bh: str | None = None) -> str | None:
     p = _open(tok, "unlock")
     if not p: return None
     if bh is not None and not hmac.compare_digest(str(p.get("h", "")), bh): return None
-    return canon(p.get("v", "v3")) or "v3"     # old V2.1 / V3 original / V4 / V5 tokens open the combined version
+    return canon(p.get("v", "v3")) or "v6"     # old V2.1 / V3 original / V4 / V5 tokens open the V6 Complete Collection
 
 def granted_versions(tokens, bh: str | None = None) -> set:
     return {v for t in tokens if (v := token_ver(t, bh))}
 
-def check_unlock(tok: str, bh: str | None = None, need: str = "v3"):
+def check_unlock(tok: str, bh: str | None = None, need: str = "v6"):
     """A token opens exactly the version it was bought for."""
     need = canon(need)
     return bool(need) and token_ver(tok, bh) == need
@@ -109,7 +109,7 @@ def open_quote(q: str):
     p = _open(q, "quote")
     return p if p and p.get("pr") in PRICES and isinstance(p.get("a"), int) and 0 < p["a"] <= PRICES[p["pr"]] else None
 
-def create_order(bh: str, amount_paise: int = PRICE_PAISE, coupon: str = "", product: str = "v3"):
+def create_order(bh: str, amount_paise: int = PRICE_PAISE, coupon: str = "", product: str = "v6"):
     """amount_paise is always computed on the server (coupon applied there), never taken from the client."""
     receipt = "kv3_" + secrets.token_hex(10)
     if product not in PRICES: raise ValueError("product")

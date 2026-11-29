@@ -148,6 +148,36 @@ def render_appendix(lg, tech, now, birth, ythis, L='en'):
         bits.append(html_table([T("माह", "Month"), T("गुरु (राशि · बिंदु)", "Jupiter (sign · bindus)"),
                                 T("शनि (राशि · बिंदु)", "Saturn (sign · bindus)")], srows))
 
+    # Shadbala & Bhavabala (6-fold planetary strength & house strength)
+    sb = tech.get("shadbala") or {}
+    if sb.get("planets"):
+        bits.append(f'<h3 class="s" id="shadbala">{T("षड्बल और भावबल — ग्रह व भाव शक्ति", "Shadbala &amp; Bhavabala — Planet &amp; House Strength")}</h3>')
+        bits.append(f'<p>{P("षड्बल छह स्रोतों से ग्रह की कुल शक्ति को ‘रूप’ (Rupas) में मापता है; अनुपात 1.0 या अधिक होना अच्छी क्षमता दिखाता है।", "Shadbala measures six classical sources of planetary strength in Rupas; a ratio of 1.0 or higher shows solid natural backing.")}</p>')
+        sb_rows = [[_pl(lg, r["planet"]), f'{r["rupa"]:.2f}', f'{r["ratio"]:.2f}'] for r in sb["planets"]]
+        bits.append(html_table([T("ग्रह", "Planet"), T("षड्बल (रूप)", "Shadbala (Rupas)"), T("अनुपात", "Ratio")], sb_rows))
+    if sb.get("houses"):
+        hb_rows = [[T(f"भाव {r['house']}", f"House {r['house']}"), f'{r["rupa"]:.2f}'] for r in sb["houses"]]
+        bits.append(html_table([T("भाव", "House"), T("भावबल (रूप)", "Bhavabala (Rupas)")], hb_rows))
+
+    # Planetary Avasthas (Baladi, Jagradadi, Deeptadi)
+    avs = tech.get("avasthas") or []
+    if avs:
+        bits.append(f'<h3 class="s" id="avastha">{T("ग्रह अवस्थाएँ (बालादि, जाग्रतादि, दीप्तादि)", "Planetary Avasthas (Maturity &amp; Wakefulness)")}</h3>')
+        bits.append(f'<p>{P("अवस्था बताती है कि कोई ग्रह अपने परिणाम कितनी सक्रियता से देता है — युवा और जाग्रत अवस्था सबसे स्पष्ट होती है।", "Avasthas show how actively a planet expresses its themes — Yuva (prime) and Jagrat (awake) act most directly.")}</p>')
+        av_rows = [[_pl(lg, a["planet"]), T(a["baladi_hi"], a["baladi_en"]), T(a["jagrat_hi"], a["jagrat_en"]), T(a["deepta_hi"], a["deepta_en"])] for a in avs]
+        bits.append(html_table([T("ग्रह", "Planet"), T("बालादि", "Baladi"), T("जाग्रतादि", "Jagradadi"), T("दीप्तादि", "Deeptadi")], av_rows))
+
+    # Lifetime Saturn Discipline Cycles (Sade Sati & Dhaiya)
+    ss = tech.get("sade_sati") or []
+    if ss:
+        bits.append(f'<h3 class="s" id="sadesati">{T("शनि अनुशासन चक्र (साढ़ेसाती और ढैया)", "Saturn Discipline Cycles (Sade Sati &amp; Dhaiya)")}</h3>')
+        bits.append(f'<p>{P("शनि के ये चक्र जीवन में धैर्य, ज़िम्मेदारी और लंबे समय के सुधार का समय होते हैं — ये डर का विषय नहीं हैं।", "These Saturn cycles are periods of patience, restructuring, and steady discipline — not a reason for fear.")}</p>')
+        ss_rows = []
+        for r in ss:
+            tag = f" <b>({T('वर्तमान', 'Current')})</b>" if r.get("active") else ""
+            ss_rows.append([T(r["kind_hi"], r["kind_en"]) + tag, _sg(lg, r["sign"]), _d(lg, r["start"]) + " – " + _d(lg, r["end"])])
+        bits.append(html_table([T("चक्र", "Cycle"), T("शनि राशि", "Saturn Sign"), T("अवधि", "Dates")], ss_rows))
+
     # Current-year Varshaphal
     bits.append(f'<h3 class="s" id="varsha">{T("इस वर्ष का वर्षफल", "This year’s Varshaphal")}</h3>')
     if ythis:

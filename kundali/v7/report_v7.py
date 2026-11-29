@@ -551,6 +551,11 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
         failed=failed,
         pvb=pvb_scores,
         ylord_method=ylord_method,
+        shadbala=_tech.shadbala_summary(computed),
+        avasthas=_tech.avastha_rows(cc),
+        pratyantar=_tech.pratyantar_12m(D, now, months=14),
+        sky_today=_tech.todays_sky(cc, now),
+        sade_sati=_tech.sade_sati_table(cc, birth, now),
     )
     html = render_book(
         lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,

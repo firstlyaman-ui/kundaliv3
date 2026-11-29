@@ -23,7 +23,23 @@
 - Brand name "Shubham Kedia" on cover and footer.
 - tests/test_v7_sheet_toggle.py needs its own server and venv path (/workspace/kundali-venv); it could not run here.
 
-## Polish after review
-- Print/PDF: Hard Times `<details>` open on `beforeprint` and restore on `afterprint`; print CSS shows their contents; server-side PDF opens them before Chrome prints (headless Chrome does not fire `beforeprint`). The same listeners are bound in the parent `hookV7` so CSP cannot block them.
-- Under 16: adult situations (money/job, a relationship that is ending, alcohol / late-night screens) are omitted, with a short parent-or-carer note, in the same style as section 13.
-- English wording: "Saturn's kantaka stretch" is now "Saturn's demanding transit stretch". Other bare Sanskrit in the English Life Book (Amatyakaraka, Dashamsa, Upapada, Darakaraka, Mangal dosha, Varsheshwara, Panchavargeeya) is given a plain-English gloss; Hindi is unchanged.
+# Review round on kundaliv3-code-v7-upgraded.zip (see V7_PACKAGE_REVIEW_AND_BENCHMARK.md)
+- V6 Complete Collection no longer crashes for older births (Yogini table, Sade Sati cycle names), both heads_v3.py copies.
+- Terms / price line and home-page price placeholder match the two-product catalogue (V6 599, V7 699).
+- Birth-date validation (not before 1900, not in the future, a real date).
+- V7: three different practices, cover wording for the birth-time check, English daiva / purushakara sentence restored.
+- PDF helper escape warning fixed.
+- New tests: tests/test_old_births_and_inputs.py, tests/test_catalogue.py. tests/test_version_pricing.py is stale (old five products).
+
+# Second pass: "do all necessary changes"
+- V7 yoga rows now show a plain, cautious meaning (EN and HI), not the classical rule.
+- Already-married readers see "your marriage or partner" instead of "marriage or a serious partnership".
+- Lucky numbers / numerology moved under "Optional traditional cues", separate from the timing analysis.
+- Retired the stale five-product pricing test; added tests/test_wording_fixes.py.
+- Added DEPLOY_CHECKLIST.md (env vars, Vercel Firewall rate limits, post-deploy checks).
+
+# Shipping notes (catalogue kept; leftovers fixed so the build runs)
+- Leftover v3 defaults in pay.py and the home page, and ₹251 placeholders, now follow V6 ₹599.
+- The V6 tab script is hashed in the home CSP and also bound in the parent, so the four tabs work inside the report sheet.
+- Hard Times details still open for print and PDF (hookV7, print CSS, and the PDF helper). The under-16 wording from this ZIP is kept.
+- If a version or language tab is clicked while a report is still building, that rebuild is queued instead of dropped.

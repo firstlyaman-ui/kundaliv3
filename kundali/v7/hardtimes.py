@@ -11,10 +11,6 @@ Design rules (tested in tests/test_hard_times.py):
 - It says plainly that it is a companion, not treatment or medical, legal or financial advice.
 """
 from __future__ import annotations
-import re
-
-ADULT_SITUATION_KEYS = frozenset({"money", "relationship"})
-_ADULT_LINE = re.compile(r"\balcohol\b|late-night screens to switch", re.I)
 
 # (key, title_hi, title_en, this_week[(hi, en)], this_month[(hi, en)], gently[(hi, en)], script(hi, en) | None)
 SITUATIONS = [
@@ -22,7 +18,7 @@ SITUATIONS = [
      [("जो देना है और जो पक्का आना है, सब तारीख के साथ लिख लें। सिर में घूमते आँकड़े से साफ़ पन्ना कम डराता है।",
        "Write down every amount you owe and every amount you can count on, with dates. A clear page is less frightening than a number in your head."),
       ("जो रुक सकता है उसे रोकें या घटाएँ। किराया या किस्त, भोजन, दवा और स्कूल का खर्च पहले रखें।",
-       "Pause or cut what can wait. Keep rent or instalments, food, medicine and school costs first."),
+       "Pause or cut what can wait. Keep rent or monthly EMIs, food, medicine and school costs first."),
       ("एक ऐसे व्यक्ति को बताएँ जो मदद या सलाह दे सके। इसे अकेले न ढोएँ।",
        "Tell one person who can help or advise. Do not carry it alone.")],
      [("यदि कोई भुगतान देर से होगा, तो देय तारीख से पहले ही कर्ज़दाता या मकान-मालिक से बात करें, और ऐसी तारीख दें जो आप निभा सकें।",
@@ -42,7 +38,7 @@ SITUATIONS = [
       ("एक भरोसेमंद मित्र या परिजन को बताएँ कि क्या हुआ, बिना उनसे पक्ष लेने को कहे।",
        "Tell one trusted friend or family member what happened, without asking them to take sides."),
       ("बड़े फैसले (घर छोड़ना, कानूनी कदम, अल्टीमेटम) कुछ दिन टालें। यदि आप सुरक्षित नहीं हैं, तो सुरक्षित जगह जाएँ और 112 पर कॉल करें।",
-       "Put big decisions (moving out, legal steps, ultimatums) off by a few days. If you are not safe, go somewhere safe and call 112.")],
+       "Put big decisions (moving out, legal steps, final threats) off by a few days. If you are not safe, go somewhere safe and call 112.")],
      [("वह अनभेजा पत्र लिखें जिसमें सब कुछ कह दें, और उसे अपने पास रखें।",
        "Write the unsent letter with everything you want to say, and keep it to yourself."),
       ("व्यावहारिक पक्ष की एक योजना बनाएँ: पैसा, घर, बच्चे, कागज़ात।",
@@ -175,7 +171,7 @@ def _change_dates(lg, D, tech, now):
         tr = (tech or {}).get("transits") or {}
         for key, hi, en in (("sade", "शनि का धीमा चरण (चंद्रमा के निकट)", "Saturn's slow stretch near your Moon"),
                             ("ashtama", "शनि का आठवें स्थान का चरण", "Saturn's eighth-house stretch"),
-                            ("kantaka", "शनि का कंटक चरण", "Saturn's demanding transit stretch")):
+                            ("kantaka", "शनि का चुनौतीपूर्ण चरण", "Saturn's demanding transit stretch")):
             row = next((r for r in tr.get(key, []) if r.get("current")), None)
             if row:
                 lines.append(P(f"{hi} {lg.ym(row['end'])} तक चलता है। लोग इसे अक्सर घटनाओं की तरह नहीं, भारीपन की तरह महसूस करते हैं।",
@@ -190,30 +186,20 @@ def _change_dates(lg, D, tech, now):
             + f'<p>{P("इस पद्धति में दौर बदलते हैं, और तारीख आने पर दिनों का रंग भी बदलता है। पर तारीख अपने-आप राहत का वादा नहीं है — आप अभी जो करते हैं, वही बड़ा हिस्सा है।", "In this system periods change, and the colour of the days changes with them. But a date is not a promise of relief on its own — what you do now is the larger part.")}</p>')
 
 
-def situations_for_age(age):
-    """Under 16: drop adult-only situations and lines (money/job, ending relationships, alcohol)."""
-    if age is None or age >= 16:
-        return list(SITUATIONS)
-    out = []
-    for key, thi, ten, wk, mo, gentle, script in SITUATIONS:
-        if key in ADULT_SITUATION_KEYS:
-            continue
-        def _ok(rows):
-            return [row for row in rows if not _ADULT_LINE.search(row[1])]
-        out.append((key, thi, ten, _ok(wk), _ok(mo), _ok(gentle), script))
-    return out
-
-
 def render_hard_times(lg, D, tech, now, birth) -> str:
     T, P = lg.t, lg.p
-    age = max(0.0, (now - birth).days / 365.25) if birth else 99.0
+    cur_age = max(0.0, (now - birth).days / 365.25) if birth else 30.0
+    is_minor = cur_age < 16
     out = ['<div class="prose ht">']
     out.append(f'<p>{P("यह अध्याय एक कठिन दौर के लिए है। इसका उद्देश्य अगले कुछ दिनों और सप्ताहों को पार करने में मदद करना है। यह कुछ बुरा होने की भविष्यवाणी नहीं करता, और कठिन तारीखों की सूची नहीं देता। जो हिस्सा आपके काम का हो, ले लें; बाकी छोड़ दें।", "This chapter is for a hard stretch. It is written to help you get through the next days and weeks. It does not predict anything bad and it does not list difficult dates. Take the part that fits, and leave the rest.")}</p>')
-    if age < 16:
-        out.append(f'<p class="note">{P(f"चूँकि वर्तमान आयु लगभग {int(age)} वर्ष है, धन-नौकरी, टूटते रिश्ते और शराब जैसी वयस्क स्थितियाँ यहाँ नहीं दिखाई गई हैं। यह अध्याय मुख्य रूप से माता-पिता या देखभाल करने वाले के लिए है, और जहाँ फिट बैठे, युवा पाठक के लिए भी।", f"Because the current age is about {int(age)}, adult situations such as money or job worries, a relationship that is ending, and alcohol are omitted here. This chapter is written mainly for a parent or carer, and for the young person where it fits.")}</p>')
+    if is_minor:
+        out.append(f'<p class="note">{P(f"चूँकि वर्तमान आयु लगभग {int(cur_age)} वर्ष है, इसलिए यहाँ केवल बच्चों और परिवार के लिए उपयुक्त हिस्से (सेहत, असफलता/परीक्षा, शोक और भारी मन) रखे गए हैं।", f"Because the current age is about {int(cur_age)}, adult-only work and relationship situations are omitted here, keeping the sections most useful for a young person and their family.")}</p>')
     out.append(_change_dates(lg, D, tech, now))
     out.append(f'<h3 class="s">{T("अभी आपकी स्थिति कौन-सी है?", "Which of these is closest to your situation?")}</h3>')
-    for key, thi, ten, wk, mo, gentle, script in situations_for_age(age):
+    sits = [s for s in SITUATIONS if (not is_minor) or s[0] in ("health", "grief", "setback", "low")]
+    for key, thi, ten, wk, mo, gentle, script in sits:
+        if is_minor and key == "low":
+            gentle = [g for g in gentle if "alcohol" not in g[1].lower()]
         body = (f'<h4>{T("इस सप्ताह", "This week")}</h4>{_list(P, wk)}'
                 f'<h4>{T("इस महीने", "This month")}</h4>{_list(P, mo)}'
                 f'<h4>{T("इनसे नरम रहें", "Go gently with")}</h4>{_list(P, gentle)}')

@@ -910,7 +910,12 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
     bgem = f'<h3 class="s" id="gems">{mk("gems")}12.1 {T("रत्न (वैकल्पिक)", "Gemstones (optional)")}</h3>'
     bgem += f'<div class="warn">{T("रत्न एक पारंपरिक मान्यता है, वैज्ञानिक रूप से प्रमाणित नहीं। कोई रत्न सेहत, धन, विवाह, संतान या किसी घटना की गारंटी नहीं देता। ऊपर के मुफ़्त उपाय पहले हैं; रत्न ज़रूरी नहीं। यह रिपोर्ट कोई रत्न बेचती नहीं, न किसी दुकान, क़ीमत या ब्रांड की सलाह देती है।", "Gemstones are a traditional belief, not scientifically proven. No stone guarantees health, wealth, marriage, children or any event. The free practices above come first; a gemstone is never necessary. This report sells nothing and names no seller, price or brand.")}</div>'
     g_core = all(ok2(i) for i in ('GEM-MAP', 'GEM-TRIKONA', 'GEM-AVOID-DUSTHANA', 'GEM-LAGNA-EXEMPT'))
-    GP = gem_plan(V.lord, lambda p_: F.P[p_]['dig'], c.combust)
+    if F.child:
+        bgem += P('यह बच्चे की कुंडली है। पारंपरिक रत्न-नियम वयस्कों के लिए माने जाते हैं; बच्चों के लिए अच्छी दिनचर्या, पढ़ाई और खेलकूद ही सबसे उपयोगी हैं।',
+                  'This is a child’s chart. Traditional gemstone rules are meant for adults; for children, steady daily habits, study support, and play matter most.')
+        GP = {'rec': [], 'views': [], 'avoid': []}
+    else:
+        GP = gem_plan(V.lord, lambda p_: F.P[p_]['dig'], c.combust)
     def hs_(o): return T(' और '.join({1: 'पहले', 2: 'दूसरे', 3: 'तीसरे', 4: 'चौथे', 6: 'छठे'}.get(h, f'{h}वें') for h in o), ' and '.join(ORD_EN[h - 1] for h in o))
     def gname(p_): return T(GEMN[p_][0], GEMN[p_][1])
     if ok2('GEM-CLASSICAL-SILENT'):
@@ -1052,7 +1057,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
         if k_ == 'areas': toc_items += [('10.1', 'now', T('जीवन की वर्तमान स्थिति', 'Current status of life')), ('10.2', 'family', T('परिवार और रिश्ते', 'Family and relationships'))]
         if k_ == 'method': toc_items += [('', 'checks', T('की गई जाँचें', 'Checks performed')), ('', 'limits', T('सीमाएँ', 'Limitations'))]
     toc = (f'<div class="toc"><h2 class="h" id="toc"><span>{T("विषय-सूची", "Contents")}</span></h2><ol>'
-           + ''.join(f'<li{" class=\"sub\"" if "." in n_ else ""}><span class="n">{n_}</span><span class="x"><a href="#{k_}">{t_}</a></span><span class="p">{pages_.get(k_, "")}</span></li>' for n_, k_, t_ in toc_items) + '</ol></div>')
+           + ''.join(('<li class="sub">' if "." in n_ else '<li>') + f'<span class="n">{n_}</span><span class="x"><a href="#{k_}">{t_}</a></span><span class="p">{pages_.get(k_, "")}</span></li>' for n_, k_, t_ in toc_items) + '</ol></div>')
     glance_m = glance.replace('</h2>', '</h2>' + mk('glance'), 1)
     def add_mk(b_):
         for k2 in ('checks', 'limits'): b_ = b_.replace(f'id="{k2}">', f'id="{k2}">' + mk(k2), 1)

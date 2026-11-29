@@ -140,25 +140,37 @@ try:
         # language buttons on the sheet
         for lang, label in (("hi", "HI"), ("hl", "HL"), ("bi", "Both"), ("en", "EN")):
             page.locator(f'[data-seg=lang2] button[data-v={lang}]').click()
-            page.wait_for_timeout(500)
-            page.wait_for_function("() => { const f=document.querySelector('#rep'); return f && f.contentDocument && f.contentDocument.querySelector('[data-kv3=view][data-view=detailed]'); }", timeout=120000)
+            page.wait_for_function("() => document.getElementById('load').classList.contains('on')", timeout=15000)
+            page.wait_for_function("() => { if (document.getElementById('load').classList.contains('on')) return false; const f=document.querySelector('#rep'); return f && f.contentDocument && f.contentDocument.querySelector('[data-kv3=view][data-view=detailed]'); }", timeout=120000)
             click_detailed(page)
             st = view_state(page)
             check(f"{label}: Detailed works after language switch", st and st["detClass"] and st["detailedVisible"] is True, str(st))
             click_brief(page)
 
-        # version tab: V3 still opens in the sheet
-        page.evaluate("document.querySelector('[data-seg=ver2] button[data-v=v3]').click()")
-        page.wait_for_function("() => !document.getElementById('load').classList.contains('on')", timeout=120000)
-        v3ok = page.evaluate("""() => {
+        # version tab: V6 Complete Collection still opens in the sheet
+        # V7 token does not unlock V6, so this is the free V6 preview (cover / glance / janma).
+        # Wait for the new srcdoc; do not read the iframe the instant the spinner clears.
+        page.wait_for_function("() => !document.getElementById('load').classList.contains('on') && !document.getElementById('go').classList.contains('busy')", timeout=120000)
+        page.evaluate("document.querySelector('[data-seg=ver2] button[data-v=v6]').click()")
+        page.wait_for_function("""() => {
+          if (document.getElementById('load').classList.contains('on')) return false;
+          const d = document.querySelector('#rep') && document.querySelector('#rep').contentDocument;
+          if (!d) return false;
+          const stillV7 = !!(d.querySelector('.v7cover') || d.querySelector('[data-kv3=view]'));
+          const hasReport = !!(d.querySelector('.v6tabs') || d.querySelector('.cover') || d.querySelector('#glance'));
+          return !stillV7 && hasReport;
+        }""", timeout=180000)
+        v6ok = page.evaluate("""() => {
           const d = document.querySelector('#rep').contentDocument;
-          return !!(d && (d.querySelector('.cover') || d.querySelector('#glance') || (d.body && d.body.innerText.length > 200)));
+          const stillV7 = !!(d && (d.querySelector('.v7cover') || d.querySelector('[data-kv3=view]')));
+          const hasReport = !!(d && (d.querySelector('.v6tabs') || d.querySelector('.cover') || d.querySelector('#glance') || (d.body && d.body.innerText.length > 200)));
+          return !stillV7 && hasReport;
         }""")
-        check("V3 tab still loads a report in the sheet", v3ok)
+        check("V6 tab still loads a report in the sheet", v6ok)
         # back to V7 (token is V7-only; this will be preview — that's expected)
         page.evaluate("document.querySelector('[data-seg=ver2] button[data-v=v7]').click()")
-        page.wait_for_function("() => { if (document.getElementById('load').classList.contains('on')) return false; const d=document.querySelector('#rep').contentDocument; return d && (d.querySelector('.v7cover') || d.querySelector('#glance')); }", timeout=120000)
-        check("V7 tab still loads after visiting V3", True)
+        page.wait_for_function("() => { if (document.getElementById('load').classList.contains('on')) return false; const d=document.querySelector('#rep').contentDocument; return d && (d.querySelector('.v7cover') || d.querySelector('#glance')); }", timeout=180000)
+        check("V7 tab still loads after visiting V6", True)
         browser.close()
 
         # --- WebKit / iPhone, if the browser is usable ---

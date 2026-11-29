@@ -18,11 +18,15 @@
          'Timeline: this chapter and the next 10 years', 'Practical everyday habits'],
     hi: ['स्वभाव और मूल व्यक्तित्व', 'सेहत, ऊर्जा और रोज़ की दिनचर्या', 'पढ़ाई और सीखने का तरीका', 'घर और दूसरों के साथ व्यवहार',
          'करियर, धन और आगे का भविष्य', 'रिश्ते और विवाह', 'घर, संपत्ति और यात्रा', 'भीतरी मूल्य, ताकत और रुकावटें',
-         'समय-रेखा: यह दौर और अगले 10 वर्ष', 'रोज़ की व्यावहारिक आदतें']
+         'समय-रेखा: यह दौर और अगले 10 वर्ष', 'रोज़ की व्यावहारिक आदतें'],
+    hl: ['Swabhav aur core personality', 'Sehat, energy aur daily routine', 'Padhai aur seekhne ka tarika', 'Ghar aur logon ke saath vyavahar',
+         'Career, paisa aur aage ka bhavishya', 'Rishte aur shaadi', 'Ghar, property aur yatra', 'Bheetari values, taqat aur rukawatein',
+         'Timeline: abhi ka daur aur agle 10 saal', 'Roz ki practical aadatein']
   };
   const T = {
     en: { h: 'The full report is locked', sub: (n) => n + ' short sections in plain language, about 4 printed pages in each language (English, Hindi or Hinglish).', btn: (p) => 'Unlock full report · ₹' + p, note: 'This is a computer-generated report. For important life decisions, please consult a qualified person.', lbl: ['Name', 'Gender', 'Date of birth', 'Time of birth', 'Place of birth'], title: 'Simple report preview' },
-    hi: { h: 'पूरी रिपोर्ट लॉक है', sub: (n) => n + ' छोटे खंड, सादी भाषा में, हर भाषा में लगभग 4 छपे पृष्ठ (अंग्रेज़ी, हिंदी या हिंग्लिश)।', btn: (p) => 'पूरी रिपोर्ट खोलें · ₹' + p, note: 'यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य व्यक्ति से परामर्श अवश्य लें।', lbl: ['नाम', 'लिंग', 'जन्म तिथि', 'जन्म समय', 'जन्म स्थान'], title: 'सरल रिपोर्ट नमूना' }
+    hi: { h: 'पूरी रिपोर्ट लॉक है', sub: (n) => n + ' छोटे खंड, सादी भाषा में, हर भाषा में लगभग 4 छपे पृष्ठ (अंग्रेज़ी, हिंदी या हिंग्लिश)।', btn: (p) => 'पूरी रिपोर्ट खोलें · ₹' + p, note: 'यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य व्यक्ति से परामर्श अवश्य लें।', lbl: ['नाम', 'लिंग', 'जन्म तिथि', 'जन्म समय', 'जन्म स्थान'], title: 'सरल रिपोर्ट नमूना' },
+    hl: { h: 'Poori report lock hai', sub: (n) => n + ' chhote chapters, aasaan bhasha mein, har bhasha mein lagbhag 4 printed pages (English, Hindi ya Hinglish).', btn: (p) => 'Poori report kholein · ₹' + p, note: 'Yeh computer se bani report hai. Zindagi ke zaroori faislon ke liye kisi yogya vyakti se salah zaroor lein.', lbl: ['Naam', 'Gender', 'Janma Tithi', 'Janma Samay', 'Janma Sthan'], title: 'Simple report preview (Hinglish)' }
   };
   const CSS = '*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}'
     + 'body{margin:0 auto;max-width:44rem;padding:68px 18px 40px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Noto Sans Devanagari",sans-serif;color:#1f2937;background:#fff;line-height:1.7;font-size:16px;text-align:left;overflow-wrap:anywhere}'
@@ -37,7 +41,7 @@
     + '.note{font-size:.85rem;color:#5b4a40;margin:1rem 0 0}@media(max-width:480px){body{padding:64px 14px 32px;font-size:15.5px}}';
   function preview(input, lang, opts) {
     if (!input || !input.dob || !input.tob) throw new Error('Missing birth details');
-    const L = lang === 'hi' ? 'hi' : 'en';
+    const L = lang === 'hi' ? 'hi' : (lang === 'hl' ? 'hl' : 'en');
     const both = lang === 'bi';
     const price = String((opts && opts.price) || '');
     const rows = (l) => {

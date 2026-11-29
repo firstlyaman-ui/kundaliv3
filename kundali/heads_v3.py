@@ -277,11 +277,14 @@ def adpd_grid(c,T,now,mds):
     return o+'</div>'
 YH={y[0]:(y[1],y[2],y[3]) for y in YOGINI}
 def yogini_table(c,Y,now,n=12):
-    birth=c.local; mds=[(k,a,b) for k,a,b in Y if len(k)==1 and b>birth][:n]; rows=[];cls=[]
+    birth=c.local; _all=[(k,a,b) for k,a,b in Y if len(k)==1 and b>birth]; rows=[];cls=[]
+    # show the first n Yogini periods, but never stop before the one running today (people born long ago would otherwise crash here)
+    _ci=next((i for i,(k,a,b) in enumerate(_all) if a<=now<b), len(_all)-1)
+    mds=_all[:n] if _ci<n else _all[_ci-n+1:_ci+1]
     for k,a,b in mds:
         rows.append([f'<b>{YH[k[0]][0]}</b>',f'<span style="color:{PCOL[YH[k[0]][1]]};font-weight:700">{PL_HI[YH[k[0]][1]]}</span>',f'{YH[k[0]][2]} वर्ष',d_bi(a)+(' <span class="small">(जन्म से पूर्व)</span>' if a<birth else ''),d_bi(b),f'{age_t(birth,a)} – {age_t(birth,b)}']); cls.append('now' if a<=now<b else '')
     o=table(['योगिनी','स्वामी ग्रह','अवधि','आरंभ','समाप्ति','आयु'],rows,'d',rowcls=cls)
-    cur=[k for k,a,b in mds if a<=now<b][0][0]
+    cur=([k for k,a,b in mds if a<=now<b] or [mds[-1][0]])[0][0]
     ads=[(k,a,b) for k,a,b in Y if len(k)==2 and k[0]==cur and b>birth][:8]
     r=[[f'{YH[k[1]][0]}',f'<span style="color:{PCOL[YH[k[1]][1]]};font-weight:700">{PL_HI[YH[k[1]][1]]}</span>',d_bi(a),d_bi(b)] for k,a,b in ads]; cl=['now' if a<=now<b else '' for k,a,b in ads]
     return o+f'<div class="kvh">वर्तमान योगिनी ({YH[cur][0]}) की अंतर्दशाएँ</div>'+table(['अंतर','स्वामी','आरंभ','समाप्ति'],r,'d',rowcls=cl)
@@ -304,11 +307,11 @@ def sadesati_tables(c,tr,pj,now):
             if curc and (sg[1]-curc[-1][2]).days>3*365: cycles.append(curc); curc=[]
             curc.append(sg)
     if curc: cycles.append(curc)
-    names=['प्रथम','द्वितीय','तृतीय','चतुर्थ']
+    names=['प्रथम','द्वितीय','तृतीय','चतुर्थ','पंचम','षष्ठ','सप्तम','अष्टम']   # Saturn's ~30-year cycle: an older person has more than four
     rows=[];cls=[]
     for i,cy in enumerate(cycles):
         a=cy[0][1]; b=cy[-1][2]
-        rows.append([f'<b>{names[i]} चक्र की साढ़ेसाती</b>','',f'<b>{d_bi(a)}</b>'+(' <span class="small">(जन्म से पूर्व आरंभ)</span>' if a==birth else ''),f'<b>{d_bi(b)}</b>',ymd_t(a,b),'']); cls.append('now' if a<=now<b else '')
+        rows.append([f'<b>{names[i] if i<len(names) else str(i+1)+"वाँ"} चक्र की साढ़ेसाती</b>','',f'<b>{d_bi(a)}</b>'+(' <span class="small">(जन्म से पूर्व आरंभ)</span>' if a==birth else ''),f'<b>{d_bi(b)}</b>',ymd_t(a,b),'']); cls.append('now' if a<=now<b else '')
         for sg,s,e,r in cy:
             rows.append([f'&nbsp;&nbsp;{ss[sg]}',f'{SH[sg]}'+(' (व)' if r else ''),d_bi(s),d_bi(e),ymd_t(s,e),f'{bs[sg]} / {sav[sg]}']); cls.append('now' if s<=now<e else '')
     t1=table(['साढ़ेसाती चक्र','शनि का गोचर','प्रारंभ तिथि','समाप्ति तिथि','अंतराल (व-मा-दि)','अष्टकवर्ग (शनि / सर्व)'],rows,'d',rowcls=cls)

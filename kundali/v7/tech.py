@@ -576,6 +576,51 @@ _YOGA_FUNCS = (
 _DHANA_FUNCS = ("dhana_yoga_120", "dhana_yoga_121", "ayatnadhanalabha_yoga", "swaveeryaddhana_yoga")
 
 
+# Plain-language meaning of each yoga we check for. Written as traditional tendencies, never as promises.
+_PLAIN_YOGA = {
+    "ruchaka_yoga": ("Mars is strong in a pillar house. Traditionally read as courage, drive and the ability to lead through action.",
+                     "मंगल एक स्तंभ भाव में बलवान है। परंपरा में इसे साहस, ऊर्जा और कर्म के द्वारा नेतृत्व की क्षमता से जोड़ा जाता है।"),
+    "bhadra_yoga": ("Mercury is strong in a pillar house. Traditionally read as clear thinking, good speech, learning and business sense.",
+                    "बुध एक स्तंभ भाव में बलवान है। परंपरा में इसे साफ़ सोच, वाणी, विद्या और व्यापारिक समझ से जोड़ा जाता है।"),
+    "sasa_yoga": ("Saturn is strong in a pillar house. Traditionally read as discipline, patience and the capacity to carry long responsibility; results come through steady effort.",
+                  "शनि एक स्तंभ भाव में बलवान है। परंपरा में इसे अनुशासन, धैर्य और लंबी ज़िम्मेदारी निभाने की क्षमता से जोड़ा जाता है; फल स्थिर प्रयास से मिलते हैं।"),
+    "maalavya_yoga": ("Venus is strong in a pillar house. Traditionally read as refinement, comfort, ease with people and appreciation of the arts.",
+                      "शुक्र एक स्तंभ भाव में बलवान है। परंपरा में इसे शालीनता, सुख-सुविधा, लोगों से सहजता और कला-रुचि से जोड़ा जाता है।"),
+    "hamsa_yoga": ("Jupiter is strong in a pillar house. Traditionally read as wisdom, goodwill and a principled, guiding outlook.",
+                   "गुरु एक स्तंभ भाव में बलवान है। परंपरा में इसे विवेक, सद्भाव और सिद्धांतनिष्ठ, मार्गदर्शक दृष्टि से जोड़ा जाता है।"),
+    "gaja_kesari_yoga": ("Jupiter and the Moon support each other. Traditionally read as a steady mind, good standing with others and the ability to recover from setbacks.",
+                         "गुरु और चंद्र एक-दूसरे को सहारा देते हैं। परंपरा में इसे स्थिर मन, लोगों में अच्छी साख और झटकों से उबरने की क्षमता से जोड़ा जाता है।"),
+    "dhana_yoga_120": ("The houses and lords of earning and gains are linked. Traditionally read as support for earning and saving when effort is put in.",
+                       "कमाई और लाभ के भाव और उनके स्वामी जुड़े हैं। परंपरा में इसे प्रयास करने पर कमाने और बचाने के सहारे से जोड़ा जाता है।"),
+    "ayatnadhanalabha_yoga": ("Traditionally read as gains that come with little struggle, for example through family or a timely opportunity. A tendency, not a promise.",
+                              "परंपरा में इसे कम संघर्ष से मिलने वाले लाभ से जोड़ा जाता है, जैसे परिवार या सही समय का अवसर। यह प्रवृत्ति है, वादा नहीं।"),
+    "swaveeryaddhana_yoga": ("The strongest planet is the ruler of your rising sign, sits in a pillar house and is linked with the ruler of the 2nd house (wealth). Traditionally read as wealth built through your own effort and ability.",
+                             "सबसे बलवान ग्रह आपके लग्न का स्वामी है, स्तंभ भाव में है और द्वितीय (धन) भाव के स्वामी से जुड़ा है। परंपरा में इसे अपने प्रयास और योग्यता से बने धन से जोड़ा जाता है।"),
+}
+_PLAIN_YOGA["dhana_yoga_121"] = _PLAIN_YOGA["dhana_yoga_120"]
+
+
+def plain_yoga_meaning(y, language="en"):
+    """Plain, cautious meaning for a yoga row. Falls back to the original text when the yoga is not one we describe."""
+    hi = language == "hi"
+    yid = (y.get("id") or "")
+    if yid in _PLAIN_YOGA:
+        return _PLAIN_YOGA[yid][1 if hi else 0]
+    if yid.startswith("neecha_bhanga"):
+        pl = yid.split("_")[-1]
+        try:
+            from ..engine import PL_HI
+            plh = PL_HI.get(pl, pl)
+        except Exception:
+            plh = pl
+        return (f"{plh} की कमज़ोरी कुंडली के अन्य सहारों से कट जाती है। परंपरा में इसे ऐसी कठिन शुरुआत से जोड़ा जाता है जो समय के साथ बल बनती है।" if hi else
+                f"The weakness of {pl} is cancelled by other support in the chart. Traditionally read as a hard start that tends to turn into strength with time.")
+    if "raja" in yid.lower():
+        return ("शक्ति के भाव और भाग्य के भाव के स्वामी जुड़े हैं। परंपरा में इसे ज़िम्मेदारी, पद और सम्मान के सहारे से जोड़ा जाता है।" if hi else
+                "The rulers of the power houses and the fortune houses are linked. Traditionally read as support for responsibility, standing and respect.")
+    return y.get("desc", "")
+
+
 def yogas_present(cc, language="en"):
     """Sound, named yogas in the rasi chart, with PyJHora messages when they fire."""
     out = []
@@ -630,6 +675,9 @@ def yogas_present(cc, language="en"):
         if y["id"] in seen:
             continue
         seen.add(y["id"]); uniq.append(y)
+    for y in uniq:                                   # the language pack gives the RULE; readers need the MEANING
+        y["rule"] = y.get("desc", "")
+        y["desc"] = plain_yoga_meaning(y, language)
     return uniq
 
 
@@ -870,3 +918,148 @@ table.v7tb.isnow td{background:#fff6e6}
 }
 @media print{ .tw{overflow:visible} table.v7tb{font-size:8.5pt;width:100%;white-space:normal} table.v7tb th,table.v7tb td{white-space:normal} }
 """
+
+
+# ---------------- V7.2 Authentic Additions: Avasthas, Pratyantar, Today's Sky, Sade Sati, Shadbala ----------------
+_AV_BALADI_ODD = ("Bala (Infant)", "Kumara (Youth)", "Yuva (Prime)", "Vriddha (Mature)", "Mrita (Quiet)")
+_AV_BALADI_ODD_HI = ("बाल (आरंभिक)", "कुमार (सीखने वाला)", "युवा (पूर्ण सक्रिय)", "वृद्ध (अनुभवी)", "मृत (शांत/अंतर्मुखी)")
+_AV_BALADI_EVEN = tuple(reversed(_AV_BALADI_ODD))
+_AV_BALADI_EVEN_HI = tuple(reversed(_AV_BALADI_ODD_HI))
+
+def avastha_rows(cc):
+    """Baladi (degree-based maturity), Jagradadi (wakefulness), and Deeptadi (radiance) for 7 main planets."""
+    out = []
+    for pln in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"):
+        lon = cc.pos.get(pln)
+        if lon is None:
+            continue
+        deg = float(lon) % 30.0
+        sg = int(float(lon) // 30.0) % 12
+        is_odd = (sg % 2 == 0)  # Aries=0 is odd sign
+        idx = min(4, int(deg // 6.0))
+        bal_en = (_AV_BALADI_ODD if is_odd else _AV_BALADI_EVEN)[idx]
+        bal_hi = (_AV_BALADI_ODD_HI if is_odd else _AV_BALADI_EVEN_HI)[idx]
+        dig = cc.dignity(pln) if hasattr(cc, "dignity") else "neutral"
+        if dig in ("exalted", "own", "moolatrikona"):
+            jag_en, jag_hi = "Jagrat (Awake)", "जाग्रत (पूर्ण सचेत)"
+            deep_en, deep_hi = ("Deepta (Radiant)" if dig == "exalted" else "Swastha (Steady)"), ("दीप्त (तेजस्वी)" if dig == "exalted" else "स्वस्थ (स्थिर)")
+        elif dig in ("great friend", "friend", "neutral"):
+            jag_en, jag_hi = "Swapna (Active)", "स्वप्न (मध्यम सक्रिय)"
+            deep_en, deep_hi = ("Mudita (Cheerful)" if "friend" in dig else "Shanta (Calm)"), ("मुदित (प्रसन्न)" if "friend" in dig else "शांत (संतुलित)")
+        else:
+            jag_en, jag_hi = "Sushupta (Quiet)", "सुषुप्त (भीतरी/धीमा)"
+            deep_en, deep_hi = "Dukhita / Quiet (Needs care)", "दीन/शांत (ध्यान देने योग्य)"
+        out.append({
+            "planet": pln, "deg": round(deg, 2), "is_prime": "Yuva" in bal_en,
+            "baladi_en": bal_en, "baladi_hi": bal_hi,
+            "jagrat_en": jag_en, "jagrat_hi": jag_hi,
+            "deepta_en": deep_en, "deepta_hi": deep_hi,
+        })
+    return out
+
+
+def pratyantar_12m(D, now, months=14):
+    """Extract upcoming ~12-14 months of Mahadasha-Antardasha-Pratyantardasha windows from D."""
+    out = []
+    if not D:
+        return out
+    cutoff = now + dt.timedelta(days=int(months * 30.5))
+    try:
+        # D is either list of (md_lord, md_s, md_e, [(ad_lord, ad_s, ad_e, [(pd_lord, pd_s, pd_e), ...]), ...])
+        for md in D:
+            if not isinstance(md, (list, tuple)) or len(md) < 4:
+                continue
+            md_l, md_s, md_e, ads = md[0], md[1], md[2], md[3]
+            if md_e < now or md_s > cutoff:
+                continue
+            for ad in (ads or []):
+                if not isinstance(ad, (list, tuple)) or len(ad) < 4:
+                    continue
+                ad_l, ad_s, ad_e, pds = ad[0], ad[1], ad[2], ad[3]
+                if ad_e < now or ad_s > cutoff:
+                    continue
+                for pd in (pds or []):
+                    if not isinstance(pd, (list, tuple)) or len(pd) < 3:
+                        continue
+                    pd_l, pd_s, pd_e = pd[0], pd[1], pd[2]
+                    if pd_e >= now and pd_s <= cutoff:
+                        out.append({"md": md_l, "ad": ad_l, "pd": pd_l, "start": pd_s, "end": pd_e})
+    except Exception:
+        return []
+    return out[:14]
+
+
+def todays_sky(cc, now):
+    """Current 9-planet sidereal positions relative to natal Lagna & Moon sign."""
+    out = []
+    try:
+        import swisseph as _swe
+        from ..engine import jd_ut, body
+        jd = jd_ut(now.year, now.month, now.day, 12, 0, 0, 5.5)
+        lag = int(getattr(cc, "lagna", 0)) % 12
+        moon_sg = int(cc.sign("Moon")) % 12 if hasattr(cc, "sign") else lag
+        for pln in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"):
+            lon, spd = body(jd, pln)
+            sg = int(lon // 30) % 12
+            out.append({
+                "planet": pln,
+                "sign": sg,
+                "deg": round(lon % 30, 1),
+                "retro": (spd < 0 and pln not in ("Rahu", "Ketu")),
+                "house_lagna": ((sg - lag) % 12) + 1,
+                "house_moon": ((sg - moon_sg) % 12) + 1,
+            })
+    except Exception:
+        return []
+    return out
+
+
+def sade_sati_table(cc, birth, now, until_age=84):
+    """Lifetime Saturn Sade Sati (12th, 1st, 2nd from Moon) and Dhaiya (4th, 8th from Moon) windows."""
+    rows = []
+    try:
+        moon_sg = int(cc.sign("Moon")) % 12
+        end = birth + dt.timedelta(days=int(until_age * 365.25))
+        # Use _periods_in_houses for 12th, 1st, 2nd, 4th, 8th from Moon
+        spans = _periods_in_houses(cc, "Saturn", (12, 1, 2, 4, 8), moon_sg, birth, end)
+        for s_dt, e_dt, sg, h in spans:
+            if h == 12:
+                kind_en, kind_hi = "Sade Sati · Rising", "साढ़ेसाती · प्रथम चरण"
+            elif h == 1:
+                kind_en, kind_hi = "Sade Sati · Peak", "साढ़ेसाती · शिखर चरण"
+            elif h == 2:
+                kind_en, kind_hi = "Sade Sati · Setting", "साढ़ेसाती · अंतिम चरण"
+            else:
+                kind_en, kind_hi = f"Dhaiya ({h}th from Moon)", f"ढैया (चंद्र से {h}वाँ)"
+            rows.append({
+                "kind_en": kind_en, "kind_hi": kind_hi, "sign": sg,
+                "start": s_dt, "end": e_dt,
+                "active": (s_dt <= now <= e_dt),
+            })
+    except Exception:
+        return []
+    return rows
+
+
+def shadbala_summary(comp):
+    """Extract Shadbala & Bhavabala from compute() output if PyJHora computed it."""
+    out = {"planets": [], "houses": []}
+    try:
+        pj = comp[1] if (isinstance(comp, (list, tuple)) and len(comp) > 1 and isinstance(comp[1], dict)) else {}
+        sb = pj.get("shadbala") or {}
+        bb = pj.get("bhavabala") or {}
+        rupas = sb.get("rupa") or []
+        ratios = sb.get("ratio") or []
+        plns = ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn")
+        if len(rupas) >= 7:
+            for i, pln in enumerate(plns):
+                r = float(rupas[i])
+                rat = float(ratios[i]) if i < len(ratios) else 1.0
+                out["planets"].append({"planet": pln, "rupa": round(r, 2), "ratio": round(rat, 2)})
+        h_rupas = bb.get("rupa") or []
+        if len(h_rupas) >= 12:
+            for h in range(12):
+                out["houses"].append({"house": h + 1, "rupa": round(float(h_rupas[h]), 2)})
+    except Exception:
+        return {"planets": [], "houses": []}
+    return out

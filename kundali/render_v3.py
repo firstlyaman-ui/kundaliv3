@@ -321,7 +321,7 @@ def lifebar(segs,a0,a1,now,ticks,names):
     tot=a1-a0; o='<div class="lifebar">'
     for k,a,b,s in segs:
         a=max(a,a0); b=min(b,a1); w=(b-a)/tot*100
-        o+=f'<div{' class="nar"' if w<4 else ''} title="{re.sub(r'<[^>]+>',' ',names[k]).strip().replace('"','')}" style="width:{w:.2f}%;background:{COL[s]}">{names[k]}<br>{f"{int(a)}–{int(b)}" if w>9 else ""}</div>'
+        nar_cls = ' class="nar"' if w < 4 else ''; t_attr = re.sub(r'<[^>]+>', ' ', names[k]).strip().replace('"', ''); yr_lbl = f"{int(a)}–{int(b)}" if w > 9 else ""; o += f'<div{nar_cls} title="{t_attr}" style="width:{w:.2f}%;background:{COL[s]}">{names[k]}<br>{yr_lbl}</div>'
     o+='</div><div class="lifeaxis">'+''.join(f'<span style="left:{min(100,max(0,(y-a0)/tot*100)):.2f}%{";transform:none" if y-a0<1.5 else (";transform:translateX(-100%)" if a1-y<1.5 else "")}">{y}</span>' for y in ticks)
     _p=min(100,max(0,(now-a0)/tot*100)); _tx="0" if _p<6 else ("-100%" if _p>94 else "-50%")
     o+=f'<span style="left:{_p:.2f}%;transform:translateX({_tx});top:-20mm;color:{MAROON};font-weight:800">▼ अभी</span></div>'
