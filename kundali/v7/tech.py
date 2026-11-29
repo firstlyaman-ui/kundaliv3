@@ -30,7 +30,7 @@ YEAR_TO_VIM = {"mean365": "mean", "360": "savana360", "sidereal": "truesid"}
 #   p50 ≈ 3.09, p63 ≈ 3.20, p88 ≈ 3.59, p90 ≈ 3.60.
 # Cutoffs were chosen so "strongly indicated" is the top ~12% (total >= 3.56
 # and at least two systems agree, or tag is very_strong), "a clear leaning"
-# is the next ~25% (total >= 3.21), and the rest are "a milder phase"
+# is the next ~25% (total >= 3.21), and the rest are "a weaker indication"
 # (measured 11.8% / 24.9% / 63.3%).
 TONE_CUT_STRONG = 3.56
 TONE_CUT_CLEAR = 3.21

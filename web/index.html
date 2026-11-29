@@ -792,6 +792,22 @@ function fit(){const f=$('rep');try{const d=f.contentDocument;if(!d||!d.document
 addEventListener('resize',fit);
 
 function hookV7(d){if(!d)return;
+ /* Brief/Detailed lives in the report HTML as an inline script, but the sheet
+    loads that HTML via iframe srcdoc. The home page CSP does not allow
+    unhashed inline scripts, and Safari/Chrome apply that CSP to srcdoc
+    frames, so the report's own toggle never runs. Bind it here instead. */
+ const root=d.documentElement;
+ const setView=m=>{
+  if(!root||(m!=='brief'&&m!=='detailed'))return;
+  root.classList.toggle('lb-detailed', m==='detailed');
+  root.classList.toggle('lb-brief', m!=='detailed');
+  d.querySelectorAll('[data-kv3="view"]').forEach(b=>{
+   b.setAttribute('aria-pressed', b.getAttribute('data-view')===m?'true':'false');
+  });
+ };
+ d.querySelectorAll('[data-kv3="view"]').forEach(b=>{
+  b.addEventListener('click', ev=>{ev.preventDefault();setView(b.getAttribute('data-view'));});
+ });
  const icsDl=async ev=>{ev.preventDefault();if(!st.last||st.ver!=='v7'||st.access!=='full')return;
   try{const r=await fetch('/api/v7/calendar',{method:'POST',headers:H(),body:JSON.stringify(st.last)});
    if(!r.ok)throw 0;const blob=await r.blob();const a=document.createElement('a');

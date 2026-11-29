@@ -175,7 +175,7 @@ check("chapter practices are unique (no repeated paragraph)", len(vals) == len(s
 # tone mapping
 check("high score + 2 systems => strongly indicated", calibrated_tone(total=4.0, nsys=2) == "strong")
 check("mid score => a clear leaning", calibrated_tone(total=3.3, nsys=1) == "clear")
-check("low score => a milder phase", calibrated_tone(total=2.0, nsys=1) == "mild")
+check("low score => milder/weaker indication band", calibrated_tone(total=2.0, nsys=1) == "mild")
 check("failed subject is never stronger than mild", calibrated_tone(total=4.0, nsys=3, failed=True) == "mild")
 
 # ----- HTML for en / hi / hl -----
@@ -220,7 +220,7 @@ for L in ("en", "hi", "hl"):
 
 en = htmls["en"]
 check("EN has Five windows / Three simple practices", "Five windows ahead" in en and "Three simple practices" in en)
-check("EN uses calibrated tone words", any(s in en for s in ("strongly indicated", "a clear leaning", "a milder phase")))
+check("EN uses calibrated tone words", any(s in en for s in ("strongly indicated", "a clear leaning", "a weaker indication", "difficult", "favourable")))
 check("EN mentions Muntha and Varsheshwara or year-lord", "Muntha" in en and ("Varsheshwara" in en or "year-lord" in en.lower() or "Year lord" in en or "year lord" in en.lower() or "Varshesh" in en))
 check("EN mentions Ashtama or Kantaka or Saturn return alongside Sade Sati",
       "Sade Sati" in en or "Sade-Sati" in en or "sade sati" in en.lower())

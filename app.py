@@ -40,8 +40,10 @@ from starlette.exceptions import HTTPException as _StarHTTP
 INDEX_HTML = (ROOT / "web" / "index.html").read_text()
 APP_PAGES = {"/", "/v2", "/v21", "/v2.1", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v45", "/v6", "/v7"}
 def _h256(s): return "'sha256-" + _b64m.b64encode(_hl.sha256(s.encode()).digest()).decode() + "'"
+from kundali.v7.lifebook import SCRIPT as _V7_VIEW_JS
 _RZP = "https://checkout.razorpay.com https://api.razorpay.com https://*.razorpay.com"
 CSP_APP = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in re.findall(r"<script>(.*?)</script>", INDEX_HTML, re.S))
+           + " " + _h256(_V7_VIEW_JS)
            + f" {_RZP}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; "
            f"img-src 'self' data: blob: {_RZP}; media-src 'self' blob:; connect-src 'self' https://geocoding-api.open-meteo.com {_RZP}; "
            f"frame-src 'self' {_RZP}; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' {_RZP}; "

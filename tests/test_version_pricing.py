@@ -198,7 +198,7 @@ try:
     check("v7 chapters of the life book",
           all(f'id="{k}"' in t7 for k in ("summary", "you", "past", "present", "future", "career", "marriage", "family", "health", "home", "travel", "peace", "timing", "remedies", "feedback", "method"))
           and "consult a doctor" in t7.lower()
-          and any(s in t7 for s in ("strongly indicated", "a milder phase", "a clear leaning"))
+          and any(s in t7 for s in ("strongly indicated", "a weaker indication", "a clear leaning", "difficult", "favourable"))
           and 'id="v7data"' in t7 and "Download a calendar of the key dates" in t7
           and "Five windows ahead" in t7 and "Three simple practices" in t7)
     check("v7 makes no death/disease claims", not any(w in t7.lower() for w in ("will die", "death will", "you will get cancer", "fatal", "you will have cancer")))
@@ -209,7 +209,7 @@ try:
     f7e = post("/api/report", {**R, "ver": "v7", "events": EV, "life": LQ}, T["v7"])
     te = f7e.text
     check("v7 with events: same unlock works (events not in fingerprint)", f7e.headers.get("X-KV3-Access") == "full")
-    check("v7 with events: events listed and time check in plain words", "Events you entered" in te and ("gently adjusted" in te or "already fitted well, so it was kept" in te) and "Confidence:" not in te and "Fit score" not in te)
+    check("v7 with events: events listed and time check in plain words", "Events you entered" in te and ("was adjusted from" in te or "gently adjusted" in te or "already fitted well, so it was kept" in te) and "Confidence:" not in te and "Fit score" not in te)
     check("v7 questionnaire used", "You are married" in te or "Marital status: married" in te)
     few = post("/api/report", {**R, "ver": "v7", "events": EV[:2]}, T["v7"]).text
     check("v7 with 2 events: needs at least 4", "please add at least 4 past events" in few)

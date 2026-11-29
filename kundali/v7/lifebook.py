@@ -4,7 +4,7 @@ The calculations (dashas, rectification, Varshphal, KP, windows) stay in
 report_v7.py and extra.py. This module only turns those results into prose.
 Reader-facing text has no confidence scores, percentages, or jargon-heavy
 tables. Certainty, when needed, is a phrase such as "strongly indicated"
-or "a milder phase".
+or "a weaker indication". Year quality is stated plainly as favourable, mixed, or difficult.
 """
 from __future__ import annotations
 import datetime as dt
@@ -39,10 +39,18 @@ def _tone_of(w, grade=None):
                  nsys=w.get("nsys") or 0, failed=w.get("failed_soften"))
 
 def _tone_en(t):
-    return {"strong": "strongly indicated", "clear": "a clear leaning", "mild": "a milder phase"}[t]
+    return {"strong": "strongly indicated", "clear": "a clear leaning", "mild": "a weaker indication"}[t]
 
 def _tone_hi(t):
-    return {"strong": "स्पष्ट रूप से इंगित", "clear": "एक साफ़ झुकाव", "mild": "एक हलका चरण"}[t]
+    return {"strong": "स्पष्ट रूप से इंगित", "clear": "एक साफ़ झुकाव", "mild": "एक कमज़ोर संकेत"}[t]
+
+def _year_q(grade):
+    """Quality of a year or stretch: favourable, mixed, or difficult. Not a certainty word."""
+    if grade == "strong":
+        return "अनुकूल", "favourable"
+    if grade == "weak":
+        return "कठिन", "difficult"
+    return "मिश्रित", "mixed"
 
 def _tm(d):
     return f"{d.hour:02d}:{d.minute:02d}"
@@ -291,7 +299,7 @@ def _guidance(lg, do_hi, do_en, avoid_hi, avoid_en, prac_hi=None, prac_en=None, 
         prac_hi, prac_en = CHAPTER_PRACTICE[chapter]
     rows = [
         (T("क्या करें", "What may help"), do_hi, do_en),
-        (T("किससे नरम रहें", "What to go gently with"), avoid_hi, avoid_en),
+        (T("जहाँ सावधान रहें", "What to be careful with"), avoid_hi, avoid_en),
         (T("एक सादा अभ्यास", "A simple practice"), prac_hi, prac_en),
     ]
     bits = []
@@ -377,11 +385,11 @@ def _kp_phrase(lg, kp, key):
     t = _tone(kp[key].get("conf"))
     theme = lg.t(KIND_HI.get(key, key), KIND_EN.get(key, key))
     if ans == "yes":
-        return lg.p(f"इस विषय — {KIND_HI.get(key, key)} — पर कुंडली {_tone_hi(t)} समर्थन की ओर झुकती है।",
-                    f"On {theme}, the chart shows " + {"strong": "strong", "clear": "clear", "mild": "milder"}[t] + " support.")
+        return lg.p(f"इस विषय — {KIND_HI.get(key, key)} — पर कुंडली {_tone_hi(t)} समर्थन दिखाती है।",
+                    f"On {theme}, the chart shows " + {"strong": "strong", "clear": "clear", "mild": "weak"}[t] + " support.")
     if ans == "no":
-        return lg.p(f"इस विषय — {KIND_HI.get(key, key)} — पर कुंडली सहज समर्थन नहीं दिखाती; इसका अर्थ निषेध नहीं, बल्कि अधिक धैर्य और तैयारी है।",
-                    f"On {theme}, the chart does not show easy support. That is not a ban; it asks for more patience and preparation.")
+        return lg.p(f"इस विषय — {KIND_HI.get(key, key)} — पर कुंडली कमज़ोर है। प्रगति धीमी या तनावपूर्ण रहने की संभावना है; सामान्य से अधिक मेहनत लगेगी।",
+                    f"On {theme}, the chart is weak. Progress is likely to be slow or strained; it will take more work than usual.")
     return lg.p(f"इस विषय — {KIND_HI.get(key, key)} — पर संकेत मिले-जुले हैं। समय और आपके चुनाव दोनों मायने रखेंगे।",
                 f"On {theme}, the indications are mixed. Timing and your own choices will both matter.")
 
@@ -433,7 +441,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
 
     if rect["done"] and rect["offset"]:
         rect_line = T(f"जन्म-समय आपके बताए प्रसंगों की मदद से {_tm(base)} से {_tm(used)} किया गया।",
-                      f"Using the events you shared, the birth time was gently adjusted from {_tm(base)} to {_tm(used)}.")
+                      f"Using the events you shared, the birth time was adjusted from {_tm(base)} to {_tm(used)}.")
     elif rect["done"]:
         rect_line = T("जन्म-समय जाँचा गया: दिया गया समय ही रखा गया।",
                       "The birth time was checked: the entered time was kept.")
@@ -453,9 +461,9 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     now_en = f"This period of life is {PLANET_EN.get(ad, PLANET_EN['Jupiter'])}, inside a longer {md} chapter."
     now_hi = f"जीवन का यह समय {PLANET_HI.get(ad, PLANET_HI['Jupiter'])} है, एक लंबे {lg.pl(md)} अध्याय के भीतर।"
     if ythis:
-        tw = _tone(grade=ythis["g"]["grade"])
-        now_en += f" This year itself looks like {_tone_en(tw)}."
-        now_hi += f" यह वर्ष स्वयं {_tone_hi(tw)} लगता है।"
+        _qh, _qe = _year_q(ythis["g"]["grade"])
+        now_en += f" This year looks {_qe}."
+        now_hi += f" यह वर्ष {_qh} दिखता है।"
     glance = (
         f'<div class="sec" id="glance"><h2 class="h" id="glance_h"><span class="n"></span><span>{T("पहला पृष्ठ", "A first page")}</span></h2>'
         f'<div class="prose"><p>{P(opening_hi, opening_en)}</p>'
@@ -471,8 +479,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         why = {
             "none": ("आपने जीवन की कोई पिछली घटना नहीं दी, इसलिए जन्म-समय की जाँच नहीं की गई। पुस्तक दिए गए समय पर बनी है।",
                      "You did not enter any past life events, so the birth time has not yet been checked against your life. The book uses the time you entered."),
-            "few": (f"आपने {rect['n']} घटना दी; समय को कोमलता से जाँचने के लिए कम से कम {MIN_EVENTS} चाहिए। इसलिए जाँच नहीं हुई, और पुस्तक दिए गए समय पर बनी है।",
-                    f"You entered {rect['n']} event(s); to gently refine the birth time, please add at least {MIN_EVENTS} past events. So the check was not done, and the book uses the time you entered."),
+            "few": (f"आपने {rect['n']} घटना दी; समय जाँचने के लिए कम से कम {MIN_EVENTS} चाहिए। इसलिए जाँच नहीं हुई, और पुस्तक दिए गए समय पर बनी है।",
+                    f"You entered {rect['n']} event(s); to check the birth time, please add at least {MIN_EVENTS} past events. So the check was not done, and the book uses the time you entered."),
             "bad_dates": ("घटनाओं के वर्ष जन्म के बाद के होने चाहिए; समय की जाँच नहीं की गई।",
                           "Event years must fall after the birth; the birth time was not checked."),
         }[rect.get("reason") or "none"]
@@ -480,7 +488,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         b1 += f'<p class="lb-d">{P("जन्म-समय में थोड़ा अंतर भी कुछ अध्यायों की तारीखें हिला सकता है। जब चार से छह पक्की घटनाएँ (विवाह, पहली नौकरी, संतान, घर, स्थान-परिवर्तन) दें, पुस्तक समय को लगभग दो घंटे इधर-उधर देखकर मिला सकती है।", "Even a small difference in birth time can shift the dates of some chapters. When you add four to six firm past events (marriage, first job, a child, a home, a move), the book can search about two hours either side and try to match them.")}</p>'
     else:
         if rect["offset"]:
-            b1 += f'<p>{P(f"आपने जो घटनाएँ साझा कीं, उनके आधार पर जन्म-समय {_tm(base)} से {_tm(used)} किया गया। खोज लगभग ±2 घंटे के दायरे में हुई। जो तारीखें आपको पक्की थीं, उनका भार अधिक रहा।", f"Using the events you shared, the birth time was gently adjusted from {_tm(base)} to {_tm(used)}. The search looked about ±2 hours either side. Dates you were sure of carried more weight.")}</p>'
+            b1 += f'<p>{P(f"आपने जो घटनाएँ साझा कीं, उनके आधार पर जन्म-समय {_tm(base)} से {_tm(used)} किया गया। खोज लगभग ±2 घंटे के दायरे में हुई। जो तारीखें आपको पक्की थीं, उनका भार अधिक रहा।", f"Using the events you shared, the birth time was adjusted from {_tm(base)} to {_tm(used)}. The search looked about ±2 hours either side. Dates you were sure of carried more weight.")}</p>'
         else:
             b1 += f'<p>{P("आपने जो घटनाएँ साझा कीं, उनकी तुलना कुंडली से की गई, और दिया गया समय पहले से ठीक बैठता था, इसलिए वही रखा गया। खोज लगभग ±2 घंटे के दायरे में हुई।", "The events you shared were compared with the chart, and the time you entered already fitted well, so it was kept. The search looked about ±2 hours either side.")}</p>'
         if events:
@@ -517,8 +525,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         sum_items.append(P(f'{when}: {KIND_HI[kd]} — {_tone_hi(t)}।',
                            f'{when}: {KIND_EN[kd]} — {_tone_en(t)}.'))
     if not sum_items and ythis:
-        t = _tone(grade=ythis["g"]["grade"])
-        sum_items.append(P(f"यह वर्ष {_tone_hi(t)} दिखता है।", f"This year looks like {_tone_en(t)}."))
+        _qh, _qe = _year_q(ythis["g"]["grade"])
+        sum_items.append(P(f"यह वर्ष {_qh} दिखता है।", f"This year looks {_qe}."))
     rem_ps = []
     for kind, planet in (rems or [])[:3]:
         rem_ps.append(P(REMEDY_HI.get(planet, REMEDY_HI["Jupiter"]), REMEDY_EN.get(planet, REMEDY_EN["Jupiter"])))
@@ -678,8 +686,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
 
     pres = [f'<div class="prose"><p>{P(now_hi, now_en)}</p>']
     if ythis:
-        t = _tone(grade=ythis["g"]["grade"])
-        pres.append(f'<p>{P(f"इस वर्ष का स्वर {_tone_hi(t)} है। इसे एक मौसम की तरह पढ़ें, फैसले की तरह नहीं।", f"The tone of this year is {_tone_en(t)}. Read it as a season, not as a verdict.")}</p>')
+        _qh, _qe = _year_q(ythis["g"]["grade"])
+        pres.append(f'<p>{P(f"यह वर्ष {_qh} है।", f"This year is {_qe}.")}</p>')
     happening = []
     for kd, ws in allw.items():
         for w in ws:
@@ -694,15 +702,15 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
                           f'{KIND_EN[kd].capitalize()} is {_tone_en(t)} in this period ({en_s}).'))
         pres.append("<p>" + " ".join(bits) + "</p>")
     else:
-        pres.append(f'<p>{P("इस क्षण कोई एक बड़ी घटना खिड़की के बीच में नहीं है। यह भी एक समय होता है — जड़ें जमाने, और अगले अध्याय की तैयारी का।", "Just now you are not in the middle of one large event-window. That too is a kind of time — for settling, and for preparing the next chapter.")}</p>')
+        pres.append(f'<p>{P("इस समय कोई बड़ी घटना-खिड़की चल नहीं रही। इसका अर्थ यह नहीं कि वर्ष हल्का है; यह केवल इतना है कि कोई एक विषय अभी हावी नहीं है।", "You are not in the middle of a major event-window right now. That does not make the year easy; it only means no single subject is dominating this stretch.")}</p>')
     if sade_on and sade_phase:
         ph_en = {"rising": "in its early stretch", "peak": "at a more demanding stretch", "setting": "in its later stretch"}.get(sade_phase, "")
         ph_hi = {"rising": "अपने आरंभिक हिस्से में", "peak": "एक अधिक माँग वाले हिस्से में", "setting": "अपने बाद के हिस्से में"}.get(sade_phase, "")
-        pres.append(f'<p>{P(f"शनि इस समय चंद्रमा के पास के मार्ग पर है ({ph_hi}) — जिसे साढ़े साती कहा जाता है। बहुत से लोग इसे भारी, धीमा या अकेला महसूस करते हैं। यह अंत नहीं है; यह एक लंबा, काम सिखाने वाला मौसम है। शरीर और मन दोनों को अधिक विश्राम दें।", f"Saturn is presently on a path close to the Moon ({ph_en}) — the period usually called Sade Sati. Many people feel this as heavy, slow, or lonely. It is not an ending; it is a long, teaching season. Give both the body and the mind more rest than usual.")}</p>')
+        pres.append(f'<p>{P(f"शनि इस समय चंद्रमा के पास के मार्ग पर है ({ph_hi}) — साढ़े साती। यह प्रायः भारी, धीमा, थकाने वाला और अकेला समय होता है। बोझ असली होता है; इसे हल्का चरण न समझें। शरीर और मन को पहले से अधिक विश्राम चाहिए।", f"Saturn is presently on a path close to the Moon ({ph_en}) — Sade Sati. This is often a heavy, slow, tiring and lonely stretch. The strain is real; do not read it as a mild phase. The body and the mind will need more rest than usual.")}</p>')
     if ashtama_on:
-        pres.append(f'<p>{P("शनि इस समय चंद्र से आठवें स्थान पर है (अष्टम शनि)। इसे भय का विषय न बनाएँ; यह एक अधिक भीतरी, धीमे काम का मौसम हो सकता है।", "Saturn is in the 8th from the Moon (Ashtama Shani). Do not make a fear of it; it can be a more inward, slower season of work.")}</p>')
+        pres.append(f'<p>{P("शनि इस समय चंद्र से आठवें स्थान पर है (अष्टम शनि)। यह प्रायः तनाव, रुकावट और भीतरी दबाव का समय होता है। इसे शाप या बेचने योग्य भय न बनाएँ, और इसे हल्के चरण की तरह भी न पढ़ें।", "Saturn is in the 8th from the Moon (Ashtama Shani). This is often a period of strain, blockage and inward pressure. It is not a curse to be sold as fear, and it is not a mild phase either.")}</p>')
     if kantaka_on:
-        pres.append(f'<p>{P("शनि चंद्र से चौथे, सातवें या दसवें स्थान पर है (कण्टक शनि)। घर, रिश्ते या काम में थोड़ी अधिक माँग हो सकती है; इसे एक चरण की तरह सँभालें, शाप की तरह नहीं।", "Saturn stands 4th, 7th or 10th from the Moon (Kantaka Shani). Home, a relationship, or work may ask a little more; meet it as a phase, not as a curse.")}</p>')
+        pres.append(f'<p>{P("शनि चंद्र से चौथे, सातवें या दसवें स्थान पर है (कण्टक शनि)। घर, रिश्ते या काम में तनाव और रुकावट आम हैं। इसे चरण की तरह सँभालें, शाप की तरह नहीं।", "Saturn stands 4th, 7th or 10th from the Moon (Kantaka Shani). Strain and obstruction in home, a relationship, or work are common in this placement. Meet it as a period to get through, not as a curse.")}</p>')
     _ad_desc = PLANET_EN.get(ad, '')
     pres.append('<p>' + P(f"इस अध्याय को ऐसे सँभालें कि {lg.pl(ad)} जो माँगता है उसका सम्मान हो, और जो फल बाद के वर्ष का है उसे जबरदस्ती न खींचें। सप्ताह में एक ईमानदार कदम, ऐसे बड़े प्लान से बेहतर है जो निभे नहीं।", f"Handle this chapter by honouring what {lg.pl(ad)} asks — {_ad_desc} — without forcing a result that belongs to a later year. One honest step a week is better than a grand plan you cannot keep.") + '</p></div>')
     pres.append(_guidance(
@@ -717,7 +725,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     ))
     spres = S("present", "4", "जीवन का यह अध्याय", "This chapter of your life", "".join(pres))
 
-    fut = [f'<div class="prose"><p>{P("आगे पहले दस वर्ष साल-दर-साल लिखे हैं, फिर उससे आगे के बड़े चरण। ये वादे नहीं, मौसम हैं — तैयारी के लिए, डराने के लिए नहीं।", "First come the next ten years, year by year, and then the broader phases after that. These are seasons, not promises — meant for preparation, not for fear.")}</p></div>']
+    fut = [f'<div class="prose"><p>{P("आगे पहले दस वर्ष साल-दर-साल लिखे हैं, फिर उससे आगे के बड़े चरण। ये प्रवृत्तियाँ हैं, वादे नहीं। अनुकूल और कठिन दोनों वर्षों के लिए तैयारी करें।", "First come the next ten years, year by year, and then the broader phases after that. These are tendencies, not promises. Prepare for the difficult years as well as the favourable ones.")}</p></div>']
     y_next = [y for y in years if (not y["past"]) and y["start"].year >= now.year][:10]
     if y_next:
         good = [y for y in y_next if y["g"]["grade"] == "strong"]
@@ -725,17 +733,16 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         brief_en = "Over the next ten years, "
         brief_hi = "अगले दस वर्षों में, "
         if good:
-            brief_en += "some of the more open years include " + ", ".join(str(y["start"].year) for y in good[:4]) + ". "
-            brief_hi += "कुछ अधिक खुले वर्ष हैं " + ", ".join(str(y["start"].year) for y in good[:4]) + "। "
+            brief_en += "favourable years include " + ", ".join(str(y["start"].year) for y in good[:4]) + ". "
+            brief_hi += "अनुकूल वर्ष हैं " + ", ".join(str(y["start"].year) for y in good[:4]) + "। "
         if test:
-            brief_en += "Years that may ask more patience include " + ", ".join(str(y["start"].year) for y in test[:4]) + ". "
-            brief_hi += "जिन वर्षों में अधिक धैर्य चाहिए हो सकता है, वे हैं " + ", ".join(str(y["start"].year) for y in test[:4]) + "। "
+            brief_en += "Difficult years include " + ", ".join(str(y["start"].year) for y in test[:4]) + ". "
+            brief_hi += "कठिन वर्ष हैं " + ", ".join(str(y["start"].year) for y in test[:4]) + "। "
         if not good and not test:
             brief_en += "the tone looks fairly even — a time for steady work rather than sudden swings."
             brief_hi += "स्वर काफी संतुलित लगता है — अचानक उतार-चढ़ाव से अधिक नियमित काम का समय।"
         fut.append(f'<p class="lb-b-only">{P(brief_hi, brief_en)}</p>')
         for y in y_next:
-            t = _tone(grade=y["g"]["grade"])
             evn = y.get("evs") or []
             ev_bit_en = ev_bit_hi = ""
             if evn:
@@ -746,10 +753,11 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
             yl = y.get("ylord")
             yl_en = yl_hi = ""
             if yl:
-                yl_en = f" A helpful focus this year is the quality of {lg.pl(yl)}."
-                yl_hi = f" इस वर्ष एक सहायक केंद्र {lg.pl(yl)} का गुण हो सकता है।"
-            para_en = f'{y["start"].year} looks like {_tone_en(t)}.{ev_bit_en}'
-            para_hi = f'{y["start"].year} {_tone_hi(t)} लगता है।{ev_bit_hi}'
+                yl_en = f" The year-lord is {lg.pl(yl)}."
+                yl_hi = f" वर्षेश्वर {lg.pl(yl)} हैं।"
+            _qh, _qe = _year_q(y["g"]["grade"])
+            para_en = f'{y["start"].year} is a {_qe} year.{ev_bit_en}'
+            para_hi = f'{y["start"].year} एक {_qh} वर्ष है।{ev_bit_hi}'
             fut.append(
                 f'<div class="year lb-d"><div class="when">{y["start"].year} · {T("आयु " + str(y["age"]), "age " + str(y["age"]))}</div>'
                 f"<p>{P(para_hi + yl_hi, para_en + yl_en)}</p></div>"
@@ -769,13 +777,13 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         h_focus_en = f" Its main focus falls on {HOUSE_STRENGTH_EN.get(h_pos, 'steady personal growth')}." if h_pos in HOUSE_STRENGTH_EN else ""
         h_focus_hi = f" इसका मुख्य ध्यान {HOUSE_STRENGTH_HI.get(h_pos, 'नियमित प्रगति')} पर रहता है।" if h_pos in HOUSE_STRENGTH_HI else ""
         if strong > weak + 1:
-            q_en, q_hi = "a generally supportive stretch, good for building and for beginning things that should last", "सामान्यतः सहायक समय, बनाने और टिकाऊ काम शुरू करने के लिए अच्छा"
+            q_en, q_hi = "a favourable stretch, better for building and for starting work that should last", "अनुकूल समय, बनाने और टिकाऊ काम शुरू करने के लिए"
         elif weak > strong + 1:
-            q_en, q_hi = "a testing stretch, better for patience, skill and careful spending than for haste", "परीक्षा का समय, जल्दबाजी से अधिक धैर्य, कौशल और सावधानी भरे खर्च के लिए"
+            q_en, q_hi = "a difficult stretch: delays, financial strain and heavier duties are likely. Haste will usually cost more than it returns", "कठिन समय: विलंब, आर्थिक तनाव और भारी जिम्मेदारी की संभावना है। जल्दबाजी प्रायः लाभ से अधिक नुकसान करेगी"
         elif strong > weak:
-            q_en, q_hi = "a steady stretch that rewards consistent effort more than sudden leaps", "स्थिर समय जो अचानक छलांग से अधिक नियमित प्रयास को फल देता है"
+            q_en, q_hi = "a mixed stretch that rewards consistent effort more than sudden leaps", "मिश्रित समय जो अचानक छलांग से अधिक नियमित प्रयास को फल देता है"
         else:
-            q_en, q_hi = "a balanced stretch with both openings and periods that ask for patience", "संतुलित समय जिसमें अवसर भी हैं और धैर्य माँगने वाले चरण भी"
+            q_en, q_hi = "a mixed stretch, with both openings and difficult patches", "मिश्रित समय, जिसमें अवसर भी हैं और कठिन हिस्से भी"
         # last listed mahadasha is written as continuing, not as ending
         is_last = (a, b, pln) == (all_phases[:8][-1] if all_phases[:8] else (a, b, pln)) or (b - birth).days >= 365.25 * 78
         when = f"{lg.ym(a)} – {T('जारी', 'continues')} · {lg.pl(pln)}" if is_last else f"{lg.ym(a)} – {lg.ym(b)} · {lg.pl(pln)}"
@@ -785,8 +793,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         )
     fut.append(_guidance(
         lg,
-        ["जो वर्ष अधिक खुले दिखते हैं, उनमें नींव रखें — कौशल, बचत, संबंध।", "जो वर्ष अधिक माँग वाले हैं, उनके लिए पहले से धन, स्वास्थ्य और समय की सीमा बाँध लें।"],
-        ["In the years that look more open, lay foundations — a skill, some savings, a relationship.", "For the years that ask more, set limits in advance on money, health and time."],
+        ["अनुकूल वर्षों में नींव रखें — कौशल, बचत, संबंध।", "कठिन वर्षों के लिए पहले से धन, स्वास्थ्य और समय की सख्त सीमा बाँध लें।"],
+        ["In the favourable years, lay foundations — a skill, some savings, a relationship.", "In the difficult years, set hard limits in advance on money, health and time."],
         ["एक कठिन वर्ष को पूरे जीवन का फैसला न मानें।", "एक अच्छे वर्ष में लापरवाह ऋण या अधूरे वादे न लें।"],
         ["Do not treat a hard year as a verdict on the whole of your life.", "Do not take careless loans or half-made promises in a good year."],
         REMEDY_HI.get(md, REMEDY_HI["Jupiter"]),
@@ -809,8 +817,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
             when = T(hi_s, en_s)
             soft = ""
             if w.get("failed_soften") and not w.get("past"):
-                soft = P(" क्योंकि एक पिछला अनुमान आपके जीवन से नहीं मिला, आगे की बात यहाँ और कोमल है।",
-                         " Because a past estimate on this subject did not match your life, what follows is written more softly.")
+                soft = P(" क्योंकि एक पिछला अनुमान आपके जीवन से नहीं मिला, आगे का संकेत यहाँ कमज़ोर है — अधिक कोमल नहीं।",
+                         " Because a past estimate on this subject did not match your life, the forward indication here is weaker — not kinder.")
             if w.get("past"):
                 lines.append(P(f"{when} के आसपास {KIND_HI.get(kd, kd)} का समय {_tone_hi(t)} रहा — इसे अपनी स्मृति से मिलाएँ।",
                                f"Around {when}, a period of {KIND_EN.get(kd, kd)} was {_tone_en(t)} — check this against what you remember."))
@@ -850,8 +858,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
                 for w in inc[:4]]
         car.append("<p>" + " ".join(bits) + "</p>")
     if lean:
-        bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: धन अधिक तंग या चुकौती वाला रह सकता है। नए बड़े कर्ज से बचना समझदारी है।',
-                  f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: money may feel tighter, or more of it may go toward repayments. It is wise to avoid a large new loan in such a stretch.')
+        bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: इस अवधि में आर्थिक तनाव आने की संभावना है; नया बड़ा कर्ज दबाव बढ़ाएगा।',
+                  f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: this period is likely to bring financial strain; a large new loan would add to the pressure.')
                 for w in lean[:3]]
         car.append("<p>" + " ".join(bits) + "</p>")
     kp_job = _kp_phrase(lg, kp, "job")
@@ -881,15 +889,15 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     if mangal_on:
         extra = ""
         if mangal_strength == "partial":
-            extra = P(" शास्त्रीय दृष्टि से कुछ आंशिक परिहार भी दिखते हैं, इसलिए इसे कोमल संकेत की तरह पढ़ें, भय के रूप में नहीं।",
-                      " Some classical partial cancellations also appear, so read this as a soft indication, not as a fear.")
+            extra = P(" शास्त्रीय दृष्टि से कुछ आंशिक परिहार भी दिखते हैं, इसलिए यह दोष पूरा नहीं, आंशिक है। फिर भी क्रोध और संघर्ष का जोखिम बना रहता है।",
+                      " Some classical partial cancellations also appear, so the dosha is partial, not complete. Conflict and temper remain a real risk.")
         elif mangal_strength == "mild":
-            extra = P(" यह स्थान हल्का माना जाता है।", " This placement is considered a milder one.")
-        mar.append(f'<p>{P("विवाह की बात पर बहुत से लोग मंगल को लेकर चिंतित रहते हैं। हम मंगल को लग्न, चंद्र और शुक्र से देखते हैं। इस कुंडली में मंगल एक ऐसे स्थान पर है जिसकी ओर ध्यान दिया जाता है। इसका अर्थ यह नहीं कि रिश्ता असंभव है। इसका अर्थ है कि क्रोध, जल्दबाजी और गर्व को नरम रखना रिश्ते की सेवा करता है, और साथी के साथ ईमानदार बातचीत छिपाने से बेहतर है।", "Many people worry about Mars when they think of marriage. This book looks at Mars from the lagna, the Moon and Venus. In this chart Mars stands in a place that often draws that attention. This does not mean a relationship is impossible. It means that softening anger, haste and pride will serve the bond, and that honest talk with a partner is better than hiding.")}{extra}</p>')
+            extra = P(" यह स्थान पूर्ण मंगल दोष से कमज़ोर है, पर तनाव है; इसे नज़रअंदाज़ न करें।", " This placement is weaker than a full Mangal dosha, but it is still a strain, not something to ignore.")
+        mar.append(f'<p>{P("यह पुस्तक मंगल को लग्न, चंद्र और शुक्र से देखती है। इस कुंडली में मंगल दोष वाले स्थान पर है। यह प्रायः संघर्ष, जल्दबाज़ी या निकट संबंधों में तनाव से जुड़ा है। यह विवाह को असंभव नहीं बनाता, पर क्रोध और गर्व यहाँ असली जोखिम हैं, और छिपाने से ईमानदार बात बेहतर है।", "This book looks at Mars from the lagna, the Moon and Venus. In this chart Mars occupies a Mangal-dosha house. That pattern is often linked with conflict, haste, or strain in close relationships. It does not make a marriage impossible, but anger and pride are a real risk here, and honest talk is better than hiding.")}{extra}</p>')
     mar.append(_wins_prose("marriage", allw.get("marriage") or []))
     sp = (tech or {}).get("spouse") or {}
     if sp:
-        mar.append(f'<p class="lb-d">{P("सातवें स्वामी " + lg.pl(sp["lord7"]) + " हैं; उपपदा और दारकारक (" + lg.pl(sp.get("darakaraka") or "—") + ") साथी की प्रवृत्ति के कोमल संकेत हैं, ठप्पा नहीं।", "The 7th lord is " + lg.pl(sp["lord7"]) + "; the Upapada and Darakaraka (" + lg.pl(sp.get("darakaraka") or "—") + ") are softer indications of a partner’s tendencies, not a stamp.")}</p>')
+        mar.append(f'<p class="lb-d">{P("सातवें स्वामी " + lg.pl(sp["lord7"]) + " हैं; उपपदा और दारकारक (" + lg.pl(sp.get("darakaraka") or "—") + ") साथी की प्रवृत्ति के संकेत हैं, तथ्य नहीं — ये ग़लत भी हो सकते हैं।", "The 7th lord is " + lg.pl(sp["lord7"]) + "; the Upapada and Darakaraka (" + lg.pl(sp.get("darakaraka") or "—") + ") are indications of a partner’s tendencies, not facts — they can also be wrong.")}</p>')
     from .appendix import render_match as _render_match
     mar.append(_render_match(lg, tech))
     mar.append(f'<p class="lb-d">{P("रिश्ते केवल विवाह नहीं होते। मित्रता, परिवार और वह ढंग जिससे आप समझौता करते हैं, इसी अध्याय के अंग हैं। परिवार में तनाव हो तो दोष देने से पहले एक शांत बातचीत का समय चुनें।", "Relationships are not only marriage. Friendship, family, and the way you make peace belong to this chapter too. If there is tension at home, choose a calm moment to talk before you assign blame.")}</p></div>')
@@ -909,7 +917,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     fam_b = [f'<div class="prose"><p>{P("यह अध्याय माता-पिता, भाई-बहन और संतान के समय को छूता है। जहाँ आपने अपने परिवार के बारे में बताया है, उसका सम्मान किया गया है।", "This chapter touches on parents, siblings and children. Where you have told us about your family, that is respected.")}</p></div>']
     sp = (tech or {}).get("spouse") or {}
     if sp:
-        fam_b.append(f'<p class="lb-d">{P("पाँचवें स्वामी " + lg.pl(sp["lord5"]) + " और पुत्रकारक " + lg.pl(sp.get("putrakaraka") or "—") + " संतान के कोमल संकेत हैं, वचन नहीं।", "The 5th lord (" + lg.pl(sp["lord5"]) + ") and Putrakaraka (" + lg.pl(sp.get("putrakaraka") or "—") + ") are softer indications about children, not a promise.")}</p>')
+        fam_b.append(f'<p class="lb-d">{P("पाँचवें स्वामी " + lg.pl(sp["lord5"]) + " और पुत्रकारक " + lg.pl(sp.get("putrakaraka") or "—") + " संतान के संकेत हैं, वचन नहीं — ये ग़लत भी हो सकते हैं।", "The 5th lord (" + lg.pl(sp["lord5"]) + ") and Putrakaraka (" + lg.pl(sp.get("putrakaraka") or "—") + ") are indications about children, not a promise — they can also be wrong.")}</p>')
     kids = (life or {}).get("children")
     if kids == 0:
         fam_b.append(f'<p>{P("आपने संतान नहीं बताई। आगे के समय को परिवार और, यदि आप योजना बना रहे हों, संतान के प्रश्न के रूप में पढ़ें; दबाव के रूप में नहीं।", "You reported no children. Read the times ahead as family-focused, and as a question of children only if you are considering that — not as pressure.")}</p>')
@@ -944,14 +952,14 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     area_hi = area_l[1] if isinstance(area_l, (list, tuple)) else str(area_l)
     a6_en = area_6[0] if isinstance(area_6, (list, tuple)) else str(area_6)
     a6_hi = area_6[1] if isinstance(area_6, (list, tuple)) else str(area_6)
-    hl = [f'<div class="prose"><p class="note">{P("यह अध्याय रोग या मृत्यु की भविष्यवाणी नहीं करता। यहाँ केवल कम ऊर्जा के समय और शरीर के वे क्षेत्र हैं जिन पर थोड़ा अधिक ध्यान ठीक रहता है। किसी भी चिंता पर कृपया चिकित्सक से सलाह लें।", "This chapter does not predict disease or death. It only notes lower-vitality periods and body areas that may deserve a little more care. For any concern, please consult a doctor.")}</p>']
+    hl = [f'<div class="prose"><p class="note">{P("यह अध्याय रोग का नाम या मृत्यु नहीं बताता। यहाँ वे समय हैं जब स्वास्थ्य पर ध्यान चाहिए, और शरीर के वे क्षेत्र जिन पर दबाव अधिक पड़ सकता है। चिंता हो तो चिकित्सक से सलाह लें।", "This chapter does not name a disease or predict death. It names periods when health needs attention, and body areas that may come under strain. If you are worried, consult a doctor.")}</p>']
     hl.append(f'<p>{P(f"सामान्य रूप से {area_hi} और {a6_hi} पर नियमित ध्यान अच्छा रहता है — थकान, नींद और भोजन की आदतें सबसे पहले।", f"In a general way, the {area_en} and the {a6_en} are worth regular care — starting with tiredness, sleep and how you eat.")}</p>')
     sixth = (tech or {}).get("sixth")
     if sixth:
         hl.append(f'<p>{P(sixth[0], sixth[1])}</p>')
     if hwins:
-        bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: ऊर्जा कुछ कम रह सकती है। काम का बोझ हल्का करें, और यदि कुछ असामान्य लगे तो चिकित्सक से मिलें।',
-                  f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: vitality may run a little lower. Lighten the load where you can, and if something feels unusual, consult a doctor.')
+        bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: इस अवधि में स्वास्थ्य पर ध्यान चाहिए। बोझ कम करें, और यदि कुछ गलत लगे तो चिकित्सक से मिलें।',
+                  f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: health needs attention in this period. Reduce the load, and if something feels wrong, consult a doctor.')
                 for w in hwins[:5]]
         hl.append("<p>" + " ".join(bits) + "</p>")
     if (life or {}).get("health") in ("ongoing", "past_major"):
@@ -1094,7 +1102,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     if not ticks:
         ticks.append(f'<p>{P("जब पिछले अध्याय आपके जीवन से मेल खाएँ, बाद में यहाँ चिह्न लगा सकेंगे।", "When a past chapter matches your life, you will be able to tick it here later.")}</p>')
     fb = (
-        f'<div class="fb"><p>{P("जो बीती बातें आपके जीवन से मिलाएँ, उन्हें चुनें। इससे पुस्तक जन्म-समय की जाँच को कोमलता से फिर देख सकती है। आपके चिह्न केवल आपकी कुंजी से जुड़े रहते हैं, नाम या जन्म-विवरण के साथ नहीं, और कुंजी समाप्त होने पर मिट जाते हैं।", "Tick the past things that matched your life. The book can then gently look again at the birth-time check. Your ticks stay only with your unlock token, not with your name or birth details, and they lapse when the token does.")}</p>'
+        f'<div class="fb"><p>{P("जो बीती बातें आपके जीवन से मिलाएँ, उन्हें चुनें। इससे पुस्तक जन्म-समय की जाँच फिर देख सकती है। आपके चिह्न केवल आपकी कुंजी से जुड़े रहते हैं, नाम या जन्म-विवरण के साथ नहीं, और कुंजी समाप्त होने पर मिट जाते हैं।", "Tick the past things that matched your life. The book can then look again at the birth-time check. Your ticks stay only with your unlock token, not with your name or birth details, and they lapse when the token does.")}</p>'
         + "".join(ticks[:20])
         + f'<p><button type="button" class="icsbtn" data-kv3="feedback">{T("चयन सहेजें और पुस्तक फिर बनाएँ", "Save these ticks and rebuild the book")}</button></p></div>'
     )
