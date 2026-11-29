@@ -503,11 +503,16 @@ def house_rows(cc):
     return rows
 
 
+def _ord(n):
+    n = int(n)
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 def house_blurb(h, row, lg=None):
     occ = ", ".join(row["occupants"]) if row["occupants"] else "none"
     asps = ", ".join(row["aspects"][:4]) if row["aspects"] else "none"
-    en = (f"The {h}th house ({HOUSE_EN[h]}) is ruled by {row['lord']}, "
-          f"who sits in the {row['lord_house']}th. "
+    en = (f"The {_ord(h)} house ({HOUSE_EN[h]}) is ruled by {row['lord']}, "
+          f"who sits in the {_ord(row['lord_house'])}. "
           + (f"Planets here: {occ}. " if row["occupants"] else "No planet sits here. ")
           + (f"Aspects from {asps}." if row["aspects"] else "No classical aspect falls here."))
     hi = (f"{h}वें भाव ({HOUSE_HI[h]}) के स्वामी {row['lord']} हैं, "
@@ -593,6 +598,7 @@ def yogas_present(cc, language="en"):
                 # details: [name, description, benefits] in the language pack
                 name = details[0] if isinstance(details, list) else str(details)
                 desc = details[1] if isinstance(details, list) and len(details) > 1 else ""
+                desc = desc.replace("Aquariius", "Aquarius")      # typo in the language pack
                 out.append(dict(id=fn, name=name, desc=desc, source="pyjhora"))
     except Exception:
         pass

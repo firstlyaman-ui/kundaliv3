@@ -57,7 +57,7 @@ SEC = {"Strict-Transport-Security": "max-age=63072000; includeSubDomains; preloa
        "Cross-Origin-Opener-Policy": "same-origin-allow-popups",   # Razorpay checkout may open a popup
        "Cross-Origin-Resource-Policy": "same-origin", "X-Permitted-Cross-Domain-Policies": "none"}
 # body caps: the screenshot upload is the only big body
-BODY_CAP = {"/api/upi/request": 5_000_000}
+BODY_CAP = {"/api/upi/request": 4_400_000}   # Vercel rejects bodies over ~4.5 MB anyway
 BODY_DEFAULT = 64_000
 # per-IP limits per instance: (requests, seconds)
 RATE = {"/api/report": (30, 60), "/api/pdf": (10, 60), "/api/tts": (20, 60), "/api/v7/": (20, 60), "/api/upi/request": (6, 600),
@@ -79,8 +79,12 @@ def _limited(ip, key):
 async def _security(request: Request, call_next):
     path = request.url.path
     if request.method in ("POST", "PUT", "PATCH"):
-        try: cl = int(request.headers.get("content-length") or 0)
-        except ValueError: cl = 10**9
+        raw_cl = request.headers.get("content-length")
+        if raw_cl is None and request.headers.get("transfer-encoding"):
+            cl = 10**9          # chunked bodies declare no size: refuse instead of letting them skip the cap
+        else:
+            try: cl = int(raw_cl or 0)
+            except ValueError: cl = 10**9
         if cl > BODY_CAP.get(path, BODY_DEFAULT):
             resp = JSONResponse({"error": "too_large", "detail": "Request too large."}, 413, headers=NOSTORE)
             return _secure(resp, path)

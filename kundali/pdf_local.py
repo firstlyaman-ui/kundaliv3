@@ -4,6 +4,15 @@ import re,os,tempfile
 from .report import build_html
 from .render_v3 import print_pdf, locate_pages
 from .i18n_dict import tr_text
+
+def open_details_for_print(html):
+    """Headless Chrome --print-to-pdf does not fire beforeprint; open <details> in the HTML."""
+    def repl(m):
+        tag = m.group(0)
+        if re.search(r'(?<![\w-])open(?![\w-])', tag, flags=re.I):
+            return tag
+        return tag[:-1] + " open>"
+    return re.sub(r"<details\b[^>]*>", repl, html, flags=re.I)
 def _key_titles(R,L):
     out=[('glance','एक नज़र में')]+[(k,re.sub('<[^>]+>','',t)) for _,k,t in R.TOC]
     if L=='en': out=[(k,tr_text(t) or t) for k,t in out]
@@ -13,6 +22,7 @@ def build_pdf(inp,L,now,comp,out_pdf,max_pass=4,ver='v3',head_extra='',builder=N
     if builder is not None:   # combined versions (V2, V3, V4+V5) and V7: one pass, contents link to the sections
         html,R=builder(inp,L,now,comp)
         if head_extra: html=html.replace('</head>',head_extra+'</head>',1)
+        html=open_details_for_print(html)
         open(hp,'w').write(html); print_pdf(hp,out_pdf)
         return None,[],html
     if ver=='v5':   # current V5 format: contents page with page numbers (two-pass)

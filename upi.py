@@ -45,7 +45,9 @@ def methods():
     m = payment_mode()
     return {"upi": m in ("upi", "both"), "razorpay": m in ("razorpay", "both") and not pay.demo_mode()}
 def demo_allowed():
-    """The free demo unlock exists only while nothing real is configured for the chosen mode."""
+    """The free demo unlock exists only while nothing real is configured for the chosen mode.
+    Never on a production deploy (a missing env var must not give reports away); set ALLOW_DEMO=1 to override on purpose."""
+    if _env("VERCEL_ENV") == "production" and _env("ALLOW_DEMO") != "1": return False
     m = payment_mode()
     if m == "demo": return True
     if m == "upi": return not upi_ready()

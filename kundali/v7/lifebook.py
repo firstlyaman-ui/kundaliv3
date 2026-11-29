@@ -255,6 +255,11 @@ p,li{font:11pt/1.7 'Noto Sans','Noto Sans Devanagari',sans-serif;margin:0 0 2.4m
 .lb-bar button[aria-pressed=true]{background:#5E1224;color:#fff}
 html{scroll-padding-top:72px}
 html.lb-brief .lb-d{display:none}
+.ht-d{border:1pt solid #E3D3B0;border-radius:3mm;margin:2mm 0;background:#FFFDF8}
+.ht-d summary{cursor:pointer;padding:3mm 3.5mm;font:700 11pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#5E1224}
+.ht-d[open] summary{border-bottom:0.7pt solid #E3D3B0}
+.ht-d>h4,.ht-d>ul,.ht-d>p{margin-left:3.5mm;margin-right:3.5mm}
+.ht h4{font:700 10.5pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#3a2a20;margin:3mm 0 1mm}
 html.lb-detailed .lb-b-only{display:none}
 #v7data{display:none}
 @media screen and (max-width:640px){
@@ -273,6 +278,8 @@ html.lb-detailed .lb-b-only{display:none}
   html.lb-brief .lb-b-only, .lb-b-only,.lb-bar{display:none !important}
   body{background:#fff}
   .sec,.guide,.sum,.year,.stage{break-inside:avoid}
+  details.ht-d, details.ht-d[open]{display:block}
+  details.ht-d > *{display:block !important}
 }
 """ + appendix_css()
 
@@ -286,6 +293,26 @@ SCRIPT = """
       b.setAttribute('aria-pressed', b.getAttribute('data-view')===m ? 'true' : 'false');
     });
   }
+  function bindHtPrint(){
+    var r=document.documentElement;
+    if (!r || r.getAttribute('data-ht-print-bound')==='1') return;
+    r.setAttribute('data-ht-print-bound','1');
+    function openAll(){
+      document.querySelectorAll('details.ht-d').forEach(function(d){
+        d.setAttribute('data-was-open', d.hasAttribute('open') ? '1' : '0');
+        d.setAttribute('open','');
+      });
+    }
+    function restore(){
+      document.querySelectorAll('details.ht-d').forEach(function(d){
+        if (d.getAttribute('data-was-open')==='0') d.removeAttribute('open');
+        d.removeAttribute('data-was-open');
+      });
+    }
+    window.addEventListener('beforeprint', openAll);
+    window.addEventListener('afterprint', restore);
+  }
+  bindHtPrint();
   document.addEventListener('click', function(e){
     var b=e.target.closest && e.target.closest('[data-kv3="view"]');
     if (b) set(b.getAttribute('data-view'));
@@ -396,7 +423,7 @@ def _kp_phrase(lg, kp, key):
 def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
            events, life, feedback, allw, years, ythis, fam, inc, lean, jvb,
            hwins, area_l, area_6, muh, rems, chart_svg, nm_en, nm_hi, place, place_hi,
-           MIN_EVENTS=4, tech=None):
+           MIN_EVENTS=4, tech=None, fit=None):
     tech = tech or {}
     from .authentic import (
         who_you_are_extras, behavior_and_playbook, past_turning_points,
@@ -490,7 +517,10 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         if rect["offset"]:
             b1 += f'<p>{P(f"आपने जो घटनाएँ साझा कीं, उनके आधार पर जन्म-समय {_tm(base)} से {_tm(used)} किया गया। खोज लगभग ±2 घंटे के दायरे में हुई। जो तारीखें आपको पक्की थीं, उनका भार अधिक रहा।", f"Using the events you shared, the birth time was adjusted from {_tm(base)} to {_tm(used)}. The search looked about ±2 hours either side. Dates you were sure of carried more weight.")}</p>'
         else:
-            b1 += f'<p>{P("आपने जो घटनाएँ साझा कीं, उनकी तुलना कुंडली से की गई, और दिया गया समय पहले से ठीक बैठता था, इसलिए वही रखा गया। खोज लगभग ±2 घंटे के दायरे में हुई।", "The events you shared were compared with the chart, and the time you entered already fitted well, so it was kept. The search looked about ±2 hours either side.")}</p>'
+            if rect.get("conf") in ("medium", "high"):
+                b1 += f'<p>{P("आपने जो घटनाएँ साझा कीं, उनकी तुलना कुंडली से की गई, और दिया गया समय पहले से ठीक बैठता था, इसलिए वही रखा गया। खोज लगभग ±2 घंटे के दायरे में हुई।", "The events you shared were compared with the chart, and the time you entered already fitted well, so it was kept. The search looked about ±2 hours either side.")}</p>'
+            else:
+                b1 += f'<p class="warn">{P("आपकी घटनाओं से जन्म-समय को स्पष्ट रूप से बेहतर करने वाला कोई समय नहीं मिला, इसलिए दिया गया समय रखा गया। इसका अर्थ यह नहीं कि समय सही सिद्ध हुआ — तारीखों को ढीले ढंग से पढ़ें, और पक्की तारीखें जोड़ने पर जाँच फिर कीजिए।", "No time inside the search range fitted your events clearly better, so the time you entered was kept. That does not prove the time is right — read the dates loosely, and add firmer dates to run the check again.")}</p>'
         if events:
             ev_lines = []
             for e in events:
@@ -500,7 +530,18 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
                 if cert in CERT_EN:
                     extra = " — " + lg.t(CERT_HI[cert], CERT_EN[cert])
                 mon = f" {lg.t(MON_HI[e['month']-1], MON_EN[e['month']-1])}" if e.get("month") else ""
-                ev_lines.append(f'<li>{lg.t(KIND_HI.get(k, k), KIND_EN.get(k, k))} · {e["year"]}{mon}{extra}</li>')
+                fk = next((f for f in (fit or []) if f["kind"] == k and f["year"] == e["year"] and f.get("month") == e.get("month")), None)
+                fx = ""
+                if fk is not None:
+                    fx = " — " + (lg.t("कुंडली इस समय को समर्थन देती है", "the chart supports this period") if fk["ok"] else lg.t("कुंडली इस समय की ओर साफ़ इशारा नहीं करती", "the chart does not clearly point to this period"))
+                ev_lines.append(f'<li>{lg.t(KIND_HI.get(k, k), KIND_EN.get(k, k))} · {e["year"]}{mon}{extra}{fx}</li>')
+            if fit:
+                n_ok = sum(1 for f in fit if f["ok"]); exp = sum(f["base"] for f in fit)
+                fit_en = (f"Of the {len(fit)} events you entered, the chart supports {n_ok}; by pure chance about {exp:.1f} would be expected to match. "
+                          "This is an honest check of the book against your life: if the match is close to chance, read every date below loosely.")
+                fit_hi = (f"आपकी बताई {len(fit)} घटनाओं में से कुंडली {n_ok} को समर्थन देती है; केवल संयोग से लगभग {exp:.1f} के मिलने की आशा होती। "
+                          "यह पुस्तक की आपके जीवन से ईमानदार जाँच है: यदि मेल संयोग के आसपास हो, तो नीचे की तारीखें ढीले ढंग से पढ़ें।")
+                ev_lines.append(f'<li><b>{P(fit_hi, fit_en)}</b></li>')
             b1 += f'<p>{P("आपने ये घटनाएँ बताईं:", "Events you entered:")}</p><ul>{"".join(ev_lines)}</ul>'
     b1 += _life_notes(lg, life)
     janma = S("janma", "1", "जन्म की बात और समय की जाँच", "Your birth details, and a check of the time", b1)
@@ -537,6 +578,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         f'<ol>{"".join(f"<li>{x}</li>" for x in sum_items)}</ol>'
         f'<h3 class="s">{T("तीन सादे अभ्यास", "Three simple practices")}</h3>'
         f'<ol>{"".join(f"<li>{x}</li>" for x in rem_ps)}</ol>'
+        f'<p>{P("यदि समय अभी कठिन चल रहा है, तो अध्याय 4ख देखें।", "If times are hard right now, see chapter 4b.")} <a href="#hardtimes_h">↓</a></p>'
         f"{ics_btn}</div>"
     )
     ssum = S("summary", "", "एक पृष्ठ का सार", "A one-page summary", bsum)
@@ -556,14 +598,24 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         f'<p class="lb-d">{P("नीचे लिखी शक्तियाँ और परीक्षाएँ स्वभाव के संकेत हैं, ठप्पा नहीं। आप इन्हें इस्तेमाल कर सकते हैं, और जहाँ चाहिए, इन्हें नरम भी कर सकते हैं।", "The strengths and struggles below are a reading of nature, not a stamp. You can use them, and where needed, you can soften them.")}</p></div>'
     )
     goods, hards = [], []
+    _DEB = {"Sun": 6, "Moon": 7, "Mars": 3, "Mercury": 11, "Jupiter": 9, "Venus": 5, "Saturn": 0}
+    _STRONG_MAL = {"Mars": (0, 7, 9), "Saturn": (9, 10, 6)}      # own / exalted signs: strength, not a burden
+    def _hurt(pln):
+        """A benefic that is debilitated, or in the same sign as Saturn, Mars, Rahu or Ketu, is not counted as a plain strength."""
+        sg = cc.sign(pln)
+        if _DEB.get(pln) == sg: return True
+        return any(cc.sign(m) == sg for m in ("Saturn", "Mars", "Rahu", "Ketu") if m != pln)
     for pln in ("Jupiter", "Venus", "Mercury", "Moon", "Sun"):
         h = cc.house(pln)
-        if h in (1, 4, 5, 7, 9, 10, 11):
+        if h in (1, 4, 5, 7, 9, 10, 11) and not _hurt(pln):
             goods.append((pln, h))
+    # Saturn / Mars / Rahu / Ketu in the 3rd, 6th, 10th and 11th are classically helpful (upachaya), so the 6th is no longer listed as a burden
     for pln in ("Saturn", "Mars", "Rahu", "Ketu"):
         h = cc.house(pln)
-        if h in (1, 4, 7, 8, 12, 6):
+        if h in (1, 4, 7, 8, 12) and cc.sign(pln) not in _STRONG_MAL.get(pln, ()):
             hards.append((pln, h))
+    _hard_houses = {h for _, h in hards}
+    goods = [(pl, h) for pl, h in goods if h not in _hard_houses]   # one house is not both a strength and a care point
     def _group(pairs):
         order, g = [], {}
         for pln, h in pairs:
@@ -580,7 +632,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
             parts_hi.append(f"{HOUSE_STRENGTH_HI[h]} ({names_hi} के कारण)")
             parts_en.append(f"{HOUSE_STRENGTH_EN[h]} (through {names_en})")
         g_hi = "आपकी शक्तियों में शामिल है: " + "। ".join(parts_hi) + "।"
-        g_en = "Among your strengths is " + "; ".join(parts_en) + "."
+        g_en = "Among your strengths: " + "; ".join(parts_en) + "."
         you_body += f"<p>{P(g_hi, g_en)}</p>"
     if hards:
         parts_hi, parts_en = [], []
@@ -724,6 +776,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         chapter="present",
     ))
     spres = S("present", "4", "जीवन का यह अध्याय", "This chapter of your life", "".join(pres))
+    from .hardtimes import render_hard_times
+    shard = S("hardtimes", "4b", "कठिन समय में", "When times are hard", render_hard_times(lg, D, tech, now, birth))
 
     fut = [f'<div class="prose"><p>{P("आगे पहले दस वर्ष साल-दर-साल लिखे हैं, फिर उससे आगे के बड़े चरण। ये प्रवृत्तियाँ हैं, वादे नहीं। अनुकूल और कठिन दोनों वर्षों के लिए तैयारी करें।", "First come the next ten years, year by year, and then the broader phases after that. These are tendencies, not promises. Prepare for the difficult years as well as the favourable ones.")}</p></div>']
     y_next = [y for y in years if (not y["past"]) and y["start"].year >= now.year][:10]
@@ -847,7 +901,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         amk = cf.get("amk")
         field_p = P(
             f"दसवें भाव के स्वामी {lg.pl(cf['lord10'])} हैं, जो {cf['lord10_house']}वें भाव में हैं। अमात्यकारक {lg.pl(amk) if amk else '—'} है, और दशमांश का दसवाँ भाव {cf['field_hi']} की ओर झुकाव दिखाता है।",
-            f"The lord of the 10th house is {lg.pl(cf['lord10'])}, sitting in the {cf['lord10_house']}th. The Amatyakaraka is {lg.pl(amk) if amk else '—'}, and the 10th of the Dashamsa leans toward {cf['field_en']}.",
+            f"The lord of the 10th house is {lg.pl(cf['lord10'])}, sitting in the {cf['lord10_house']}th. The career significator (Amatyakaraka) is {lg.pl(amk) if amk else '—'}, and the 10th house of the career chart (Dashamsa) leans toward {cf['field_en']}.",
         )
         field_p = f"<p>{field_p}</p>"
     car = [career_learning_money(cc, _cur_age_auth, P, T), f'<div class="prose"><p>{P(path_hi, path_en)}</p>{field_p}']
@@ -890,14 +944,14 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         extra = ""
         if mangal_strength == "partial":
             extra = P(" शास्त्रीय दृष्टि से कुछ आंशिक परिहार भी दिखते हैं, इसलिए यह दोष पूरा नहीं, आंशिक है। फिर भी क्रोध और संघर्ष का जोखिम बना रहता है।",
-                      " Some classical partial cancellations also appear, so the dosha is partial, not complete. Conflict and temper remain a real risk.")
+                      " Some classical partial cancellations also appear, so the strain (Mangal dosha) is partial, not complete. Conflict and temper remain a real risk.")
         elif mangal_strength == "mild":
-            extra = P(" यह स्थान पूर्ण मंगल दोष से कमज़ोर है, पर तनाव है; इसे नज़रअंदाज़ न करें।", " This placement is weaker than a full Mangal dosha, but it is still a strain, not something to ignore.")
-        mar.append(f'<p>{P("यह पुस्तक मंगल को लग्न, चंद्र और शुक्र से देखती है। इस कुंडली में मंगल दोष वाले स्थान पर है। यह प्रायः संघर्ष, जल्दबाज़ी या निकट संबंधों में तनाव से जुड़ा है। यह विवाह को असंभव नहीं बनाता, पर क्रोध और गर्व यहाँ असली जोखिम हैं, और छिपाने से ईमानदार बात बेहतर है।", "This book looks at Mars from the lagna, the Moon and Venus. In this chart Mars occupies a Mangal-dosha house. That pattern is often linked with conflict, haste, or strain in close relationships. It does not make a marriage impossible, but anger and pride are a real risk here, and honest talk is better than hiding.")}{extra}</p>')
+            extra = P(" यह स्थान पूर्ण मंगल दोष से कमज़ोर है, पर तनाव है; इसे नज़रअंदाज़ न करें।", " This placement is weaker than a full Mars strain (Mangal dosha), but it is still a strain, not something to ignore.")
+        mar.append(f'<p>{P("यह पुस्तक मंगल को लग्न, चंद्र और शुक्र से देखती है। इस कुंडली में मंगल दोष वाले स्थान पर है। यह प्रायः संघर्ष, जल्दबाज़ी या निकट संबंधों में तनाव से जुड़ा है। यह विवाह को असंभव नहीं बनाता, पर क्रोध और गर्व यहाँ असली जोखिम हैं, और छिपाने से ईमानदार बात बेहतर है।", "This book looks at Mars from the lagna, the Moon and Venus. In this chart Mars occupies a house traditionally linked with a Mars strain (Mangal dosha). That pattern is often linked with conflict, haste, or strain in close relationships. It does not make a marriage impossible, but anger and pride are a real risk here, and honest talk is better than hiding.")}{extra}</p>')
     mar.append(_wins_prose("marriage", allw.get("marriage") or []))
     sp = (tech or {}).get("spouse") or {}
     if sp:
-        mar.append(f'<p class="lb-d">{P("सातवें स्वामी " + lg.pl(sp["lord7"]) + " हैं; उपपदा और दारकारक (" + lg.pl(sp.get("darakaraka") or "—") + ") साथी की प्रवृत्ति के संकेत हैं, तथ्य नहीं — ये ग़लत भी हो सकते हैं।", "The 7th lord is " + lg.pl(sp["lord7"]) + "; the Upapada and Darakaraka (" + lg.pl(sp.get("darakaraka") or "—") + ") are indications of a partner’s tendencies, not facts — they can also be wrong.")}</p>')
+        mar.append(f'<p class="lb-d">{P("सातवें स्वामी " + lg.pl(sp["lord7"]) + " हैं; उपपदा और दारकारक (" + lg.pl(sp.get("darakaraka") or "—") + ") साथी की प्रवृत्ति के संकेत हैं, तथ्य नहीं — ये ग़लत भी हो सकते हैं।", "The 7th lord is " + lg.pl(sp["lord7"]) + "; the marriage-point and spouse-significator (Upapada and Darakaraka, " + lg.pl(sp.get("darakaraka") or "—") + ") are indications of a partner’s tendencies, not facts — they can also be wrong.")}</p>')
     from .appendix import render_match as _render_match
     mar.append(_render_match(lg, tech))
     mar.append(f'<p class="lb-d">{P("रिश्ते केवल विवाह नहीं होते। मित्रता, परिवार और वह ढंग जिससे आप समझौता करते हैं, इसी अध्याय के अंग हैं। परिवार में तनाव हो तो दोष देने से पहले एक शांत बातचीत का समय चुनें।", "Relationships are not only marriage. Friendship, family, and the way you make peace belong to this chapter too. If there is tension at home, choose a calm moment to talk before you assign blame.")}</p></div>')
@@ -1113,18 +1167,18 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
 
         f'<p>{P("कुंडली दैव की प्रवृत्तियाँ बताती है, जिन्हें पुरुषार्थ — आपके प्रयास, चुनाव और आदत — आकार देते हैं। यह भाग्य की मोहर नहीं है।", "The chart describes tendencies of fate (daiva) that are shaped by effort (purushakara) — your work, choices and habits. It is not a stamp of destiny.")}</p>'
         f'<p class="lb-d">{P("1985 में Nature पत्रिका में छपे कार्लसन के एक सुप्रसिद्ध अध्ययन में ज्योतिषियों का एक समूह व्यक्तित्व-रूपरेखा से कुंडली मिलाने में संयोग से बेहतर नहीं रहा। हम इसका उल्लेख इसलिए करते हैं कि यह पुस्तक मार्गदर्शन की तरह पढ़ी जाए, प्रमाण की तरह नहीं।", "A well-known 1985 study in Nature (Carlson) found that a group of astrologers did no better than chance at matching charts to personality profiles. We mention this so the book is read as a guide, not as proof.")}</p>'
-        f'<p class="lb-d">{P("जन्म-समय की जाँच, यदि की गई, लगभग ±2 घंटे के दायरे में होती है और आपकी तारीखों के भरोसे पर भार देती है। एक गलत तारीख परिणाम हिला सकती है। वर्षेश्वर पाँच अधिकारियों में से पंचवर्गीय बल से चुना जाता है। स्वास्थ्य पर रोग या मृत्यु का दावा नहीं किया जाता। काल सर्प जैसे योग शास्त्र में विवादित हैं; यह पुस्तक उन्हें शाप या सशुल्क उपाय का विषय नहीं बनाती। उपाय और अनुकूल महीने मार्गदर्शन हैं, गारंटी नहीं।", "The birth-time check, when it is done, searches about ±2 hours and gives more weight to dates you were sure of. A wrong date can move the result. Varsheshwara is chosen among the five officers using Panchavargeeya bala. There are no claims of disease or death. Yogas such as Kaal Sarp are disputed classically; this book does not treat them as a curse or sell a paid remedy. Practices and favourable months are guidance, not a guarantee.")}</p>'
+        f'<p class="lb-d">{P("जन्म-समय की जाँच, यदि की गई, लगभग ±2 घंटे के दायरे में होती है और आपकी तारीखों के भरोसे पर भार देती है। एक गलत तारीख परिणाम हिला सकती है। वर्षेश्वर पाँच अधिकारियों में से पंचवर्गीय बल से चुना जाता है। स्वास्थ्य पर रोग या मृत्यु का दावा नहीं किया जाता। काल सर्प जैसे योग शास्त्र में विवादित हैं; यह पुस्तक उन्हें शाप या सशुल्क उपाय का विषय नहीं बनाती। उपाय और अनुकूल महीने मार्गदर्शन हैं, गारंटी नहीं।", "The birth-time check, when it is done, searches about ±2 hours and gives more weight to dates you were sure of. A wrong date can move the result. The year-lord (Varsheshwara) is chosen among the five officers using a traditional strength score (Panchavargeeya bala). There are no claims of disease or death. Combinations such as Kaal Sarp are disputed classically; this book does not treat them as a curse or sell a paid remedy. Practices and favourable months are guidance, not a guarantee.")}</p>'
         f'<p>{P("महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी और, जहाँ चाहिए, चिकित्सक, कानूनी या आर्थिक सलाहकार से परामर्श अवश्य लें।", "For important life decisions, please consult a qualified astrologer and, where needed, a doctor, a lawyer or a financial adviser.")}</p>'
         f"<p>© Shubham Kedia</p></div>"
     )
-    smeth = S("method", "16", "यह पुस्तक कैसे बनी", "How this book was written", meth)
+    smeth = S("method", "18", "यह पुस्तक कैसे बनी", "How this book was written", meth)
     from .appendix import render_appendix, render_verify
     sapp = S("appendix", "17", "परिशिष्ट: तालिकाएँ", "Appendix: tables",
              render_appendix(lg, tech, now, birth, ythis, L))
-    sver = S("verify", "18", "बीते वर्षों की जाँच", "A check of past years",
+    sver = S("verify", "16", "बीते वर्षों की जाँच", "A check of past years",
              render_verify(lg, allw, (tech or {}).get("failed") or [], now))
 
-    body = (cover + glance + janma + bar + ssum + syou + spast + spres + sfut
+    body = (cover + glance + janma + bar + ssum + syou + spast + spres + shard + sfut
             + scar + smar + sfam + shl + shom + strv + speace + smu + srem + sfb + sver + sapp + smeth)
     data = {"name": nm_en, "years": [int(y["start"].year) for y in y_next]}
     data_tag = f'<div id="v7data">{_x(json.dumps(data, ensure_ascii=False))}</div>'

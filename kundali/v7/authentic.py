@@ -298,34 +298,29 @@ def behavior_and_playbook(cc, cur_age, P, T):
 
 
 def past_turning_points(D, birth, now, P, T):
-    """Surface up to 4 exact past Mahadasha shift years so the reader can verify accuracy."""
+    """Exact Mahadasha changes in the past (from the dasha table itself), each with a plain note of what the new period is about."""
     try:
-        maha = getattr(D, "maha", None) or getattr(D, "md", None)
+        from ..engine import PL_HI
+        from .lifebook import PLANET_EN, PLANET_HI
+        pts, prev = [], None
+        for a, b, k in sorted(D.lv[1]):
+            if prev is not None and birth < a < now:
+                pts.append((a, prev, k[0]))
+            prev = k[0]
     except Exception:
-        maha = None
-    pts = []
-    # Walk from birth to now in 6-month steps using D.at() to detect exact Mahadasha transitions
-    try:
-        import datetime as dt
-        cur = birth + dt.timedelta(days=180)
-        prev_md = D.at(birth)[0]
-        while cur < now:
-            md_now = D.at(cur)[0]
-            if md_now != prev_md:
-                pts.append((cur.year, prev_md, md_now))
-                prev_md = md_now
-            cur += dt.timedelta(days=120)
-    except Exception:
-        pass
+        return ""
     if not pts:
         return ""
+    MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     items = []
-    for yr, old_p, new_p in pts[-4:]:
+    for a, old_p, new_p in pts[-4:]:
+        when = f"{MON[a.month - 1]} {a.year}"
         items.append(
-            f'<li><strong>{yr}:</strong> {P(f"जीवन की दिशा में एक स्पष्ट मोड़ — एक बड़े अध्याय के समाप्त होकर नए चरण के शुरू होने का समय। इसे अपनी स्मृति से मिलाकर देखें।", f"A distinct turning point in your timeline as one multi-year chapter closed and a new focus began — check what shifted in your routine, home, or goals around {yr}.")}</li>'
-        )
+            f'<li><strong>{when}:</strong> ' + P(
+                f"{PL_HI.get(old_p, old_p)} का बड़ा अध्याय समाप्त हुआ और {PL_HI.get(new_p, new_p)} का शुरू हुआ — {PLANET_HI.get(new_p, '')}। इसे अपनी स्मृति से मिलाकर देखें।",
+                f"The long {old_p} period ended and the {new_p} period began — {PLANET_EN.get(new_p, '')}. Check what changed in your life around then.") + '</li>')
     return (
-        f'<h3 class="s">{T("जाँचने लायक पिछले मोड़ के वर्ष", "Past turning-point years to check")}</h3>'
+        f'<h3 class="s">{T("जाँचने लायक पिछले मोड़ के वर्ष", "Past turning points to check")}</h3>'
         f'<ul class="v7pts">{"".join(items)}</ul>'
     )
 

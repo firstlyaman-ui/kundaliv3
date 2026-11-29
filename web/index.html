@@ -808,6 +808,27 @@ function hookV7(d){if(!d)return;
  d.querySelectorAll('[data-kv3="view"]').forEach(b=>{
   b.addEventListener('click', ev=>{ev.preventDefault();setView(b.getAttribute('data-view'));});
  });
+ /* Hard Times <details> stay closed in print/PDF unless opened first.
+    Bind here as well as in the report SCRIPT (CSP can block the inline script).
+    data-ht-print-bound prevents double-binding if both run. */
+ if(root && root.getAttribute('data-ht-print-bound')!=='1'){
+  root.setAttribute('data-ht-print-bound','1');
+  const w=d.defaultView;
+  if(w){
+   w.addEventListener('beforeprint',()=>{
+    d.querySelectorAll('details.ht-d').forEach(el=>{
+     el.setAttribute('data-was-open', el.hasAttribute('open')?'1':'0');
+     el.setAttribute('open','');
+    });
+   });
+   w.addEventListener('afterprint',()=>{
+    d.querySelectorAll('details.ht-d').forEach(el=>{
+     if(el.getAttribute('data-was-open')==='0')el.removeAttribute('open');
+     el.removeAttribute('data-was-open');
+    });
+   });
+  }
+ }
  const icsDl=async ev=>{ev.preventDefault();if(!st.last||st.ver!=='v7'||st.access!=='full')return;
   try{const r=await fetch('/api/v7/calendar',{method:'POST',headers:H(),body:JSON.stringify(st.last)});
    if(!r.ok)throw 0;const blob=await r.blob();const a=document.createElement('a');

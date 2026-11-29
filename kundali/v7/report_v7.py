@@ -56,6 +56,35 @@ class Lang:
     def ym(s, d): return s.t(f'{MON_HI[d.month-1]} {d.year}', f'{MON_EN[d.month-1][:3]} {d.year}')
 
 # ------------------------------------------------------------------ chart helpers
+def _fit_dates(e):
+    if e.get('month'):
+        return [dt.datetime(e['year'], e['month'], 15, 12)]
+    return [dt.datetime(e['year'], m, d, 12) for m, d in ((2, 1), (4, 15), (7, 1), (9, 15), (12, 1))]
+
+def _fit_pass(r):
+    """Strict: the Vimshottari lords support the subject AND Yogini or a Jupiter/Saturn transit agrees.
+    (A looser test passed 87-99% of ALL dates, so it said nothing.)"""
+    return bool(r['vim_ok'] and (r['yog_ok'] or r['ts'] > 0))
+
+def event_fit(cc, D, C, events, gender):
+    """For each event the person entered: does the chart point to that period? Also the chance rate: how often a
+    random date in the usual age range passes the same test, so a match can be judged against luck."""
+    out, base_cache = [], {}
+    for e in (events or []):
+        k = e.get('kind')
+        if k not in KIND or not e.get('year'): continue
+        try:
+            sig = significators(cc, k, gender)
+            if k not in base_cache:
+                a0, a1 = KIND[k]['age']; t0 = cc.local + dt.timedelta(days=365.25 * a0)
+                pts = [t0 + dt.timedelta(days=91 * i) for i in range(int((a1 - a0) * 4))]
+                base_cache[k] = sum(1 for t in pts if _fit_pass(score_at(cc, D, sig, k, t, C))) / max(1, len(pts))
+            rs = [score_at(cc, D, sig, k, d_, C) for d_ in _fit_dates(e)]
+            out.append(dict(kind=k, year=e['year'], month=e.get('month'), ok=any(_fit_pass(r) for r in rs), base=base_cache[k]))
+        except Exception:
+            continue
+    return out
+
 def mkchart(inp, local, node='mean'):
     return Chart(inp['name_en'], (local.year, local.month, local.day, local.hour, local.minute, local.second), inp['tz'], inp['lat'], inp['lon'], inp.get('place_en', ''), node=node)
 def lord_of_house(cc, h): return LORD[(cc.lagna + h - 1) % 12]
@@ -488,6 +517,8 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
     except Exception:
         chart_svg = ''
     from .lifebook import render as render_book
+    try: fit = event_fit(cc, D, C, events, gender)
+    except Exception: fit = None
     from . import tech as _tech
     age_now = max(0, int((now - birth).days / 365.25))
     try:
@@ -525,7 +556,7 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
         lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         events, life, feedback, allw, years, ythis, fam, inc, lean, jvb,
         hwins, area_l, area_6, muh, rems, chart_svg, nm_en, nm_hi, place, place_hi,
-        MIN_EVENTS=MIN_EVENTS, tech=tech,
+        MIN_EVENTS=MIN_EVENTS, tech=tech, fit=fit,
     )
     class _R: pass
     R = _R(); R.rect = rect; R.years = years; R.windows = allw; R.used = used; R.sav = sav
