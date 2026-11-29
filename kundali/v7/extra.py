@@ -563,12 +563,12 @@ def _fb_key(tok):
     return 'kv3/v7fb/' + hmac.new(pay._secret(), b'v7fb|' + tok.encode(), hashlib.sha256).hexdigest()[:32]
 
 
-def save_feedback(tok, bh, matches):
+def save_feedback(tok, bh, matches, failed=None):
     import upi
     st = upi.store()
     if not st:
         return False
-    body = json.dumps({'h': bh, 'matches': matches[:20], 'ts': int(time.time())}, ensure_ascii=False).encode()
+    body = json.dumps({'h': bh, 'matches': (matches or [])[:20], 'failed': (failed or [])[:20], 'ts': int(time.time())}, ensure_ascii=False).encode()
     st.put(_fb_key(tok), body, 'application/json', overwrite=True)
     return True
 
@@ -588,3 +588,20 @@ def load_feedback(tok, bh):
     if j.get('h') and bh and not hmac.compare_digest(str(j.get('h')), str(bh)):
         return []
     return list(j.get('matches') or [])
+
+
+def load_failed(tok, bh):
+    import upi
+    st = upi.store()
+    if not st or not tok:
+        return []
+    raw = st.get(_fb_key(tok))
+    if not raw:
+        return []
+    try:
+        j = json.loads(raw.decode() if isinstance(raw, bytes) else raw)
+    except Exception:
+        return []
+    if j.get('h') and bh and not hmac.compare_digest(str(j.get('h')), str(bh)):
+        return []
+    return list(j.get('failed') or [])

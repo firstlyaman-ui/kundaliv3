@@ -56,8 +56,8 @@ class Lang:
     def ym(s, d): return s.t(f'{MON_HI[d.month-1]} {d.year}', f'{MON_EN[d.month-1][:3]} {d.year}')
 
 # ------------------------------------------------------------------ chart helpers
-def mkchart(inp, local):
-    return Chart(inp['name_en'], (local.year, local.month, local.day, local.hour, local.minute, local.second), inp['tz'], inp['lat'], inp['lon'], inp.get('place_en', ''))
+def mkchart(inp, local, node='mean'):
+    return Chart(inp['name_en'], (local.year, local.month, local.day, local.hour, local.minute, local.second), inp['tz'], inp['lat'], inp['lon'], inp.get('place_en', ''), node=node)
 def lord_of_house(cc, h): return LORD[(cc.lagna + h - 1) % 12]
 def occupants(cc, sign): return [p for p in PL if cc.sign(p) == sign]
 def houses_ruled(cc, p): return [h for h in range(1, 13) if lord_of_house(cc, h) == p]
@@ -86,13 +86,13 @@ def dweight(cc, sig, p):
 
 class Dasha:
     """Vimshottari to pratyantar + Yogini, with fast lookups."""
-    def __init__(s, cc):
-        vim = cc.vimshottari(levels=3, horizon=AGE_MAX + 40)
+    def __init__(s, cc, year_mode='mean'):
+        vim = cc.vimshottari(levels=3, mode=year_mode, horizon=AGE_MAX + 40)
         s.lv = {1: [], 2: [], 3: []}
         for k, (a, b) in vim.items(): s.lv[len(k)].append((a, b, k))
         for L in s.lv: s.lv[L].sort(); 
         s.st = {L: [x[0] for x in s.lv[L]] for L in s.lv}
-        yg = yogini(cc, levels=2, cycles=4)
+        yg = yogini(cc, levels=2, cycles=4, mode=year_mode)
         s.yv = {1: sorted((a, b, k) for k, a, b in yg if len(k) == 1), 2: sorted((a, b, k) for k, a, b in yg if len(k) == 2)}
         s.ys = {L: [x[0] for x in s.yv[L]] for L in s.yv}
     def _find(s, lst, st, t):
@@ -171,8 +171,10 @@ def _event_bundle(events, feedback):
 
 def _fit_at(inp, loc, evs, gender):
     from .extra import Chara, ev_weight, kp_promise, d60_lagna
-    cc = mkchart(inp, loc)
-    D = Dasha(cc)
+    from .tech import norm_calc, vim_mode
+    opts = norm_calc(inp.get('v7_calc'))
+    cc = mkchart(inp, loc, node=opts['node'])
+    D = Dasha(cc, year_mode=vim_mode(opts))
     C = Chara(cc)
     try:
         kp = kp_promise(cc)
@@ -227,12 +229,13 @@ def rectify(inp, base_local, events, gender, feedback=None):
     plateau = [x[0] for x in res if x[1] >= best[1] * 0.97]
     width = (max(plateau) - min(plateau)) if plateau else 0
     exact = sum(1 for e in evs if e.get('month') or (e.get('certainty') == 'sure'))
-    # conservative: a shift is accepted only with a clear gain; "high" needs six dated / sure events
-    if best[0] == 0 or gain < 0.10:
-        conf = 'medium' if (best[0] == 0 and exact >= MIN_EVENTS) else 'low'
+    # strict fit: a shift is accepted only with a clear gain and a narrow plateau.
+    # "high" still needs six dated / sure events. A wide plateau keeps the entered time.
+    if best[0] == 0 or gain < 0.15 or width > 24:
+        conf = 'medium' if (best[0] == 0 and exact >= MIN_EVENTS and width <= 24) else 'low'
         off = 0
     else:
-        conf = 'high' if (len(evs) >= 6 and exact >= 6 and gain >= 0.25 and width <= 20) else 'medium' if (exact >= MIN_EVENTS) else 'low'
+        conf = 'high' if (len(evs) >= 6 and exact >= 6 and gain >= 0.25 and width <= 16) else 'medium' if (exact >= MIN_EVENTS and gain >= 0.15) else 'low'
         off = best[0] if conf in ('high', 'medium') else 0
     table = sorted(res, key=lambda x: -x[1])[:6]
     out.update(done=True, offset=off, best=best[0], conf=conf, gain=gain, width=width, s0=s0, sbest=best[1],
@@ -258,9 +261,9 @@ def functional(cc, p):
     hs = houses_ruled(cc, p)
     return sum(val[h] for h in hs) / len(hs) if hs else 0.0
 
-def varshphal(cc, age):
-    """Tajik annual chart: the moment the Sun returns to its birth (sidereal) longitude, at the birthplace."""
-    j = cc._jd_for_years(age, 'truesid')
+def varshphal(cc, age, mode='mean'):
+    """Tajik annual chart: the solar return at the birthplace. `mode` follows the V7 year-length option."""
+    j = cc._jd_for_years(age, mode)
     alag = int(asc_of(j, cc.lat, cc.lon)[0] // 30)
     muntha = (cc.lagna + age) % 12
     mh = (muntha - alag) % 12 + 1
@@ -305,8 +308,10 @@ def windows(cc, D, kind, gender, birth, now, life, C=None):
     out = []
     for tot, a, b, mid, r in picked:
         tag = strength_tag(r)
+        nsys = int(r['vim_ok']) + int(r['yog_ok']) + int(bool(r.get('chara_ok')))
         out.append(dict(kind=kind, start=a, end=b, mid=mid, r=r, conf=confidence(r),
-                        strong=tag == 'strong', very_strong=tag == 'very_strong', tag=tag, past=b < now))
+                        strong=tag == 'strong', very_strong=tag == 'very_strong', tag=tag,
+                        total=tot, nsys=nsys, past=b < now))
     return out, sig
 
 # ------------------------------------------------------------------ HTML
@@ -367,20 +372,30 @@ ul.pts{margin:1mm 0 3mm 5mm;padding:0}ul.pts li{margin:0 0 1.2mm}
 """
 
 def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
+    from .tech import calc_context, norm_calc
+    opts = norm_calc(inp.get('v7_calc'))
+    with calc_context(opts):
+        return _build_html_v7_inner(inp, L, now, computed, pages, opts)
+
+def _build_html_v7_inner(inp, L, now, computed, pages, opts):
+    from .tech import infer_life, vim_mode, norm_calc as _norm
     now = now or dt.datetime.now()
     lg = Lang('hi' if L == 'hl' else L); T, P = lg.t, lg.p
     gender = inp.get('gender', 'M')
     events = inp.get('events') or []
-    life = inp.get('life') or {}
+    life = infer_life(inp.get('life') or {}, events)
     base = dt.datetime(inp['Y'], inp['M'], inp['D'], inp['h'], inp['mi'], inp.get('s', 0))
     feedback = inp.get('feedback') or []
+    failed = inp.get('failed') or []
+    ymode = vim_mode(opts)
     rect = rectify(inp, base, events, gender, feedback)
     used = rect['used']
-    cc = computed[0] if (computed and rect['offset'] == 0) else mkchart(inp, used)
+    use_pre = computed and rect['offset'] == 0 and opts == _norm(None) and getattr(computed[0], 'node', 'mean') == 'mean'
+    cc = computed[0] if use_pre else mkchart(inp, used, node=opts['node'])
     from .extra import (Chara, year_lord, tajik_yogas, mudda_year, month_grades, theme_windows,
                         FAMILY, job_vs_business, health_windows, muhurta_months, remedies, kp_promise,
                         to_ics, MONEY_KIND, KP_Q)
-    D = Dasha(cc); C = Chara(cc); sav = sav_of(cc)
+    D = Dasha(cc, year_mode=ymode); C = Chara(cc); sav = sav_of(cc)
     try:
         kp = kp_promise(cc)
     except Exception:
@@ -422,12 +437,15 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     reported = {}
     for e in events:
         reported.setdefault(e['year'], []).append(e)
+    from .tech import merge_windows, apply_failed_flag
+    for kd in list(allw):
+        allw[kd] = apply_failed_flag(merge_windows(allw[kd]), failed)
 
     # ---- (d)(f) year table
     years = []
     for age in range(0, AGE_MAX + 1):
-        vp = varshphal(cc, age)
-        start = vp['start']; end = to_local(cc._jd_for_years(age + 1, 'truesid'), cc.tz)
+        vp = varshphal(cc, age, ymode)
+        start = vp['start']; end = to_local(cc._jd_for_years(age + 1, ymode), cc.tz)
         mid = start + (end - start) / 2
         g = grade_year(cc, D, sav, vp, mid)
         yl = year_lord(cc, age, vp)
@@ -470,11 +488,44 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     except Exception:
         chart_svg = ''
     from .lifebook import render as render_book
+    from . import tech as _tech
+    age_now = max(0, int((now - birth).days / 365.25))
+    try:
+        ylord_full, pvb_scores, ylord_method = _tech.varsheshwara(cc, age_now, ythis['vp']) if ythis else (None, {}, '')
+    except Exception:
+        ylord_full, pvb_scores, ylord_method = (ythis['ylord'] if ythis else None), {}, ''
+    if ythis and ylord_full:
+        ythis = dict(ythis)
+        ythis['ylord'] = ylord_full
+        ythis['pvb'] = pvb_scores
+        ythis['ylord_method'] = ylord_method
+        ylord_now = ylord_full
+    tech = dict(
+        calc=opts,
+        planets=_tech.planet_rows(cc),
+        houses=_tech.house_rows(cc),
+        yogas=_tech.yogas_present(cc, language=('hi' if L in ('hi', 'hl') else 'en')),
+        dasha=_tech.dasha_table(D, birth, now),
+        ads=_tech.next_ads(cc, D, now, n=4),
+        transits=_tech.saturn_and_jupiter_timeline(cc, birth, now),
+        saturn_now=_tech.current_saturn_flags(cc, now),
+        sav_months=_tech.sav_month_rows(cc, sav, now, months=18),
+        career=_tech.career_fields(cc),
+        mangal=_tech.mangal_dosha(cc),
+        spouse=_tech.spouse_children(cc, life, gender),
+        match=_tech.match_pair(cc, inp.get('partner'), gender),
+        sixth=_tech.sixth_care_note(cc),
+        karakas=_tech.chara_karakas(cc),
+        kaal=cc.kaal_sarp(),
+        failed=failed,
+        pvb=pvb_scores,
+        ylord_method=ylord_method,
+    )
     html = render_book(
         lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         events, life, feedback, allw, years, ythis, fam, inc, lean, jvb,
         hwins, area_l, area_6, muh, rems, chart_svg, nm_en, nm_hi, place, place_hi,
-        MIN_EVENTS=MIN_EVENTS,
+        MIN_EVENTS=MIN_EVENTS, tech=tech,
     )
     class _R: pass
     R = _R(); R.rect = rect; R.years = years; R.windows = allw; R.used = used; R.sav = sav

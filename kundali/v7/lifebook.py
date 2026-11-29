@@ -14,6 +14,7 @@ import zlib
 
 from ..engine import LORD, NAK, NAK_HI, PL, SIGNS_HI
 from ..lex import SIGN_EN, MON_EN
+from .tech import calibrated_tone, season_label, events_once_per_stage, CHAPTER_PRACTICE, appendix_css
 
 MON_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून",
           "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
@@ -27,13 +28,15 @@ def _pick(key, variants):
     n = zlib.adler32(str(key).encode("utf-8", "replace")) % len(variants)
     return variants[n]
 
-def _tone(conf=None, tag=None, grade=None):
-    """A plain-language certainty phrase. Never a number."""
-    if tag == "very_strong" or conf == "high" or grade == "strong":
-        return "strong"
-    if tag == "strong" or conf == "medium" or grade == "average":
-        return "clear"
-    return "mild"
+def _tone(conf=None, tag=None, grade=None, total=None, nsys=0, failed=False):
+    """A plain-language certainty phrase, calibrated to base rates. Never a number."""
+    return calibrated_tone(total=total, nsys=nsys, tag=tag, conf=conf, grade=grade, failed=failed)
+
+def _tone_of(w, grade=None):
+    if not w:
+        return _tone(grade=grade)
+    return _tone(w.get("conf"), w.get("tag"), grade=grade, total=w.get("total"),
+                 nsys=w.get("nsys") or 0, failed=w.get("failed_soften"))
 
 def _tone_en(t):
     return {"strong": "strongly indicated", "clear": "a clear leaning", "mild": "a milder phase"}[t]
@@ -263,7 +266,7 @@ html.lb-detailed .lb-b-only{display:none}
   body{background:#fff}
   .sec,.guide,.sum,.year,.stage{break-inside:avoid}
 }
-"""
+""" + appendix_css()
 
 SCRIPT = """
 (function(){
@@ -282,8 +285,10 @@ SCRIPT = """
 })();
 """
 
-def _guidance(lg, do_hi, do_en, avoid_hi, avoid_en, prac_hi, prac_en):
+def _guidance(lg, do_hi, do_en, avoid_hi, avoid_en, prac_hi=None, prac_en=None, chapter=None):
     T, P = lg.t, lg.p
+    if chapter and chapter in CHAPTER_PRACTICE:
+        prac_hi, prac_en = CHAPTER_PRACTICE[chapter]
     rows = [
         (T("क्या करें", "What may help"), do_hi, do_en),
         (T("किससे नरम रहें", "What to go gently with"), avoid_hi, avoid_en),
@@ -383,7 +388,8 @@ def _kp_phrase(lg, kp, key):
 def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
            events, life, feedback, allw, years, ythis, fam, inc, lean, jvb,
            hwins, area_l, area_6, muh, rems, chart_svg, nm_en, nm_hi, place, place_hi,
-           MIN_EVENTS=4):
+           MIN_EVENTS=4, tech=None):
+    tech = tech or {}
     from .authentic import (
         who_you_are_extras, behavior_and_playbook, past_turning_points,
         career_learning_money, hi_to_hinglish,
@@ -408,8 +414,22 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     age_now = _age(birth, now)
     cur = D.at(now)
     md, ad = cur[0], cur[1]
-    sade_on, sade_phase = _sade(cc, now, transit_signs)
-    mangal_on, mangal_h = _mangal(cc)
+    satn = (tech or {}).get("saturn_now") or {}
+    if satn:
+        sade_on, sade_phase = bool(satn.get("sade")), satn.get("sade_phase")
+        ashtama_on = bool(satn.get("ashtama"))
+        kantaka_on = bool(satn.get("kantaka"))
+    else:
+        sade_on, sade_phase = _sade(cc, now, transit_signs)
+        ashtama_on = kantaka_on = False
+    mdosha = (tech or {}).get("mangal") or {}
+    if mdosha:
+        mangal_on = bool(mdosha.get("present")) and mdosha.get("strength") != "cancelled"
+        mangal_h = mdosha.get("h_lagna")
+        mangal_strength = mdosha.get("strength")
+    else:
+        mangal_on, mangal_h = _mangal(cc)
+        mangal_strength = "full" if mangal_on else "none"
 
     if rect["done"] and rect["offset"]:
         rect_line = T(f"जन्म-समय आपके बताए प्रसंगों की मदद से {_tm(base)} से {_tm(used)} किया गया।",
@@ -492,7 +512,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     top = sorted(top, key=lambda x: (0 if x[1].get("tag") == "very_strong" else 1 if x[1].get("conf") == "high" else 2, x[1]["start"]))[:5]
     sum_items = []
     for kd, w in top:
-        t = _tone(w.get("conf"), w.get("tag"))
+        t = _tone_of(w)
         when = lg.ym(w["start"]) if (w["start"].year, w["start"].month) == (w["end"].year, w["end"].month) else f'{lg.ym(w["start"])}–{lg.ym(w["end"])}'
         sum_items.append(P(f'{when}: {KIND_HI[kd]} — {_tone_hi(t)}।',
                            f'{when}: {KIND_EN[kd]} — {_tone_en(t)}.'))
@@ -564,6 +584,9 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         you_body += f"<p>{P(h_hi, h_en)}</p>"
     you_body += who_you_are_extras(cc, _cur_age_auth, P, T)
     you_body += behavior_and_playbook(cc, _cur_age_auth, P, T)
+    sixth = (tech or {}).get("sixth")
+    if sixth:
+        you_body += f'<p>{P(sixth[0], sixth[1])}</p>'
     you_body += _guidance(
         lg,
         ["अपने स्वभाव की शक्ति को रोज के छोटे निर्णयों में इस्तेमाल करें।", "जहाँ संदेह हो, एक भरोसेमंद मित्र से बात करें, अकेले न उलझें।"],
@@ -572,6 +595,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["Do not turn a struggle into a verdict on yourself, or into a comparison with others.", "On tired days, do not make large promises."],
         REMEDY_HI.get(ll, REMEDY_HI["Jupiter"]),
         REMEDY_EN.get(ll, REMEDY_EN["Jupiter"]),
+        chapter="you",
     )
     syou = S("you", "2", "आप कौन हैं", "Who you are", you_body)
 
@@ -610,7 +634,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
             enjoyed_hi = "यह चरण मिला-जुला लगता है: कुछ वर्ष खुले, कुछ ने प्रतीक्षा करवाई। बहुत से लोग अपने बचपन या युवा वर्षों को इसी तरह पहचानते हैं।"
             suffered_en = "The harder years in this chapter were probably not dramatic so much as tiring. Kindness toward that younger self is part of reading this book well."
             suffered_hi = "इस अध्याय के कठिन वर्ष शायद नाटकीय कम, थकाने वाले अधिक रहे। उस युवा स्वयं के प्रति कोमलता, इस पुस्तक को ठीक से पढ़ने का हिस्सा है।"
-        evs = [e for e in (events or []) if lo.year <= e.get("year", 0) <= hi_c.year]
+        stage_events = events_once_per_stage(events or [], stages, birth, now)
+        evs = stage_events.get(key) or []
         ev_p = ""
         if evs:
             bits_en = [f'{KIND_EN.get(e["kind"], e["kind"])} in {e["year"]}' for e in evs]
@@ -619,8 +644,13 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         lords = _md_spans(D, lo, hi_c)
         lord_p = ""
         if lords:
+            # exact dasha-change months, not only the lord names
+            bits_en, bits_hi = [], []
+            for a, b, pln in lords[:4]:
+                bits_en.append(f"{lg.pl(pln)} from {lg.ym(a)}")
+                bits_hi.append(f"{lg.pl(pln)} {lg.ym(a)} से")
             names = ", ".join(lg.pl(pln) for _, _, pln in lords[:3])
-            lord_p = f'<p class="lb-d">{P(f"इस चरण के बड़े अध्याय {names} के थे।", f"The longer chapters of this stage were of {names}.")}</p>'
+            lord_p = f'<p class="lb-d">{P("इस चरण के बड़े अध्याय " + names + " के थे। दशा-परिवर्तन: " + ", ".join(bits_hi) + "।", "The longer chapters of this stage were of " + names + ". Period changes: " + ", ".join(bits_en) + ".")}</p>'
         past_html.append(
             f'<div class="stage" id="past-{key}"><h3 class="s">{T(thi, ten)}</h3>'
             f'<p>{P(enjoyed_hi, enjoyed_en)}</p>'
@@ -641,6 +671,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["Do not pour an old hurt onto every new chance in the present.", "Do not treat the years you once called wasted as only a loss."],
         REMEDY_HI.get(md, REMEDY_HI["Moon"]),
         REMEDY_EN.get(md, REMEDY_EN["Moon"]),
+        chapter="past",
     ))
     past_html.insert(-1, past_turning_points(D, birth, now, P, T))
     spast = S("past", "3", "अब तक की कहानी", "The story so far", "".join(past_html))
@@ -657,16 +688,21 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     if happening:
         bits = []
         for kd, w in happening:
-            t = _tone(w.get("conf"), w.get("tag"))
-            bits.append(P(f'{KIND_HI[kd]} इस समय {_tone_hi(t)} चल रहा है ({lg.ym(w["start"])}–{lg.ym(w["end"])})।',
-                          f'{KIND_EN[kd].capitalize()} is {_tone_en(t)} in this period ({lg.ym(w["start"])}–{lg.ym(w["end"])}).'))
+            t = _tone_of(w)
+            hi_s, en_s = season_label(w["start"], w["end"])
+            bits.append(P(f'{KIND_HI[kd]} इस समय {_tone_hi(t)} चल रहा है ({hi_s})।',
+                          f'{KIND_EN[kd].capitalize()} is {_tone_en(t)} in this period ({en_s}).'))
         pres.append("<p>" + " ".join(bits) + "</p>")
     else:
         pres.append(f'<p>{P("इस क्षण कोई एक बड़ी घटना खिड़की के बीच में नहीं है। यह भी एक समय होता है — जड़ें जमाने, और अगले अध्याय की तैयारी का।", "Just now you are not in the middle of one large event-window. That too is a kind of time — for settling, and for preparing the next chapter.")}</p>')
-    if sade_on:
-        ph_en = {"rising": "in its early stretch", "peak": "at a more demanding stretch", "setting": "in its later stretch"}[sade_phase]
-        ph_hi = {"rising": "अपने आरंभिक हिस्से में", "peak": "एक अधिक माँग वाले हिस्से में", "setting": "अपने बाद के हिस्से में"}[sade_phase]
-        pres.append(f'<p>{P(f"शनि इस समय चंद्रमा के पास के मार्ग पर है ({ph_hi})। बहुत से लोग इसे भारी, धीमा या अकेला महसूस करते हैं। यह अंत नहीं है; यह एक लंबा, काम सिखाने वाला मौसम है। शरीर और मन दोनों को अधिक विश्राम दें।", f"Saturn is presently on a path close to the Moon ({ph_en}). Many people feel this as heavy, slow, or lonely. It is not an ending; it is a long, teaching season. Give both the body and the mind more rest than usual.")}</p>')
+    if sade_on and sade_phase:
+        ph_en = {"rising": "in its early stretch", "peak": "at a more demanding stretch", "setting": "in its later stretch"}.get(sade_phase, "")
+        ph_hi = {"rising": "अपने आरंभिक हिस्से में", "peak": "एक अधिक माँग वाले हिस्से में", "setting": "अपने बाद के हिस्से में"}.get(sade_phase, "")
+        pres.append(f'<p>{P(f"शनि इस समय चंद्रमा के पास के मार्ग पर है ({ph_hi}) — जिसे साढ़े साती कहा जाता है। बहुत से लोग इसे भारी, धीमा या अकेला महसूस करते हैं। यह अंत नहीं है; यह एक लंबा, काम सिखाने वाला मौसम है। शरीर और मन दोनों को अधिक विश्राम दें।", f"Saturn is presently on a path close to the Moon ({ph_en}) — the period usually called Sade Sati. Many people feel this as heavy, slow, or lonely. It is not an ending; it is a long, teaching season. Give both the body and the mind more rest than usual.")}</p>')
+    if ashtama_on:
+        pres.append(f'<p>{P("शनि इस समय चंद्र से आठवें स्थान पर है (अष्टम शनि)। इसे भय का विषय न बनाएँ; यह एक अधिक भीतरी, धीमे काम का मौसम हो सकता है।", "Saturn is in the 8th from the Moon (Ashtama Shani). Do not make a fear of it; it can be a more inward, slower season of work.")}</p>')
+    if kantaka_on:
+        pres.append(f'<p>{P("शनि चंद्र से चौथे, सातवें या दसवें स्थान पर है (कण्टक शनि)। घर, रिश्ते या काम में थोड़ी अधिक माँग हो सकती है; इसे एक चरण की तरह सँभालें, शाप की तरह नहीं।", "Saturn stands 4th, 7th or 10th from the Moon (Kantaka Shani). Home, a relationship, or work may ask a little more; meet it as a phase, not as a curse.")}</p>')
     _ad_desc = PLANET_EN.get(ad, '')
     pres.append('<p>' + P(f"इस अध्याय को ऐसे सँभालें कि {lg.pl(ad)} जो माँगता है उसका सम्मान हो, और जो फल बाद के वर्ष का है उसे जबरदस्ती न खींचें। सप्ताह में एक ईमानदार कदम, ऐसे बड़े प्लान से बेहतर है जो निभे नहीं।", f"Handle this chapter by honouring what {lg.pl(ad)} asks — {_ad_desc} — without forcing a result that belongs to a later year. One honest step a week is better than a grand plan you cannot keep.") + '</p></div>')
     pres.append(_guidance(
@@ -677,6 +713,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["Large money or relationship decisions made mainly from fear.", "Comparing your chapter with people who are in a different one."],
         REMEDY_HI.get(ad, REMEDY_HI["Saturn"]),
         REMEDY_EN.get(ad, REMEDY_EN["Saturn"]),
+        chapter="present",
     ))
     spres = S("present", "4", "जीवन का यह अध्याय", "This chapter of your life", "".join(pres))
 
@@ -739,8 +776,11 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
             q_en, q_hi = "a steady stretch that rewards consistent effort more than sudden leaps", "स्थिर समय जो अचानक छलांग से अधिक नियमित प्रयास को फल देता है"
         else:
             q_en, q_hi = "a balanced stretch with both openings and periods that ask for patience", "संतुलित समय जिसमें अवसर भी हैं और धैर्य माँगने वाले चरण भी"
+        # last listed mahadasha is written as continuing, not as ending
+        is_last = (a, b, pln) == (all_phases[:8][-1] if all_phases[:8] else (a, b, pln)) or (b - birth).days >= 365.25 * 78
+        when = f"{lg.ym(a)} – {T('जारी', 'continues')} · {lg.pl(pln)}" if is_last else f"{lg.ym(a)} – {lg.ym(b)} · {lg.pl(pln)}"
         fut.append(
-            f'<div class="year"><div class="when">{lg.ym(a)} – {lg.ym(b)} · {lg.pl(pln)}</div>'
+            f'<div class="year"><div class="when">{when}</div>'
             f'<p>{P(f"यह {PLANET_HI.get(pln, lg.pl(pln))} है — {q_hi}।{h_focus_hi}", f"This is {PLANET_EN.get(pln, lg.pl(pln))} — {q_en}.{h_focus_en}")}</p></div>'
         )
     fut.append(_guidance(
@@ -751,6 +791,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["Do not treat a hard year as a verdict on the whole of your life.", "Do not take careless loans or half-made promises in a good year."],
         REMEDY_HI.get(md, REMEDY_HI["Jupiter"]),
         REMEDY_EN.get(md, REMEDY_EN["Jupiter"]),
+        chapter="future",
     ))
     sfut = S("future", "5", "आगे के वर्ष", "The years ahead", "".join(fut))
 
@@ -760,14 +801,22 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
             return ""
         lines = []
         for w in sel[:4]:
-            t = _tone(w.get("conf"), w.get("tag"))
-            when = lg.ym(w["start"]) if (w["start"].year, w["start"].month) == (w["end"].year, w["end"].month) else f'{lg.ym(w["start"])}–{lg.ym(w["end"])}'
+            tot = w.get("total")
+            if tot is None and w.get("r"):
+                tot = (w.get("r") or {}).get("total")
+            t = _tone_of(w)
+            hi_s, en_s = season_label(w["start"], w["end"])
+            when = T(hi_s, en_s)
+            soft = ""
+            if w.get("failed_soften") and not w.get("past"):
+                soft = P(" क्योंकि एक पिछला अनुमान आपके जीवन से नहीं मिला, आगे की बात यहाँ और कोमल है।",
+                         " Because a past estimate on this subject did not match your life, what follows is written more softly.")
             if w.get("past"):
                 lines.append(P(f"{when} के आसपास {KIND_HI.get(kd, kd)} का समय {_tone_hi(t)} रहा — इसे अपनी स्मृति से मिलाएँ।",
                                f"Around {when}, a period of {KIND_EN.get(kd, kd)} was {_tone_en(t)} — check this against what you remember."))
             else:
                 lines.append(P(f"{when} के आसपास {KIND_HI.get(kd, kd)} {_tone_hi(t)} दिखता है।",
-                               f"Around {when}, {KIND_EN.get(kd, kd)} looks {_tone_en(t)}."))
+                               f"Around {when}, {KIND_EN.get(kd, kd)} looks {_tone_en(t)}.") + soft)
         return "<p>" + " ".join(lines) + "</p>"
 
     jside = (jvb or {}).get("side") or "mixed"
@@ -784,11 +833,20 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     else:
         path_en = "The chart does not force a single path. Both a role in an organisation and work of your own can fit, at different times."
         path_hi = "कुंडली एक ही राह थोपती नहीं। संस्था में भूमिका और अपना काम, दोनों अलग-अलग समय पर बैठ सकते हैं।"
-    car = [career_learning_money(cc, _cur_age_auth, P, T), f'<div class="prose"><p>{P(path_hi, path_en)}</p>']
+    cf = (tech or {}).get("career") or {}
+    field_p = ""
+    if cf:
+        amk = cf.get("amk")
+        field_p = P(
+            f"दसवें भाव के स्वामी {lg.pl(cf['lord10'])} हैं, जो {cf['lord10_house']}वें भाव में हैं। अमात्यकारक {lg.pl(amk) if amk else '—'} है, और दशमांश का दसवाँ भाव {cf['field_hi']} की ओर झुकाव दिखाता है।",
+            f"The lord of the 10th house is {lg.pl(cf['lord10'])}, sitting in the {cf['lord10_house']}th. The Amatyakaraka is {lg.pl(amk) if amk else '—'}, and the 10th of the Dashamsa leans toward {cf['field_en']}.",
+        )
+        field_p = f"<p>{field_p}</p>"
+    car = [career_learning_money(cc, _cur_age_auth, P, T), f'<div class="prose"><p>{P(path_hi, path_en)}</p>{field_p}']
     car.append(_wins_prose("job", allw.get("job") or []))
     if inc:
-        bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: आय का समय {_tone_hi(_tone(w.get("conf"), w.get("tag")))}।',
-                  f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: a period of income, {_tone_en(_tone(w.get("conf"), w.get("tag")))}.')
+        bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: आय का समय {_tone_hi(_tone_of(w))}।',
+                  f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: a period of income, {_tone_en(_tone_of(w))}.')
                 for w in inc[:4]]
         car.append("<p>" + " ".join(bits) + "</p>")
     if lean:
@@ -808,6 +866,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["Leaving a job mainly from fear or comparison, with no next step.", "A loan whose instalment would not survive a harder year."],
         REMEDY_HI.get(LORD[(cc.lagna + 9) % 12], REMEDY_HI["Saturn"]),
         REMEDY_EN.get(LORD[(cc.lagna + 9) % 12], REMEDY_EN["Saturn"]),
+        chapter="career",
     ))
     scar = S("career", "6", "काम और धन", "Work and money", "".join(car))
 
@@ -820,8 +879,19 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     if kp_m:
         mar.append(f"<p>{kp_m}</p>")
     if mangal_on:
-        mar.append(f'<p>{P("विवाह की बात पर बहुत से लोग मंगल को लेकर चिंतित रहते हैं। इस कुंडली में मंगल एक ऐसे स्थान पर है जिसकी ओर ध्यान दिया जाता है। इसका अर्थ यह नहीं कि रिश्ता असंभव है। इसका अर्थ है कि क्रोध, जल्दबाजी और गर्व को नरम रखना रिश्ते की सेवा करता है, और साथी के साथ ईमानदार बातचीत छिपाने से बेहतर है।", "Many people worry about Mars when they think of marriage. In this chart Mars stands in a place that often draws that attention. This does not mean a relationship is impossible. It means that softening anger, haste and pride will serve the bond, and that honest talk with a partner is better than hiding.")}</p>')
+        extra = ""
+        if mangal_strength == "partial":
+            extra = P(" शास्त्रीय दृष्टि से कुछ आंशिक परिहार भी दिखते हैं, इसलिए इसे कोमल संकेत की तरह पढ़ें, भय के रूप में नहीं।",
+                      " Some classical partial cancellations also appear, so read this as a soft indication, not as a fear.")
+        elif mangal_strength == "mild":
+            extra = P(" यह स्थान हल्का माना जाता है।", " This placement is considered a milder one.")
+        mar.append(f'<p>{P("विवाह की बात पर बहुत से लोग मंगल को लेकर चिंतित रहते हैं। हम मंगल को लग्न, चंद्र और शुक्र से देखते हैं। इस कुंडली में मंगल एक ऐसे स्थान पर है जिसकी ओर ध्यान दिया जाता है। इसका अर्थ यह नहीं कि रिश्ता असंभव है। इसका अर्थ है कि क्रोध, जल्दबाजी और गर्व को नरम रखना रिश्ते की सेवा करता है, और साथी के साथ ईमानदार बातचीत छिपाने से बेहतर है।", "Many people worry about Mars when they think of marriage. This book looks at Mars from the lagna, the Moon and Venus. In this chart Mars stands in a place that often draws that attention. This does not mean a relationship is impossible. It means that softening anger, haste and pride will serve the bond, and that honest talk with a partner is better than hiding.")}{extra}</p>')
     mar.append(_wins_prose("marriage", allw.get("marriage") or []))
+    sp = (tech or {}).get("spouse") or {}
+    if sp:
+        mar.append(f'<p class="lb-d">{P("सातवें स्वामी " + lg.pl(sp["lord7"]) + " हैं; उपपदा और दारकारक (" + lg.pl(sp.get("darakaraka") or "—") + ") साथी की प्रवृत्ति के कोमल संकेत हैं, ठप्पा नहीं।", "The 7th lord is " + lg.pl(sp["lord7"]) + "; the Upapada and Darakaraka (" + lg.pl(sp.get("darakaraka") or "—") + ") are softer indications of a partner’s tendencies, not a stamp.")}</p>')
+    from .appendix import render_match as _render_match
+    mar.append(_render_match(lg, tech))
     mar.append(f'<p class="lb-d">{P("रिश्ते केवल विवाह नहीं होते। मित्रता, परिवार और वह ढंग जिससे आप समझौता करते हैं, इसी अध्याय के अंग हैं। परिवार में तनाव हो तो दोष देने से पहले एक शांत बातचीत का समय चुनें।", "Relationships are not only marriage. Friendship, family, and the way you make peace belong to this chapter too. If there is tension at home, choose a calm moment to talk before you assign blame.")}</p></div>')
     mar.append(_guidance(
         lg,
@@ -830,12 +900,16 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["गर्म चर्चा में बड़े फैसले — अलग होना, परिवार से कट जाना, या जल्दबाजी में वादा।", "दूसरे के मौन को हमेशा अपमान न मानना।"],
         ["Large decisions made in a hot discussion — leaving, cutting off family, or a promise made in haste.", "Taking the other person’s silence as an insult every time."],
         REMEDY_HI["Venus"], REMEDY_EN["Venus"],
+        chapter="marriage",
     ))
     if _cur_age_auth < 18:
         mar.insert(0, f'<p class="note">{P(f"चूँकि वर्तमान आयु लगभग {int(_cur_age_auth)} वर्ष है, इस अध्याय को वयस्क जीवन के दीर्घकालिक स्वभाव के रूप में पढ़ें।", f"Because the current age is about {int(_cur_age_auth)}, read this chapter as long-term adult relationship tendencies rather than near-term events.")}</p>')
     smar = S("marriage", "7", "प्रेम, विवाह और रिश्ते", "Love, marriage and relationships", "".join(mar))
 
     fam_b = [f'<div class="prose"><p>{P("यह अध्याय माता-पिता, भाई-बहन और संतान के समय को छूता है। जहाँ आपने अपने परिवार के बारे में बताया है, उसका सम्मान किया गया है।", "This chapter touches on parents, siblings and children. Where you have told us about your family, that is respected.")}</p></div>']
+    sp = (tech or {}).get("spouse") or {}
+    if sp:
+        fam_b.append(f'<p class="lb-d">{P("पाँचवें स्वामी " + lg.pl(sp["lord5"]) + " और पुत्रकारक " + lg.pl(sp.get("putrakaraka") or "—") + " संतान के कोमल संकेत हैं, वचन नहीं।", "The 5th lord (" + lg.pl(sp["lord5"]) + ") and Putrakaraka (" + lg.pl(sp.get("putrakaraka") or "—") + ") are softer indications about children, not a promise.")}</p>')
     kids = (life or {}).get("children")
     if kids == 0:
         fam_b.append(f'<p>{P("आपने संतान नहीं बताई। आगे के समय को परिवार और, यदि आप योजना बना रहे हों, संतान के प्रश्न के रूप में पढ़ें; दबाव के रूप में नहीं।", "You reported no children. Read the times ahead as family-focused, and as a question of children only if you are considering that — not as pressure.")}</p>')
@@ -848,8 +922,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ws = (fam or {}).get(fk) or []
         if not ws:
             continue
-        bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: {label_hi} पर ध्यान का समय, {_tone_hi(_tone(w.get("conf"), w.get("tag")))}।',
-                  f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: a period of attention on {label_en.lower()}, {_tone_en(_tone(w.get("conf"), w.get("tag")))}.')
+        bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: {label_hi} पर ध्यान का समय, {_tone_hi(_tone_of(w))}।',
+                  f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: a period of attention on {label_en.lower()}, {_tone_en(_tone_of(w))}.')
                 for w in ws[:3]]
         fam_b.append(f'<h3 class="s lb-d">{T(label_hi, label_en)}</h3><p class="lb-d">' + " ".join(bits) + "</p>")
     fam_b.append(f'<p class="lb-d">{P("परिवार का संघर्ष अक्सर अनकही अपेक्षा से बढ़ता है। एक साफ, कोमल सीमा कई घरों में उपाय का काम करती है।", "Family conflict often grows from an expectation that was never spoken. A clear, kind boundary does the work of a remedy in many homes.")}</p>')
@@ -860,6 +934,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["पुरानी शिकायत को हर त्योहार पर फिर से खोलना।", "परिवार के मामलों में तीसरे व्यक्ति को बीच में बिना सोचे बुलाना।"],
         ["Reopening an old grievance at every festival.", "Bringing a third person into a family matter without thinking it through."],
         REMEDY_HI["Jupiter"], REMEDY_EN["Jupiter"],
+        chapter="family",
     ))
     sfam = S("family", "8", "संतान और परिवार", "Children and family", "".join(fam_b))
 
@@ -871,6 +946,9 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     a6_hi = area_6[1] if isinstance(area_6, (list, tuple)) else str(area_6)
     hl = [f'<div class="prose"><p class="note">{P("यह अध्याय रोग या मृत्यु की भविष्यवाणी नहीं करता। यहाँ केवल कम ऊर्जा के समय और शरीर के वे क्षेत्र हैं जिन पर थोड़ा अधिक ध्यान ठीक रहता है। किसी भी चिंता पर कृपया चिकित्सक से सलाह लें।", "This chapter does not predict disease or death. It only notes lower-vitality periods and body areas that may deserve a little more care. For any concern, please consult a doctor.")}</p>']
     hl.append(f'<p>{P(f"सामान्य रूप से {area_hi} और {a6_hi} पर नियमित ध्यान अच्छा रहता है — थकान, नींद और भोजन की आदतें सबसे पहले।", f"In a general way, the {area_en} and the {a6_en} are worth regular care — starting with tiredness, sleep and how you eat.")}</p>')
+    sixth = (tech or {}).get("sixth")
+    if sixth:
+        hl.append(f'<p>{P(sixth[0], sixth[1])}</p>')
     if hwins:
         bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: ऊर्जा कुछ कम रह सकती है। काम का बोझ हल्का करें, और यदि कुछ असामान्य लगे तो चिकित्सक से मिलें।',
                   f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: vitality may run a little lower. Lighten the load where you can, and if something feels unusual, consult a doctor.')
@@ -888,6 +966,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["इंटरनेट पर लक्षण खोजकर स्वयं निदान करना।", "थकान को कमजोरी मानकर और अधिक काम लेना।"],
         ["Diagnosing yourself from a search for symptoms.", "Treating tiredness as weakness and asking still more of yourself."],
         REMEDY_HI["Moon"], REMEDY_EN["Moon"],
+        chapter="health",
     ))
     shl = S("health", "9", "स्वास्थ्य और सुकून", "Health and wellbeing", "".join(hl))
 
@@ -904,6 +983,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["बिना आरक्षित धन के बड़ा ऋण।", "परिवार की सहमति के बिना स्थायी फैसला।"],
         ["A large loan without a reserve.", "A lasting decision made without the agreement of the people who will live with it."],
         REMEDY_HI["Mars"], REMEDY_EN["Mars"],
+        chapter="home",
     ))
     shom = S("home", "10", "घर और संपत्ति", "Home and property", "".join(hom))
 
@@ -922,6 +1002,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["बिना सोचे सब कुछ पीछे छोड़ देना।", "घर की याद में वर्तमान अवसर को न देखना।"],
         ["Leaving everything behind in a rush.", "Missing a present opportunity because of homesickness alone."],
         REMEDY_HI["Rahu"], REMEDY_EN["Rahu"],
+        chapter="travel",
     ))
     strv = S("travel", "11", "यात्रा और विदेश", "Travel and life abroad", "".join(tr))
 
@@ -939,6 +1020,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["देर रात समाचार या तुलना में मन खोना।", "कठिन भावना को केवल इच्छाशक्ति से दबाना।"],
         ["Losing the evening to late news or comparison.", "Trying to crush a difficult feeling by willpower alone."],
         REMEDY_HI["Ketu"], REMEDY_EN["Ketu"],
+        chapter="peace",
     ))
     speace = S("peace", "12", "भीतरी शांति और आध्यात्मिक वृद्धि", "Inner peace and spiritual growth", "".join(pe))
 
@@ -970,6 +1052,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["केवल महीने के नाम पर बिना तैयारी के हस्ताक्षर।", "एक महीने को चूक कर यह मान लेना कि अवसर गया।"],
         ["Signing without preparation, only because the month is named here.", "Treating a missed month as the end of the chance."],
         REMEDY_HI["Jupiter"], REMEDY_EN["Jupiter"],
+        chapter="timing",
     ))
     smu = S("timing", "13", "आगे के अनुकूल महीने", "Favourable months ahead", "".join(mu))
 
@@ -1018,15 +1101,23 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     sfb = S("feedback", "15", "क्या सच लगा", "What felt true", fb)
 
     meth = (
-        f'<div class="prose"><p>{P("यह एक नियम-आधारित, कंप्यूटर से बनी जीवन-पुस्तक है, व्यक्तिगत परामर्श नहीं। गणना स्विस एफेमेरिस, लाहिरी अयनांश और पूर्ण-राशि भावों से होती है; समय की कुछ जाँचों में एक और घर-पद्धति भी सहायक रूप से प्रयुक्त होती है। दशाएँ, वर्ष-चार्ट, और आपकी बताई घटनाएँ पर्दे के पीछे रहती हैं; आपको लेख मिलता है, तालिकाओं का बोझ नहीं।", "This is a rule-based, computer-generated life book, not a personal consultation. Charts are calculated with Swiss Ephemeris, Lahiri ayanamsa and whole-sign houses; a second house system is used quietly as a help in some timing checks. Periods, annual charts, and the events you entered stay in the background; you receive writing, not a burden of tables.")}</p>'
-        f'<p class="lb-d">{P("जन्म-समय की जाँच, यदि की गई, लगभग ±2 घंटे के दायरे में होती है और आपकी तारीखों के भरोसे पर भार देती है। एक गलत तारीख परिणाम हिला सकती है। वर्ष का सहायक ग्रह एक सरल रीति से चुना जाता है, पूरी पारंपरिक गणना नहीं। महीनों के स्वर वार्षिक दशा और बड़े ग्रहों की चाल से बनते हैं। स्वास्थ्य पर रोग या मृत्यु का दावा नहीं किया जाता। उपाय और अनुकूल महीने मार्गदर्शन हैं, गारंटी नहीं।", "The birth-time check, when it is done, searches about ±2 hours and gives more weight to dates you were sure of. A wrong date can move the result. The year’s helpful planet is chosen by a simple method, not the full traditional calculation. Month tones come from the annual period and from the slower planets. There are no claims of disease or death. Practices and favourable months are guidance, not a guarantee.")}</p>'
+        f'<div class="prose"><p>{P("यह एक नियम-आधारित, कंप्यूटर से बनी जीवन-पुस्तक है, व्यक्तिगत परामर्श नहीं। गणना स्विस एफेमेरिस से होती है; पूर्व-निर्धारित अयनांश लाहिरी, नोड मध्यम, और वर्ष 365.25 दिन का है — इन्हें फ़ॉर्म के उन्नत विकल्पों में बदला जा सकता है। भाव पूर्ण-राशि हैं। कहानी के अध्याय गद्य में हैं; तकनीकी तालिकाएँ परिशिष्ट में हैं।", "This is a rule-based, computer-generated life book, not a personal consultation. Charts are calculated with Swiss Ephemeris; the defaults are Lahiri ayanamsa, the mean node, and a 365.25-day year — these can be changed in the form’s advanced options. Houses are whole-sign. The story chapters are prose; the technical tables live in the appendix.")}</p>'
+
+        f'<p>{P("कुंडली दैव की प्रवृत्तियाँ बताती है, जिन्हें पुरुषार्थ — आपके प्रयास, चुनाव और आदत — आकार देते हैं। यह भाग्य की मोहर नहीं है।", "The chart describes tendencies of fate (daiva) that are shaped by effort (purushakara) — your work, choices and habits. It is not a stamp of destiny.")}</p>'
+        f'<p class="lb-d">{P("1985 में Nature पत्रिका में छपे कार्लसन के एक सुप्रसिद्ध अध्ययन में ज्योतिषियों का एक समूह व्यक्तित्व-रूपरेखा से कुंडली मिलाने में संयोग से बेहतर नहीं रहा। हम इसका उल्लेख इसलिए करते हैं कि यह पुस्तक मार्गदर्शन की तरह पढ़ी जाए, प्रमाण की तरह नहीं।", "A well-known 1985 study in Nature (Carlson) found that a group of astrologers did no better than chance at matching charts to personality profiles. We mention this so the book is read as a guide, not as proof.")}</p>'
+        f'<p class="lb-d">{P("जन्म-समय की जाँच, यदि की गई, लगभग ±2 घंटे के दायरे में होती है और आपकी तारीखों के भरोसे पर भार देती है। एक गलत तारीख परिणाम हिला सकती है। वर्षेश्वर पाँच अधिकारियों में से पंचवर्गीय बल से चुना जाता है। स्वास्थ्य पर रोग या मृत्यु का दावा नहीं किया जाता। काल सर्प जैसे योग शास्त्र में विवादित हैं; यह पुस्तक उन्हें शाप या सशुल्क उपाय का विषय नहीं बनाती। उपाय और अनुकूल महीने मार्गदर्शन हैं, गारंटी नहीं।", "The birth-time check, when it is done, searches about ±2 hours and gives more weight to dates you were sure of. A wrong date can move the result. Varsheshwara is chosen among the five officers using Panchavargeeya bala. There are no claims of disease or death. Yogas such as Kaal Sarp are disputed classically; this book does not treat them as a curse or sell a paid remedy. Practices and favourable months are guidance, not a guarantee.")}</p>'
         f'<p>{P("महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी और, जहाँ चाहिए, चिकित्सक, कानूनी या आर्थिक सलाहकार से परामर्श अवश्य लें।", "For important life decisions, please consult a qualified astrologer and, where needed, a doctor, a lawyer or a financial adviser.")}</p>'
         f"<p>© Shubham Kedia</p></div>"
     )
     smeth = S("method", "16", "यह पुस्तक कैसे बनी", "How this book was written", meth)
+    from .appendix import render_appendix, render_verify
+    sapp = S("appendix", "17", "परिशिष्ट: तालिकाएँ", "Appendix: tables",
+             render_appendix(lg, tech, now, birth, ythis, L))
+    sver = S("verify", "18", "बीते वर्षों की जाँच", "A check of past years",
+             render_verify(lg, allw, (tech or {}).get("failed") or [], now))
 
     body = (cover + glance + janma + bar + ssum + syou + spast + spres + sfut
-            + scar + smar + sfam + shl + shom + strv + speace + smu + srem + sfb + smeth)
+            + scar + smar + sfam + shl + shom + strv + speace + smu + srem + sfb + sver + sapp + smeth)
     data = {"name": nm_en, "years": [int(y["start"].year) for y in y_next]}
     data_tag = f'<div id="v7data">{_x(json.dumps(data, ensure_ascii=False))}</div>'
     title = T(f"{nm_hi} · जीवन-पुस्तक (V7)", f"{nm_en} · Life Book (V7)")

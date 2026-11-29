@@ -98,6 +98,7 @@ VARGA_NAME={1:('Rashi','जन्म (राशि)','body, overall life','श�
 class Chart:
     def __init__(self,name,ymdhms,tz,lat,lon,place,node='mean'):
         self.name=name; self.ymdhms=ymdhms; self.tz=tz; self.lat=lat; self.lon=lon; self.place=place
+        self.node=node if node in ('mean','true') else 'mean'
         y,m,d,h,mi,s=ymdhms; self.jd=jd_ut(y,m,d,h,mi,s,tz); self.local=dt.datetime(y,m,d,h,mi,s)
         self.ayan=swe.get_ayanamsa_ex_ut(self.jd,swe.FLG_SWIEPH)[1]   # true (with nutation)
         self.ayan_mean=swe.get_ayanamsa_ex_ut(self.jd,swe.FLG_SWIEPH|swe.FLG_NONUT)[1]
@@ -105,6 +106,10 @@ class Chart:
         self.pos={}; self.speed={}
         for p in PL: self.pos[p],self.speed[p]=body(self.jd,p)
         self.true_rahu=body(self.jd,'TrueRahu')
+        if self.node=='true':
+            self.pos['Rahu'],self.speed['Rahu']=self.true_rahu
+            self.pos['Ketu']=(self.true_rahu[0]+180)%360
+            self.speed['Ketu']=self.true_rahu[1]
         self.lagna=int(self.asc//30)
     # ---- basics
     def sign(self,p): return int((self.asc if p=='Asc' else self.pos[p])//30)

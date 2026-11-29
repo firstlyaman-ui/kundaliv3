@@ -160,6 +160,8 @@ class ReportReq(Person):
     events: list[LifeEvent] | None = Field(default=None, max_length=6)   # V7 rectification events (optional)
     life: LifeAnswers | None = None                                      # V7 questionnaire (optional)
     feedback: list[FeedbackTick] | None = Field(default=None, max_length=20)  # V7 ticks; not part of the fingerprint
+    failed: list[FeedbackTick] | None = Field(default=None, max_length=20)    # V7 past estimates that did not match
+    v7_calc: dict | None = None   # optional ayanamsa/node/year; not part of the fingerprint
     @field_validator("ver")
     @classmethod
     def _canon_ver(cls, v): return pay.canon(v) or "v3"
@@ -194,6 +196,8 @@ def _build(r: ReportReq, pages=None):
         inp["events"] = [e.model_dump() for e in (r.events or [])]
         inp["life"] = r.life.model_dump() if r.life else {}
         inp["feedback"] = [m.model_dump() for m in (r.feedback or [])]
+        inp["failed"] = [m.model_dump() for m in (r.failed or [])]
+        inp["v7_calc"] = dict(r.v7_calc) if r.v7_calc else None
     now = dt.datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
     inp = norm_input(inp)
     comp = compute(inp, now)
@@ -288,18 +292,25 @@ def _preview(html, L, product="v3"):
 def _v7_feedback(inp, r, request):
     """Merge token-stored ticks with any ticks in the request. No birth details are stored."""
     try:
-        from kundali.v7.extra import load_feedback
+        from kundali.v7.extra import load_feedback, load_failed
         tok = request.headers.get("X-Unlock-Token") or ""
-        stored = load_feedback(tok, pay.bind_hash(r)) if tok else []
+        bh = pay.bind_hash(r)
+        stored = load_feedback(tok, bh) if tok else []
+        stored_failed = load_failed(tok, bh) if tok else []
     except Exception:
-        stored = []
+        stored, stored_failed = [], []
     extra = list(inp.get("feedback") or [])
     seen, merged = set(), []
     for m in extra + stored:
         k = (m.get("kind"), m.get("year"), m.get("month"))
         if k in seen: continue
         seen.add(k); merged.append(m)
-    inp = dict(inp); inp["feedback"] = merged
+    seen_f, merged_f = set(), []
+    for m in list(inp.get("failed") or []) + stored_failed:
+        k = (m.get("kind"), m.get("year"), m.get("month"))
+        if k in seen_f: continue
+        seen_f.add(k); merged_f.append(m)
+    inp = dict(inp); inp["feedback"] = merged; inp["failed"] = merged_f
     return inp
 
 @app.post("/api/report", response_class=HTMLResponse)
@@ -347,6 +358,7 @@ def pdf(r: ReportReq, request: Request):
 class V7FeedbackReq(BaseModel):
     report: ReportReq
     matches: list[FeedbackTick] = Field(default_factory=list, max_length=20)
+    failed: list[FeedbackTick] = Field(default_factory=list, max_length=20)
 
 @app.post("/api/v7/feedback")
 def v7_feedback(body: V7FeedbackReq, request: Request):
@@ -358,13 +370,14 @@ def v7_feedback(body: V7FeedbackReq, request: Request):
         return JSONResponse({"error": "locked", "detail": "Unlock V7 to send matches."}, 402, headers=NOSTORE)
     tok = request.headers.get("X-Unlock-Token") or ""
     matches = [m.model_dump() for m in (body.matches or [])][:20]
+    failed = [m.model_dump() for m in (body.failed or [])][:20]
     from kundali.v7.extra import save_feedback
     stored = False
     try:
-        stored = bool(save_feedback(tok, pay.bind_hash(r), matches))
+        stored = bool(save_feedback(tok, pay.bind_hash(r), matches, failed=failed))
     except Exception:
         stored = False
-    return JSONResponse({"ok": True, "stored": stored, "n": len(matches)}, headers=NOSTORE)
+    return JSONResponse({"ok": True, "stored": stored, "n": len(matches), "n_failed": len(failed)}, headers=NOSTORE)
 
 @app.post("/api/v7/calendar")
 def v7_calendar(r: ReportReq, request: Request):

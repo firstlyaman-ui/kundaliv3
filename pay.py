@@ -64,12 +64,14 @@ def _open(tok: str, purpose: str):
 
 def bind_hash(req) -> str:
     """Keyed hash of the birth input (all languages share it). Not reversible without the server secret."""
-    d = req.model_dump(exclude={"lang", "ver", "time_sure", "events", "life", "feedback"})   # version, flags, optional V7 events / questionnaire / feedback ticks are not part of the chart fingerprint
+    d = req.model_dump(exclude={"lang", "ver", "time_sure", "events", "life", "feedback", "failed", "v7_calc"})
     def canon(p):
         if not p: return None
         return {k: (round(v, 5) if isinstance(v, float) else (v.strip() if isinstance(v, str) else v))
                 for k, v in sorted(p.items()) if k != "partner"}
-    c = {"a": canon(d), "p": canon(d.get("partner"))}
+    # V7 matching and calc options are optional after unlock; other versions still bind the partner.
+    partner = None if getattr(req, "ver", None) == "v7" else d.get("partner")
+    c = {"a": canon(d), "p": canon(partner)}
     return _b64(hmac.new(_secret(), b"bind|" + json.dumps(c, sort_keys=True, ensure_ascii=False).encode(), hashlib.sha256).digest()[:18])
 
 def issue_unlock(bh: str, pid: str, ver: str = "v3"):

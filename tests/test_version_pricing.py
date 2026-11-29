@@ -89,6 +89,9 @@ try:
           bh == pay.bind_hash(ReportReq(**R, ver="v7", events=[{"kind": "job", "year": 2015, "month": 3, "certainty": "sure"}], life={"marital": "married"})))
     check("V7 feedback ticks are not part of the chart fingerprint",
           bh == pay.bind_hash(ReportReq(**R, ver="v7", feedback=[{"kind": "job", "year": 2015, "month": 3}])))
+    check("V7 calc options and failed ticks are not part of the chart fingerprint",
+          bh == pay.bind_hash(ReportReq(**R, ver="v7", v7_calc={"ayanamsa": "raman", "node": "true", "year": "360"},
+                                       failed=[{"kind": "job", "year": 2015, "month": 3}])))
     T = {p: pay.issue_unlock(bh, "x", p)[0] for p in PRODS}
     T2 = {p: pay.issue_unlock(bh2, "x", p)[0] for p in PRODS}
     TOLD = {o: pay._sign({"h": bh, "exp": int(time.time()) + 3600, "langs": "en,hi,bi", "pid": "old", "v": o}, "unlock") for o in OLD}
@@ -147,6 +150,7 @@ try:
     check("home: retired versions not offered", all(f'data-v="{o}"' not in home for o in ("v21", "v3orig", "v4", "v5")))
     check("home: V6 has no 30-page claim", "30-page" not in home and "30 पृष्ठ" not in home and "about 4 printed pages" in home)
     check("home: V7 form fields", 'id="v7box"' in home and 'id="evlist"' in home and 'id="lq_marital"' in home and "±2 hours" in home and "evc" in home)
+    check("home: V7 advanced calc options", 'id="v7_ayanamsa"' in home and 'id="v7_node"' in home and 'id="v7_year"' in home)
     check("home: V6 label + Hindi", "V6 Simple report (no charts, no jargon)" in home and "V6 सरल रिपोर्ट" in home and "V7 जीवन-पुस्तक" in home)
     for path in ("/v2", "/v21", "/v2.1", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v45", "/v6", "/v7"):
         rr = rq.get(base + path)
@@ -185,7 +189,7 @@ try:
     # V7
     p7 = post("/api/report", {**R, "ver": "v7"})
     check("v7 preview: ₹699, cover + glance + birth-time block, no timeline", p7.status_code == 200 and "₹699" in p7.text and 'data-product="v7"' in p7.text
-          and 'id="glance"' in p7.text and 'id="janma"' in p7.text and 'id="years"' not in p7.text and 'class="yr' not in p7.text and 'id="events"' not in p7.text and 'id="summary"' not in p7.text and 'id="feedback"' not in p7.text)
+          and 'id="glance"' in p7.text and 'id="janma"' in p7.text and 'id="years"' not in p7.text and 'class="yr' not in p7.text and 'id="events"' not in p7.text and 'id="summary"' not in p7.text and 'id="feedback"' not in p7.text and 'id="appendix"' not in p7.text and 'id="verify"' not in p7.text)
     f7 = post("/api/report", {**R, "ver": "v7"}, T["v7"])
     t7 = f7.text
     check("v7 full without events: says birth time was not checked", f7.headers.get("X-KV3-Access") == "full" and "has not yet been checked against your life" in t7)

@@ -287,7 +287,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 .vlist button b .vp{color:var(--acc);white-space:nowrap}
 .vlist button small [lang=hi]{display:block;margin-top:2px}
 .vpick .vlist{max-width:none}
-.v7box{display:grid;gap:8px;margin-top:6px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--paper)}.v7box[hidden]{display:none}.v7box .lbl{font-size:13px;font-weight:600;color:var(--ink2)}.v7box em{font-style:normal;font-weight:500;color:var(--muted)}
+.v7box{display:grid;gap:8px;margin-top:6px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--paper)}.v7box[hidden]{display:none}.v7adv{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.v7adv summary{cursor:pointer;font-weight:600}.v7box .lbl{font-size:13px;font-weight:600;color:var(--ink2)}.v7box em{font-style:normal;font-weight:500;color:var(--muted)}
 .evlist{display:grid;gap:8px}.evrow{display:grid;grid-template-columns:minmax(0,1.4fr) 76px 86px minmax(0,1fr) 36px;gap:6px;align-items:center}.evrow select,.evrow input,.lq select,.lq input{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .evrow .evx{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:18px;line-height:1}
 .evadd{justify-self:start}.lq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.lq label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2);min-width:0}
@@ -393,6 +393,15 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
      <label>Children <span lang="hi">· संतान</span><input id="lq_kids" type="number" min="0" max="15" inputmode="numeric" placeholder="—"></label>
      <label>Health history <span lang="hi">· स्वास्थ्य</span><select id="lq_health"><option value="">—</option><option value="none">No major issue · कोई बड़ी समस्या नहीं</option><option value="ongoing">Ongoing condition · चल रही समस्या</option><option value="past_major">Past major illness/surgery · पहले बड़ी बीमारी/ऑपरेशन</option></select></label>
     </div>
+    <p class="vnote">Optional marriage matching (Ashtakoota + Mangal) uses the partner details above, included in V7 at ₹699. <span lang="hi">वैकल्पिक विवाह-मिलान (अष्टकूट + मंगल) ऊपर के साथी-विवरण से, V7 में ₹699 में शामिल।</span></p>
+    <details class="v7adv" id="v7adv"><summary>Advanced calculation options <span lang="hi">· उन्नत गणना विकल्प</span></summary>
+     <p class="vnote">Defaults stay Lahiri ayanamsa, mean node, and a 365.25-day year. Changing these rebuilds the same story with a different traditional convention. <span lang="hi">पूर्व-निर्धारित: लाहिरी अयनांश, मध्यम नोड, 365.25 दिन का वर्ष।</span></p>
+     <div class="lq">
+      <label>Ayanamsa <span lang="hi">· अयनांश</span><select id="v7_ayanamsa"><option value="lahiri" selected>Lahiri (default)</option><option value="kp">KP (Krishnamurti)</option><option value="raman">Raman</option></select></label>
+      <label>Rahu–Ketu <span lang="hi">· नोड</span><select id="v7_node"><option value="mean" selected>Mean node (default)</option><option value="true">True node</option></select></label>
+      <label>Year length <span lang="hi">· वर्ष</span><select id="v7_year"><option value="mean365" selected>365.25 days (default)</option><option value="360">360 days</option><option value="sidereal">True sidereal year</option></select></label>
+     </div>
+    </details>
    </div></div>
   <div class="err" id="err" role="alert"></div>
   <label class="consent savelocal"><input type="checkbox" id="savelocal"> <span>Save these details on this device. <span lang="hi">इन विवरणों को इस डिवाइस पर सहेजें।</span><small>Saved only in this browser, on this device. We never store them on our server. <span lang="hi">केवल इस डिवाइस के ब्राउज़र में रहता है। हमारे सर्वर पर नहीं सहेजा जाता।</span></small></span></label>
@@ -763,7 +772,7 @@ function v7extras(){const ev=[];document.querySelectorAll('#evlist .evrow').forE
  return {events:ev.slice(0,6),life:Object.keys(life).length?life:null}}
 $('evadd')&&($('evadd').onclick=evAdd);
 async function generate(regen){if(st.busy)return;let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}
-  delete body.events;delete body.life;if(st.ver==='v7'){const x=v7extras();if(x.events.length)body.events=x.events;if(x.life)body.life=x.life}}
+  delete body.events;delete body.life;delete body.v7_calc;if(st.ver==='v7'){const x=v7extras();if(x.events.length)body.events=x.events;if(x.life)body.life=x.life;const calc={ayanamsa:(($('v7_ayanamsa')||{}).value||'lahiri'),node:(($('v7_node')||{}).value||'mean'),year:(($('v7_year')||{}).value||'mean365')};body.v7_calc=calc}}
  catch(m){err(m);return}
  st.busy=true;$('go').classList.add('busy');$('load').classList.add('on');let i=0;$('loadt').textContent=LT[0];const iv=setInterval(()=>{$('loadt').textContent=LT[++i%LT.length]},1600);
  try{
@@ -792,7 +801,8 @@ function hookV7(d){if(!d)return;
  const fb=d.querySelector('[data-kv3=feedback]');
  if(fb) fb.addEventListener('click',async ev=>{ev.preventDefault();
   const matches=[...d.querySelectorAll('.v7tick:checked')].map(x=>({kind:x.dataset.kind,year:parseInt(x.dataset.year,10),month:parseInt(x.dataset.month,10)||undefined}));
-  try{const r=await fetch('/api/v7/feedback',{method:'POST',headers:H(),body:JSON.stringify({report:st.last,matches})});
+  const failed=[...d.querySelectorAll('.v7miss:checked')].map(x=>({kind:x.dataset.kind,year:parseInt(x.dataset.year,10),month:parseInt(x.dataset.month,10)||undefined}));
+  try{const r=await fetch('/api/v7/feedback',{method:'POST',headers:H(),body:JSON.stringify({report:st.last,matches,failed})});
    const j=await r.json().catch(()=>({}));if(!r.ok)throw 0;toast(j.stored===false?'Matches applied for this rebuild only (not saved on the server).':'Matches saved. Rebuilding the report…');generate(true)}
   catch(e){toast('Could not save the matches. Please try again.')}})}
 function openSheet(){const f=$('rep');f.onload=()=>{fit();try{const d=f.contentDocument;const b=d.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay);hookV7(d)}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
