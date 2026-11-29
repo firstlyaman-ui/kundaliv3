@@ -7,7 +7,7 @@ import requests
 # Server-side price table (paise). The client never sends an amount or a version that is trusted.
 # Final lineup: five products, each its own paid unlock (tax-inclusive, paise). An unlock opens that version only.
 #   v2  = V2 combined (V2 + V2.1)        v3  = V3 combined (V3 original + V3 new)
-#   v45 = V4+V5 combined                 v6  = V6 simple report        v7 = V7 life timeline
+#   v45 = V4+V5 combined                 v6  = V6 simple report        v7 = V7 life book
 PRICES = {"v2": 49900, "v3": 35100, "v45": 59900, "v6": 29900, "v7": 69900}
 # Retired products: still priced so pending UPI requests made at those prices can be approved; they grant the combined version.
 LEGACY_PRICES = {"upg": 14800, "v21": 49900, "v3orig": 25100, "v4": 45100, "v5": 55100}
@@ -144,7 +144,7 @@ def verify_webhook(raw: bytes, sig: str):
     return hmac.compare_digest(want, sig or "")
 
 PRODUCT_LABEL = {"v2": "Kundali V2 report (V2 + V2.1)", "v3": "Kundali V3 report (original + new)", "v45": "Kundali V4+V5 report",
-                 "v6": "Kundali V6 simple report", "v7": "Kundali V7 life timeline"}
+                 "v6": "Kundali V6 simple report", "v7": "Kundali V7 life book"}
 
 V6_TICKET_TTL = 600
 def sign_v6_ticket(bh: str):

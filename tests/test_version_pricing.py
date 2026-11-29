@@ -1,4 +1,4 @@
-"""Final lineup, each its own paid product: V2 (V2 + V2.1) ₹499, V3 (original + new) ₹351, V4+V5 ₹599, V6 simple ₹299, V7 life timeline ₹699.
+"""Final lineup, each its own paid product: V2 (V2 + V2.1) ₹499, V3 (original + new) ₹351, V4+V5 ₹599, V6 simple ₹299, V7 life book ₹699.
 An unlock opens that version only. Old unlocks map to the combined version (V2.1 -> V2, V3 original/new -> V3, V4/V5/upg -> V4+V5).
 V6 full text is gated server-side; V7 is server-built and gated like the others.
 Local store only, fictional chart, made-up UTRs.
@@ -147,7 +147,7 @@ try:
     check("home: retired versions not offered", all(f'data-v="{o}"' not in home for o in ("v21", "v3orig", "v4", "v5")))
     check("home: V6 has no 30-page claim", "30-page" not in home and "30 पृष्ठ" not in home and "about 4 printed pages" in home)
     check("home: V7 form fields", 'id="v7box"' in home and 'id="evlist"' in home and 'id="lq_marital"' in home and "±2 hours" in home and "evc" in home)
-    check("home: V6 label + Hindi", "V6 Simple report (no charts, no jargon)" in home and "V6 सरल रिपोर्ट" in home and "V7 जीवन-समयरेखा" in home)
+    check("home: V6 label + Hindi", "V6 Simple report (no charts, no jargon)" in home and "V6 सरल रिपोर्ट" in home and "V7 जीवन-पुस्तक" in home)
     for path in ("/v2", "/v21", "/v2.1", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v45", "/v6", "/v7"):
         rr = rq.get(base + path)
         check(f"path {path} serves the form", rr.status_code == 200 and 'class="vlist"' in rr.text)
@@ -188,14 +188,15 @@ try:
           and 'id="glance"' in p7.text and 'id="janma"' in p7.text and 'id="years"' not in p7.text and 'class="yr' not in p7.text and 'id="events"' not in p7.text and 'id="summary"' not in p7.text and 'id="feedback"' not in p7.text)
     f7 = post("/api/report", {**R, "ver": "v7"}, T["v7"])
     t7 = f7.text
-    check("v7 full without events: says rectification not done", f7.headers.get("X-KV3-Access") == "full" and "rectification was not done" in t7)
-    check("v7 has year rows birth to 80", t7.count('class="yr') == 81 and "age 80" in t7)
-    check("v7 past years labelled", "check against your life" in t7)
-    check("v7 confidence on every window", t7.count('class="win"') > 0 and t7.count('class="win"') <= t7.count("Confidence: "))
-    check("v7 sections include Chara, Varshphal year lord, KP, family, money, health, muhurta, summary, feedback",
-          all(f'id="{k}"' in t7 for k in ("summary", "kp", "dasha", "yogini", "vargas", "events", "family", "money", "health", "muhurta", "years", "sav", "feedback", "method"))
-          and "Pratyantar" in t7 and "Muntha" in t7 and "Year lord" in t7 and "Chara dasha" in t7 and "consult a doctor" in t7.lower()
-          and "Very strong" in t7 and "all three" in t7.lower() and 'id="v7data"' in t7)
+    check("v7 full without events: says birth time was not checked", f7.headers.get("X-KV3-Access") == "full" and "has not yet been checked against your life" in t7)
+    check("v7 is a written life book with brief/detailed toggle", 'class="lb-brief"' in t7 and 'data-kv3="view"' in t7 and "Your Life Book" in t7 and "Who you are" in t7)
+    check("v7 has no reader-facing confidence scores or percentages", "Confidence:" not in t7 and "Fit score" not in t7 and "confidence level" not in t7.lower())
+    check("v7 chapters of the life book",
+          all(f'id="{k}"' in t7 for k in ("summary", "you", "past", "present", "future", "career", "marriage", "family", "health", "home", "travel", "peace", "timing", "remedies", "feedback", "method"))
+          and "consult a doctor" in t7.lower()
+          and any(s in t7 for s in ("strongly indicated", "a milder phase", "a clear leaning"))
+          and 'id="v7data"' in t7 and "Download a calendar of the key dates" in t7
+          and "Five windows ahead" in t7 and "Three simple practices" in t7)
     check("v7 makes no death/disease claims", not any(w in t7.lower() for w in ("will die", "death will", "you will get cancer", "fatal", "you will have cancer")))
     check("v7 full report carries no private reading text", not any(w in t7.lower() for w in ("ram chandra", "monica", "prabhav", "preeti", "surabhi", "vaibhav", "kedia's family")))
     EV = [{"kind": "education", "year": 2013, "month": 5}, {"kind": "job", "year": 2014, "month": 8}, {"kind": "marriage", "year": 2019, "month": 2},
@@ -204,15 +205,15 @@ try:
     f7e = post("/api/report", {**R, "ver": "v7", "events": EV, "life": LQ}, T["v7"])
     te = f7e.text
     check("v7 with events: same unlock works (events not in fingerprint)", f7e.headers.get("X-KV3-Access") == "full")
-    check("v7 with events: rectification table + confidence", "Fit score" in te and "Events you entered" in te and ("Birth time corrected" in te or "entered time was kept" in te) and "Confidence: " in te)
+    check("v7 with events: events listed and time check in plain words", "Events you entered" in te and ("gently adjusted" in te or "already fitted well, so it was kept" in te) and "Confidence:" not in te and "Fit score" not in te)
     check("v7 questionnaire used", "You are married" in te or "Marital status: married" in te)
     few = post("/api/report", {**R, "ver": "v7", "events": EV[:2]}, T["v7"]).text
-    check("v7 with 2 events: needs at least 4", "rectification needs at least 4" in few)
+    check("v7 with 2 events: needs at least 4", "please add at least 4 past events" in few)
     bad_ev = post("/api/report", {**R, "ver": "v7", "events": [{"kind": "lottery", "year": 2010}]}, T["v7"])
     check("v7 rejects unknown event kinds", bad_ev.status_code == 422)
     for L in ("hi", "bi"):
         tl = post("/api/report", {**R, "ver": "v7", "lang": L, "events": EV, "life": LQ}, T["v7"]).text
-        check(f"v7 {L}: Hindi text", "जीवन-समयरेखा" in tl and "साल-दर-साल" in tl and ("अपने जीवन से मिलाएँ" in tl))
+        check(f"v7 {L}: Hindi text", "जीवन-पुस्तक" in tl and "साल-दर-साल" in tl and ("अपने जीवन से मिलाएँ" in tl))
     r = post("/api/report", {**R, "ver": "v7"}, T2["v7"])
     check("another chart's V7 token gives preview", r.headers.get("X-KV3-Access") == "preview")
     evs = [{**e, "certainty": "sure"} for e in EV]
