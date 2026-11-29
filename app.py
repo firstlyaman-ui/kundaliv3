@@ -185,7 +185,8 @@ def _inp(p: Person):
                 country_en=(p.country or "India"), name_hi=(p.name_hi or None), place_hi=(p.place_hi or None))
 
 def _build(r: ReportReq, pages=None):
-    L = r.lang if r.lang in ("en", "hi", "bi") else "en"
+    L = r.lang if r.lang in ("en", "hi", "bi", "hl") else "en"
+    if L == "hl" and pay.canon(r.ver) != "v7": L = "bi"
     inp = _inp(r)
     if r.partner: inp["partner"] = _inp(r.partner)
     inp["time_sure"] = bool(getattr(r, "time_sure", False))
@@ -252,6 +253,7 @@ TEASE_CSS = """<style>.kv3lock{margin:10mm 0 6mm;padding:9mm 8mm;border-radius:2
 
 _CONSULT = {"en": '<p class="kv3note">This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</p>',
             "hi": '<p class="kv3note">यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।</p>',
+            "hl": '<p class="kv3note">Yeh computer se bani report hai. Zaroori faislon ke liye kisi yogya jyotishi se salah zaroor lein.</p>',
             "bi": '<p class="kv3note">यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।<br>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</p>'}
 _BTN = {k: f"Unlock full report · ₹{v // 100}" for k, v in pay.ALL_PRICES.items()}
 _BTN["upg"] = "Upgrade to V5 · ₹148"
@@ -274,10 +276,11 @@ def _preview(html, L, product="v3"):
               for m in re.finditer(r'<h2 class="h"[^>]*>(.*?)</h2>', body[j + 10:], re.S)]
     t = {"en": ("The full report is locked", f"{len(titles)} more sections, Download PDF and audio, in English, Hindi and Bilingual."),
          "hi": ("पूरी पत्रिका लॉक है", f"{len(titles)} और खंड, PDF डाउनलोड एवं ऑडियो, हिंदी, अंग्रेज़ी व द्विभाषी में।"),
+         "hl": ("Poori report lock hai", f"{len(titles)} aur sections, PDF download aur audio, English, Hindi aur Hinglish mein."),
          "bi": ("पूरी पत्रिका लॉक है · The full report is locked", f"{len(titles)} more sections, PDF and audio · हिंदी, English, द्विभाषी")}[L]
     tease = (f'<div class="kv3lock" id="kv3lock"><h3>🔒 {t[0]}</h3><p class="sub">{t[1]}</p><ol aria-hidden="true">'
              + "".join(f"<li>{x}</li>" for x in titles) + '</ol><div class="cta"><button type="button" '
-             f'data-kv3="unlock" data-product="{product}">{_BTN[product] if L == "en" else _BTN_HI[product] + " · " + _BTN[product] if L == "bi" else _BTN_HI[product]}</button></div>'
+             f'data-kv3="unlock" data-product="{product}">{_BTN[product] if L in ("en", "hl") else _BTN_HI[product] + " · " + _BTN[product] if L == "bi" else _BTN_HI[product]}</button></div>'
              + _CONSULT[L] + '</div>')
     return head.replace("</head>", TEASE_CSS + "</head>", 1) + "<body>" + "".join(parts) + tease + "</body></html>"
 

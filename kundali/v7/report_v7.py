@@ -368,7 +368,7 @@ ul.pts{margin:1mm 0 3mm 5mm;padding:0}ul.pts li{margin:0 0 1.2mm}
 
 def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     now = now or dt.datetime.now()
-    lg = Lang(L); T, P = lg.t, lg.p
+    lg = Lang('hi' if L == 'hl' else L); T, P = lg.t, lg.p
     gender = inp.get('gender', 'M')
     events = inp.get('events') or []
     life = inp.get('life') or {}
@@ -456,7 +456,17 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     try:
         from ..heads_v3 import chart_items_v3
         from ..render_v3 import north_chart_v3
-        b_, it_ = chart_items_v3(cc, 1, 'Asc'); chart_svg = north_chart_v3(b_, it_, 300, 300, fs=16, numfs=12)
+        b_, it_ = chart_items_v3(cc, 1, 'Asc')
+        if L in ('en', 'hl'):
+            _en_map = [('ल', 'Asc'), ('सू', 'Su'), ('चं', 'Mo'), ('मं', 'Ma'), ('बु', 'Me'),
+                       ('गु', 'Ju'), ('शु', 'Ve'), ('श', 'Sa'), ('रा', 'Ra'), ('के', 'Ke'),
+                       ('(व)', '(R)'), ('(अ)', '(C)')]
+            def _tr_lab(s):
+                for k, v in _en_map:
+                    s = s.replace(k, v)
+                return s
+            it_ = {h: [(_tr_lab(lab), col, dg) for (lab, col, dg) in lst] for h, lst in it_.items()}
+        chart_svg = north_chart_v3(b_, it_, 300, 300, fs=16, numfs=12)
     except Exception:
         chart_svg = ''
     from .lifebook import render as render_book

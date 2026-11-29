@@ -199,7 +199,8 @@ REMEDY_HI = {
 }
 
 BOOK_CSS = """
-body{margin:0;background:#FBF7F0;color:#2A2118;font:16px/1.65 'Noto Sans','Noto Sans Devanagari',sans-serif;overflow-wrap:anywhere;word-wrap:break-word;max-width:100%}
+body{margin:0;padding:70px 10px 24px;background:#FBF7F0;color:#2A2118;font:16px/1.65 'Noto Sans','Noto Sans Devanagari',sans-serif;overflow-wrap:anywhere;word-wrap:break-word;max-width:100%}
+@media print{body{padding:0!important}}
 *{box-sizing:border-box}
 img,svg,table,video{max-width:100%;height:auto}
 .v7cover{text-align:center;padding:16mm 6mm 10mm;break-after:page;border:1.4pt solid #5E1224;border-radius:4mm;margin:0 0 8mm;background:linear-gradient(180deg,#fffaf2,#fff)}
@@ -230,6 +231,11 @@ p,li{font:11pt/1.7 'Noto Sans','Noto Sans Devanagari',sans-serif;margin:0 0 2.4m
 .stage{margin:0 0 5mm}
 .fb{border:.8pt dashed #B8902F;border-radius:2mm;padding:2.5mm 3.5mm;margin:3mm 0;background:#fffaf0}
 .fb label{display:flex;gap:8px;align-items:flex-start;margin:1.6mm 0;font:10.5pt/1.45 'Noto Sans','Noto Sans Devanagari',sans-serif;max-width:100%}
+.v7pb{width:100%;border-collapse:collapse;margin:3mm 0 4mm;font:10pt/1.5 'Noto Sans','Noto Sans Devanagari',sans-serif}
+.v7pb th{background:#5E1224;color:#fff;text-align:left;padding:2.2mm 2.8mm;font-weight:700}
+.v7pb td{padding:2.2mm 2.8mm;border-bottom:0.6pt solid #E3D3B0;vertical-align:top;width:50%}
+.v7pb tbody tr:nth-child(even){background:#FFFDF8}
+.v7pts{margin:1.5mm 0 3mm 5mm;padding:0}.v7pts li{margin:0 0 1.8mm}
 .fb input{margin-top:3px;flex:0 0 auto}
 .icsbtn,.lb-bar button{display:inline-block;margin:2mm 2mm 0 0;padding:2mm 4mm;border-radius:99px;background:#5E1224;color:#fff;font:700 9.5pt 'Noto Sans','Noto Sans Devanagari',sans-serif;text-decoration:none;border:0;cursor:pointer}
 .lb-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:2.5mm 2mm;margin:0 0 4mm;background:#FBF7F0;border-bottom:0.7pt solid #E3D3B0}
@@ -367,7 +373,7 @@ def _kp_phrase(lg, kp, key):
     theme = lg.t(KIND_HI.get(key, key), KIND_EN.get(key, key))
     if ans == "yes":
         return lg.p(f"इस विषय — {KIND_HI.get(key, key)} — पर कुंडली {_tone_hi(t)} समर्थन की ओर झुकती है।",
-                    f"On {theme}, the chart shows {_tone_en(t)} support.")
+                    f"On {theme}, the chart shows " + {"strong": "strong", "clear": "clear", "mild": "milder"}[t] + " support.")
     if ans == "no":
         return lg.p(f"इस विषय — {KIND_HI.get(key, key)} — पर कुंडली सहज समर्थन नहीं दिखाती; इसका अर्थ निषेध नहीं, बल्कि अधिक धैर्य और तैयारी है।",
                     f"On {theme}, the chart does not show easy support. That is not a ban; it asks for more patience and preparation.")
@@ -378,6 +384,14 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
            events, life, feedback, allw, years, ythis, fam, inc, lean, jvb,
            hwins, area_l, area_6, muh, rems, chart_svg, nm_en, nm_hi, place, place_hi,
            MIN_EVENTS=4):
+    from .authentic import (
+        who_you_are_extras, behavior_and_playbook, past_turning_points,
+        career_learning_money, hi_to_hinglish,
+    )
+    _is_hl = (L == "hl")
+    if _is_hl:
+        L = "hi"
+    _cur_age_auth = max(0.0, (now - birth).days / 365.25)
     from .extra import BODY_AREA
     from .report_v7 import PRED_KINDS, transit_signs
 
@@ -410,13 +424,13 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         f'<div class="v7cover"><div class="t1">{T("जीवन-पुस्तक", "Your Life Book")}</div>'
         f'<div class="t2">{T("V7 · एक लिखी हुई मार्गदर्शिका — संक्षेप या विस्तार में", "V7 · A written life guide, in brief or in detail")}</div>'
         f'<div class="nm">{name}</div>'
-        f'<div class="bd">{lg.d(base)} · {_tm(base)} (UTC{inp["tz"]:+.2f}) · {_x(T(place_hi, place))}</div>'
+        f'<div class="bd">{lg.d(base)} · {_tm(base)} (UTC{"+" if inp["tz"] >= 0 else "-"}{int(abs(inp["tz"])):02d}:{int(round((abs(inp["tz"]) % 1) * 60)):02d}) · {_x(T(place_hi, place))}</div>'
         f'<div class="chw">{chart_svg}</div><div class="sm">{rect_line}</div>'
         f'<div class="br">Shubham Kedia</div><div class="sm">{T("निजी पुस्तक · तैयार", "A private book · prepared")} {lg.d(now)}</div></div>'
     )
 
     opening_en, opening_hi = LAGNA_EN[lagna], LAGNA_HI[lagna]
-    now_en = f"This period of life is {PLANET_EN.get(ad, PLANET_EN['Jupiter'])}, inside a longer {md.lower()} chapter."
+    now_en = f"This period of life is {PLANET_EN.get(ad, PLANET_EN['Jupiter'])}, inside a longer {md} chapter."
     now_hi = f"जीवन का यह समय {PLANET_HI.get(ad, PLANET_HI['Jupiter'])} है, एक लंबे {lg.pl(md)} अध्याय के भीतर।"
     if ythis:
         tw = _tone(grade=ythis["g"]["grade"])
@@ -548,6 +562,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         h_hi = "जिन जगहों पर अधिक कोमलता चाहिए: " + "। ".join(parts_hi) + "। ये दोष का डर नहीं, ध्यान देने के क्षेत्र हैं।"
         h_en = "Places that ask for more care: " + "; ".join(parts_en) + ". These are areas of attention, not a reason to be afraid."
         you_body += f"<p>{P(h_hi, h_en)}</p>"
+    you_body += who_you_are_extras(cc, _cur_age_auth, P, T)
+    you_body += behavior_and_playbook(cc, _cur_age_auth, P, T)
     you_body += _guidance(
         lg,
         ["अपने स्वभाव की शक्ति को रोज के छोटे निर्णयों में इस्तेमाल करें।", "जहाँ संदेह हो, एक भरोसेमंद मित्र से बात करें, अकेले न उलझें।"],
@@ -626,6 +642,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         REMEDY_HI.get(md, REMEDY_HI["Moon"]),
         REMEDY_EN.get(md, REMEDY_EN["Moon"]),
     ))
+    past_html.insert(-1, past_turning_points(D, birth, now, P, T))
     spast = S("past", "3", "अब तक की कहानी", "The story so far", "".join(past_html))
 
     pres = [f'<div class="prose"><p>{P(now_hi, now_en)}</p>']
@@ -650,7 +667,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ph_en = {"rising": "in its early stretch", "peak": "at a more demanding stretch", "setting": "in its later stretch"}[sade_phase]
         ph_hi = {"rising": "अपने आरंभिक हिस्से में", "peak": "एक अधिक माँग वाले हिस्से में", "setting": "अपने बाद के हिस्से में"}[sade_phase]
         pres.append(f'<p>{P(f"शनि इस समय चंद्रमा के पास के मार्ग पर है ({ph_hi})। बहुत से लोग इसे भारी, धीमा या अकेला महसूस करते हैं। यह अंत नहीं है; यह एक लंबा, काम सिखाने वाला मौसम है। शरीर और मन दोनों को अधिक विश्राम दें।", f"Saturn is presently on a path close to the Moon ({ph_en}). Many people feel this as heavy, slow, or lonely. It is not an ending; it is a long, teaching season. Give both the body and the mind more rest than usual.")}</p>')
-    pres.append(f'<p>{P(f"इस अध्याय को ऐसे सँभालें कि {lg.pl(ad)} जो माँगता है उसका सम्मान हो, और जो फल बाद के वर्ष का है उसे जबरदस्ती न खींचें। सप्ताह में एक ईमानदार कदम, ऐसे बड़े प्लान से बेहतर है जो निभे नहीं।", f"Handle this chapter by honouring what {lg.pl(ad)} asks — {PLANET_EN.get(ad, '')} — without forcing a result that belongs to a later year. One honest step a week is better than a grand plan you cannot keep.")}</p></div>')
+    _ad_desc = PLANET_EN.get(ad, '')
+    pres.append('<p>' + P(f"इस अध्याय को ऐसे सँभालें कि {lg.pl(ad)} जो माँगता है उसका सम्मान हो, और जो फल बाद के वर्ष का है उसे जबरदस्ती न खींचें। सप्ताह में एक ईमानदार कदम, ऐसे बड़े प्लान से बेहतर है जो निभे नहीं।", f"Handle this chapter by honouring what {lg.pl(ad)} asks — {_ad_desc} — without forcing a result that belongs to a later year. One honest step a week is better than a grand plan you cannot keep.") + '</p></div>')
     pres.append(_guidance(
         lg,
         ["आज जो काम आपके हाथ में है, उसे पूरा करें; अगले पाँच वर्षों का पूरा नक्शा एक दिन में न बनाएँ।", "एक ऐसे व्यक्ति से बात रखें जो आपको शांत करता है, उत्तेजित नहीं।"],
@@ -710,15 +728,20 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         band = _years_in(years, a, b)
         strong = sum(1 for y in band if y["g"]["grade"] == "strong")
         weak = sum(1 for y in band if y["g"]["grade"] == "weak")
+        h_pos = ((cc.varga(pln, 1) - cc.lagna) % 12) + 1 if hasattr(cc, 'varga') else None
+        h_focus_en = f" Its main focus falls on {HOUSE_STRENGTH_EN.get(h_pos, 'steady personal growth')}." if h_pos in HOUSE_STRENGTH_EN else ""
+        h_focus_hi = f" इसका मुख्य ध्यान {HOUSE_STRENGTH_HI.get(h_pos, 'नियमित प्रगति')} पर रहता है।" if h_pos in HOUSE_STRENGTH_HI else ""
         if strong > weak + 1:
             q_en, q_hi = "a generally supportive stretch, good for building and for beginning things that should last", "सामान्यतः सहायक समय, बनाने और टिकाऊ काम शुरू करने के लिए अच्छा"
         elif weak > strong + 1:
             q_en, q_hi = "a testing stretch, better for patience, skill and careful spending than for haste", "परीक्षा का समय, जल्दबाजी से अधिक धैर्य, कौशल और सावधानी भरे खर्च के लिए"
+        elif strong > weak:
+            q_en, q_hi = "a steady stretch that rewards consistent effort more than sudden leaps", "स्थिर समय जो अचानक छलांग से अधिक नियमित प्रयास को फल देता है"
         else:
-            q_en, q_hi = "a mixed stretch, with both openings and delays", "मिला-जुला समय, जिसमें अवसर और विलंब दोनों हैं"
+            q_en, q_hi = "a balanced stretch with both openings and periods that ask for patience", "संतुलित समय जिसमें अवसर भी हैं और धैर्य माँगने वाले चरण भी"
         fut.append(
             f'<div class="year"><div class="when">{lg.ym(a)} – {lg.ym(b)} · {lg.pl(pln)}</div>'
-            f'<p>{P(f"यह {PLANET_HI.get(pln, lg.pl(pln))} है — {q_hi}।", f"This is {PLANET_EN.get(pln, lg.pl(pln))} — {q_en}.")}</p></div>'
+            f'<p>{P(f"यह {PLANET_HI.get(pln, lg.pl(pln))} है — {q_hi}।{h_focus_hi}", f"This is {PLANET_EN.get(pln, lg.pl(pln))} — {q_en}.{h_focus_en}")}</p></div>'
         )
     fut.append(_guidance(
         lg,
@@ -761,7 +784,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     else:
         path_en = "The chart does not force a single path. Both a role in an organisation and work of your own can fit, at different times."
         path_hi = "कुंडली एक ही राह थोपती नहीं। संस्था में भूमिका और अपना काम, दोनों अलग-अलग समय पर बैठ सकते हैं।"
-    car = [f'<div class="prose"><p>{P(path_hi, path_en)}</p>']
+    car = [career_learning_money(cc, _cur_age_auth, P, T), f'<div class="prose"><p>{P(path_hi, path_en)}</p>']
     car.append(_wins_prose("job", allw.get("job") or []))
     if inc:
         bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: आय का समय {_tone_hi(_tone(w.get("conf"), w.get("tag")))}।',
@@ -808,6 +831,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         ["Large decisions made in a hot discussion — leaving, cutting off family, or a promise made in haste.", "Taking the other person’s silence as an insult every time."],
         REMEDY_HI["Venus"], REMEDY_EN["Venus"],
     ))
+    if _cur_age_auth < 18:
+        mar.insert(0, f'<p class="note">{P(f"चूँकि वर्तमान आयु लगभग {int(_cur_age_auth)} वर्ष है, इस अध्याय को वयस्क जीवन के दीर्घकालिक स्वभाव के रूप में पढ़ें।", f"Because the current age is about {int(_cur_age_auth)}, read this chapter as long-term adult relationship tendencies rather than near-term events.")}</p>')
     smar = S("marriage", "7", "प्रेम, विवाह और रिश्ते", "Love, marriage and relationships", "".join(mar))
 
     fam_b = [f'<div class="prose"><p>{P("यह अध्याय माता-पिता, भाई-बहन और संतान के समय को छूता है। जहाँ आपने अपने परिवार के बारे में बताया है, उसका सम्मान किया गया है।", "This chapter touches on parents, siblings and children. Where you have told us about your family, that is respected.")}</p></div>']
@@ -901,7 +926,9 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     strv = S("travel", "11", "यात्रा और विदेश", "Travel and life abroad", "".join(tr))
 
     pe = [f'<div class="prose"><p>{P("आज लोग कुंडली से केवल विवाह या नौकरी नहीं पूछते; वे यह भी पूछते हैं कि मन कैसे शांत रहे। यह अध्याय उसी के लिए है।", "People today do not only ask a chart about marriage or work; they also ask how the mind may stay at peace. This chapter is for that.")}</p>']
-    pe.append(f'<p>{P(f"इस समय का भीतरी स्वर {PLANET_HI.get(ad, "")} है। जब मन व्यग्र हो, बड़ी योजना से अधिक छोटा नियमित अभ्यास काम आता है।", f"The inner tone of this period is {PLANET_EN.get(ad, "")}. When the mind is restless, a small regular practice helps more than a grand plan.")}</p>')
+    _ad_hi = PLANET_HI.get(ad, '')
+    _ad_en = PLANET_EN.get(ad, '')
+    pe.append('<p>' + P(f"इस समय का भीतरी स्वर {_ad_hi} है। जब मन व्यग्र हो, बड़ी योजना से अधिक छोटा नियमित अभ्यास काम आता है।", f"The inner tone of this period is {_ad_en}. When the mind is restless, a small regular practice helps more than a grand plan.") + '</p>')
     if sade_on:
         pe.append(f'<p>{P("शनि के इस मौसम में अकेलापन या भारीपन असामान्य नहीं। इसे अपने चरित्र का दोष न मानें। बात करें, विश्राम करें, और यदि उदासी ठहर जाए तो किसी योग्य सलाहकार या चिकित्सक से मिलें।", "Loneliness or heaviness is not unusual in this Saturn season. Do not treat it as a fault in your character. Talk, rest, and if sadness stays, please see a qualified counsellor or a doctor.")}</p>')
     pe.append(f'<p class="lb-d">{P("आध्यात्मिक वृद्धि यहाँ किसी पंथ की माँग नहीं। यह केवल यह पूछना है: दिन के अंत में क्या शेष रहा जो सच में आपका है?", "Spiritual growth here is not a demand that you join a path. It is only the question: at the end of the day, what remains that is truly yours?")}</p></div>')
@@ -915,17 +942,27 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     ))
     speace = S("peace", "12", "भीतरी शांति और आध्यात्मिक वृद्धि", "Inner peace and spiritual growth", "".join(pe))
 
+    cur_age_v7 = max(0.0, (now - birth).days / 365.25)
     mu = [f'<div class="prose"><p>{P("ये आने वाले अनुकूल महीने हैं, देखने और तैयारी शुरू करने के लिए — किसी एक शुभ क्षण की चुनावी तारीख नहीं, और कोई गारंटी नहीं।", "These are favourable months ahead, for beginning to look and to prepare — not the election of a single auspicious moment, and not a guarantee.")}</p></div>']
-    labels = {"marriage": ("विवाह या रिश्ता", "Marriage or a relationship"),
-              "property": ("घर या संपत्ति", "A home or property"),
-              "business": ("व्यापार या नया काम", "Business or a new venture")}
-    for key, (thi, ten) in labels.items():
-        months = (muh or {}).get(key) or []
-        if not months:
-            mu.append(f'<p>{P(f"{thi} के लिए अगले डेढ़ वर्ष में कोई स्पष्ट रूप से उभरा महीना नहीं दिखता; इसका अर्थ यह नहीं कि काम न करें, केवल यह कि और सबूत लेकर चलें।", f"For {ten.lower()}, no month stands out clearly in the next year and a half. That does not mean you should not act; it means you should walk with more evidence.")}</p>')
-            continue
-        dates = ", ".join(lg.ym(m["start"]) for m in months[:5])
-        mu.append(f'<h3 class="s">{T(thi, ten)}</h3><p>{P(f"देखने लायक महीने: {dates}।", f"Months worth looking at: {dates}.")}</p>')
+    if cur_age_v7 < 18:
+        mu.append(f'<p class="note">{P(f"चूँकि वर्तमान आयु लगभग {int(cur_age_v7)} वर्ष है, इसलिए विवाह, व्यापार या संपत्ति खरीद जैसी वयस्क खिड़कियाँ यहाँ नहीं दिखाई गई हैं। इसके बजाय नीचे पढ़ाई, एकाग्रता और नई आदतों के लिए सहायक महीने दिए गए हैं।", f"Because the current age is about {int(cur_age_v7)}, adult timing windows such as marriage, business ventures, and property purchases are omitted here. Below are supportive months for study, focus, and building habits.")}</p>')
+        good_m = [m for m in ((ythis or {}).get("months") or []) if m.get("grade") in ("strong", "good") and m.get("start") and m["start"] >= now]
+        if good_m:
+            dates = ", ".join(lg.ym(m["start"]) for m in good_m[:5])
+            mu.append(f'<h3 class="s">{T("पढ़ाई, सीखना और नियमित अभ्यास", "Study, learning and steady routines")}</h3><p>{P(f"देखने लायक महीने: {dates}।", f"Supportive months to lean into: {dates}.")}</p>')
+        else:
+            mu.append(f'<p>{P("इस वर्ष के सभी महीने नियमित पढ़ाई और शांत दिनचर्या के लिए सामान्य रूप से अनुकूल हैं।", "The months ahead support steady everyday study and calm routines without needing special dates.")}</p>')
+    else:
+        labels = {"marriage": ("विवाह या रिश्ता", "Marriage or a relationship"),
+                  "property": ("घर या संपत्ति", "A home or property"),
+                  "business": ("व्यापार या नया काम", "Business or a new venture")}
+        for key, (thi, ten) in labels.items():
+            months = (muh or {}).get(key) or []
+            if not months:
+                mu.append(f'<p>{P(f"{thi} के लिए अगले डेढ़ वर्ष में कोई स्पष्ट रूप से उभरा महीना नहीं दिखता; इसका अर्थ यह नहीं कि काम न करें, केवल यह कि और सबूत लेकर चलें।", f"For {ten.lower()}, no month stands out clearly in the next year and a half. That does not mean you should not act; it means you should walk with more evidence.")}</p>')
+                continue
+            dates = ", ".join(lg.ym(m["start"]) for m in months[:5])
+            mu.append(f'<h3 class="s">{T(thi, ten)}</h3><p>{P(f"देखने लायक महीने: {dates}।", f"Months worth looking at: {dates}.")}</p>')
     mu.append(_guidance(
         lg,
         ["अनुकूल महीने में कागज और बातचीत आगे बढ़ाएँ।", "परिवार या साथी को समय से बताएँ, अंतिम दिन नहीं।"],
@@ -994,11 +1031,11 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     data_tag = f'<div id="v7data">{_x(json.dumps(data, ensure_ascii=False))}</div>'
     title = T(f"{nm_hi} · जीवन-पुस्तक (V7)", f"{nm_en} · Life Book (V7)")
     html = (
-        f'<!doctype html><html lang="{"en" if L == "en" else "hi"}" class="lb-brief"><head><meta charset="utf-8">'
+        f'<!doctype html><html lang="{"en" if (L == "en" or _is_hl) else "hi"}" class="lb-brief"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_x(title)}</title>'
         '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700&display=swap" rel="stylesheet">'
         f"<style>{BOOK_CSS}</style></head><body>{body}{data_tag}"
         f"<script>{SCRIPT}</script></body></html>"
     )
-    return html
+    return hi_to_hinglish(html) if _is_hl else html

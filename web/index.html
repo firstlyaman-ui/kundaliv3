@@ -16,7 +16,7 @@
   --t-red:#F6D9CF;--t-rose:#F3D8DF;--t-amber:#F6E3BE;--t-olive:#E3E6C4;--t-teal:#CFE5DF;--t-indigo:#D8DBF0;
   --k-red:#A8321F;--k-rose:#9C3456;--k-amber:#8A5A0E;--k-olive:#4F5A17;--k-teal:#155C53;--k-indigo:#2D3A8C;
   --r:20px;--r-card:20px;--r-sheet:24px;--pad:22px;--r-in:14px;
-  --serif:"Fraunces",Georgia,serif;--sans:"Bricolage Grotesque",system-ui,sans-serif;--deva:"Tiro Devanagari Hindi","Noto Sans Devanagari",serif;
+  --serif:"Fraunces",Georgia,serif;--sans:"Bricolage Grotesque",system-ui,sans-serif;--deva:"Noto Sans Devanagari","Tiro Devanagari Hindi","Kohinoor Devanagari","Mangal",sans-serif;
   --font:var(--sans);
   --bg0:var(--paper);--mat:var(--card);--mat-b:var(--line);--glass:color-mix(in oklab,var(--paper) 80%,transparent);--glass-b:var(--line);
   --hair:var(--line);--field:var(--paper2);--spec:rgba(255,255,255,.5);
@@ -303,6 +303,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <span class="thumb"></span>
   <button type="button" role="radio" aria-checked="true" data-v="en">English</button>
   <button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिंदी</button>
+  <button type="button" role="radio" aria-checked="false" data-v="hl">Hinglish</button>
   <button type="button" role="radio" aria-checked="false" data-v="bi">Bilingual</button>
  </div>
  <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
@@ -419,7 +420,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <div class="stool glass">
   <button class="btn ic" id="close" aria-label="Close report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang2"><span class="thumb"></span>
-   <button type="button" role="radio" aria-checked="true" data-v="en">EN</button><button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिं</button><button type="button" role="radio" aria-checked="false" data-v="bi">Both</button></div>
+   <button type="button" role="radio" aria-checked="true" data-v="en">EN</button><button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिं</button><button type="button" role="radio" aria-checked="false" data-v="hl">HL</button><button type="button" role="radio" aria-checked="false" data-v="bi">Both</button></div>
   <div class="seg vseg" role="radiogroup" aria-label="Report version" data-seg="ver2"><span class="thumb"></span>
    <button type="button" role="radio" aria-checked="false" data-v="v2" aria-label="V2">V2</button><button type="button" role="radio" aria-checked="true" data-v="v3" aria-label="V3">V3</button><button type="button" role="radio" aria-checked="false" data-v="v45" aria-label="V4+V5">V4+5</button><button type="button" role="radio" aria-checked="false" data-v="v6" aria-label="V6 Simple report">V6</button><button type="button" role="radio" aria-checked="false" data-v="v7" aria-label="V7 Life Book">V7</button></div>
   <button class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹351"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹351</span></button>
