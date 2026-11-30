@@ -5,7 +5,7 @@ from .engine import SIGNS_HI, NAK_HI, PL_HI, AB_HI, AB, NAK
 from kundali.lex import SIGN_EN, MON_EN, MON_HI, ORD_HI, ORD_EN
 from kundali.translit import d2l
 DEVC='\u0900-\u097F'
-EN_PAGE=[('"पृष्ठ "','"Page "'),('निजी पत्रिका · PRIVATE','PRIVATE'),('शुभम केडिया, ज्योतिषी','Shubham Kedia, Astrologer'),
+EN_PAGE=[('"पृष्ठ "','"Page "'),('निजी पत्रिका · PRIVATE','PRIVATE'),('कुंडलीV3','KundaliV3'),
  ('खंड 1 · जन्म पत्रिका','Part 1 · Birth chart'),('खंड 2 · कुंडली फल','Part 2 · Chart reading'),('खंड 3 · तकनीकी परिशिष्ट','Part 3 · Technical appendix'),('content:"आरंभ"','content:"Front matter"')]
 
 # ---------- token map harvested from the (hi, en) pairs in the engine / library ----------
@@ -117,8 +117,8 @@ def _gh(m):
     return f'The ghaat chakra traditionally marks days for extra care; take big decisions on these days after careful thought. There is nothing to fear. (This row for Moon sign {W.get(m.group(1),m.group(1))} {src}.)'
 @rule(r'^भाव बदलने वाले ग्रह: (.+)$')
 def _bc(m): return 'Planets that change house: '+words(m.group(1))
-@rule(r'^शुभम केडिया, ज्योतिषी · निजी पत्रिका, संस्करण 3 · तैयार: (.+)$')
-def _ft(m): return 'Shubham Kedia, Astrologer · private report, version 3 · prepared: '+dur(m.group(1))
+@rule(r'^कुंडलीV3 · निजी पत्रिका, संस्करण 3 · तैयार: (.+)$')
+def _ft(m): return 'KundaliV3 · private report, version 3 · prepared: '+dur(m.group(1))
 @rule(r'^\(नक्षत्र के चारों: (.+)\)$')
 def _nm(m): return "(the nakshatra's four syllables: "+', '.join(_syl(x) for x in m.group(1).split(','))+')'
 @rule(r'^(.+?) – चरण (\d)$')

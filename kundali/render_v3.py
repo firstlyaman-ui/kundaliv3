@@ -17,7 +17,7 @@ def _frame_uri():
          f'<line x1="14" y1="279.5" x2="196" y2="279.5" stroke="{GOLD}" stroke-width="0.3"/></svg>')
     return 'data:image/svg+xml;utf8,'+urllib.parse.quote(svg)
 PAGES={'front':'आरंभ','jp':'खंड 1 · जन्म पत्रिका','phal':'खंड 2 · कुंडली फल','tech':'खंड 3 · तकनीकी परिशिष्ट'}
-def css(person_hdr,brand_hi='शुभम केडिया'):
+def css(person_hdr,brand_hi='कुंडलीV3'):
     side=lambda txt:f'content:"{txt}"; font:600 9.6pt Martel, serif; color:{RED}; vertical-align:bottom; padding-bottom:4.2mm;'
     named=''.join(f'@page {k} {{ @top-right {{ {side(v)} }} }}\n' for k,v in PAGES.items())
     return f"""

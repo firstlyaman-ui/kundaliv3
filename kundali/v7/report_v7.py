@@ -556,6 +556,10 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
         pratyantar=_tech.pratyantar_12m(D, now, months=14),
         sky_today=_tech.todays_sky(cc, now),
         sade_sati=_tech.sade_sati_table(cc, birth, now),
+        shodashvarga=_tech.shodashvarga_rows(cc),
+        kp_subs=_tech.kp_sublord_rows(cc),
+        jaimini=_tech.jaimini_summary(cc),
+        tara=_tech.nakshatra_tara_info(cc),
     )
     html = render_book(
         lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,

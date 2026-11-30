@@ -101,7 +101,8 @@ def render_appendix(lg, tech, now, birth, ythis, L='en'):
         bits.append(f'<h3 class="s" id="adread">{T("वर्तमान और अगली तीन अंतर्दशाएँ", "The current and next three antardashas")}</h3>')
         for a in ads:
             hs = a["houses"]
-            hs_en = ", ".join(f"{h}th ({HOUSE_EN[h]})" for h in hs) if hs else "no house lordship in this chart"
+            from .tech import _ord as _ordn
+            hs_en = ", ".join(f"{_ordn(h)} ({HOUSE_EN[h]})" for h in hs) if hs else "no house lordship in this chart"
             hs_hi = ", ".join(f"{h}वें ({HOUSE_HI[h]})" for h in hs) if hs else "इस कुंडली में भाव-स्वामित्व नहीं"
             hi_s, en_s = season_label(a["start"], a["end"])
             now_l = T(" (चल रही)", " (current)") if a.get("current") else ""
@@ -178,6 +179,41 @@ def render_appendix(lg, tech, now, birth, ythis, L='en'):
             ss_rows.append([T(r["kind_hi"], r["kind_en"]) + tag, _sg(lg, r["sign"]), _d(lg, r["start"]) + " – " + _d(lg, r["end"])])
         bits.append(html_table([T("चक्र", "Cycle"), T("शनि राशि", "Saturn Sign"), T("अवधि", "Dates")], ss_rows))
 
+    # Jaimini Chara Karakas, Karakamsha & Arudha Lagna
+    jm = tech.get("jaimini") or {}
+    if jm.get("karakas"):
+        bits.append(f'<h3 class="s" id="jaimini">{T("जैमिनी कारक, कारकांश और आरूढ़ लग्न", "Jaimini Chara Karakas, Karakamsha &amp; Arudha Lagna")}</h3>')
+        ak_txt = _pl(lg, jm["ak"]) if jm.get("ak") else "—"
+        kk_txt = _sg(lg, jm["karakamsha"]) if jm.get("karakamsha") is not None else "—"
+        al_txt = _sg(lg, jm["arudha_lagna"]) if jm.get("arudha_lagna") is not None else "—"
+        bits.append(f'<p>{P(f"आत्मकारक: <b>{ak_txt}</b> · कारकांश (D9): <b>{kk_txt}</b> · आरूढ़ लग्न (AL): <b>{al_txt}</b>।", f"Atmakaraka (soul/core drive): <b>{ak_txt}</b> · Karakamsha (AK in D9): <b>{kk_txt}</b> · Arudha Lagna (public image): <b>{al_txt}</b>.")}</p>')
+        _KAR = {"AK": ("आत्मकारक (AK)", "Atmakaraka (AK)"), "AmK": ("अमात्यकारक (AmK)", "Amatyakaraka (AmK)"), "BK": ("भ्रातृकारक (BK)", "Bhratrikaraka (BK)"),
+                "MK": ("मातृकारक (MK)", "Matrikaraka (MK)"), "PK": ("पुत्रकारक (PK)", "Putrakaraka (PK)"), "GK": ("ज्ञातिकारक (GK)", "Gnatikaraka (GK)"), "DK": ("दारकारक (DK)", "Darakaraka (DK)")}
+        jrows = [[T(*_KAR.get(k_name, (k_name, k_name))), _pl(lg, pln), f"{deg:.2f}°"] for k_name, pln, deg in jm["karakas"]]
+        bits.append(html_table([T("कारक", "Karaka"), T("ग्रह", "Planet"), T("अंश", "Degree")], jrows))
+
+    # Nakshatra Pada & Tara Bala Monthly Rhythm
+    tr = tech.get("tara") or {}
+    if tr:
+        bits.append(f'<h3 class="s" id="tarabala">{T("नक्षत्र पाद और तारा बल (मासिक लय)", "Nakshatra Pada &amp; Tara Bala Monthly Rhythm")}</h3>')
+        _pd = tr.get("pada", 1)
+        bits.append(f'<p>{P(f"जन्म नक्षत्र पाद: <b>पाद {_pd}</b>। हर महीने चंद्रमा जब संपत् (2), क्षेम (4), साधक (6), मित्र (8) और परम मित्र (9) तारा में होता है, तो दैनिक कार्य सहज रहते हैं; विपत् (3), प्रत्यक् (5) और नैधन (7) दिनों में शांत गति रखें।", f"Birth Star Pada: <b>Pada {_pd}</b>. Each month, Moon transits through Sampat, Kshema, Sadhaka, Mitra, and Parama Mitra Taras tend to feel smoother; keep a calmer pace on Vipat, Pratyak, and Naidhana days.")}</p>')
+
+    # KP Star-Lord & Sub-Lord Table
+    kps = tech.get("kp_subs") or []
+    if kps:
+        bits.append(f'<h3 class="s" id="kpsub">{T("केपी नक्षत्र-स्वामी और उप-स्वामी (Sub-Lord)", "KP Star-Lord &amp; Sub-Lord Table")}</h3>')
+        krows = [[_pl(lg, r["body"]), _pl(lg, r["star"]), _pl(lg, r["sub"]), _pl(lg, r["sub2"])] for r in kps]
+        bits.append(html_table([T("लग्न/ग्रह", "Body"), T("नक्षत्र स्वामी", "Star Lord"), T("उप-स्वामी", "Sub Lord"), T("उप-उप स्वामी", "Sub-Sub")], krows))
+
+    # Full 16 Divisional Charts (Shodashvarga D1..D60)
+    sv = tech.get("shodashvarga") or []
+    if sv:
+        bits.append(f'<h3 class="s" id="shodash">{T("षोडशवर्ग तालिका (D1 से D60)", "Shodashvarga Table (All 16 Divisional Charts)")}</h3>')
+        hdr = [T("वर्ग", "Varga"), T("लग्न", "Asc")] + [_pl(lg, x)[:3] for x in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu")]
+        srows = [[r["varga"], _sg(lg, r["Asc"])[:3]] + [_sg(lg, r[x])[:3] for x in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu")] for r in sv]
+        bits.append(html_table(hdr, srows))
+
     # Current-year Varshaphal
     bits.append(f'<h3 class="s" id="varsha">{T("इस वर्ष का वर्षफल", "This year’s Varshaphal")}</h3>')
     if ythis:
@@ -208,8 +244,13 @@ def render_appendix(lg, tech, now, birth, ythis, L='en'):
         )
 
     calc = tech.get("calc") or {}
+    _AYA = {"lahiri": ("लाहिरी", "Lahiri"), "raman": ("रमन", "Raman"), "kp": ("केपी", "KP")}
+    _NODE = {"mean": ("मध्यम", "mean"), "true": ("सत्य", "true")}
+    _YR = {"mean365": ("365.25 दिन", "365.25 days"), "savana360": ("360 दिन", "360 days")}
+    a_, n_, y_ = calc.get("ayanamsa", "lahiri"), calc.get("node", "mean"), calc.get("year", "mean365")
+    ah, ae = _AYA.get(a_, (a_, a_)); nh, ne = _NODE.get(n_, (n_, n_)); yh, ye = _YR.get(y_, (y_, y_))
     bits.append(
-        f'<p class="small">{P("गणना विकल्प: अयनांश " + calc.get("ayanamsa","lahiri") + ", नोड " + calc.get("node","mean") + ", वर्ष " + calc.get("year","mean365") + " (पूर्व-निर्धारित: लाहिरी, मध्यम नोड, 365.25 दिन)।", "Calculation options: ayanamsa " + calc.get("ayanamsa","lahiri") + ", node " + calc.get("node","mean") + ", year " + calc.get("year","mean365") + " (defaults: Lahiri, mean node, 365.25 days).")}</p>'
+        f'<p class="small">{P(f"गणना विकल्प: अयनांश {ah}, नोड {nh}, वर्ष {yh} (पूर्व-निर्धारित: लाहिरी, मध्यम नोड, 365.25 दिन)।", f"Calculation options: ayanamsa {ae}, node {ne}, year {ye} (defaults: Lahiri, mean node, 365.25 days).")}</p>'
     )
     return "".join(bits)
 

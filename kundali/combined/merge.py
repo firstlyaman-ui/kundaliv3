@@ -128,7 +128,7 @@ def merge_v3(hn, ho):
     if b and '<div class="cv-badges">' in hn:
         i = hn.find('<div class="cv-badges">'); e = hn.find('</div>', i)
         hn = hn[:e] + b.group(0) + hn[e:]
-    # Friendly 1-box quick-start guide before the first chart section (helps beginners read V3)
+    # Friendly 1-box quick-start guide before the first chart section (helps beginners read the charts)
     if 'id="v3guide"' not in hn:
         is_hi = 'lang="hi"' in hn[:300]
         m_t = re.search(r'<title>(.*?)</title>', hn[:1200])
@@ -224,10 +224,10 @@ def merge_v45(h4, h5, L):
              f'<a href="#partB">{T("भाग B · विस्तृत रिपोर्ट", "Part B · Deep Reference")}</a>'
              f'<a href="#shabdavali">{T("शब्दावली", "Glossary")}</a></nav>')
     partA = (nav45 + f'<div class="v45part" id="partA"><h1>{T("भाग A · आसान भाषा में सार", "Part A · Simple summary in plain words")}</h1>'
-             f'<p>{T("V4 पद्धति: बिना कठिन शब्दों के, आपकी कुंडली का सार और आने वाले 5 साल।", "V4 method: your chart without jargon, with a 5-year outlook.")}</p></div>'
+             f'<p>{T("बिना कठिन शब्दों के, आपकी कुंडली का सार और आने वाले 5 साल।", "Your chart without jargon, with a 5-year outlook.")}</p></div>'
              f'<div class="v45s">{front}{phal}</div>')
     partB = (f'<div class="v45part" id="partB"><h1>{T("भाग B · पूरी विस्तृत रिपोर्ट", "Part B · The full detailed report")}</h1>'
-             f'<p>{T("V5 पद्धति: हर कथन दो स्रोतों से जाँचा गया, सभी 12 भाव, 10 साल की समय-खिड़कियाँ, शब्दावली और पद्धति।", "V5 method: every reading line source-checked, all 12 houses, 10-year timing windows, glossary and method.")}</p></div>')
+             f'<p>{T("हर कथन दो स्रोतों से जाँचा गया, सभी 12 भाव, 10 साल की समय-खिड़कियाँ, शब्दावली और पद्धति।", "Every reading line source-checked, all 12 houses, 10-year timing windows, glossary and method.")}</p></div>')
     # V5 numbering B1..B14 (headings + contents list)
     h5 = re.sub(r'(<h2 class="h" id="[a-z0-9_]+"><span class="n">)(\d+)(</span>)', lambda m: m.group(1) + 'B' + m.group(2) + m.group(3), h5)
     h5 = re.sub(r'(<li(?: class="sub")?><span class="n">)(\d+(?:\.\d+)?)(</span>)', lambda m: m.group(1) + 'B' + m.group(2) + m.group(3), h5)
@@ -249,21 +249,26 @@ def merge_v45(h4, h5, L):
     return h5
 
 
-# ---------------------------------------------------------------- V6 Complete Collection (V6 Simple + V4+V5 + V2+V3)
+# ---------------------------------------------------------------- V6 Complete Kundali Report (Topic-Head Architecture, Zero V2-V5 Labels)
 V6ALL_CSS = """.v6tabs{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4mm 0 4mm;padding:8px 10px;background:rgba(255,253,246,.96);backdrop-filter:blur(8px);border:1px solid #e2d5bc;border-radius:10px;box-shadow:0 4px 14px -6px rgba(60,40,20,.18);font-size:9.5pt}
-.v6tabs button{font:700 9.2pt -apple-system,BlinkMacSystemFont,'Noto Sans Devanagari',sans-serif;color:#5E1224;background:#fff;border:1px solid #e2d5bc;border-radius:999px;padding:5px 11px;cursor:pointer;transition:all .15s}
+.v6tabs button{font:700 9pt -apple-system,BlinkMacSystemFont,'Noto Sans Devanagari',sans-serif;color:#5E1224;background:#fff;border:1px solid #e2d5bc;border-radius:999px;padding:5px 11px;cursor:pointer;transition:all .15s}
 .v6tabs button:hover{background:#f7efe0}
 .v6tabs button.on{background:#5E1224;color:#fff;border-color:#5E1224}
 .v6tabs .v6act{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .v6tabs button.ghost{background:#fbf7ee;color:#6b4c35;border-color:#d8c7a8;font-weight:600}
 .v6panel{display:none}.v6panel.active{display:block}
 html.v6-show-all .v6panel{display:block}
-.v6part{margin:6mm 0 4mm;padding:4.5mm 5.5mm;border-radius:3mm;background:#5E1224;color:#fff}
-.v6part h1{margin:0;font:700 15pt 'Noto Serif','Noto Serif Devanagari',serif;color:#fff}
-.v6part p{margin:1mm 0 0;font-size:10.5pt;opacity:.92}
+.v6part{margin:6mm 0 4mm;padding:4mm 5mm;border-radius:3mm;background:#5E1224;color:#fff}
+.v6part h1{margin:0;font:700 14.5pt 'Noto Serif','Noto Serif Devanagari',serif;color:#fff}
+.v6part p{margin:1mm 0 0;font-size:10pt;opacity:.92}
+details.v6acc{margin:4mm 0;border:1px solid #e2d5bc;border-radius:8px;background:#fffdf8;padding:2.5mm 4mm}
+details.v6acc summary{cursor:pointer;font-weight:700;color:#5E1224;font-size:11pt;list-style:none}
+details.v6acc summary::-webkit-details-marker{display:none}
+details.v6acc summary::after{content:" +";float:right;color:#8c4a27}
+details.v6acc[open] summary::after{content:" −"}
 .v23m,.v6sm{overflow-wrap:break-word}
-@media screen and (max-width:640px){.v6tabs{padding:6px 8px;gap:5px}.v6tabs button{font-size:8.6pt;padding:5px 9px}.v6tabs .v6act{margin-left:0;width:100%}.v23m table,.v6sm table{display:block;overflow-x:auto;max-width:100%}}
-@media print{.v6tabs{display:none!important}.v6panel{display:none!important}.v6panel.active{display:block!important}html.v6-show-all .v6panel,html.v6-print-all .v6panel{display:block!important}html.v6-show-all .v6panel+.v6panel,html.v6-print-all .v6panel+.v6panel{break-before:page;page-break-before:always}}"""
+@media screen and (max-width:640px){.v6tabs{padding:6px 8px;gap:5px}.v6tabs button{font-size:8.4pt;padding:5px 9px}.v6tabs .v6act{margin-left:0;width:100%}.v23m table,.v6sm table{display:block;overflow-x:auto;max-width:100%}}
+@media print{.v6tabs{display:none!important}.v6panel{display:none!important}.v6panel.active{display:block!important}html.v6-show-all .v6panel,html.v6-print-all .v6panel{display:block!important}html.v6-show-all .v6panel+.v6panel,html.v6-print-all .v6panel+.v6panel{break-before:page;page-break-before:always}details.v6acc{border:0;padding:0}}"""
 
 V6ALL_JS_BODY = """(function(){
 var root=document.documentElement,tabs=document.querySelectorAll('.v6tabs button[data-v6t]'),panels=document.querySelectorAll('.v6panel'),allBtn=document.getElementById('v6allBtn'),prBtn=document.getElementById('v6prAllBtn');
@@ -271,14 +276,14 @@ function show(id){root.classList.remove('v6-show-all');if(allBtn)allBtn.classLis
  tabs.forEach(function(b){var on=b.getAttribute('data-v6t')===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
  panels.forEach(function(p){p.classList.toggle('active',p.getAttribute('data-v6p')===id);});}
 tabs.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-v6t'));var t=document.querySelector('.v6tabs');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});});
-if(allBtn){allBtn.addEventListener('click',function(){var on=root.classList.toggle('v6-show-all');allBtn.classList.toggle('on',on);if(on){tabs.forEach(function(b){b.classList.remove('on');b.setAttribute('aria-selected','false');});}else{show('p1');}});}
-if(prBtn){prBtn.addEventListener('click',function(){root.classList.add('v6-print-all');window.print();});window.addEventListener('afterprint',function(){root.classList.remove('v6-print-all');});}
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var id=a.getAttribute('href').slice(1),el=id&&document.getElementById(id);if(!el)return;var pan=el.closest&&el.closest('.v6panel');if(pan&&!root.classList.contains('v6-show-all')){show(pan.getAttribute('data-v6p'));}});
+if(allBtn){allBtn.addEventListener('click',function(){var on=root.classList.toggle('v6-show-all');allBtn.classList.toggle('on',on);if(on){tabs.forEach(function(b){b.classList.remove('on');b.setAttribute('aria-selected','false');});}else{show('h1');}});}
+function openAcc(){document.querySelectorAll('details.v6acc').forEach(function(d){d.setAttribute('open','');});}
+if(prBtn){prBtn.addEventListener('click',function(){openAcc();root.classList.add('v6-print-all');window.print();});window.addEventListener('beforeprint',openAcc);window.addEventListener('afterprint',function(){root.classList.remove('v6-print-all');});}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var id=a.getAttribute('href').slice(1),el=id&&document.getElementById(id);if(!el)return;var acc=el.closest&&el.closest('details.v6acc');if(acc)acc.setAttribute('open','');var pan=el.closest&&el.closest('.v6panel');if(pan&&!root.classList.contains('v6-show-all')){show(pan.getAttribute('data-v6p'));}});
 })();"""
 V6ALL_JS = "<script>" + V6ALL_JS_BODY + "</script>"
 
 def _strip_blocks_by_class(html, cls_prefix):
-    """Remove all <div class="<cls_prefix>...">...</div> blocks cleanly."""
     while True:
         m = re.search(rf'<div class="{cls_prefix}[^"]*"[^>]*>', html)
         if not m: break
@@ -286,11 +291,17 @@ def _strip_blocks_by_class(html, cls_prefix):
         html = html[:m.start()] + html[m.start() + len(blk):]
     return html
 
+def _scrub_legacy_labels(html):
+    """Remove internal V2/V3/V4/V5 version labels from visible report headings/subtitles."""
+    return re.sub(r"(?<![A-Za-z0-9_])V[2-5](?:\.[01])?(?:\s*\+\s*V[2-5](?:\.[01])?)*\s*[·:\-–]?\s*", "", html)
+
 def merge_v6_all(h45, h23, L='en'):
-    """Combine 100% of V6 Simple (Tab 1) + 100% of V4 Overview (Tab 2) + 100% of V5 Deep (Tab 3) +
-    100% of V2+V2.1+V3 Classic & Charts (Tab 4) into a clean, uncrowded tabbed Version 6 report."""
+    """Rethought Version 6: 100% of all classic & deep reports organized cleanly under 5 Topic Heads
+    (Plain Summary, Charts & Tables, Life Areas & 12 Houses, Timing & Future, Yogas/Doshas & Method)
+    with zero V2/V3/V4/V5 labels and collapsible life-area cards to prevent endless scrolling."""
     T = (lambda hi, en: hi) if L == 'hi' else (lambda hi, en: en) if L == 'en' else (lambda hi, en: f'{hi} · {en}')
-    # 1. Extract V2+V3 body & strip ONLY duplicate cover, inner TOCs, and duplicate closing disclaimers
+
+    # 1. Clean & scope V2+V3 inner body (strip duplicate covers, TOCs, closing disclaimers)
     b_start = h23.find('<body')
     b_open = h23.find('>', b_start) + 1 if b_start >= 0 else 0
     b_end = h23.rfind('</body>')
@@ -301,61 +312,111 @@ def merge_v6_all(h45, h23, L='en'):
     v23_inner = re.sub(r'<p class="kv3note">.*?</p>', '', v23_inner, flags=re.S)
     for dup_id in ('glance', 'janma', 'shabdavali', 'paddhati'):
         v23_inner = v23_inner.replace(f'id="{dup_id}"', f'id="v23_{dup_id}"').replace(f'href="#{dup_id}"', f'href="#v23_{dup_id}"')
+    v23_inner = _scrub_legacy_labels(v23_inner)
     css23 = ''.join(re.findall(r'<style>(.*?)</style>', h23.split('</head>', 1)[0], re.S))
     css23 = _scope_css(css23, '.v23m')
 
-    # 2. Remove V4+V5's older jump bar
+    # Split v23_inner into Classic Patrika (V3) vs Extended Book (V2) if #partV2 exists
+    pv2_i = v23_inner.find('<div class="v23part" id="partV2">')
+    if pv2_i >= 0:
+        v3_chunk = v23_inner[:pv2_i]
+        v2_chunk = re.sub(r'<div class="v23part" id="partV2">.*?</div>', '', v23_inner[pv2_i:], count=1, flags=re.S)
+    else:
+        v3_chunk, v2_chunk = v23_inner, ''
+
+    # 2. Clean V4+V5 nav & scrub legacy labels from partA/partB
     h45 = re.sub(r'<nav class="v45nav".*?</nav>', '', h45, count=1, flags=re.S)
-
-    # 3. Build sticky 4-tab bar + Show All + Print Full Book buttons
-    tabs = (f'<div class="v6tabs" role="tablist" aria-label="Report sections">'
-            f'<button type="button" role="tab" aria-selected="true" class="on" data-v6t="p1">{T("1 · सरल रिपोर्ट (V6)", "1 · Simple (V6)")}</button>'
-            f'<button type="button" role="tab" aria-selected="false" data-v6t="p2">{T("2 · आसान सार (V4)", "2 · Overview (V4)")}</button>'
-            f'<button type="button" role="tab" aria-selected="false" data-v6t="p3">{T("3 · गहन संदर्भ (V5)", "3 · Deep (V5)")}</button>'
-            f'<button type="button" role="tab" aria-selected="false" data-v6t="p4">{T("4 · पारंपरिक पत्रिका व पुस्तक (V2+V3)", "4 · Classic & Charts (V2+V3)")}</button>'
-            f'<span class="v6act">'
-            f'<button type="button" class="ghost" id="v6allBtn">{T("सब एक साथ देखें", "Show All")}</button>'
-            f'<button type="button" class="ghost" id="v6prAllBtn">{T("पूरी 4-भाग पुस्तक प्रिंट करें", "Print Full Book")}</button>'
-            f'</span></div>')
-
-    # 4. Wrap Part 1 (V6 Simple), Part 2 (V4), Part 3 (V5), Part 4 (V2+V3) into clean tab panels
-    panel1 = (f'<section class="v6panel active" data-v6p="p1" id="panelV6">'
-              f'<div class="v6part" id="partV6"><h1>{T("भाग 1 · सरल रिपोर्ट (बिना जटिल शब्दों के)", "Part 1 · Simple Plain-Language Report (V6)")}</h1>'
-              f'<p>{T("10 छोटे अध्याय, सीधी और रोज़मर्रा की भाषा में (सटीक स्विस एफ़ेमेरिस गणना के साथ)।", "10 clear everyday chapters without jargon, powered by exact Swiss Ephemeris positions.")}</p></div>'
-              f'<div class="v6sm" id="v6simple-mount"></div></section>')
-
-    panel4 = (f'<section class="v6panel" data-v6p="p4" id="panelV23">'
-              f'<div class="v6part" id="partV23"><h1>{T("भाग 4 · V2 + V2.1 + V3 संपूर्ण जन्म-पत्रिका एवं पुस्तक", "Part 4 · 100% of V2 + V2.1 + V3 Full Janma Patrika & Book")}</h1>'
-              f'<p>{T("मूल व नई V3 की सभी कुंडलियाँ, दशाएँ, दोहरे इंजन की सत्यापन तालिका, साथ में V2 और V2.1 के सभी अध्याय, सरल शब्दों में/सुझाव बॉक्स और तकनीकी खंड।", "Complete V3 original + new charts, Dashas, dual-engine verification table, plus 100% of V2 & V2.1 life chapters, plain-word/tip boxes, and technical tables.")}</p></div>'
-              f'<div class="v23m">{v23_inner}</div></section>')
-
     pa_i = h45.find('<div class="v45part" id="partA">')
     pb_i = h45.find('<div class="v45part" id="partB">')
     bi = h45.rfind('</body>')
-    if pa_i > 0 and pb_i > pa_i and bi > pb_i:
-        v4_chunk = h45[pa_i:pb_i]
-        v5_chunk = h45[pb_i:bi]
-        panel2 = f'<section class="v6panel" data-v6p="p2" id="panelV4">{v4_chunk}</section>'
-        panel3 = f'<section class="v6panel" data-v6p="p3" id="panelV5">{v5_chunk}</section>'
-        h45 = h45[:pa_i] + tabs + panel1 + panel2 + panel3 + panel4 + V6ALL_JS + h45[bi:]
-    elif bi > 0:
-        h45 = h45[:bi] + tabs + panel1 + panel4 + V6ALL_JS + h45[bi:]
+    v4_chunk = _scrub_legacy_labels(h45[pa_i:pb_i]) if (pa_i > 0 and pb_i > pa_i) else ''
+    v5_chunk = _scrub_legacy_labels(h45[pb_i:bi]) if (pb_i > 0 and bi > pb_i) else ''
+    # Split V5 into Life Houses vs Timing/Years+Yogas+Method at id="years"
+    yr_i = v5_chunk.find('id="years"')
+    if yr_i > 0:
+        yr_sec = v5_chunk.rfind('<div class="sec', 0, yr_i)
+        if yr_sec < 0: yr_sec = v5_chunk.rfind('<h2', 0, yr_i)
+        v5_life = v5_chunk[:yr_sec] if yr_sec > 0 else v5_chunk
+        v5_rest = v5_chunk[yr_sec:] if yr_sec > 0 else ''
+    else:
+        v5_life, v5_rest = v5_chunk, ''
+    g_i = v5_rest.find('id="gems"')
+    if g_i < 0: g_i = v5_rest.find('id="checks"')
+    if g_i > 0:
+        g_sec = v5_rest.rfind('<div class="sec', 0, g_i)
+        if g_sec < 0: g_sec = v5_rest.rfind('<h2', 0, g_i)
+        v5_timing = v5_rest[:g_sec] if g_sec > 0 else v5_rest
+        v5_yogas_end = v5_rest[g_sec:] if g_sec > 0 else ''
+    else:
+        v5_timing, v5_yogas_end = v5_rest, ''
 
-    # 5. Update cover subtitle & master TOC rows
+    # 3. Sticky 5-Topic-Head Bar
+    tabs = (f'<div class="v6tabs" role="tablist" aria-label="Report sections">'
+            f'<button type="button" role="tab" aria-selected="true" class="on" data-v6t="h1">{T("1 · सरल सार", "1 · Plain Summary")}</button>'
+            f'<button type="button" role="tab" aria-selected="false" data-v6t="h2">{T("2 · कुंडली व तालिकाएँ", "2 · Charts &amp; Tables")}</button>'
+            f'<button type="button" role="tab" aria-selected="false" data-v6t="h3">{T("3 · जीवन क्षेत्र व 12 भाव", "3 · Life Areas &amp; Houses")}</button>'
+            f'<button type="button" role="tab" aria-selected="false" data-v6t="h4">{T("4 · दशा व आगे के वर्ष", "4 · Timing &amp; Future")}</button>'
+            f'<button type="button" role="tab" aria-selected="false" data-v6t="h5">{T("5 · योग, दोष व पद्धति", "5 · Yogas &amp; Method")}</button>'
+            f'<span class="v6act">'
+            f'<button type="button" class="ghost" id="v6allBtn">{T("सब देखें", "Show All")}</button>'
+            f'<button type="button" class="ghost" id="v6prAllBtn">{T("पूरी रिपोर्ट प्रिंट करें", "Print Full Book")}</button>'
+            f'</span></div>')
+
+    # 4. Five Clean Topic-Head Panels (100% of content, zero version clutter)
+    panel1 = (f'<section class="v6panel active" data-v6p="h1" id="headSummary">'
+              f'<div class="v6part" id="partSummary"><h1>{T("1 · सरल भाषा में संपूर्ण सार", "1 · Plain-Language Summary")}</h1>'
+              f'<p>{T("बिना जटिल शब्दों के 10 मुख्य अध्याय और 5-वर्षीय सार।", "10 everyday chapters without jargon plus your 5-year plain overview.")}</p></div>'
+              f'<div class="v6sm" id="v6simple-mount"></div>'
+              f'<details class="v6acc"><summary>{T("विस्तृत सरल सार व जन्म-नोट्स खोलें", "Open Extended Plain Overview &amp; Chart Notes")}</summary>{v4_chunk}</details>'
+              f'</section>')
+
+    panel2 = (f'<section class="v6panel" data-v6p="h2" id="headCharts">'
+              f'<div class="v6part" id="partCharts"><h1>{T("2 · कुंडलियाँ, ग्रह-स्थिति व सत्यापन तालिकाएँ", "2 · Birth Charts, Planetary Tables &amp; Verification")}</h1>'
+              f'<p>{T("लग्न, नवमांश, चलित, दशा, अष्टकवर्ग और दोहरे इंजन की सत्यापन तालिका।", "Lagna, Navamsha, Chalit, Dashas, Ashtakavarga, and dual-engine verification.")}</p></div>'
+              f'<div class="v23m">{v3_chunk}</div></section>')
+
+    panel3 = (f'<section class="v6panel" data-v6p="h3" id="headLife">'
+              f'<div class="v6part" id="partLife"><h1>{T("3 · जीवन के सभी क्षेत्र व 12 भावों का विश्लेषण", "3 · Life Areas &amp; 12-House Deep Analysis")}</h1>'
+              f'<p>{T("हर कथन दो शास्त्रीय स्रोतों से जाँचा गया, साथ में जीवन-क्षेत्र अध्याय और व्यावहारिक सुझाव।", "Every reading line source-checked across all 12 houses, paired with complete life-area chapters.")}</p></div>'
+              f'<details class="v6acc" open><summary>{T("12 भाव और जीवन-क्षेत्र (गहन विश्लेषण)", "12 Houses &amp; Source-Checked Life Analysis")}</summary>{v5_life}</details>'
+              f'<details class="v6acc"><summary>{T("संपूर्ण जीवन-अध्याय व अतिरिक्त तकनीकी संदर्भ", "Complete Life Chapters &amp; Extended Reference")}</summary><div class="v23m">{v2_chunk}</div></details>'
+              f'</section>')
+
+    panel4 = (f'<section class="v6panel" data-v6p="h4" id="headTiming">'
+              f'<div class="v6part" id="partTiming"><h1>{T("4 · दशाएँ, गोचर और 10-वर्षीय समय-खिड़कियाँ", "4 · Dashas, Transits &amp; 10-Year Timing Windows")}</h1>'
+              f'<p>{T("आने वाले वर्षों की मुख्य समय-खिड़कियाँ और दशा-चरण।", "Upcoming 10-year timing windows and planetary period shifts.")}</p></div>'
+              f'{v5_timing}</section>')
+
+    panel5 = (f'<section class="v6panel" data-v6p="h5" id="headYogas">'
+              f'<div class="v6part" id="partYogas"><h1>{T("5 · योग, दोष, शब्दावली व पद्धति", "5 · Yogas, Doshas, Glossary &amp; Method")}</h1>'
+              f'<p>{T("पारंपरिक योग, दोष जाँच, शब्दावली, सीमाएँ और गणना-पद्धति।", "Classical yogas, dosha checks, glossary, limitations, and calculation method.")}</p></div>'
+              f'{v5_yogas_end}</section>')
+
+    if pa_i > 0 and bi > pa_i:
+        h45 = h45[:pa_i] + tabs + panel1 + panel2 + panel3 + panel4 + panel5 + V6ALL_JS + h45[bi:]
+    elif bi > 0:
+        h45 = h45[:bi] + tabs + panel1 + panel2 + panel3 + panel5 + V6ALL_JS + h45[bi:]
+
+    # 5. Clean Cover Subtitle & Master TOC (Zero V2/V3/V4/V5 mentions)
     h45 = re.sub(
         r'<div class="t2">.*?</div>',
-        f'<div class="t2">{T("V6 संपूर्ण संग्रह · V6 सरल + V4+V5 गहन + V2+V3 संपूर्ण पत्रिका", "Version 6 Complete Collection · 100% of V6 + V4+V5 + V2+V3")}</div>',
+        f'<div class="t2">{T("V6 · संपूर्ण जन्म-पत्रिका एवं जीवन-विश्लेषण", "Version 6 · Complete Kundali Report")}</div>',
         h45, count=1
     )
-    m_toc = re.search(r'<li><span class="n"></span><span class="x"><a href="#partA">', h45)
+    h45 = re.sub(r'<li><span class="n"></span><span class="x"><a href="#partA">.*?</a></span><span class="p"></span></li>', '', h45)
+    h45 = re.sub(r'<li><span class="n"></span><span class="x"><a href="#partB">.*?</a></span><span class="p"></span></li>', '', h45)
+    m_toc = re.search(r'<li><span class="n"></span><span class="x"><a href="#glance">.*?</li>', h45)
     if m_toc:
-        r1 = f'<li><span class="n"></span><span class="x"><a href="#partV6"><b>{T("भाग 1 · सरल रिपोर्ट (V6)", "Part 1 · Simple Report (V6)")}</b></a></span><span class="p"></span></li>'
-        r4 = f'<li><span class="n"></span><span class="x"><a href="#partV23"><b>{T("भाग 4 · V2+V3 संपूर्ण पत्रिका व पुस्तक", "Part 4 · V2+V3 Full Janma Patrika & Book")}</b></a></span><span class="p"></span></li>'
-        h45 = h45[:m_toc.start()] + r1 + h45[m_toc.start():]
-        m_end_ol = h45.find('</ol>', m_toc.start())
-        if m_end_ol > 0:
-            h45 = h45[:m_end_ol] + r4 + h45[m_end_ol:]
+        toc_rows = (
+            f'<li><span class="n">1</span><span class="x"><a href="#partSummary"><b>{T("सरल सार", "Plain-Language Summary")}</b></a></span><span class="p"></span></li>'
+            f'<li><span class="n">2</span><span class="x"><a href="#partCharts"><b>{T("कुंडलियाँ व तालिकाएँ", "Birth Charts &amp; Verification")}</b></a></span><span class="p"></span></li>'
+            f'<li><span class="n">3</span><span class="x"><a href="#partLife"><b>{T("जीवन क्षेत्र व 12 भाव", "Life Areas &amp; 12 Houses")}</b></a></span><span class="p"></span></li>'
+            f'<li><span class="n">4</span><span class="x"><a href="#partTiming"><b>{T("दशा व 10-वर्षीय समय-खिड़कियाँ", "Dashas &amp; 10-Year Timing")}</b></a></span><span class="p"></span></li>'
+            f'<li><span class="n">5</span><span class="x"><a href="#partYogas"><b>{T("योग, दोष व पद्धति", "Yogas, Glossary &amp; Method")}</b></a></span><span class="p"></span></li>'
+        )
+        h45 = h45[:m_toc.end()] + toc_rows + h45[m_toc.end():]
 
+    h45 = _scrub_legacy_labels(h45)
     h45 = h45.replace('</style></head>', css23 + V6ALL_CSS + '</style></head>', 1)
     return h45
 

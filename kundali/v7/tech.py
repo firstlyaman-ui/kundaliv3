@@ -511,14 +511,21 @@ def _ord(n):
 def house_blurb(h, row, lg=None):
     occ = ", ".join(row["occupants"]) if row["occupants"] else "none"
     asps = ", ".join(row["aspects"][:4]) if row["aspects"] else "none"
+    try:
+        from ..engine import PL_HI as _PLH
+    except Exception:
+        _PLH = {}
+    _h = lambda x: _PLH.get(x, x)
+    occ_hi = ", ".join(_h(x) for x in row["occupants"]) if row["occupants"] else "none"
+    asps_hi = ", ".join(_h(x) for x in row["aspects"][:4]) if row["aspects"] else "none"
     en = (f"The {_ord(h)} house ({HOUSE_EN[h]}) is ruled by {row['lord']}, "
           f"who sits in the {_ord(row['lord_house'])}. "
           + (f"Planets here: {occ}. " if row["occupants"] else "No planet sits here. ")
           + (f"Aspects from {asps}." if row["aspects"] else "No classical aspect falls here."))
-    hi = (f"{h}वें भाव ({HOUSE_HI[h]}) के स्वामी {row['lord']} हैं, "
+    hi = (f"{h}वें भाव ({HOUSE_HI[h]}) के स्वामी {_h(row['lord'])} हैं, "
           f"जो {row['lord_house']}वें भाव में हैं। "
-          + (f"यहाँ ग्रह: {occ}। " if row["occupants"] else "यहाँ कोई ग्रह नहीं है। ")
-          + (f"दृष्टि: {asps}।" if row["aspects"] else "यहाँ शास्त्रीय दृष्टि नहीं पड़ती।"))
+          + (f"यहाँ ग्रह: {occ_hi}। " if row["occupants"] else "यहाँ कोई ग्रह नहीं है। ")
+          + (f"दृष्टि: {asps_hi}।" if row["aspects"] else "यहाँ शास्त्रीय दृष्टि नहीं पड़ती।"))
     return hi, en
 
 
@@ -796,7 +803,7 @@ def _arudha(cc, house):
     count = (ls - sg) % 12
     ar = (ls + count) % 12
     if ar == sg or ar == (sg + 6) % 12:
-        ar = (ar + 9) % 12  # +10 signs, 0-based
+        ar = (sg + 9) % 12  # Jaimini exception: arudha in the house itself or its 7th -> take the 10th FROM THE HOUSE
     return ar, lord
 
 
@@ -1063,3 +1070,66 @@ def shadbala_summary(comp):
     except Exception:
         return {"planets": [], "houses": []}
     return out
+
+
+_VARGAS = (1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60)
+_PL9 = ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu")
+
+def shodashvarga_rows(cc):
+    """D1..D60 divisional sign indices (0..11) for Ascendant and 9 planets."""
+    out = []
+    if not hasattr(cc, "varga"):
+        return out
+    for n in _VARGAS:
+        row = {"varga": f"D{n}", "Asc": cc.varga("Asc", n)}
+        for pln in _PL9:
+            row[pln] = cc.varga(pln, n)
+        out.append(row)
+    return out
+
+
+def kp_sublord_rows(cc):
+    """KP Nakshatra Star-Lord, Sub-Lord, and Sub-Sub-Lord for Ascendant + 9 planets."""
+    out = []
+    try:
+        from ..engine import sub_lords
+        asc_lon = getattr(cc, "asc", None)
+        if asc_lon is not None:
+            sl = sub_lords(float(asc_lon), 3)
+            out.append({"body": "Asc", "star": sl[0], "sub": sl[1], "sub2": sl[2]})
+        for pln in _PL9:
+            lon = (cc.pos or {}).get(pln)
+            if lon is not None:
+                sl = sub_lords(float(lon), 3)
+                out.append({"body": pln, "star": sl[0], "sub": sl[1], "sub2": sl[2]})
+    except Exception:
+        return []
+    return out
+
+
+def jaimini_summary(cc):
+    """Atmakaraka, Karakamsha (AK in D9), and Arudha Lagna (AL)."""
+    out = {}
+    try:
+        ks = chara_karakas(cc, n=7)  # dict {"AK": planet, ...}
+        rows = [(k, pln, float(cc.pos[pln]) % 30.0) for k, pln in ks.items()]
+        out["karakas"] = rows
+        ak = ks.get("AK")
+        if ak and hasattr(cc, "varga"):
+            out["ak"] = ak
+            out["karakamsha"] = cc.varga(ak, 9)
+        out["arudha_lagna"] = _arudha(cc, 1)[0]
+    except Exception:
+        return {}
+    return out
+
+
+def nakshatra_tara_info(cc):
+    """Birth Nakshatra Pada (1-4) + smooth vs slow Moon transit Taras."""
+    try:
+        from ..engine import nak_of
+        mlon = float((cc.pos or {}).get("Moon", 0.0))
+        n, p = nak_of(mlon)
+        return {"nak": n, "pada": p}
+    except Exception:
+        return {}

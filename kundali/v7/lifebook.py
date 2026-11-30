@@ -506,7 +506,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         f'<div class="nm">{name}</div>'
         f'<div class="bd">{lg.d(base)} · {_tm(base)} (UTC{"+" if inp["tz"] >= 0 else "-"}{int(abs(inp["tz"])):02d}:{int(round((abs(inp["tz"]) % 1) * 60)):02d}) · {_x(T(place_hi, place))}</div>'
         f'<div class="chw">{chart_svg}</div><div class="sm">{rect_line}</div>'
-        f'<div class="br">Shubham Kedia</div><div class="sm">{T("निजी पुस्तक · तैयार", "A private book · prepared")} {lg.d(now)}</div></div>'
+        f'<div class="br">KundaliV3</div><div class="sm">{T("निजी पुस्तक · तैयार", "A private book · prepared")} {lg.d(now)}</div></div>'
     )
 
     opening_en, opening_hi = LAGNA_EN[lagna], LAGNA_HI[lagna]
@@ -711,19 +711,28 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         strong = sum(1 for y in band if y["g"]["grade"] == "strong")
         weak = sum(1 for y in band if y["g"]["grade"] == "weak")
         n = max(1, len(band))
+        _sidx = [x[0] for x in stages].index(key)
+        _tl = ten[0].lower() + ten[1:]
         if strong >= weak and strong >= n / 4:
-            enjoyed_en = "This stage of life looks, in the chart, like one in which effort often found some reward — a time you may remember with warmth, even if it was not simple."
-            enjoyed_hi = "कुंडली में यह चरण ऐसा लगता है जिसमें मेहनत को अक्सर कुछ फल मिला — भले सरल न रहा हो, यादों में गर्मी हो सकती है।"
-            suffered_en = "Even so, no chapter is only light. There would have been tests of patience, and days that asked more than they gave."
-            suffered_hi = "फिर भी कोई अध्याय केवल उजाला नहीं होता। धैर्य की परीक्षाएँ रही होंगी, और ऐसे दिन जब माँग देने से अधिक थी।"
+            enjoyed_en = f"This stage ({_tl}) looks, in the chart, like one in which effort often found some reward — a time you may remember with warmth, even if it was not simple."
+            enjoyed_hi = f"कुंडली में यह चरण ({thi}) ऐसा लगता है जिसमें मेहनत को अक्सर कुछ फल मिला — भले सरल न रहा हो, यादों में गर्मी हो सकती है।"
+            _sv = [("Even so, no chapter is only light. There would have been tests of patience, and days that asked more than they gave.",
+                    "फिर भी कोई अध्याय केवल उजाला नहीं होता। धैर्य की परीक्षाएँ रही होंगी, और ऐसे दिन जब माँग देने से अधिक थी।"),
+                   ("Even a kind stretch has heavier days; some of them here probably asked for more patience than you felt you had.",
+                    "अच्छे दौर में भी भारी दिन होते हैं; यहाँ कुछ ने शायद आपकी सोच से अधिक धैर्य माँगा होगा।"),
+                   ("No stage is only light — here too there were probably weeks of waiting, and effort that went unseen.",
+                    "कोई चरण केवल उजला नहीं होता — यहाँ भी शायद प्रतीक्षा के सप्ताह रहे, और ऐसा प्रयास जो दिखा नहीं।"),
+                   ("It would be unusual if this stretch had no worry in it; a few of its good years likely came with a cost.",
+                    "यदि इस दौर में कोई चिंता न रही हो तो यह असामान्य होगा; इसके कुछ अच्छे वर्षों की शायद कोई कीमत भी रही।")]
+            suffered_en, suffered_hi = _sv[_sidx % len(_sv)]
         elif weak > strong:
             enjoyed_en = "Joy in this stage may have come in pockets — a person, a place, a small victory — rather than as a long easy stretch."
             enjoyed_hi = "इस चरण में आनंद टुकड़ों में आया होगा — कोई व्यक्ति, कोई जगह, कोई छोटी जीत — लंबे सहज विस्तार की तरह नहीं।"
             suffered_en = "The chart leans toward this having been a testing stretch: delays, worries, or a sense of carrying more than your share. If that is how you remember it, you were not imagining the weight."
             suffered_hi = "कुंडली इस ओर झुकती है कि यह एक परीक्षा का समय रहा: विलंब, चिंता, या हिस्से से अधिक बोझ। यदि आपकी स्मृति ऐसी है, तो वह बोझ आपकी कल्पना नहीं था।"
         else:
-            enjoyed_en = "This stage looks mixed: some years that opened, some that asked you to wait. Many people recognise their twenties or their childhood in just this way."
-            enjoyed_hi = "यह चरण मिला-जुला लगता है: कुछ वर्ष खुले, कुछ ने प्रतीक्षा करवाई। बहुत से लोग अपने बचपन या युवा वर्षों को इसी तरह पहचानते हैं।"
+            enjoyed_en = f"This stage ({_tl}) looks mixed: some years that opened, some that asked you to wait. Many people recognise their twenties or their childhood in just this way."
+            enjoyed_hi = f"यह चरण ({thi}) मिला-जुला लगता है: कुछ वर्ष खुले, कुछ ने प्रतीक्षा करवाई। बहुत से लोग अपने बचपन या युवा वर्षों को इसी तरह पहचानते हैं।"
             suffered_en = "The harder years in this chapter were probably not dramatic so much as tiring. Kindness toward that younger self is part of reading this book well."
             suffered_hi = "इस अध्याय के कठिन वर्ष शायद नाटकीय कम, थकाने वाले अधिक रहे। उस युवा स्वयं के प्रति कोमलता, इस पुस्तक को ठीक से पढ़ने का हिस्सा है।"
         stage_events = events_once_per_stage(events or [], stages, birth, now)
@@ -1048,10 +1057,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     if sixth:
         hl.append(f'<p>{P(sixth[0], sixth[1])}</p>')
     if hwins:
-        bits = [P(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: इस अवधि में स्वास्थ्य पर ध्यान चाहिए। बोझ कम करें, और यदि कुछ गलत लगे तो चिकित्सक से मिलें।',
-                  f'{lg.ym(w["start"])}–{lg.ym(w["end"])}: health needs attention in this period. Reduce the load, and if something feels wrong, consult a doctor.')
-                for w in hwins[:5]]
-        hl.append("<p>" + " ".join(bits) + "</p>")
+        spans = "; ".join(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}' for w in hwins[:5])
+        hl.append(f'<p>{P("इन अवधियों में स्वास्थ्य पर ध्यान चाहिए: " + spans + "। इन दिनों बोझ कम करें, और यदि कुछ गलत लगे तो चिकित्सक से मिलें।", "Periods that ask for more care of your health: " + spans + ". In those months, reduce the load, and if something feels wrong, consult a doctor.")}</p>')
     if (life or {}).get("health") in ("ongoing", "past_major"):
         hl.append(f'<p>{P("आपने स्वास्थ्य का उल्लेख किया है। ज्योतिष चिकित्सा का विकल्प नहीं है; इसे केवल यह याद दिलाने दें कि विश्राम और जाँच भी कर्तव्य हैं।", "You have mentioned your health. Astrology is not a substitute for medicine; let this only remind you that rest and check-ups are also a duty.")}</p>')
     if sade_on:
@@ -1210,7 +1217,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         f'<p class="lb-d">{P("1985 में Nature पत्रिका में छपे कार्लसन के एक सुप्रसिद्ध अध्ययन में ज्योतिषियों का एक समूह व्यक्तित्व-रूपरेखा से कुंडली मिलाने में संयोग से बेहतर नहीं रहा। हम इसका उल्लेख इसलिए करते हैं कि यह पुस्तक मार्गदर्शन की तरह पढ़ी जाए, प्रमाण की तरह नहीं।", "A well-known 1985 study in Nature (Carlson) found that a group of astrologers did no better than chance at matching charts to personality profiles. We mention this so the book is read as a guide, not as proof.")}</p>'
         f'<p class="lb-d">{P("जन्म-समय की जाँच, यदि की गई, लगभग ±2 घंटे के दायरे में होती है और आपकी तारीखों के भरोसे पर भार देती है। एक गलत तारीख परिणाम हिला सकती है। वर्षेश्वर पाँच अधिकारियों में से पंचवर्गीय बल से चुना जाता है। स्वास्थ्य पर रोग या मृत्यु का दावा नहीं किया जाता। काल सर्प जैसे योग शास्त्र में विवादित हैं; यह पुस्तक उन्हें शाप या सशुल्क उपाय का विषय नहीं बनाती। उपाय और अनुकूल महीने मार्गदर्शन हैं, गारंटी नहीं।", "The birth-time check, when it is done, searches about ±2 hours and gives more weight to dates you were sure of. A wrong date can move the result. The yearly helper planet is chosen using a standard traditional strength score. There are no claims of disease or death. Yogas such as Kaal Sarp are disputed classically; this book does not treat them as a curse or sell a paid remedy. Practices and favourable months are guidance, not a guarantee.")}</p>'
         f'<p>{P("महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी और, जहाँ चाहिए, चिकित्सक, कानूनी या आर्थिक सलाहकार से परामर्श अवश्य लें।", "For important life decisions, please consult a qualified astrologer and, where needed, a doctor, a lawyer or a financial adviser.")}</p>'
-        f"<p>© Shubham Kedia</p></div>"
+        f"<p><b>{P('अस्वीकरण', 'Disclaimer')}:</b> {P('यह रिपोर्ट केवल मनोरंजन और सामान्य जानकारी के उद्देश्य से है। यह कंप्यूटर द्वारा निर्मित पारंपरिक सामग्री है, चिकित्सा, कानूनी या आर्थिक सलाह नहीं। किसी भी निर्णय या परिणाम के लिए हम किसी भी तरह ज़िम्मेदार नहीं ठहराए जा सकते; कृपया अपने विवेक से ख़रीदें और उपयोग करें।', 'For entertainment and informational purposes only. This is a computer-generated traditional report and is not medical, legal, financial, or psychological advice. We cannot be held responsible in any way for any decisions, actions, or outcomes; please buy and use at your own discretion.')}</p>"
+        f"<p>© KundaliV3</p></div>"
     )
     smeth = S("method", "18", "यह पुस्तक कैसे बनी", "How this book was written", meth)
     from .appendix import render_appendix, render_verify

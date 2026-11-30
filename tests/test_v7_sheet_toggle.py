@@ -101,20 +101,25 @@ try:
           };
         }""")
 
-    def click_detailed(page):
-        page.evaluate("""() => {
+    def click_view(page, view):
+        # srcdoc can still be swapping when the spinner has just cleared
+        page.wait_for_function(f"""() => {{
+          if (document.getElementById('load').classList.contains('on')) return false;
+          const d = document.querySelector('#rep') && document.querySelector('#rep').contentDocument;
+          return !!(d && d.documentElement && d.documentElement.getAttribute('data-ht-print-bound')==='1'
+                    && d.querySelector('[data-kv3=view][data-view={view}]'));
+        }}""", timeout=30000)
+        page.evaluate(f"""() => {{
           const d = document.querySelector('#rep').contentDocument;
-          const b = d.querySelector('[data-kv3=view][data-view=detailed]');
-          b.click();
-        }""")
+          d.querySelector('[data-kv3=view][data-view={view}]').click();
+        }}""")
         page.wait_for_timeout(200)
 
+    def click_detailed(page):
+        click_view(page, "detailed")
+
     def click_brief(page):
-        page.evaluate("""() => {
-          const d = document.querySelector('#rep').contentDocument;
-          d.querySelector('[data-kv3=view][data-view=brief]').click();
-        }""")
-        page.wait_for_timeout(200)
+        click_view(page, "brief")
 
     with sync_playwright() as p:
         # --- Chromium 390px (preview + unlocked, langs, version tabs) ---
@@ -141,7 +146,12 @@ try:
         for lang, label in (("hi", "HI"), ("hl", "HL"), ("bi", "Both"), ("en", "EN")):
             page.locator(f'[data-seg=lang2] button[data-v={lang}]').click()
             page.wait_for_function("() => document.getElementById('load').classList.contains('on')", timeout=15000)
-            page.wait_for_function("() => { if (document.getElementById('load').classList.contains('on')) return false; const f=document.querySelector('#rep'); return f && f.contentDocument && f.contentDocument.querySelector('[data-kv3=view][data-view=detailed]'); }", timeout=120000)
+            page.wait_for_function("""() => {
+              if (document.getElementById('load').classList.contains('on')) return false;
+              const d = document.querySelector('#rep') && document.querySelector('#rep').contentDocument;
+              return !!(d && d.documentElement && d.documentElement.getAttribute('data-ht-print-bound')==='1'
+                        && d.querySelector('[data-kv3=view][data-view=detailed]'));
+            }""", timeout=120000)
             click_detailed(page)
             st = view_state(page)
             check(f"{label}: Detailed works after language switch", st and st["detClass"] and st["detailedVisible"] is True, str(st))

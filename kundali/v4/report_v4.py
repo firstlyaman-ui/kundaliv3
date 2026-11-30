@@ -376,7 +376,7 @@ def build_html_v4(inp, L='en', now=None, computed=None):
         return f'<div class="v4sec">{h2(T(title_hi, title_en), secn[0])}{body}</div>'
     # ---------------- cover
     b, it = chart_items_v3(c, 1, 'Asc', markers=False)
-    b1 = '' if L == 'en' else '<div class="b1">शुभम केडिया</div>'
+    b1 = '' if L == 'en' else '<div class="b1">कुंडलीV3</div>'
     priv = {'hi':'PRIVATE · निजी पत्रिका','en':'PRIVATE · PERSONAL CHART','bi':'PRIVATE · निजी पत्रिका'}[L]
     cover = f'''<div class="cover"><div class="f1"></div><div class="f2"></div><div class="f3"></div><div class="in">
 <div class="cv-ganesh">॥ श्री गणेशाय नमः ॥</div><div class="cv-om">{om_ornament(78)}</div>
@@ -385,7 +385,7 @@ def build_html_v4(inp, L='en', now=None, computed=None):
 <div class="cv-badges"><span class="cv-pill">{g(PILL[L])}</span><span class="v4pill">{T("V4 · आसान भाषा","V4 · Simple language")}</span></div>
 <div class="cv-chart" style="width:92mm">{north_chart_v3(b, it, 300, 300, fs=16, numfs=12)}</div>
 <div class="cap" style="margin-top:0">{T(f"जन्म कुंडली · जन्म के समय उगती राशि {SIGNS_HI[c.lagna]} · चंद्र राशि {SIGNS_HI[a['rashi']]}", f"Birth chart · Rising sign {SIGN_EN[c.lagna]} · Moon sign {SIGN_EN[a['rashi']]}")}</div>
-<div class="cv-saujanya"><div class="s">{T("सौजन्य","Courtesy")}</div>{b1}<div class="b2">Shubham Kedia</div>
+<div class="cv-saujanya"><div class="s">{T("सौजन्य","Courtesy")}</div>{b1}<div class="b2">KundaliV3</div>
 <div class="cv-date">{T(f"दिनांक: {d_(R.PREPARED)}", f"Date: {R.PREPARED.day} {MON_EN[R.PREPARED.month-1]} {R.PREPARED.year}")}</div><div class="cv-private">{g(priv)}</div></div>
 </div></div>'''
     # ---------------- at a glance

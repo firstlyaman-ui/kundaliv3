@@ -155,7 +155,7 @@ class WebReport(_Base):
         return o
     def cover(s):
         c,P,L=s.c,s.P,s.lg.L; b,it=chart_items_v3(c,1,'Asc'); T=s.T_
-        b1='' if L=='en' else '<div class="b1">शुभम केडिया, ज्योतिषी</div>'
+        b1='' if L=='en' else '<div class="b1">कुंडलीV3</div>'
         priv={'hi':'PRIVATE · निजी पत्रिका','en':'PRIVATE · PERSONAL CHART','bi':'PRIVATE · निजी पत्रिका'}[L]
         return f'''<div class="cover"><div class="f1"></div><div class="f2"></div><div class="f3"></div><div class="in">
 <div class="cv-ganesh">॥ श्री गणेशाय नमः ॥</div><div class="cv-om">{om_ornament(78)}</div>
@@ -164,7 +164,7 @@ class WebReport(_Base):
 <div class="cv-badges"><span class="cv-pill">{s.lg.g(PILL[L])}</span><span class="v3badge">V3<small>{T("संस्करण","Version")}</small></span><span class="cv-pill">{P["badge2"]}</span></div>
 <div class="cv-chart" style="width:92mm">{north_chart_v3(b,it,300,300,fs=16,numfs=12)}</div>
 <div class="cap" style="margin-top:0">{P["cover_line"]}</div>
-<div class="cv-saujanya"><div class="s">{T("सौजन्य","Courtesy")}</div>{b1}<div class="b2">Shubham Kedia, Astrologer</div>
+<div class="cv-saujanya"><div class="s">{T("सौजन्य","Courtesy")}</div>{b1}<div class="b2">KundaliV3</div>
 <div class="cv-date">{T("दिनांक: "+d_hi(s.PREPARED),"Date: "+s.lg.d(s.PREPARED) if L=="en" else "Date: "+f"{s.PREPARED.day} {MON_EN[s.PREPARED.month-1]} {s.PREPARED.year}")}</div><div class="cv-private">{s.lg.g(priv)}</div></div>
 </div></div>'''
     def mangalacharan(s):

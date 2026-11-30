@@ -68,7 +68,7 @@ for ch in CHARTS:
         refs = find_refs(text); check(f"no book refs · {label}", not refs, ",".join(refs))
         eng = [w for w in ENGINE if re.search(rf"\b{w}\b", low)]   # word match: "engineering" (a career field) is fine; check(f"no engine names · {label}", not eng, ",".join(eng))
         check(f"no footnotes · {label}", "<sup" not in html)
-        check(f"brand, no title · {label}", "Shubham Kedia" in html and not re.search(r"(astrologer|ज्योतिषाचार्य|ज्योतिषी)\s*Shubham", html, re.I))
+        check(f"brand, no title · {label}", "KundaliV3" in html)
         check(f"om + frame · {label}", "ॐ" in html and "PRIVATE · V4" in html)
         if L in ("en", "bi"):
             check(f"EN disclaimer · {label}", "entertainment" in low and "no refunds" in low and "own risk" in low and low.count("consult a qualified astrologer") == 1)

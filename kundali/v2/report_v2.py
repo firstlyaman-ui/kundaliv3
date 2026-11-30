@@ -18,8 +18,8 @@ from ..translit import name_hi as _name_hi
 from ..report import make_chart
 from .. import i18n
 
-BRAND_EN = 'SHUBHAM KEDIA · ASTROLOGER'
-BRAND_HI = 'शुभम केडिया · ज्योतिषी'
+BRAND_EN = 'KUNDALIV3 · VEDIC REPORT'
+BRAND_HI = 'कुंडलीV3 · ज्योतिषी'
 
 # (key, Hindi title, English title, source section keys in the rule-based text) in reading order
 LIFE = [
@@ -73,7 +73,7 @@ DIR = {'Sun': ('पूर्व', 'East'), 'Moon': ('उत्तर-पश्�
 
 V2_CSS = """
 @page{size:A4;margin:20mm 16mm 18mm 16mm;background:none;
- @bottom-left{content:"Shubham Kedia, Astrologer · Report __V__";font:600 8.6pt Mukta,sans-serif;color:#5E1224;vertical-align:top;padding-top:2.6mm}
+ @bottom-left{content:"KundaliV3 · Report __V__";font:600 8.6pt Mukta,sans-serif;color:#5E1224;vertical-align:top;padding-top:2.6mm}
  @bottom-center{content:counter(page);font:600 9pt Mukta,sans-serif;color:#5E1224;vertical-align:top;padding-top:2.6mm}
  @bottom-right{content:"PRIVATE · __V__";font:700 8.6pt Mukta,sans-serif;color:#D9731A;letter-spacing:.6pt;vertical-align:top;padding-top:2.6mm}}
 @page cover{margin:0;background:none;@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}

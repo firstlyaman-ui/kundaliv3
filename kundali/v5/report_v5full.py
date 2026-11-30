@@ -34,7 +34,7 @@ CSS = """
 @page{size:A4;margin:20mm 16mm 18mm 16mm;
  @top-left{content:"__HDR__";font:600 8.6pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#444;vertical-align:bottom;padding-bottom:3mm}
  @top-right{content:"V5";font:700 8.6pt 'Noto Sans',sans-serif;color:#5E1224;vertical-align:bottom;padding-bottom:3mm}
- @bottom-left{content:"Shubham Kedia";font:600 8.4pt 'Noto Sans',sans-serif;color:#5E1224;vertical-align:top;padding-top:2.5mm}
+ @bottom-left{content:"KundaliV3";font:600 8.4pt 'Noto Sans',sans-serif;color:#5E1224;vertical-align:top;padding-top:2.5mm}
  @bottom-center{content:"__PG__ " counter(page) " / " counter(pages);font:600 8.6pt 'Noto Sans','Noto Sans Devanagari',sans-serif;color:#333;vertical-align:top;padding-top:2.5mm}
  @bottom-right{content:"Private";font:600 8.4pt 'Noto Sans',sans-serif;color:#777;vertical-align:top;padding-top:2.5mm}}
 @page cover{@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}
@@ -156,7 +156,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
              f'<div class="nm">{T(inp["name_hi"], inp["name_en"])}</div>'
              f'<div class="bd">{dd(loc)} · {tm(loc)} ({tzs}) · {T(inp["place_hi"], inp["place_en"])}</div>'
              f'<div class="chw">{north(c.lagna, D1, "D1", 250)}</div>'
-             f'<div class="br">{T("सौजन्य", "Courtesy")}: Shubham Kedia</div>'
+             f'<div class="br">{T("सौजन्य", "Courtesy")}: KundaliV3</div>'
              f'<div class="sm">{T("तैयार", "Prepared")}: {dd(now)} · {T("निजी रिपोर्ट", "Private report")}</div>'
              f'<div class="sm">{T("केवल मनोरंजन हेतु · कोई रिफ़ंड नहीं · ख़रीदारी अपने जोखिम पर", "For entertainment only · No refunds · Purchase at your own risk")}</div></div>')
 
@@ -1035,7 +1035,7 @@ def build_html_v5full(inp, L='en', now=None, computed=None, pages=None):
     b14 += f'<h3 class="s" id="checks">{T("की गई जाँचें", "Checks performed")}</h3><ul class="pts">' + ''.join(f'<li>{x}</li>' for x in checks) + '</ul>'
     b14 += f'<h3 class="s" id="limits">{T("सीमाएँ", "Limitations")}</h3><ul class="pts">' + ''.join(f'<li>{x}</li>' for x in lims) + '</ul>'
     b14 += (f'<div class="disc"><span lang="hi">{DISC_HI} ख़रीद अपने जोखिम पर।</span><br><span lang="en">{DISC_EN} Purchase at your own risk.</span>'
-            f'<br><br><span lang="hi">{CONSULT[0]}</span><br><span lang="en">{CONSULT[1]}</span><br><br>© Shubham Kedia</div>')
+            f'<br><br><span lang="hi">{CONSULT[0]}</span><br><span lang="en">{CONSULT[1]}</span><br><br>© KundaliV3</div>')
 
     # ---------------- 13 glossary (all terms recorded so far)
     g_rows = ''

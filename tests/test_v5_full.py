@@ -3,7 +3,7 @@
   2. Every chart is drawn in both North and South Indian style; D10/D7/D4/D12/D60 only when the birth time is marked reliable.
   3. Every interpretive rule id used passes the two-work gate; no rule marked 'omit' is used.
   4. No book/author/source references, no selling/shop/price wording, gemstones only as gated optional tradition, no death prediction, no 'contact an astrologer' line.
-  5. Disclaimers (entertainment only, no refunds, purchase at own risk) in English and Hindi; brand 'Shubham Kedia'; no astrologer title.
+  5. Disclaimers (entertainment only, no refunds, purchase at own risk) in English and Hindi; brand 'KundaliV3'; no astrologer title.
   6. Ashtakavarga: two separate calculations agree; SAV total 337.
   7. Section 10 opens with 'Current status of life' (10.1) and 'Family and relationships' (10.2), with gender-aware spouse wording; relative rules pass the gate.
   8. The free preview still finds its three blocks; the time-reliability flag does not change the chart fingerprint.
@@ -61,7 +61,7 @@ for name, ch in FX["charts"].items():
                 check(f"{tag}: gemstones: avoid list and node caution present", 'Stones to avoid' in gsec and 'Rahu and Ketu rule no house' in gsec)
             check(f"{tag}: no 'contact an astrologer' CTA", not re.search(r'contact (?:an|our) astrologer', t, re.I))
             check(f"{tag}: disclaimers EN+HI", DISC_EN in html and DISC_HI in html and 'Purchase at your own risk' in html and 'अपने जोखिम' in html)
-            check(f"{tag}: brand without astrologer title", 'Shubham Kedia' in html and not re.search(r'(astrologer|ज्योतिषी|ज्योतिषाचार्य|pandit|पंडित)\W{0,3}Shubham', html, re.I))
+            check(f"{tag}: brand without astrologer title", 'KundaliV3' in html and not re.search(r'(astrologer|ज्योतिषी|ज्योतिषाचार्य|pandit|पंडित)\W{0,3}Shubham', html, re.I))
             check(f"{tag}: ashtakavarga cross-check", R.av['ok'] and sum(R.av['sav']) == 337)
             check(f"{tag}: no template leaks", not re.search(r'\{[a-z_]+\}|None\b|\bnan\b', t))
             check(f"{tag}: 10.1 current status + 10.2 family present, before the other life areas", 'id="now"' in html and 'id="family"' in html and html.index('id="areas"') < html.index('id="now"') < html.index('id="family"') < html.index('id="la-personality"'))

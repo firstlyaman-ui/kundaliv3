@@ -38,8 +38,19 @@
 - Retired the stale five-product pricing test; added tests/test_wording_fixes.py.
 - Added DEPLOY_CHECKLIST.md (env vars, Vercel Firewall rate limits, post-deploy checks).
 
-# Shipping notes (catalogue kept; leftovers fixed so the build runs)
-- Leftover v3 defaults in pay.py and the home page, and ₹251 placeholders, now follow V6 ₹599.
-- The V6 tab script is hashed in the home CSP and also bound in the parent, so the four tabs work inside the report sheet.
-- Hard Times details still open for print and PDF (hookV7, print CSS, and the PDF helper). The under-16 wording from this ZIP is kept.
+# Review of kundaliv3-rehauled-v6-v7.zip
+- CRITICAL: V7 crashed for every chart (Arudha Lagna returned a tuple). Fixed. Arudha exception rule also corrected (7th-house case took the 4th, now the 10th from the house); Upapada benefits too.
+- Verified independently: all 16 divisional charts (D1 to D60) match the Parashari formulas on 4000 random longitudes; KP sub-lords and Tara Bala rules are right.
+- Hindi output: planet names in the house table, month names in turning points and best-window tables, calculation-options line, Jaimini karaka names are now Hindi.
+- English: "open open", "1th" ordinal fixed.
+- Repeated boilerplate: the five life stages no longer share one identical paragraph; health-window advice is said once.
+- Home page: dark-mode accent button text 3.2:1 -> 5.9:1; text under 12px raised to 12px; buttons typed; skip link and main landmark; social preview tags.
+- Tests: V3/V4 reference hashes re-recorded (only the brand text changed, checked by diff); catalogue and V2 tests updated to the new names; sheet of 18 V7 + 5 V6 edge-chart builds, all pass.
+- Added IMPROVED_PROMPT.md.
+
+# Shipping notes (her review kept; leftovers fixed so the build runs)
+- Default UPI amount in /api/pay/config now follows the live V6 price (no leftover am=351).
+- Leftover v3 defaults in pay.py and the home page now follow V6.
+- The V6 tab script is hashed in the home CSP and bound in the parent, so the five topic tabs work inside the report sheet.
+- Hard Times details still open for print and PDF (hookV7, print CSS, and the PDF helper). The under-16 wording is kept.
 - If a version or language tab is clicked while a report is still building, that rebuild is queued instead of dropped.

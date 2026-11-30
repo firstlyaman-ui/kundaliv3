@@ -311,10 +311,10 @@ def past_turning_points(D, birth, now, P, T):
         return ""
     if not pts:
         return ""
-    MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    from .report_v7 import MON_HI, MON_EN
     items = []
     for a, old_p, new_p in pts[-4:]:
-        when = f"{MON[a.month - 1]} {a.year}"
+        when = T(f"{MON_HI[a.month - 1]} {a.year}", f"{MON_EN[a.month - 1][:3]} {a.year}")
         items.append(
             f'<li><strong>{when}:</strong> ' + P(
                 f"{PL_HI.get(old_p, old_p)} का बड़ा अध्याय समाप्त हुआ और {PL_HI.get(new_p, new_p)} का शुरू हुआ — {PLANET_HI.get(new_p, '')}। इसे अपनी स्मृति से मिलाकर देखें।",
@@ -453,7 +453,7 @@ def social_and_competition(cc, cur_age, P, T):
         comp_en = "You have natural grit in competitive settings, exams, and tough disputes—you rarely back down easily. Keep documentation clean and avoid letting pride drag out avoidable arguments."
         comp_hi = "प्रतियोगिता, परीक्षा और कठिन चुनौतियों में आपका हौसला मज़बूत रहता है — आप आसानी से पीछे नहीं हटते। कागज़ात साफ रखें और अनावश्यक विवादों को स्वाभिमान का मुद्दा न बनने दें।"
     else:
-        comp_en = "You handle rivalry and friction best through calm preparation, steady diplomacy, and clear records rather than open open fights."
+        comp_en = "You handle rivalry and friction best through calm preparation, steady diplomacy, and clear records rather than open fights."
         comp_hi = "प्रतिस्पर्धा और मतभेद को आप सीधी टकराहट के बजाय शांत तैयारी, संतुलन और स्पष्ट कागज़ी व्यवस्था से बेहतर संभालते हैं।"
 
     if h11:
@@ -728,7 +728,9 @@ def goal_windows_block(allw, cur_age, P, T):
         if not ws:
             continue
         best = sorted(ws, key=lambda x: x.get("score", 0), reverse=True)[:2]
-        w_str = ", ".join(f"{w['start'].strftime('%b %Y')}–{w['end'].strftime('%b %Y')}" for w in best)
+        from .report_v7 import MON_HI, MON_EN
+        _m = lambda d: T(f"{MON_HI[d.month - 1]} {d.year}", f"{MON_EN[d.month - 1][:3]} {d.year}")
+        w_str = ", ".join(f"{_m(w['start'])}–{_m(w['end'])}" for w in best)
         rows.append(f"<tr><td><b>{T(hi_lbl, en_lbl)}</b></td><td>{w_str}</td></tr>")
     if not rows:
         return ""

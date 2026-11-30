@@ -282,7 +282,7 @@ D60 · षष्ट्यंश	D60 · Shashtyamsha
 दशा तिथियों पर टिप्पणी (±1 दिन)	Note on dasha dates (±1 day)
 संक्षिप्त शब्दावली	Short glossary
 अस्वीकरण	Disclaimer
-© शुभम केडिया। सर्वाधिकार सुरक्षित (रिपोर्ट का पाठ एवं डिज़ाइन)।	© Shubham Kedia. All rights reserved (report text and design).
+© कुंडलीV3। सर्वाधिकार सुरक्षित (रिपोर्ट का पाठ एवं डिज़ाइन)।	© KundaliV3. All rights reserved (report text and design).
 गणना:	Calculation:
 षड्बल, भाव बल, अष्टकवर्ग एवं योगिनी दशा:	Shadbala, Bhava bala, Ashtakavarga and Yogini dasha:
 नैतिकता:	Ethics:

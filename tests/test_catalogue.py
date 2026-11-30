@@ -1,4 +1,4 @@
-"""Two-product catalogue (V6 Complete Collection + V7 Life Book): prices, retired names, Terms and home page agree.
+"""Two-product catalogue (V6 Complete Kundali Report + V7 Life Book): prices, retired names, Terms and home page agree.
 Replaces the parts of test_version_pricing.py that still assume the old five products. Run: python tests/test_catalogue.py"""
 import os, sys, re, html, tempfile, secrets
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,12 +21,12 @@ for p, want in (("v6", "599"), ("v7", "699")):
     check(f"quote {p} = Rs {want}", j.get("final") == want and j.get("product") == p, str(j)[:160])
 for old in ("v2", "v21", "v3", "v3orig", "v4", "v5", "v45", "upg"):
     j = c.post("/api/upi/quote", json={"report": {**R, "ver": old}, "product": old, "coupon": ""}).json()
-    check(f"retired {old} is quoted as the V6 Complete Collection", j.get("product") == "v6" and j.get("final") == "599", str(j)[:160])
+    check(f"retired {old} is quoted as the V6 Complete Kundali Report", j.get("product") == "v6" and j.get("final") == "599", str(j)[:160])
     check(f"retired {old} canonicalises to v6", pay.canon(old) == "v6")
 terms = txt(c.get("/terms").text)
-check("Terms list the two current prices", "V6 Complete Collection ₹599" in terms and "V7 Life Book ₹699" in terms)
+check("Terms list the two current prices", "V6 Complete Kundali Report ₹599" in terms and "V7 Life Book ₹699" in terms)
 check("Terms no longer list the old prices or 'Five report versions'", not any(x in terms for x in ("₹499", "₹351", "₹299", "Five report")))
-check("Terms explain that earlier unlocks open the V6 Complete Collection", "opens the V6 Complete Collection" in terms)
+check("Terms explain that earlier unlocks open the V6 Complete Kundali Report", "opens the V6 Complete Kundali Report" in terms)
 check("Terms keep no-refund and own-risk", "no refund" in terms.lower() and "Purchase at your own risk" in terms)
 home = c.get("/").text
 check("home page has no stale 351 price", "₹351" not in home)

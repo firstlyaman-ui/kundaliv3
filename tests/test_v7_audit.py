@@ -198,7 +198,7 @@ for L in ("en", "hi", "hl"):
     check(f"{L}: no Confidence: or Fit score", "Confidence:" not in html and "Fit score" not in html)
     check(f"{L}: no death or specific-disease claims",
           not any(w in html.lower() for w in ("will die", "death will", "you will get cancer", "you will have cancer")))
-    check(f"{L}: Shubham Kedia brand kept", "Shubham Kedia" in html)
+    check(f"{L}: KundaliV3 brand kept", "KundaliV3" in html)
     check(f"{L}: last dasha continues", "continues" in html or "जारी" in html or "jaaree" in html.lower() or "jari" in html.lower())
     check(f"{L}: optional matching section present when partner given", 'id="matching"' in html)
     check(f"{L}: tables can scroll inside themselves on a phone", "overflow-x" in html or "class=\"tw\"" in html or "class='tw'" in html)

@@ -17,9 +17,9 @@ from zoneinfo import ZoneInfo
 import requests
 import pay
 
-PRICE = 351                      # list price of the default product (V3 combined), rupees (legacy name; the price table lives in pay.PRICES)
-PRICE_P = PRICE * 100            # paise (all money maths is in paise)
-PRODUCT_NAME = {"v2": "V2 report (V2 + V2.1)", "v3": "V3 report (original + new)", "v45": "V4+V5 report", "v6": "V6 Complete Collection (V2+V3+V4+V5+V6)", "v7": "V7 Life Book",
+PRICE = pay.PRICES["v6"] // 100  # list price of the default product, rupees (follows pay.PRICES so the config UPI URI cannot drift)
+PRICE_P = pay.PRICES["v6"]        # paise (all money maths is in paise)
+PRODUCT_NAME = {"v2": "V2 report (V2 + V2.1)", "v3": "V3 report (original + new)", "v45": "V4+V5 report", "v6": "V6 Complete Kundali Report", "v7": "V7 Life Book",
                 "v21": "V2.1 report (retired)", "v3orig": "V3 original report (retired)", "v4": "V4 report (retired)", "v5": "V5 report (retired)", "upg": "V3 → V5 upgrade (retired)"}
 def list_paise(product): return pay.PRICES[product]
 def amt(p):
@@ -536,7 +536,7 @@ def list_page(recs, f="pending", msg="", limits=None):
     empty = '<div class="glass empty">No ' + E(f if f != "all" else "") + ' requests.</div>'
     body = (f'<header class="glass"><h1>KundaliV3 · UPI requests</h1>{_nav("req")}<div class="pill">{tabs}</div><span class="sp"></span>'
             f'<form method="post" action="/admin/logout"><button class="btn ghost">Sign out</button></form></header>'
-            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (V6 Complete Collection ₹{amt(pay.PRICES["v6"])}, V7 Life Book ₹{amt(pay.PRICES["v7"])}, less any coupon; older requests show the list price they were made at, and retired products (V2, V2.1, V3, V4, V5, V4+V5) unlock V6 automatically).</div>{m}'
+            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (V6 Complete Kundali Report ₹{amt(pay.PRICES["v6"])}, V7 Life Book ₹{amt(pay.PRICES["v7"])}, less any coupon; older requests unlock V6 automatically).</div>{m}'
             f'<div class="list">{"".join(cards) or empty}</div>')
     return _page("Requests", body)
 

@@ -92,7 +92,7 @@ def token_ver(tok: str, bh: str | None = None) -> str | None:
     p = _open(tok, "unlock")
     if not p: return None
     if bh is not None and not hmac.compare_digest(str(p.get("h", "")), bh): return None
-    return canon(p.get("v", "v3")) or "v6"     # old V2.1 / V3 original / V4 / V5 tokens open the V6 Complete Collection
+    return canon(p.get("v", "v3")) or "v6"     # old V2.1 / V3 original / V4 / V5 tokens open the combined version
 
 def granted_versions(tokens, bh: str | None = None) -> set:
     return {v for t in tokens if (v := token_ver(t, bh))}
