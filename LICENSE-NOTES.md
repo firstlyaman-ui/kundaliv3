@@ -1,4 +1,4 @@
-# KundaliV3 – licence notes
+# kundali.lifebook – licence notes
 
 * Astronomical and jyotish calculations use **PyJHora** (vendored, pruned copy in `vendor/jhora`,
   upstream https://github.com/naturalstupid/PyJHora), licensed **AGPL-3.0**, and the **Swiss Ephemeris**

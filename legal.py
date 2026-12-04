@@ -1,7 +1,17 @@
-"""Short Terms, Refund policy and Contact pages (needed for Razorpay activation).
-Bracketed items are placeholders the owner must fill in; nothing here is invented."""
-PH = '<mark>[to be filled by owner]</mark>'
-BIZ = f'{PH} (business / legal name)'
+"""Short Terms, Privacy, Refund and Contact pages, plus the open-source licence notice.
+
+This service is for entertainment. The pages are deliberately short and say so plainly.
+Owner details come from environment variables and are shown only when set (nothing is left as a visible placeholder):
+  OWNER_NAME, CONTACT_EMAIL, CONTACT_PHONE, OWNER_ADDRESS, SUPPORT_HOURS, GSTIN
+"""
+import os, html as _html
+from pathlib import Path as _Path
+
+def _e(name): return os.environ.get(name, "").strip()
+OWNER = _e("OWNER_NAME") or "the owner of kundali.lifebook"
+GSTIN = _e("GSTIN")                      # shown only if the owner is GST-registered and sets it
+SERVICE = "kundali.lifebook"
+UPDATED = "1 December 2026"
 CSS = """:root{color-scheme:light dark;--ink:#1C1A16;--mut:#6E665A;--paper:#F5EFE4;--paper2:#EDE4D3;--card:#FFFBF4;--bd:rgba(28,26,22,.12);--acc:#D9542B;--shadow:0 1px 0 rgba(28,26,22,.06),0 10px 30px -12px rgba(60,40,10,.22);--serif:"Fraunces",Georgia,serif;--sans:"Bricolage Grotesque",system-ui,sans-serif}
 @media(prefers-color-scheme:dark){:root{--ink:#F2EBDD;--mut:#A39A8A;--paper:#13120F;--paper2:#1A1916;--card:#211F1B;--bd:rgba(242,235,221,.1);--acc:#F0764A;--shadow:0 1px 0 rgba(0,0,0,.3),0 14px 34px -14px rgba(0,0,0,.7)}}
 *{box-sizing:border-box}body{margin:0;font:16px/1.6 var(--sans);color:var(--ink);
@@ -13,90 +23,87 @@ nav a.on{background:var(--acc);color:#fff;border-color:transparent}
 h1{font:600 30px/1.15 var(--serif);letter-spacing:-.02em;margin:0 0 4px}h2{font:600 18px var(--serif);margin:22px 0 6px}p,li{color:var(--mut)}b{color:var(--ink)}
 mark{background:#F6E3BE;color:#8A5A0E;border-radius:6px;padding:0 5px}.u{font-size:13px;color:var(--mut);margin-top:22px}
 """
-UPDATED = "29 November 2026"
-import os, html as _html
-from pathlib import Path as _Path
-GSTIN = os.environ.get("GSTIN", "").strip()          # shown only if the owner is GST-registered and sets it
+
 def page(slug, title, body, noindex=False):
     tabs = "".join(f'<a href="/{s}"{" class=on" if s == slug else ""}>{t}</a>' for s, t in
-                   (("", "← KundaliV3"), ("terms", "Terms"), ("privacy", "Privacy"), ("refund", "Refund policy"), ("contact", "Contact")))
+                   (("", "← kundali.lifebook"), ("terms", "Terms"), ("privacy", "Privacy"), ("refund", "Refunds"), ("contact", "Contact")))
     robots = '<meta name="robots" content="noindex,nofollow">' if noindex else ''
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}'
-            f'<title>{title} · KundaliV3</title><style>{CSS}</style></head><body><main><nav>{tabs}</nav><div class="card"><h1>{title}</h1>'
+            f'<title>{title} · {SERVICE}</title><style>{CSS}</style></head><body><main><nav>{tabs}</nav><div class="card"><h1>{title}</h1>'
             f'<p class="u" style="margin-top:0">Last updated: {UPDATED}</p>{body}</div>'
-            f'<p class="u" style="text-align:center">© KundaliV3. All rights reserved (report text and design). · <a href="/licence">Open-source licence</a></p></main></body></html>')
-SERVICE = "KundaliV3"
-PRICE_LINE = ("<b>V6 Complete Kundali Report ₹599 and V7 Life Book ₹699, each per report</b> (Indian Rupees). Each is a separate purchase and an unlock opens that product only. These are the total prices you pay: they include all applicable taxes and charges, and there are no extra fees. The V3-to-V5 upgrade is no longer offered. Reports already bought stay open: any earlier V2, V2.1, V3, V3 original, V4, V5, upgrade or V6 unlock opens the V6 Complete Kundali Report, for the same birth details."
-              + (f" GSTIN: {_html.escape(GSTIN)}." if GSTIN else ""))
-GRIEVANCE = f"""<h2 id="grievance">Grievance Officer</h2><p>In line with the Consumer Protection (E-Commerce) Rules, 2020, the Information Technology Act, 2000 and the rules under it, and the Digital Personal Data Protection Act, 2023, complaints and grievances about the Service, payments or your personal data can be sent to our Grievance Officer:</p>
-<ul><li><b>Name:</b> {PH}</li><li><b>Designation:</b> Grievance Officer</li><li><b>Email:</b> {PH}</li><li><b>Phone:</b> {PH}</li><li><b>Address:</b> {PH}</li></ul>
-<p>We will <b>acknowledge your complaint within 48 hours</b> and aim to <b>resolve it within one month</b> of receiving it. Please include the UPI UTR or Razorpay payment id if your complaint is about a payment, and do not send birth details. If you are not satisfied with our response, you may approach the consumer commission or other authority available to you under Indian law.</p>"""
-STATUTORY = "<p>Nothing in these policies excludes or limits any right you have under Indian law (including the Consumer Protection Act, 2019) that cannot lawfully be excluded or limited.</p>"
-TERMS = f"""<p>These Terms of Use (“Terms”) govern your use of the KundaliV3 website and reports (the “Service”). The Service is offered under the name {SERVICE} and is operated by {BIZ} (“we”, “us”).</p>
-<h2>1. Acceptance</h2><p>By using the Service, or by paying for or unlocking a report, you agree to these Terms, our <a href="/privacy">Privacy policy</a> and our <a href="/refund">Refund policy</a>. Before you pay, you are asked to tick a box confirming this. If you do not agree, please do not use the Service.</p>
-<h2>2. The Service</h2><p>The Service produces a computer-generated Vedic astrology (janma patrika) report from the birth details you enter: name, date, time and place of birth. A short preview is free. Two report products are on sale, each priced separately: the V6 Complete Kundali Report (the V2, V2.1, V3, V3 original, V4, V5 and V6 reports together in one report) ₹599 and the V7 Life Book ₹699. Each has a free short preview. An unlock opens that one product in full (PDF download and audio where offered) for one set of birth details; it does not open the other product. The V3-to-V5 upgrade is no longer offered. If you bought a report earlier, it stays open for the same birth details: any earlier V2, V2.1, V3, V3 original, V3 new, V4, V5, upgrade or V6 unlock opens the V6 Complete Kundali Report. <b>V7 life book:</b> a written life guide in brief or detailed chapters (who you are, the past by life stage, the present, the years ahead, and the main areas of life), with practical guidance and simple traditional practices. You may optionally enter known past life events (with how sure you are of each date) and answer a few life questions; they are used only while your report is computed and are never stored. After you unlock V7 you may tick which past chapters matched your life; those ticks are stored only against your unlock token (not with your name or birth details) and lapse when the token expires, so the report can recalculate the birth-time check. Birth-time correction searches ±2 hours. The calculations stay in the background; the book is written in plain words, and any certainty is phrased in words (for example “strongly indicated” or “a milder phase”), never as a score or percentage. V7 makes no prediction of death, lifespan or disease. Favourable months and practices are optional guidance, not a muhurta election, a gem sale, or a guarantee. No version is guaranteed to be more accurate than another. The report is produced automatically by software; it is not a personal consultation. Charts are calculated with Swiss Ephemeris, Lahiri ayanamsa and whole-sign houses; the same birth details always produce the same report (V7 may change if you later tick matches, because those ticks adjust the birth-time check). We do not sell paid question packs and we do not use fear-based predictions. Remedies in the report are optional guidance, not guarantees.</p>
-<h2>3. Eligibility</h2><p>You must be at least 18 years old, or use the Service with the consent and supervision of a parent or legal guardian. If you enter another person’s birth details (including a child’s), you confirm you have their permission, or their parent’s or guardian’s permission, to do so.</p>
-<h2>4. Your responsibilities</h2><p>You are responsible for entering accurate and complete birth details. The results depend entirely on the date, time and place you enter; a wrong or approximate birth time or place can change them. We do not check the details you enter.</p>
-<h2>5. Price and payment</h2><ul><li>The price is {PRICE_LINE} The price is shown in the unlock dialog before you pay, and the amount you pay is always calculated by our server.</li>
-<li>We do not use countdowns, “limited time” claims or other urgency tactics. If the price changes, the new price is shown before you pay and applies only to later purchases.</li>
-<li><b>Coupons:</b> a coupon gives the discount shown when you apply it, only while it is active, within any usage limit and before its expiry. When you apply a coupon, the dialog shows its expiry date (valid until 11:59 pm IST on that date) or states that it has no set expiry date. One coupon per report or upgrade. A percentage coupon is applied to the price of the version or upgrade you choose and the result is rounded to whole rupees. A coupon that brings the price to ₹0 unlocks the report without payment. Coupons have no cash value and cannot be exchanged.</li>
-<li><b>UPI (manual verification):</b> you pay the amount shown to our UPI ID and then submit the 12-digit UPI reference number (UTR) and a screenshot of the payment. Each UPI payment is checked by hand against our account before the report unlocks, so approval is not instant and may take some time. If a payment cannot be matched, the request is declined and the report stays locked; see the <a href="/refund">Refund policy</a> for what to do if money left your account.</li>
-<li>Card and other online payments, when offered, are processed by Razorpay under its own terms and privacy policy.</li></ul><p><b>Refunds:</b> once the full report has been unlocked or delivered, <b>no refund is given</b> and refund requests will not be accepted. If money reached us without the report being unlocked, or you paid more than once for the same report, tell us within 7 days of payment, quoting the 12-digit UPI UTR or the Razorpay payment id starting with <b>pay_</b>. After checking it against our account, we will unlock the report you paid for, or return the extra or unmatched amount to the original payment method. This is not a refund for a report already delivered. Full details are in the <a href="/refund">Refund policy</a>.</p>
-<h2>6. Digital delivery and access</h2><p>The full report is delivered digitally on screen, with PDF and audio, as soon as payment is approved. An unlock is valid only for the birth details it was bought for, and only on the device and browser used to pay (it is stored in that browser, as there are no accounts). An unlock lasts 24 hours; an approved UPI payment can be reopened on the same device and browser for 30 days. Please download the PDF while your unlock is active. Clearing browser data or using another device or browser will not carry the unlock across.</p>
-<h2>7. Intellectual property</h2><p>© KundaliV3. All rights reserved in the report text and design and in the KundaliV3 branding. You may download and keep your report for personal, non-commercial use. The software that runs the Service is open source and is licensed under the GNU Affero General Public License v3.0; its complete source code and licence text are available from the <a href="/licence">Open-source licence</a> page. Nothing in these Terms limits the rights that licence gives you in the software.</p>
-<h2>8. Privacy</h2><p>Your birth details are used only to compute the report in memory and are not stored on our server. If you choose, they can be saved only in your own browser on your device, and you can delete them at any time. See the <a href="/privacy">Privacy policy</a> for exactly what is collected, why, how long it is kept and how to ask for deletion.</p>
-<h2>9. Disclaimer</h2><p><b>The report is for guidance and for spiritual or entertainment purposes only.</b> Astrology is a traditional belief system, not a science, and its results cannot be verified. The report is <b>not</b> medical, legal, financial, marital, psychological or any other professional advice, and must not be used in place of such advice. We do not guarantee any outcome, event or result. Any remedies (such as mantras, gemstones, fasting, charity or rituals) are suggestions only; follow them at your own discretion and risk, and consult a qualified professional for health, legal, financial or personal decisions. Do not make important decisions on the report alone. <b>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</b> <b>Purchase at your own risk.</b> To the extent permitted by law, the Service is provided “as is” and “as available”.</p>
-<h2>10. Limitation of liability</h2><p>To the extent permitted by law, we are not liable for any indirect, incidental, special or consequential loss, or for any decision you make or action you take based on the report, and our total liability for any claim relating to the Service is limited to the amount you actually paid for the report concerned.</p>{STATUTORY}
-<h2>11. Prohibited use</h2><p>You must not: use the Service for any unlawful purpose; enter another person’s details without their permission; resell, republish or commercially distribute reports; attempt to bypass payment, unlocks, coupons or rate limits; submit false payment details, UTRs or screenshots; probe, overload or attack the Service; or upload anything other than a genuine payment screenshot. We may refuse or end access for misuse, and false payment claims may be reported to the authorities.</p>
-<h2>12. Changes to these Terms</h2><p>We may update these Terms from time to time. The “Last updated” date above shows the latest version, which applies from the time it is posted. Purchases already made remain under the Terms in force when you paid.</p>
-<h2>13. Governing law and jurisdiction</h2><p>These Terms are governed by the laws of India. Subject to your rights under consumer protection law to file a complaint where you live or where you made the purchase, the courts at {PH} (city) have jurisdiction.</p>
-{GRIEVANCE.replace('<h2 id="grievance">Grievance Officer</h2>', '<h2 id="grievance">14. Grievance Officer</h2>')}
-<h2>15. Contact</h2><p>{BIZ}<br>Address: {PH}<br>Email: {PH}<br>Phone: {PH}<br>See also the <a href="/contact">Contact</a> page. Please do not send birth details by email.</p>"""
-REFUND = f"""<p>This policy applies to all purchases on {SERVICE}, operated by {BIZ}. It is shown, with a link, in the unlock dialog before you pay, and you confirm it by ticking the consent box.</p><p>This is the same rule as in the Terms and in the unlock dialog: no refund once the report is unlocked; payment problems (a duplicate payment, or money that reached us without the report unlocking) can be raised within 7 days.</p>
-<h2>No refunds: all sales are final</h2><p><b>Purchase at your own risk.</b> The report is for guidance and for spiritual or entertainment purposes only. The full report is a digital product that is delivered as soon as it is unlocked, so <b>once the full report has been unlocked or delivered, refund requests will not be accepted</b>, including requests based on:</p>
-<ul><li>dissatisfaction with the predictions, interpretations or remedies;</li><li>wrong, incomplete or approximate birth details entered by you;</li><li>change of mind, or buying by mistake;</li><li>losing access after clearing browser data or changing device or browser.</li></ul>
-<div style="padding:12px 14px;border-left:4px solid #6E1428;background:#FBF7EE;border-radius:6px;margin:12px 0"><b>Important Notice:</b> For entertainment and informational purposes only. This is a computer-generated traditional report and is not medical, legal, financial, or psychological advice. We cannot be held responsible in any way for any decisions, actions, or outcomes; please buy and use at your own discretion.</div><p>This applies equally to the report now on sale and to all earlier report purchases: <b>no refund is given</b>, including for any upgrade bought earlier. Orders cannot be cancelled after the report has been unlocked.</p>
-<h2>Payment problems (not a refund for the service)</h2><p>This only covers money that reached us without a report being delivered for it:</p>
-<ul><li><b>Duplicate payment:</b> you paid more than once for the same report; or</li><li><b>Report never unlocked:</b> your payment reached our account but the full report was never unlocked for it, for example because your UPI request was declined.</li></ul>
-<p>Please tell us within <b>7 days</b> of payment, quoting the 12-digit UPI UTR (or the Razorpay payment id starting with <b>pay_</b>). After checking it against our account, we will resolve it either by unlocking the report you paid for, or by returning the extra or unmatched amount to the original payment method. Please do not send birth details.</p>
-<h2>UPI payments</h2><p>UPI payments are verified by hand, so a pending request is not a refusal. If your UPI request was declined but the money left your account and reached ours, contact us as above with the UTR.</p>
-<h2>Complaints</h2><p>Any complaint, including about this policy, can be sent to our <a href="/terms#grievance">Grievance Officer</a>. Every complaint is acknowledged within 48 hours and we aim to resolve it within one month.</p>{STATUTORY}
-<h2>Contact</h2><p>Email: {PH}<br>Phone: {PH}<br>See also the <a href="/contact">Contact</a> page.</p>"""
-PRIVACY = f"""<p>This policy explains what personal data {SERVICE}, operated by {BIZ}, collects, why, how long it is kept and your choices. It is written to match how the Service actually works.</p>
-<h2>1. Birth details: used once, never stored</h2><p>To make a report you enter a name, gender, date, time and place of birth (and, if you choose guna milan, the same for a partner). For the V7 life book you may also enter known past life events (type, year, month and how sure you are of the date) and answer a few optional life questions (work, marital status, number of siblings and children, health history); these are handled exactly like birth details: used in memory to compute the report and then discarded, never stored. If you unlock V7 and tick which past chapters matched your life, those ticks alone (the event type and the year/month of the chapter, not your name or birth details) are stored against your unlock token so the report can be recalculated; they are not used for anything else and they lapse when the token expires. These details are sent to our server only to compute the report in memory. They are discarded as soon as the report is sent back: they are not saved in any database or file, not written to logs, and not used for anything else. We have no accounts, no advertising or analytics cookies, and no tracking.</p>
-<h2>2. Data kept only if you pay by UPI</h2><p>To check a UPI payment by hand we keep: your name as entered, a keyed one-way fingerprint of the birth details (so the unlock matches the right report; the details themselves cannot be read back from it), the UTR, the amount, any coupon code, the payment screenshot and, if you give it, a phone number or email. <b>Why:</b> to verify your payment, unlock the report, handle payment problems and prevent fraud. <b>How long:</b> screenshots are deleted 7 days after we approve or decline the request; requests are deleted 14 days after submission if still pending, and 90 days after a decision. This data is stored in a private storage area with our hosting provider (Vercel) and can be seen only by us.</p>
-<p><b>Abuse protection:</b> when a UPI request is submitted (or an admin sign-in fails), we keep a keyed one-way code derived from the IP address, only to enforce rate limits. It cannot be turned back into the IP address and is deleted after 1 day.</p>
-<h2>3. Data kept in your own browser</h2><p>Your browser stores the unlock token for a paid report (valid 24 hours) and the ids of your UPI requests (up to 31 days), so the report can unlock on that device. These contain no birth details. You can delete them at any time by clearing this site’s data in your browser.</p>
-<p><b>Saving your birth details (optional).</b> Only if you tick “Save these details on this device”, the details you entered are saved in this browser’s local storage (localStorage) on your own device, so you can reuse them later. Saving is off unless you choose it. The saved copy is never sent to our server and is never stored there; we cannot see it. When you later use a saved profile to make a report, the details are sent to compute that report exactly as described in section 1, and are not stored. You can delete a saved profile at any time with the Delete button on the form, or remove all of them by clearing this site’s data in your browser. Anyone using the same browser on the same device can see saved profiles, so do not save details on a shared device.</p>
-<p lang="hi"><b>जन्म विवरण सहेजना (वैकल्पिक)।</b> केवल तभी, जब आप “इन विवरणों को इस डिवाइस पर सहेजें” चुनते हैं, आपके डाले गए विवरण आपके अपने डिवाइस पर इसी ब्राउज़र के लोकल स्टोरेज (localStorage) में सहेजे जाते हैं, ताकि आप उन्हें बाद में फिर इस्तेमाल कर सकें। आप न चुनें तो कुछ नहीं सहेजा जाता। सहेजी गई कॉपी कभी हमारे सर्वर पर नहीं भेजी जाती और वहाँ कभी नहीं रखी जाती; हम उसे देख नहीं सकते। बाद में सहेजे विवरण से रिपोर्ट बनाने पर विवरण केवल उस रिपोर्ट की गणना के लिए भेजे जाते हैं (जैसा भाग 1 में लिखा है) और रखे नहीं जाते। आप किसी भी समय फ़ॉर्म पर “Delete” बटन से सहेजा विवरण हटा सकते हैं, या ब्राउज़र में इस साइट का डेटा साफ़ करके सब हटा सकते हैं। साझा डिवाइस पर विवरण न सहेजें।</p>
-<h2>4. Services that receive some data</h2><ul><li><b>Vercel</b> (hosting): processes requests to run the site; like any web server it sees your IP address and browser details.</li>
-<li><b>Open-Meteo</b> (place search): the place name you type is sent from your browser to look up coordinates.</li>
-<li><b>Google Fonts</b>: the report page loads fonts from Google, which sees your IP address.</li>
-<li><b>Microsoft speech service</b>: if you press “Listen”, a short text summary of the report is sent to create the audio.</li>
-<li><b>Razorpay</b> (only if card or other online payment is offered and you use it): processes the payment under its own privacy policy. Birth details are not sent to Razorpay.</li></ul>
-<p>We do <b>not sell</b>, rent or share your personal data for advertising or marketing.</p>
-<h2>5. Consent</h2><p>By submitting your birth details you consent to their use for computing the report as described above. Before you pay, you confirm by ticking a box that you agree to the Terms, this Privacy policy and the Refund policy. You may withdraw consent and ask us to delete your UPI payment data at any time (see below); withdrawal does not affect processing already done.</p>
-<h2>6. Children</h2><p>The Service is for people aged 18 or over. A person under 18 may use it only with the consent and supervision of a parent or legal guardian, who should enter the details and make any payment.</p>
-<h2>7. Your rights and deletion on request</h2><p>You may ask us for a summary of the payment data we hold about you, to correct it, or to delete it, by writing to the contact below with your UTR or payment id. We will act on deletion requests unless we must keep the data for a legal reason, such as a payment dispute. As we do not store birth details on our server, there are none for us to return or delete; details you chose to save on your own device can be deleted by you at any time, as described in section 3.</p>
-<h2>8. Security</h2><p>We use HTTPS, security headers, rate limits, a private storage area and access control for the admin area. No system is perfectly secure, but we keep only the minimum data listed above.</p>
-{GRIEVANCE}
-<h2>Contact</h2><p>{BIZ}<br>Email: {PH}<br>Phone: {PH}<br>Address: {PH}</p>"""
-CONTACT = f"""<p>For payments, payment problems or questions about KundaliV3:</p><ul>
-<li><b>Business / legal name:</b> {PH}</li><li><b>Registered address:</b> {PH}</li><li><b>Email:</b> {PH}</li><li><b>Phone:</b> {PH}</li><li><b>Support hours:</b> {PH}</li></ul>
-<p>When writing about a payment, include only the Razorpay payment id or the UPI UTR. Please do not send birth details.</p>
-{GRIEVANCE}"""
+            f'<p class="u" style="text-align:center">© {SERVICE} · <a href="/licence">Open-source licence</a></p></main></body></html>')
+
+TERMS = f"""<p><b>{SERVICE} is for entertainment and general information only.</b></p>
+<h2>1. What you get</h2>
+<p>Your report is created by a computer from the birth details you enter, using traditional Vedic astrology rules. Astrology is a traditional belief system and is not a science. Nothing in a report is a prediction you can rely on, and we do not promise that it is accurate, complete or right for you.</p>
+<h2>2. Not advice</h2>
+<p>A report is not medical, legal, financial, psychological or any other professional advice. Do not use it to decide anything important. For those matters, speak to a qualified professional.</p>
+<h2>3. No legal obligation</h2>
+<p>Nothing on this site or in a report creates a legal obligation, promise, warranty or duty of care on the part of {OWNER}. You use the service entirely at your own risk and you are responsible for what you decide to do. To the extent the law allows, we are not liable for any loss, harm or decision connected with using it. Nothing here removes a right that the law does not allow to be removed.</p>
+<h2>4. Your details</h2>
+<p>You are responsible for the details you enter; a different birth time or place gives a different report. Enter only your own details, or those of someone who agreed.</p>
+<h2>5. Payment</h2>
+<p>The price in Indian rupees is shown before you pay and includes all taxes. A payment unlocks one report for the birth details you entered, on the device you used, as shown at checkout. See <a href="/refund">Refunds</a>.</p>
+<h2>6. Content</h2>
+<p>The report text and design belong to {SERVICE}. You may keep and print your own report. Please do not copy, resell or scrape the service. The software is open source: see the <a href="/licence">licence</a>.</p>
+<h2>7. Changes and law</h2>
+<p>We may change the service or these terms at any time; the date above shows the latest version. These terms are governed by the laws of India.</p>"""
+
+REFUND = f"""<p>A report is digital and is delivered as soon as you pay, so a payment is <b>final once your report has opened</b>.</p>
+<p>If you were charged but your report did not open, or you were charged twice, write to us (see <a href="/contact">Contact</a>) within 7 days with the payment id or UPI UTR. We will unlock the report or refund the failed or extra payment to the same payment method.</p>
+<p>We cannot refund because the report did not match your expectations or your life; it is for entertainment (see <a href="/terms">Terms</a>).</p>"""
+
+PRIVACY = f"""<p>The short version: we do not keep your birth details.</p>
+<h2>What we do with your details</h2>
+<ul><li><b>Birth details:</b> used in memory to build your report and discarded when it is sent back. We do not store them or the report.</li>
+<li><b>Saved profiles:</b> if you choose to save a profile, it stays in your own browser. Clear it from your browser at any time.</li>
+<li><b>Unlock:</b> after payment, a signed unlock token is kept in your browser so your report stays open.</li></ul>
+<h2>Payments</h2>
+<ul><li><b>Razorpay:</b> card, UPI and netbanking are handled by Razorpay. We receive the payment id and status, not your card details.</li>
+<li><b>Manual UPI:</b> we keep the name you give, any contact detail you add, the UTR, the amount, the payment screenshot you upload and a code (hash) of the report details, so that we can check the payment and unlock your report. The screenshot is deleted 7 days after we decide, an undecided request after 14 days, and a decided request after 90 days.</li></ul>
+<h2>Other services your browser contacts</h2>
+<ul><li>Google Fonts (to show the fonts) and Open-Meteo (the place name you type is sent to find coordinates).</li>
+<li>Razorpay, when you choose to pay with it.</li></ul>
+<h2>What we do not do</h2>
+<p>No advertising, no tracking cookies, and we do not sell or share your data. The service is for adults; if you are under 18, please use it with a parent.</p>
+<h2>Your choices</h2>
+<p>To have your payment record deleted, write to us (see <a href="/contact">Contact</a>) with the payment id or UTR; we will delete it sooner unless the law needs us to keep it.</p>"""
+
+def _contact_rows():
+    rows = []
+    for label, val in (("Name", _e("OWNER_NAME")), ("Email", _e("CONTACT_EMAIL")), ("Phone", _e("CONTACT_PHONE")),
+                       ("Address", _e("OWNER_ADDRESS")), ("Support hours", _e("SUPPORT_HOURS")), ("GSTIN", GSTIN)):
+        if val: rows.append(f"<li><b>{label}:</b> {_html.escape(val)}</li>")
+    return rows
+def contact_body():
+    rows = _contact_rows()
+    lines = f"<ul>{''.join(rows)}</ul>" if rows else "<p>Please use the contact details given with your payment confirmation.</p>"
+    return ("<p>For payment problems or questions:</p>" + lines +
+            "<p>When writing about a payment, include only the Razorpay payment id or the UPI UTR. Please do not send birth details.</p>")
+CONTACT = contact_body()
+
 def _lic_text():
     for base in (_Path(__file__).resolve().parent, _Path(__file__).resolve().parent.parent):
         f = base / "LICENSE"
         if f.exists(): return f.read_text()
-    return "GNU Affero General Public License v3.0: https://www.gnu.org/licenses/agpl-3.0.txt"
+    return "GNU Affero General Public License classic.0: https://www.gnu.org/licenses/agpl-3.0.txt"
 def licence_body():
-    return (f"""<p>KundaliV3 is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3, as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but without any warranty; without even the implied warranty of merchantability or fitness for a particular purpose. See the licence text below.</p>
-<p><b>Complete corresponding source code:</b> <a href="/api/source" rel="nofollow">download kundaliv3-source.zip</a> (includes the build script and all third-party licence files).</p>
-<h2>Copyright notices</h2><ul><li>KundaliV3 software: Copyright © 2026 {BIZ}. Licensed under AGPL-3.0.</li>
+    return (f"""<p>kundali.lifebook is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3, as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but without any warranty; without even the implied warranty of merchantability or fitness for a particular purpose. See the licence text below.</p>
+<p><b>Complete corresponding source code:</b> <a href="/api/source" rel="nofollow">download kundali-lifebook-source.zip</a> (includes the build script and all third-party licence files).</p>
+<h2>Copyright notices</h2><ul><li>kundali.lifebook software: Copyright © 2026 {BIZ}. Licensed under AGPL-3.0.</li>
 <li>PyJHora: Copyright © 2022 Sundar Sundaresan and Open Astro Technologies, USA. Licensed under AGPL-3.0.</li>
 <li>pyswisseph and the Swiss Ephemeris: Copyright © Stanislas Marquis and Astrodienst AG, Switzerland. Licensed under AGPL-3.0.</li>
 <li>Other Python packages are listed in <code>requirements.txt</code> in the source archive and remain under their own licences.</li></ul>
-<p>The report text and design and the KundaliV3 name are not licensed under the AGPL: © KundaliV3. All rights reserved.</p>
-<h2>GNU Affero General Public License v3.0</h2><pre style="white-space:pre-wrap;font-size:12px;line-height:1.45;max-height:60vh;overflow:auto;background:rgba(0,0,0,.04);padding:12px;border-radius:12px">{_html.escape(_lic_text())}</pre>""")
-PAGES = {"terms": ("Terms of use", TERMS), "privacy": ("Privacy policy", PRIVACY), "refund": ("Refund policy", REFUND), "contact": ("Contact us", CONTACT)}
+<p>The report text and design and the kundali.lifebook name are not licensed under the AGPL: © kundali.lifebook. All rights reserved.</p>
+<h2>GNU Affero General Public License classic.0</h2><pre style="white-space:pre-wrap;font-size:12px;line-height:1.45;max-height:60vh;overflow:auto;background:rgba(0,0,0,.04);padding:12px;border-radius:12px">{_html.escape(_lic_text())}</pre>""")
+
+def licence_body():
+    return (f"""<p>{SERVICE} is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3, as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but without any warranty. See the licence text below.</p>
+<p><b>Complete corresponding source code:</b> <a href="/api/source" rel="nofollow">download kundali-lifebook-source.zip</a> (includes the build script and all third-party licence files).</p>
+<h2>Copyright notices</h2><ul><li>{SERVICE} software: Copyright © 2026 {_html.escape(OWNER)}. Licensed under AGPL-3.0.</li>
+<li>PyJHora: Copyright © 2022 Sundar Sundaresan and Open Astro Technologies, USA. Licensed under AGPL-3.0.</li>
+<li>pyswisseph and the Swiss Ephemeris: Copyright © Stanislas Marquis and Astrodienst AG, Switzerland. Licensed under AGPL-3.0.</li>
+<li>Other Python packages are listed in <code>requirements.txt</code> in the source archive and remain under their own licences.</li></ul>
+<p>The report text and design and the {SERVICE} name are not licensed under the AGPL: © {SERVICE}. All rights reserved.</p>
+<h2>GNU Affero General Public License classic.0</h2><pre style="white-space:pre-wrap;font-size:12px;line-height:1.45;max-height:60vh;overflow:auto;background:rgba(0,0,0,.04);padding:12px;border-radius:12px">{_html.escape(_lic_text())}</pre>""")
+PAGES = {"terms": ("Terms of use", TERMS), "privacy": ("Privacy", PRIVACY), "refund": ("Refunds", REFUND), "contact": ("Contact", CONTACT)}

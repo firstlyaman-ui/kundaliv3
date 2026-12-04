@@ -282,14 +282,19 @@ D60 · षष्ट्यंश	D60 · Shashtyamsha
 दशा तिथियों पर टिप्पणी (±1 दिन)	Note on dasha dates (±1 day)
 संक्षिप्त शब्दावली	Short glossary
 अस्वीकरण	Disclaimer
-© कुंडलीV3। सर्वाधिकार सुरक्षित (रिपोर्ट का पाठ एवं डिज़ाइन)।	© KundaliV3. All rights reserved (report text and design).
+© kundali.lifebook। सर्वाधिकार सुरक्षित (रिपोर्ट का पाठ एवं डिज़ाइन)।	© kundali.lifebook. All rights reserved (report text and design).
 गणना:	Calculation:
 षड्बल, भाव बल, अष्टकवर्ग एवं योगिनी दशा:	Shadbala, Bhava bala, Ashtakavarga and Yogini dasha:
 नैतिकता:	Ethics:
 इस पत्रिका में भय उत्पन्न करने वाले शब्द, आयु-संबंधी कथन, तांत्रिक अनुष्ठान अथवा महँगे उपाय जानबूझकर नहीं दिए गए हैं; निर्माण के समय स्वचालित शब्द-जाँच की गई है।	This report deliberately contains no fear-inducing words, no statements about lifespan, no tantric rituals and no expensive remedies; an automatic word check was run when it was generated.
 अस्वीकरण:	Disclaimer:
-यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।	This is a computer-generated report. For important life decisions, please consult a qualified astrologer.
-खरीदारी अपने जोखिम पर करें।	Purchase at your own risk.
+यह मनोरंजन के लिए कंप्यूटर से बनी रिपोर्ट है। महत्वपूर्ण निर्णयों के लिए किसी योग्य विशेषज्ञ से सलाह लें।	This is a computer-generated report for entertainment. For important decisions, please speak to a qualified professional.
+उपयोग आपके अपने जोखिम पर है।	You use it at your own risk.
+यह रिपोर्ट केवल मनोरंजन के लिए है। ज्योतिष एक पारंपरिक विश्वास-पद्धति है, विज्ञान नहीं; यहाँ कुछ भी सत्यापित या गारंटीशुदा नहीं है। यह कंप्यूटर से बनी है और चिकित्सा, कानूनी, आर्थिक या मनोवैज्ञानिक सलाह नहीं है। इससे कोई वादा, वारंटी या कानूनी बाध्यता नहीं बनती, और उपयोग आपके अपने जोखिम पर है।	This report is for entertainment only. Astrology is a traditional belief system and is not science; nothing here can be verified or guaranteed. It is computer-generated and is not medical, legal, financial or psychological advice. It creates no promise, warranty or legal obligation, and you use it at your own risk.
+यह रिपोर्ट केवल मनोरंजन के लिए है।	This report is for entertainment only.
+ज्योतिष एक पारंपरिक विश्वास-पद्धति है, विज्ञान नहीं; यहाँ कुछ भी सत्यापित या गारंटीशुदा नहीं है।	Astrology is a traditional belief system and is not science; nothing here can be verified or guaranteed.
+यह कंप्यूटर से बनी है और चिकित्सा, कानूनी, आर्थिक या मनोवैज्ञानिक सलाह नहीं है।	It is computer-generated and is not medical, legal, financial or psychological advice.
+इससे कोई वादा, वारंटी या कानूनी बाध्यता नहीं बनती, और उपयोग आपके अपने जोखिम पर है।	It creates no promise, warranty or legal obligation, and you use it at your own risk.
 यह पत्रिका ज्योतिषीय गणना एवं परंपरागत सिद्धांतों पर आधारित मार्गदर्शन है; किसी चिकित्सकीय, कानूनी या आर्थिक निर्णय का आधार न बनाएँ।	This report is guidance based on astrological calculation and traditional principles; do not base any medical, legal or financial decision on it.
 कोई भी ग्रह भाव नहीं बदलता; राशि कुंडली और भाव चलित कुंडली एक जैसी हैं।	No planet changes house; the Rashi chart and the Bhava Chalit chart are the same.
 दशा तिथियों पर टिप्पणी (±1 दिन)	Note on dasha dates (±1 day)

@@ -1,4 +1,4 @@
-/* KundaliV3 on-device saved birth profiles.
+/* kundali.lifebook on-device saved birth profiles.
    Storage helpers only: no network, no cookies, no server. This file is copied
    verbatim into a script block in web/index.html; keep the two identical.
    Node tests load this file directly. */

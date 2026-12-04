@@ -7,6 +7,7 @@ tables. Certainty, when needed, is a phrase such as "strongly indicated"
 or "a weaker indication". Year quality is stated plainly as favourable, mixed, or difficult.
 """
 from __future__ import annotations
+from ..disclaimer import DISC_EN, DISC_HI, CONSULT
 import datetime as dt
 import html as _h
 import json
@@ -220,7 +221,7 @@ h2.h,h3.s{break-after:avoid;page-break-after:avoid}
 .v7tag-g{font-weight:700;color:#166534}.v7tag-m{font-weight:700;color:#8a5a0e}.v7tag-s{font-weight:700;color:#991b1b}
 @page{size:A4;margin:18mm 15mm 20mm;@bottom-right{content:'Page ' counter(page) ' of ' counter(pages);font:600 9pt 'Noto Sans',sans-serif;color:#6b5a52}}
 @page :first{@bottom-right{content:none}}
-@media print{body{padding:0!important}.v7mode,.icsbtn,.fb button{display:none!important}details.ht-d[open]{break-inside:avoid}}
+@media print{body{padding:0!important}.v7mode,.icsbtn,.fb button{display:none!important}details.ht-d[open]{break-inside:avoid}details.ht-d > *{display:block !important}}
 *{box-sizing:border-box}
 img,svg,table,video{max-width:100%;height:auto}
 .v7cover{text-align:center;padding:16mm 6mm 10mm;break-after:page;border:1.4pt solid #5E1224;border-radius:4mm;margin:0 0 8mm;background:linear-gradient(180deg,#fffaf2,#fff)}
@@ -296,15 +297,23 @@ html.lb-detailed .lb-b-only{display:none}
 @media print{
   html.lb-brief .lb-d, .lb-d{display:block !important}
   html.lb-brief .lb-b-only, .lb-b-only,.lb-bar{display:none !important}
+  details.ht-d > *{display:block !important}
   body{background:#fff}
   .sec,.guide,.sum,.year,.stage{break-inside:avoid}
-  details.ht-d, details.ht-d[open]{display:block}
-  details.ht-d > *{display:block !important}
 }
 """ + appendix_css()
 
 SCRIPT = """
 (function(){
+  var _opened=[];
+  window.addEventListener('beforeprint',function(){
+    _opened=[];
+    document.querySelectorAll('details.ht-d:not([open])').forEach(function(d){d.setAttribute('open','');_opened.push(d);});
+  });
+  window.addEventListener('afterprint',function(){
+    _opened.forEach(function(d){d.removeAttribute('open');});
+    _opened=[];
+  });
   function set(m){
     var r=document.documentElement;
     r.classList.toggle('lb-detailed', m==='detailed');
@@ -313,24 +322,6 @@ SCRIPT = """
       b.setAttribute('aria-pressed', b.getAttribute('data-view')===m ? 'true' : 'false');
     });
   }
-  function bindHtPrint(){
-    var r=document.documentElement;
-    if (!r || r.getAttribute('data-ht-print-bound')==='1') return;
-    r.setAttribute('data-ht-print-bound','1');
-    var opened=[];
-    window.addEventListener('beforeprint', function(){
-      opened=[];
-      document.querySelectorAll('details.ht-d:not([open])').forEach(function(d){
-        d.setAttribute('open','');
-        opened.push(d);
-      });
-    });
-    window.addEventListener('afterprint', function(){
-      opened.forEach(function(d){ d.removeAttribute('open'); });
-      opened=[];
-    });
-  }
-  bindHtPrint();
   document.addEventListener('click', function(e){
     var b=e.target.closest && e.target.closest('[data-kv3="view"]');
     if (b) set(b.getAttribute('data-view'));
@@ -502,11 +493,11 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
 
     cover = (
         f'<div class="v7cover"><div class="t1">{T("जीवन-पुस्तक", "Your Life Book")}</div>'
-        f'<div class="t2">{T("V7 · एक लिखी हुई मार्गदर्शिका — संक्षेप या विस्तार में", "V7 · A written life guide, in brief or in detail")}</div>'
+        f'<div class="t2">{T("एक लिखी हुई मार्गदर्शिका — संक्षेप या विस्तार में", "A written life guide, in brief or in detail")}</div>'
         f'<div class="nm">{name}</div>'
         f'<div class="bd">{lg.d(base)} · {_tm(base)} (UTC{"+" if inp["tz"] >= 0 else "-"}{int(abs(inp["tz"])):02d}:{int(round((abs(inp["tz"]) % 1) * 60)):02d}) · {_x(T(place_hi, place))}</div>'
         f'<div class="chw">{chart_svg}</div><div class="sm">{rect_line}</div>'
-        f'<div class="br">KundaliV3</div><div class="sm">{T("निजी पुस्तक · तैयार", "A private book · prepared")} {lg.d(now)}</div></div>'
+        f'<div class="br">kundali.lifebook</div><div class="sm">{T("निजी पुस्तक · तैयार", "A private book · prepared")} {lg.d(now)}</div></div>'
     )
 
     opening_en, opening_hi = LAGNA_EN[lagna], LAGNA_HI[lagna]
@@ -609,7 +600,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         f'<ol>{"".join(f"<li>{x}</li>" for x in sum_items)}</ol>'
         f'<h3 class="s">{T("तीन सादे अभ्यास", "Three simple practices")}</h3>'
         f'<ol>{"".join(f"<li>{x}</li>" for x in rem_ps)}</ol>'
-        f'<p>{P("यदि समय अभी कठिन चल रहा है, तो अध्याय 4ख देखें।", "If times are hard right now, see chapter 4b.")} <a href="#hardtimes_h">↓</a></p>'
+        f'<p>{P("यदि समय अभी कठिन चल रहा है, तो कठिन-समय खंड देखें।", "If times are hard right now, see the Hard Times section.")} <a href="#hardtimes_h">↓</a></p>'
         f"{ics_btn}</div>"
     )
     ssum = S("summary", "", "एक पृष्ठ का सार", "A one-page summary", bsum)
@@ -1216,9 +1207,9 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         f'<p>{P("कुंडली दैव की प्रवृत्तियाँ बताती है, जिन्हें पुरुषार्थ — आपके प्रयास, चुनाव और आदत — आकार देते हैं। यह भाग्य की मोहर नहीं है।", "The chart describes tendencies of fate (daiva) that are shaped by effort (purushakara) — your work, your choices and your habits. It is not a seal of fate.")}</p>'
         f'<p class="lb-d">{P("1985 में Nature पत्रिका में छपे कार्लसन के एक सुप्रसिद्ध अध्ययन में ज्योतिषियों का एक समूह व्यक्तित्व-रूपरेखा से कुंडली मिलाने में संयोग से बेहतर नहीं रहा। हम इसका उल्लेख इसलिए करते हैं कि यह पुस्तक मार्गदर्शन की तरह पढ़ी जाए, प्रमाण की तरह नहीं।", "A well-known 1985 study in Nature (Carlson) found that a group of astrologers did no better than chance at matching charts to personality profiles. We mention this so the book is read as a guide, not as proof.")}</p>'
         f'<p class="lb-d">{P("जन्म-समय की जाँच, यदि की गई, लगभग ±2 घंटे के दायरे में होती है और आपकी तारीखों के भरोसे पर भार देती है। एक गलत तारीख परिणाम हिला सकती है। वर्षेश्वर पाँच अधिकारियों में से पंचवर्गीय बल से चुना जाता है। स्वास्थ्य पर रोग या मृत्यु का दावा नहीं किया जाता। काल सर्प जैसे योग शास्त्र में विवादित हैं; यह पुस्तक उन्हें शाप या सशुल्क उपाय का विषय नहीं बनाती। उपाय और अनुकूल महीने मार्गदर्शन हैं, गारंटी नहीं।", "The birth-time check, when it is done, searches about ±2 hours and gives more weight to dates you were sure of. A wrong date can move the result. The yearly helper planet is chosen using a standard traditional strength score. There are no claims of disease or death. Yogas such as Kaal Sarp are disputed classically; this book does not treat them as a curse or sell a paid remedy. Practices and favourable months are guidance, not a guarantee.")}</p>'
-        f'<p>{P("महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी और, जहाँ चाहिए, चिकित्सक, कानूनी या आर्थिक सलाहकार से परामर्श अवश्य लें।", "For important life decisions, please consult a qualified astrologer and, where needed, a doctor, a lawyer or a financial adviser.")}</p>'
-        f"<p><b>{P('अस्वीकरण', 'Disclaimer')}:</b> {P('यह रिपोर्ट केवल मनोरंजन और सामान्य जानकारी के उद्देश्य से है। यह कंप्यूटर द्वारा निर्मित पारंपरिक सामग्री है, चिकित्सा, कानूनी या आर्थिक सलाह नहीं। किसी भी निर्णय या परिणाम के लिए हम किसी भी तरह ज़िम्मेदार नहीं ठहराए जा सकते; कृपया अपने विवेक से ख़रीदें और उपयोग करें।', 'For entertainment and informational purposes only. This is a computer-generated traditional report and is not medical, legal, financial, or psychological advice. We cannot be held responsible in any way for any decisions, actions, or outcomes; please buy and use at your own discretion.')}</p>"
-        f"<p>© KundaliV3</p></div>"
+        f'<p>{P(CONSULT[0], CONSULT[1])}</p>'
+        f'<p>{P(DISC_HI, DISC_EN)}</p>'
+        f"<p>© kundali.lifebook</p></div>"
     )
     smeth = S("method", "18", "यह पुस्तक कैसे बनी", "How this book was written", meth)
     from .appendix import render_appendix, render_verify
@@ -1232,7 +1223,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
             + scar + smar + sfam + shl + shom + strv + speace + smu + srem + sfb + sver + sapp + smeth)
     data = {"name": nm_en, "years": [int(y["start"].year) for y in y_next]}
     data_tag = f'<div id="v7data">{_x(json.dumps(data, ensure_ascii=False))}</div>'
-    title = T(f"{nm_hi} · जीवन-पुस्तक (V7)", f"{nm_en} · Life Book (V7)")
+    title = T(f"{nm_hi} · जीवन-पुस्तक", f"{nm_en} · Life Book")
     html = (
         f'<!doctype html><html lang="{"en" if (L == "en" or _is_hl) else "hi"}" class="lb-brief"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_x(title)}</title>'

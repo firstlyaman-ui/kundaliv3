@@ -520,8 +520,8 @@ def ics_escape(s):
 def to_ics(windows, muhurta, name, now):
     def dstr(t):
         return t.strftime('%Y%m%d')
-    lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KundaliV3//V7 Life timeline//EN', 'CALSCALE:GREGORIAN',
-             'X-WR-CALNAME:' + ics_escape(f'KundaliV3 V7 · {name}')]
+    lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//kundali.lifebook//Life timeline//EN', 'CALSCALE:GREGORIAN',
+             'X-WR-CALNAME:' + ics_escape(f'kundali.lifebook · {name}')]
     uid = 0
     def ev(start, end, summary, desc, conf=''):
         nonlocal uid
@@ -530,7 +530,7 @@ def to_ics(windows, muhurta, name, now):
         e = end + dt.timedelta(days=1)
         lines.extend([
             'BEGIN:VEVENT',
-            f'UID:v7-{uid}-{start.strftime("%Y%m%d")}@kundaliv3',
+            f'UID:v7-{uid}-{start.strftime("%Y%m%d")}@kundali.lifebook',
             f'DTSTAMP:{now.strftime("%Y%m%dT%H%M%SZ")}',
             f'DTSTART;VALUE=DATE:{dstr(start)}',
             f'DTEND;VALUE=DATE:{dstr(e)}',
@@ -542,15 +542,15 @@ def to_ics(windows, muhurta, name, now):
         if w.get('past'):
             continue
         label = w.get('label_en') or w.get('kind') or 'Window'
-        ev(w['start'], w['end'], f'V7 · {label} ({w.get("conf","?")})',
-           'Rule-based estimate from the V7 life timeline. This is not a certainty. For important decisions, consult a qualified astrologer.')
+        ev(w['start'], w['end'], f'{label} ({w.get("conf","?")})',
+           'Rule-based estimate from the life timeline. Not a certainty; for entertainment only.')
     if muhurta:
         names = {'marriage': 'Favourable month for marriage plans',
                  'property': 'Favourable month for property plans',
                  'business': 'Favourable month for business plans'}
         for k, rows in muhurta.items():
             for r in rows:
-                ev(r['start'], r['end'] - dt.timedelta(days=1), f'V7 · {names[k]}',
+                ev(r['start'], r['end'] - dt.timedelta(days=1), f'{names[k]}',
                    'A favourable month to start looking, not an election of a single date. Rule-based, not a certainty.')
     lines.append('END:VCALENDAR')
     return '\r\n'.join(lines) + '\r\n'

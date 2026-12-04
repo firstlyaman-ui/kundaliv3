@@ -1,17 +1,17 @@
-"""English rendering of the fixed V3 template text (labels, table heads, library notes).
+"""English rendering of the fixed classic template text (labels, table heads, library notes).
 Order: exact phrase table D -> structural regex rules -> token substitution (W) -> transliteration of any leftover word."""
 import re, os
 from .engine import SIGNS_HI, NAK_HI, PL_HI, AB_HI, AB, NAK
 from .lex import SIGN_EN, MON_EN, MON_HI, ORD_HI, ORD_EN
 from .translit import d2l
 DEVC='\u0900-\u097F'
-EN_PAGE=[('"पृष्ठ "','"Page "'),('निजी पत्रिका · PRIVATE','PRIVATE'),('कुंडलीV3','KundaliV3'),
+EN_PAGE=[('"पृष्ठ "','"Page "'),('निजी पत्रिका · PRIVATE','PRIVATE'),('kundali.lifebook','kundali.lifebook'),
  ('खंड 1 · जन्म पत्रिका','Part 1 · Birth chart'),('खंड 2 · कुंडली फल','Part 2 · Chart reading'),('खंड 3 · तकनीकी परिशिष्ट','Part 3 · Technical appendix'),('content:"आरंभ"','content:"Front matter"')]
 
 # ---------- token map harvested from the (hi, en) pairs in the engine / library ----------
 W={}
 _here=os.path.dirname(__file__)
-for fn in ('engine.py','heads_v3.py','lex.py','guna.py'):
+for fn in ('engine.py','heads.py','lex.py','guna.py'):
     try: src=open(os.path.join(_here,fn),encoding='utf-8').read()
     except OSError: continue
     for hi,en in re.findall(r"\('([^'\n]*[\u0900-\u097F][^'\n]*)',\s*'([A-Za-z][^'\n]*)'\)",src):
@@ -54,7 +54,7 @@ _add(PHR)
 for _k,(_t,_d) in GL.items():
     D.setdefault(_k,_t)
     try:
-        from .heads_v3 import GLOSSARY as _G
+        from .heads import GLOSSARY as _G
     except Exception: _G=[]
     for _a,_b in _G:
         if _a==_k: D[_b]=_d
@@ -117,8 +117,8 @@ def _gh(m):
     return f'The ghaat chakra traditionally marks days for extra care; take big decisions on these days after careful thought. There is nothing to fear. (This row for Moon sign {W.get(m.group(1),m.group(1))} {src}.)'
 @rule(r'^भाव बदलने वाले ग्रह: (.+)$')
 def _bc(m): return 'Planets that change house: '+words(m.group(1))
-@rule(r'^कुंडलीV3 · निजी पत्रिका · तैयार: (.+)$')
-def _ft(m): return 'KundaliV3 · private report · prepared: '+dur(m.group(1))
+@rule(r'^kundali.lifebook · निजी पत्रिका · तैयार: (.+)$')
+def _ft(m): return 'kundali.lifebook · private report · prepared: '+dur(m.group(1))
 @rule(r'^\(नक्षत्र के चारों: (.+)\)$')
 def _nm(m): return "(the nakshatra's four syllables: "+', '.join(_syl(x) for x in m.group(1).split(','))+')'
 @rule(r'^(.+?) – चरण (\d)$')

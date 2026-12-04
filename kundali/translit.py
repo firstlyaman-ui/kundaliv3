@@ -53,6 +53,32 @@ COMMON={'agrawal':'अग्रवाल','agarwal':'अग्रवाल','agg
  'kedia':'केडिया','srivastava':'श्रीवास्तव','shukla':'शुक्ला','tripathi':'त्रिपाठी','dubey':'दुबे','chauhan':'चौहान','rathore':'राठौर','khan':'ख़ान','das':'दास','devi':'देवी',
  'monica':'मोनिका','priya':'प्रिया','ananya':'अनन्या','kavya':'काव्या','pooja':'पूजा','neha':'नेहा','riya':'रिया','sneha':'स्नेहा','anjali':'अंजलि','aditi':'अदिति',
  'rahul':'राहुल','amit':'अमित','arjun':'अर्जुन','aarav':'आरव','vivaan':'विवान','ram':'राम','krishna':'कृष्ण','shyam':'श्याम','mohan':'मोहन','ravi':'रवि','raj':'राज'}
+# Indian cities, states and countries: a rule-based transliteration turns "Lucknow" into "लुक्क्नोव", so the usual spellings are listed here.
+CITIES_HI = {
+ 'delhi':'दिल्ली','new':'नई','mumbai':'मुंबई','bombay':'मुंबई','kolkata':'कोलकाता','calcutta':'कोलकाता','chennai':'चेन्नई','madras':'चेन्नई','bengaluru':'बेंगलुरु','bangalore':'बेंगलुरु',
+ 'hyderabad':'हैदराबाद','secunderabad':'सिकंदराबाद','ahmedabad':'अहमदाबाद','pune':'पुणे','surat':'सूरत','jaipur':'जयपुर','lucknow':'लखनऊ','kanpur':'कानपुर','nagpur':'नागपुर','indore':'इंदौर',
+ 'bhopal':'भोपाल','patna':'पटना','vadodara':'वडोदरा','baroda':'वडोदरा','ghaziabad':'गाज़ियाबाद','ludhiana':'लुधियाना','agra':'आगरा','nashik':'नासिक','faridabad':'फ़रीदाबाद','meerut':'मेरठ',
+ 'rajkot':'राजकोट','varanasi':'वाराणसी','banaras':'बनारस','benares':'बनारस','srinagar':'श्रीनगर','aurangabad':'औरंगाबाद','dhanbad':'धनबाद','amritsar':'अमृतसर','prayagraj':'प्रयागराज','allahabad':'इलाहाबाद',
+ 'ranchi':'रांची','howrah':'हावड़ा','coimbatore':'कोयंबटूर','jabalpur':'जबलपुर','gwalior':'ग्वालियर','vijayawada':'विजयवाड़ा','jodhpur':'जोधपुर','madurai':'मदुरै','raipur':'रायपुर','kota':'कोटा',
+ 'guwahati':'गुवाहाटी','chandigarh':'चंडीगढ़','thiruvananthapuram':'तिरुवनंतपुरम','trivandrum':'तिरुवनंतपुरम','solapur':'सोलापुर','hubli':'हुबली','mysore':'मैसूर','mysuru':'मैसूरु','tiruchirappalli':'तिरुचिरापल्ली',
+ 'trichy':'तिरुचिरापल्ली','bareilly':'बरेली','aligarh':'अलीगढ़','moradabad':'मुरादाबाद','gorakhpur':'गोरखपुर','bikaner':'बीकानेर','udaipur':'उदयपुर','ajmer':'अजमेर','jamshedpur':'जमशेदपुर','cuttack':'कटक',
+ 'bhubaneswar':'भुवनेश्वर','dehradun':'देहरादून','haridwar':'हरिद्वार','rishikesh':'ऋषिकेश','mathura':'मथुरा','vrindavan':'वृंदावन','ayodhya':'अयोध्या','faizabad':'फ़ैज़ाबाद','bahraich':'बहराइच','gonda':'गोंडा',
+ 'sitapur':'सीतापुर','hardoi':'हरदोई','unnao':'उन्नाव','raebareli':'रायबरेली','rae':'रायबरेली','jhansi':'झाँसी','saharanpur':'सहारनपुर','muzaffarpur':'मुज़फ़्फ़रपुर','gaya':'गया','bhagalpur':'भागलपुर',
+ 'darbhanga':'दरभंगा','siliguri':'सिलीगुड़ी','durgapur':'दुर्गापुर','asansol':'आसनसोल','goa':'गोवा','panaji':'पणजी','shimla':'शिमला','jammu':'जम्मू','leh':'लेह','imphal':'इम्फाल','shillong':'शिलांग',
+ 'aizawl':'आइज़ोल','kohima':'कोहिमा','agartala':'अगरतला','itanagar':'ईटानगर','gangtok':'गंगटोक','pondicherry':'पुदुच्चेरी','puducherry':'पुदुच्चेरी','thane':'ठाणे','kalyan':'कल्याण','vasai':'वसई','navi':'नवी',
+ 'noida':'नोएडा','gurgaon':'गुड़गाँव','gurugram':'गुरुग्राम','kochi':'कोच्चि','cochin':'कोच्चि','kozhikode':'कोझिकोड','calicut':'कालीकट','thrissur':'त्रिशूर','mangalore':'मंगलुरु','mangaluru':'मंगलुरु',
+ 'belgaum':'बेलगाम','belagavi':'बेलगावी','visakhapatnam':'विशाखापत्तनम','vizag':'विशाखापत्तनम','guntur':'गुंटूर','nellore':'नेल्लोर','tirupati':'तिरुपति','warangal':'वारंगल','rohtak':'रोहतक','hisar':'हिसार',
+ 'panipat':'पानीपत','karnal':'करनाल','ambala':'अंबाला','jalandhar':'जालंधर','patiala':'पटियाला','bathinda':'बठिंडा','alwar':'अलवर','sikar':'सीकर','bhilwara':'भीलवाड़ा','bhilai':'भिलाई','bilaspur':'बिलासपुर',
+ 'korba':'कोरबा','ujjain':'उज्जैन','ratlam':'रतलाम','sagar':'सागर','rewa':'रीवा','satna':'सतना','nanded':'नांदेड़','kolhapur':'कोल्हापुर','amravati':'अमरावती','akola':'अकोला','latur':'लातूर','jalgaon':'जलगाँव',
+ 'dhule':'धुले','sangli':'सांगली','nadiad':'नडियाद','bhavnagar':'भावनगर','jamnagar':'जामनगर','junagadh':'जूनागढ़','gandhinagar':'गांधीनगर','mehsana':'मेहसाणा','anand':'आनंद','bharuch':'भरूच','vapi':'वापी',
+ 'salem':'सेलम','erode':'इरोड','tirunelveli':'तिरुनेलवेली','vellore':'वेल्लोर','thanjavur':'तंजावुर','kanyakumari':'कन्याकुमारी','ooty':'ऊटी','alappuzha':'अलप्पुझा','kollam':'कोल्लम','palakkad':'पालक्कड़',
+ 'uttar':'उत्तर','pradesh':'प्रदेश','madhya':'मध्य','maharashtra':'महाराष्ट्र','gujarat':'गुजरात','rajasthan':'राजस्थान','bihar':'बिहार','jharkhand':'झारखंड','odisha':'ओडिशा','orissa':'ओडिशा','bengal':'बंगाल','west':'पश्चिम',
+ 'assam':'असम','punjab':'पंजाब','haryana':'हरियाणा','uttarakhand':'उत्तराखंड','himachal':'हिमाचल','kerala':'केरल','karnataka':'कर्नाटक','tamil':'तमिल','nadu':'नाडु','telangana':'तेलंगाना','andhra':'आंध्र',
+ 'chhattisgarh':'छत्तीसगढ़','india':'भारत','nepal':'नेपाल','kathmandu':'काठमांडू','pokhara':'पोखरा','dhaka':'ढाका','colombo':'कोलंबो','karachi':'कराची','lahore':'लाहौर','dubai':'दुबई','london':'लंदन',
+ 'singapore':'सिंगापुर','sydney':'सिडनी','toronto':'टोरंटो','york':'यॉर्क','jersey':'जर्सी','california':'कैलिफ़ोर्निया','texas':'टेक्सास','usa':'अमेरिका',
+}
+COMMON.update({k: v for k, v in CITIES_HI.items() if k not in COMMON})
+
 def l2d_name(w):
     k=w.lower()
     if k in COMMON: return COMMON[k]
@@ -61,4 +87,5 @@ def l2d_name(w):
     if k.endswith('a') and len(k)>2 and k[-2] not in 'aeiou': return l2d(k[:-1])+'ा'
     return l2d(k)
 def name_hi(name):
-    return ' '.join(l2d_name(p) if re.fullmatch(r"[A-Za-z]+",p) else p for p in name.split())
+    # transliterate each Latin word, keeping commas and other punctuation ("Bahraich, Uttar Pradesh")
+    return re.sub(r"[A-Za-z]+", lambda m: l2d_name(m.group(0)), ' '.join(name.split()))

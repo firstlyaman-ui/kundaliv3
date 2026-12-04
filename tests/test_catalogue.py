@@ -19,15 +19,15 @@ R = dict(name="T", gender="M", date="1990-05-17", time="10:30", place="Lucknow",
 for p, want in (("v6", "599"), ("v7", "699")):
     j = c.post("/api/upi/quote", json={"report": {**R, "ver": p}, "product": p, "coupon": ""}).json()
     check(f"quote {p} = Rs {want}", j.get("final") == want and j.get("product") == p, str(j)[:160])
-for old in ("v2", "v21", "v3", "v3orig", "v4", "v5", "v45", "upg"):
+for old in ("legacy", "v9", "oldname", "x"):
     j = c.post("/api/upi/quote", json={"report": {**R, "ver": old}, "product": old, "coupon": ""}).json()
-    check(f"retired {old} is quoted as the V6 Complete Kundali Report", j.get("product") == "v6" and j.get("final") == "599", str(j)[:160])
-    check(f"retired {old} canonicalises to v6", pay.canon(old) == "v6")
+    check(f"an unknown or old name {old!r} is quoted as the complete report", j.get("product") == "v6" and j.get("final") == "599", str(j)[:160])
+    check(f"an unknown or old name {old!r} means the complete report", pay.canon(old) == "v6")
 terms = txt(c.get("/terms").text)
-check("Terms list the two current prices", "V6 Complete Kundali Report ₹599" in terms and "V7 Life Book ₹699" in terms)
+check("Terms say it is for entertainment only", "entertainment and general information only" in terms)
 check("Terms no longer list the old prices or 'Five report versions'", not any(x in terms for x in ("₹499", "₹351", "₹299", "Five report")))
-check("Terms explain that earlier unlocks open the V6 Complete Kundali Report", "opens the V6 Complete Kundali Report" in terms)
-check("Terms keep no-refund and own-risk", "no refund" in terms.lower() and "Purchase at your own risk" in terms)
+check("Terms say no legal obligation and no advice", "No legal obligation" in terms and "not medical, legal, financial, psychological" in terms)
+check("Terms keep use-at-your-own-risk; refunds page keeps the failed-payment rule", "at your own risk" in terms and "charged twice" in txt(c.get("/refund").text))
 home = c.get("/").text
 check("home page has no stale 351 price", "₹351" not in home)
 print("\n" + ("ALL PASSED" if not fails else "FAILED: " + ", ".join(fails))); sys.exit(1 if fails else 0)

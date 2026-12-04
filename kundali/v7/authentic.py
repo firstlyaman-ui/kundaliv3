@@ -392,7 +392,7 @@ def hi_to_hinglish(html_str):
     return "".join(out)
 
 
-# ---- V2-inspired plain-language additions for V7 Life Book ----
+# ---- book-inspired plain-language additions for V7 Life Book ----
 _LUCKY_NUM = {"Sun": 1, "Moon": 2, "Jupiter": 3, "Mercury": 5, "Venus": 6, "Saturn": 8, "Mars": 9}
 _LUCKY_DIR = {
     "Sun": ("पूर्व", "East"), "Moon": ("उत्तर-पश्चिम", "North-West"), "Mars": ("दक्षिण", "South"),
@@ -414,7 +414,7 @@ _SIGN_LORD = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Ma
 
 
 def partnership_and_market(cc, cur_age, P, T):
-    """V2-style solo vs. business partnership + share-market/risky bets tendencies (adults 18+ only)."""
+    """book-style solo vs. business partnership + share-market/risky bets tendencies (adults 18+ only)."""
     if cur_age < 18:
         return ""
     h7 = [p for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu") if cc.house(p) == 7]
@@ -445,7 +445,7 @@ def partnership_and_market(cc, cur_age, P, T):
 
 
 def social_and_competition(cc, cur_age, P, T):
-    """V2-style Friends/Social Image (11th) and Competition/Disputes (6th) in plain words."""
+    """book-style Friends/Social Image (11th) and Competition/Disputes (6th) in plain words."""
     h6 = [p for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu") if cc.house(p) == 6]
     h11 = [p for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu") if cc.house(p) == 11]
 
@@ -473,7 +473,7 @@ def social_and_competition(cc, cur_age, P, T):
 
 
 def mind_and_routine(cc, P, T):
-    """V2-style Mind, Anger & Daily Routine block for Section 9 (Health and wellbeing)."""
+    """book-style Mind, Anger & Daily Routine block for Section 9 (Health and wellbeing)."""
     m_sign = int((getattr(cc, "pos", {}).get("Moon", 0) % 360.0) // 30) % 12
     # Fire (0,4,8), Earth (1,5,9), Air (2,6,10), Water (3,7,11)
     elem = m_sign % 4
@@ -497,7 +497,7 @@ def mind_and_routine(cc, P, T):
 
 
 def lucky_strip(cc, P, T):
-    """V2-style traditional Lucky Numbers, Colours, Days & Direction 4-card strip (non-guarantee)."""
+    """book-style traditional Lucky Numbers, Colours, Days & Direction 4-card strip (non-guarantee)."""
     lagna_lord = _SIGN_LORD[cc.lagna % 12]
     m_sign = int((getattr(cc, "pos", {}).get("Moon", 0) % 360.0) // 30) % 12
     moon_lord = _SIGN_LORD[m_sign]
@@ -524,7 +524,7 @@ def lucky_strip(cc, P, T):
 
 
 def toc_block(T):
-    """V2-inspired clickable 2-column Table of Contents for V7 Life Book."""
+    """book-inspired clickable 2-column Table of Contents for V7 Life Book."""
     items = [
         ("janma_h", "1", "जन्म विवरण और समय की जाँच", "Birth details & time check"),
         ("you_h", "2", "आप कौन हैं और आपका व्यवहार", "Who you are & everyday behavior"),
@@ -556,7 +556,7 @@ def toc_block(T):
 
 
 def five_year_grid(years, now, P, T):
-    """V4/V5-inspired plain-word 5-Year At-a-Glance summary table."""
+    """plain/detail-inspired plain-word 5-Year At-a-Glance summary table."""
     upcoming = [y for y in (years or []) if y.get("start") and y["start"].year >= now.year][:5]
     if not upcoming:
         return ""
@@ -586,7 +586,7 @@ def five_year_grid(years, now, P, T):
 
 
 def partner_match_block(match, P, T):
-    """V5-inspired plain-language Partner Compatibility block (shown only when partner is entered)."""
+    """detail-inspired plain-language Partner Compatibility block (shown only when partner is entered)."""
     if not match or not isinstance(match, dict):
         return ""
     tot = (match.get("score") or {}).get("total")
@@ -659,7 +659,7 @@ def strength_and_avastha_card(tech, lg, P, T):
     return (
         f'<div class="auth-card"><h4>{T("मज़बूत ग्रह और जीवन क्षेत्र", "Strongest planets &amp; life areas")}</h4>'
         + "".join(bits)
-        + f'<p class="small">{T("पूरा षड्बल, भावबल और अवस्था विवरण परिशिष्ट (अध्याय 17) में देखें।", "See full Shadbala, Bhavabala &amp; Avastha tables in the Appendix (Chapter 17).")}</p></div>'
+        + f'<p class="small">{T("पूरा षड्बल, भावबल और अवस्था विवरण परिशिष्ट में देखें।", "See full Shadbala, Bhavabala &amp; Avastha tables in the Appendix.")}</p></div>'
     )
 
 

@@ -1,4 +1,4 @@
-"""Kundali Report V2.1 calculation engine (reusable).
+"""Kundali Report book-plus calculation engine (reusable).
 Swiss Ephemeris, Lahiri ayanamsha (true, i.e. with nutation), whole-sign houses,
 MEAN nodes as house rule (true node also reported), FLG_SPEED for retrograde,
 exact root-finding for ingresses, true-sidereal-year Vimshottari (JH default).

@@ -1,4 +1,4 @@
-"""Post-render translation of the fixed V3 template text (labels, table heads, library notes) for en / bi.
+"""Post-render translation of the fixed classic template text (labels, table heads, library notes) for en / bi.
 Text produced by the interpretation engine is already native per language and is marked <span class="gen"> - it is skipped here."""
 import re, html as _h
 DEV=re.compile(r'[\u0900-\u097F]')

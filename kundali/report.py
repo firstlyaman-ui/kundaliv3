@@ -1,12 +1,12 @@
-"""KundaliV3 web report: birth input -> full V3 report HTML in hi | en | bi.
+"""kundali.lifebook web report: birth input -> full classic report HTML in hi | en | bi.
 Everything is computed per request in memory and discarded (no storage of birth data)."""
 import re, datetime as dt
 from .compute import make_chart, pyjhora_data, transits
 from .analysis import Facts, fyear
 from .interp.gen import build_X, CAUTION_EN
-from .build_v3_common import Report as _Base
-from .render_v3 import *
-from .heads_v3 import *
+from .build_common import Report as _Base
+from .render_pdf import *
+from .heads import *
 from .engine import YOGINI, VIM, LORD, PL, NAK_HI, PL_HI, AB_HI, SIGNS_HI
 from .lex import PL_EN, SIGN_EN, NAK_EN, MON_EN, ORD_EN, sign as _sign
 from .translit import name_hi as _name_hi, d2l
@@ -151,17 +151,17 @@ class WebReport(_Base):
         if h.get('sujhav'): o+=sujhav(g(h['sujhav']))
         return o
     def cover(s):
-        c,P,L=s.c,s.P,s.lg.L; b,it=chart_items_v3(c,1,'Asc'); T=s.T_
-        b1='' if L=='en' else '<div class="b1">कुंडलीV3</div>'
+        c,P,L=s.c,s.P,s.lg.L; b,it=chart_items_std(c,1,'Asc'); T=s.T_
+        b1='' if L=='en' else '<div class="b1">kundali.lifebook</div>'
         priv={'hi':'PRIVATE · निजी पत्रिका','en':'PRIVATE · PERSONAL CHART','bi':'PRIVATE · निजी पत्रिका'}[L]
         return f'''<div class="cover"><div class="f1"></div><div class="f2"></div><div class="f3"></div><div class="in">
 <div class="cv-ganesh">॥ श्री गणेशाय नमः ॥</div><div class="cv-om">{om_ornament(78)}</div>
 <div class="cv-jp">{T("जन्म पत्रिका","Janma Patrika · Birth Chart")}</div><div class="cv-name">{P["hdr_html"]}</div>
 <div class="cv-strip">{P["strip"]}</div>
 <div class="cv-badges"><span class="cv-pill">{s.lg.g(PILL[L])}</span></div>
-<div class="cv-chart" style="width:92mm">{north_chart_v3(b,it,300,300,fs=16,numfs=12)}</div>
+<div class="cv-chart" style="width:92mm">{north_chart_std(b,it,300,300,fs=16,numfs=12)}</div>
 <div class="cap" style="margin-top:0">{P["cover_line"]}</div>
-<div class="cv-saujanya"><div class="s">{T("सौजन्य","Courtesy")}</div>{b1}<div class="b2">KundaliV3</div>
+<div class="cv-saujanya"><div class="s">{T("सौजन्य","Courtesy")}</div>{b1}<div class="b2">kundali.lifebook</div>
 <div class="cv-date">{T("दिनांक: "+d_hi(s.PREPARED),"Date: "+s.lg.d(s.PREPARED) if L=="en" else "Date: "+f"{s.PREPARED.day} {MON_EN[s.PREPARED.month-1]} {s.PREPARED.year}")}</div><div class="cv-private">{s.lg.g(priv)}</div></div>
 </div></div>'''
     def mangalacharan(s):
@@ -196,13 +196,13 @@ def ek_nazar(R):
     cad=F.cur_ad; cpd=F.cur_pd; md=F.cur_md
     nxt=[k for k in R.T if len(k)==2 and R.T[k][0]==R.T[cad][1]]
     nmd=[k for k in R.T if len(k)==1 and R.T[k][0]==R.T[md][1]]
-    b,it=chart_items_v3(c,1,'Asc',deg=False)
+    b,it=chart_items_std(c,1,'Asc',deg=False)
     o=f'<div class="pg-front pb">{h2(T("एक नज़र में","At a glance"),center=True,id_="glance")}'
     o+=(f'<div class="gk"><div><span>{T("लग्न","Ascendant")}</span><b>{g(lg.sg(c.lagna))}</b><span>{dms(c.asc)}</span></div>'
         f'<div><span>{T("चंद्र राशि","Moon sign")}</span><b>{g(lg.sg(a["rashi"]))}</b><span>{T("स्वामी","Lord")} {g(lg.pl(a["rashi_lord"]))}</span></div>'
         f'<div><span>{T("जन्म नक्षत्र","Birth nakshatra")}</span><b>{g(lg.nk(a["nak"]))}-{a["pada"]}</b><span>{T("नामाक्षर","Name syllable")} {g(t(chr(34)+a["syllable"]+chr(34),chr(34)+_syl(a["syllable"])+chr(34)))}</span></div>'
         f'<div><span>{T("वर्तमान दशा","Current dasha")}</span><b>{g(lg.pl(cad[0]))}–{g(lg.pl(cad[1]))}</b><span>{d_bi(R.T[cad][1])} {T("तक","until")}</span></div></div>')
-    o+=f'<div class="glance"><div>{north_chart_v3(b,it,300,300,fs=16,numfs=12)}<div class="cap">{T("जन्म कुंडली","Birth chart")}</div></div><div>'
+    o+=f'<div class="glance"><div>{north_chart_std(b,it,300,300,fs=16,numfs=12)}<div class="cap">{T("जन्म कुंडली","Birth chart")}</div></div><div>'
     P_=lambda p:PL_HI[p] if lg.L=='hi' else PL_EN[p]
     dl_hi=f"विंशोत्तरी: {PL_HI[md[0]]} महादशा ({d_bi(R.T[md][1])} तक) → {PL_HI[cad[1]]} अंतर्दशा ({d_bi(R.T[cad][1])} तक) → प्रत्यंतर {PL_HI[cpd[2]]} ({d_bi(R.T[cpd][1])} तक)।"
     dl_en=f"Vimshottari: {md[0]} mahadasha (until {d_bi(R.T[md][1])}) → {cad[1]} antardasha (until {d_bi(R.T[cad][1])}) → pratyantar {cpd[2]} (until {d_bi(R.T[cpd][1])})."

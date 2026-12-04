@@ -1,9 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#FBF8F2">
-<title>KundaliV3 · Vedic birth chart</title>
-<meta name="description" content="KundaliV3: a full Vedic birth chart (janma patrika) in English, Hindi or bilingual. We do not keep what you enter on our servers.">
-<meta property="og:type" content="website"><meta property="og:title" content="KundaliV3 · Vedic birth chart"><meta property="og:description" content="A full Vedic birth chart and life book in English, Hindi or both. Private by design."><meta name="twitter:card" content="summary">
+<title>kundali.lifebook · Vedic birth chart</title>
+<meta name="description" content="kundali.lifebook: a full Vedic birth chart (janma patrika) in English, Hindi or bilingual. We do not store your birth details.">
+<meta property="og:type" content="website"><meta property="og:title" content="kundali.lifebook · Vedic birth chart"><meta property="og:description" content="A full Vedic birth chart and life book in English, Hindi or both. Private by design."><meta name="twitter:card" content="summary">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236E1428' transform='rotate(-4 32 32)'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff'%3E%E0%A5%90%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..600&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
@@ -45,7 +46,7 @@ body{min-height:100dvh;overflow-x:hidden;
 html[lang=hi] body{font-family:var(--sans),var(--deva)}
 a{color:var(--acc)}
 :focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:8px}
-/* aurora retired — keep node so old markup does not break */
+/* aurora: kept as an empty node so the markup stays valid */
 .aurora{display:none!important}
 /* frosted header chrome only; content cards stay solid paper */
 .glass{position:relative;background:var(--glass);border:1px solid var(--glass-b);
@@ -301,7 +302,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 <a class="skip" href="#main">Skip to the form · फ़ॉर्म पर जाएँ</a>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header class="bar glass" id="bar">
- <div class="brand"><div class="om" aria-hidden="true">ॐ</div><div>KundaliV3<small>Vedic birth chart</small></div><span class="tpill" id="tpill" hidden title="Payments are in test mode. No real money is charged.">TEST MODE</span></div>
+ <div class="brand"><div class="om" aria-hidden="true">ॐ</div><div>kundali.lifebook<small>Vedic birth chart</small></div><span class="tpill" id="tpill" hidden title="Payments are in test mode. No real money is charged.">TEST MODE</span></div>
  <div class="sp"></div>
  <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang">
   <span class="thumb"></span>
@@ -376,11 +377,11 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   </div></div>
   <div class="vpick"><span class="lbl" id="vl">Report version <span lang="hi">· रिपोर्ट संस्करण</span></span>
    <div class="vlist" role="radiogroup" aria-labelledby="vl" data-seg="ver">
-    <div class="vpick-guide" style="margin:0 0 10px;padding:9px 12px;border-radius:10px;background:rgba(140,74,39,.07);border:1px solid rgba(140,74,39,.22);font-size:12.5px;line-height:1.5"><b>Choose your report:</b> Pick <b>V6 · Complete Kundali Report</b> for charts, divisional tables, 12-house analysis, yogas, dashas &amp; plain-language summary organized under 5 clean topic heads. Pick <b>V7 · Life Book</b> for the modern personal life-book with Hard Times, 5-year map &amp; partner match. <span lang="hi"><b>रिपोर्ट चुनें:</b> कुंडलियाँ, तालिकाएँ, 12 भाव, योग, दशा और सरल सार के लिए <b>V6 · संपूर्ण जन्म-पत्रिका</b> चुनें, या आधुनिक <b>V7 · जीवन-पुस्तक</b> चुनें।</span></div>
-    <button type="button" role="radio" aria-checked="true" data-v="v6"><b>V6 · Complete Kundali Report <span lang="hi">· V6 संपूर्ण जन्म-पत्रिका</span> <span class="vp" data-pr="v6">· ₹599</span></b><small>Organized into 5 easy-to-read heads without long scrolling: Plain Summary, Charts &amp; Verification Tables, Life Areas &amp; 12 Houses, 10-Year Timing &amp; Dashas, and Yogas/Glossary. <span lang="hi">बिना लंबी स्क्रॉलिंग के 5 साफ़ खंडों में: सरल सार, कुंडलियाँ व सत्यापन तालिकाएँ, जीवन क्षेत्र व 12 भाव, 10-वर्षीय दशा-समय और योग/शब्दावली।</span></small></button>
-    <button type="button" role="radio" aria-checked="false" data-v="v7"><b>V7 Life Book <span lang="hi">· V7 जीवन-पुस्तक</span> <span class="vp" data-pr="v7">· ₹699</span></b><small>A written life guide in brief or in detail: who you are, what you have lived, what is happening now, and the years ahead, with practical guidance — no confidence scores. <span lang="hi">संक्षेप या विस्तार में लिखी जीवन-मार्गदर्शिका: आप कौन हैं, क्या जिया, अब क्या हो रहा है, और आगे के वर्ष, व्यावहारिक सुझाव के साथ — बिना अंकों के भरोसे के।</span></small></button>
+    <div class="vpick-guide" style="margin:0 0 10px;padding:9px 12px;border-radius:10px;background:rgba(140,74,39,.07);border:1px solid rgba(140,74,39,.22);font-size:12.5px;line-height:1.5"><b>Choose your report:</b> Pick <b>Complete Kundali Report</b> for charts, divisional tables, 12-house analysis, yogas, dashas &amp; plain-language summary organized under 5 clean topic heads. Pick <b>Life Book</b> for the modern personal life-book with Hard Times, 5-year map &amp; partner match. <span lang="hi"><b>रिपोर्ट चुनें:</b> कुंडलियाँ, तालिकाएँ, 12 भाव, योग, दशा और सरल सार के लिए <b>संपूर्ण जन्म-पत्रिका</b> चुनें, या आधुनिक <b>जीवन-पुस्तक</b> चुनें।</span></div>
+    <button type="button" role="radio" aria-checked="true" data-v="v6"><b>Complete Kundali Report <span lang="hi">· संपूर्ण जन्म-पत्रिका</span> <span class="vp" data-pr="v6">· ₹599</span></b><small>Organized into 5 easy-to-read heads without long scrolling: Plain Summary, Charts &amp; Verification Tables, Life Areas &amp; 12 Houses, 10-Year Timing &amp; Dashas, and Yogas/Glossary. <span lang="hi">बिना लंबी स्क्रॉलिंग के 5 साफ़ खंडों में: सरल सार, कुंडलियाँ व सत्यापन तालिकाएँ, जीवन क्षेत्र व 12 भाव, 10-वर्षीय दशा-समय और योग/शब्दावली।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v7"><b>Life Book <span lang="hi">· जीवन-पुस्तक</span> <span class="vp" data-pr="v7">· ₹699</span></b><small>A written life guide in brief or in detail: who you are, what you have lived, what is happening now, and the years ahead, with practical guidance — no confidence scores. <span lang="hi">संक्षेप या विस्तार में लिखी जीवन-मार्गदर्शिका: आप कौन हैं, क्या जिया, अब क्या हो रहा है, और आगे के वर्ष, व्यावहारिक सुझाव के साथ — बिना अंकों के भरोसे के।</span></small></button>
    </div>
-   <p class="vnote" id="vnote">Each version is a separate purchase (incl. all taxes), with a free preview. An unlock opens that version only. One-time unlock per chart across English, Hindi, Hinglish, and Bilingual. <span lang="hi">हर संस्करण अलग खरीदना होता है (सभी कर सहित), मुफ़्त नमूने के साथ। अनलॉक केवल उसी संस्करण को खोलता है। पहले V2.1, मूल V3, नई V3, V4 या V5 ख़रीदी थी? आपका अनलॉक अब उसका संयुक्त संस्करण खोलता है।</span></p>
+   <p class="vnote" id="vnote">Each report is a separate purchase (incl. all taxes), with a free preview. An unlock opens only that report. One-time unlock per chart across English, Hindi, Hinglish and Bilingual. <span lang="hi">हर रिपोर्ट अलग खरीदनी होती है (सभी कर सहित), मुफ़्त नमूने के साथ। अनलॉक केवल उसी रिपोर्ट को खोलता है। एक चार्ट के लिए एक बार का अनलॉक, सभी भाषाओं में।</span></p>
    <div class="v7box" id="v7box" hidden>
     <span class="lbl">Life events for birth-time check <span lang="hi">· जन्म-समय जाँच के लिए जीवन की घटनाएँ</span> <em>(optional · वैकल्पिक)</em></span>
     <p class="vnote">Add up to 6 past events and how sure you are of each date, in plain words. The book searches about ±2 hours around your birth time and may gently adjust it. Without events the book still works and says the time was not checked. <span lang="hi">6 तक पिछली घटनाएँ और हर तारीख का भरोसा, सादी भाषा में जोड़ें। पुस्तक जन्म-समय के लगभग ±2 घंटे में खोज कर समय को कोमलता से मिला सकती है। घटनाओं के बिना भी पुस्तक बनती है और बताती है कि समय जाँचा नहीं गया।</span></p>
@@ -395,7 +396,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
      <label>Children <span lang="hi">· संतान</span><input id="lq_kids" type="number" min="0" max="15" inputmode="numeric" placeholder="—"></label>
      <label>Health history <span lang="hi">· स्वास्थ्य</span><select id="lq_health"><option value="">—</option><option value="none">No major issue · कोई बड़ी समस्या नहीं</option><option value="ongoing">Ongoing condition · चल रही समस्या</option><option value="past_major">Past major illness/surgery · पहले बड़ी बीमारी/ऑपरेशन</option></select></label>
     </div>
-    <p class="vnote">Optional marriage matching (Ashtakoota + Mangal) uses the partner details above, included in V7 at ₹699. <span lang="hi">वैकल्पिक विवाह-मिलान (अष्टकूट + मंगल) ऊपर के साथी-विवरण से, V7 में ₹699 में शामिल।</span></p>
+    <p class="vnote">Optional marriage matching (Ashtakoota + Mangal) uses the partner details above, included in the Life Book at ₹699. <span lang="hi">वैकल्पिक विवाह-मिलान (अष्टकूट + मंगल) ऊपर के साथी-विवरण से, जीवन-पुस्तक में ₹699 में शामिल।</span></p>
     <details class="v7adv" id="v7adv"><summary>Advanced calculation options <span lang="hi">· उन्नत गणना विकल्प</span></summary>
      <p class="vnote">Defaults stay Lahiri ayanamsa, mean node, and a 365.25-day year. Changing these rebuilds the same story with a different traditional convention. <span lang="hi">पूर्व-निर्धारित: लाहिरी अयनांश, मध्यम नोड, 365.25 दिन का वर्ष।</span></p>
      <div class="lq">
@@ -419,10 +420,10 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  </section>
 </main>
 <footer class="mat">
- <b>Privacy.</b> Your birth details are used only to compute this report in memory and are discarded as soon as it is sent back. They are never stored on our servers: there is no account, no cookies and no analytics. If you tick “Save these details on this device”, a copy stays only in this browser, on this device, until you delete it. If you pay by UPI, we keep only what is needed to check your payment: your name, a one-way fingerprint of the birth details (not the details themselves), the UTR, the screenshot and the optional phone or email. Screenshots are deleted 7 days after we decide, and requests are deleted after 14 days if still pending or 90 days after a decision. Place search is sent to Open-Meteo's public geocoder. Full details: <a href="/privacy">Privacy policy</a>.<br>
- <div class="fdisc" id="site-disclaimer"><b>Disclaimer (Entertainment &amp; Information Only):</b> For entertainment and informational purposes only. This is a computer-generated traditional report and is not medical, legal, financial, or psychological advice. We cannot be held responsible in any way for any decisions, actions, or outcomes; please buy and use at your own discretion. <span lang="hi">यह रिपोर्ट केवल मनोरंजन और सामान्य जानकारी के उद्देश्य से है। यह कंप्यूटर द्वारा निर्मित पारंपरिक सामग्री है, चिकित्सा, कानूनी या आर्थिक सलाह नहीं। किसी भी निर्णय या परिणाम के लिए हम किसी भी तरह ज़िम्मेदार नहीं ठहराए जा सकते; कृपया अपने विवेक से ख़रीदें और उपयोग करें।</span></div> <b>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</b>
- <span class="legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refund policy</a><a href="/contact">Contact</a><a href="/terms#grievance">Grievance Officer</a><a class="oss" href="/licence">Open-source licence</a></span>
- <span class="copy">© KundaliV3. All rights reserved (report text and design).</span>
+ <b>Privacy.</b> Your birth details are used in memory to build the report and discarded; they are never stored on our servers. A saved profile stays in your own browser. If you pay by UPI we keep only what is needed to check the payment (your name, a one-way code of the birth details, the UTR, the screenshot and any contact you add) and delete it on a schedule. The place you type is sent to Open-Meteo to find coordinates. No account, no ads, no tracking. <a href="/privacy">Privacy</a>.<br>
+ <div class="fdisc" id="site-disclaimer"><b>For entertainment only.</b> Astrology is a traditional belief, not science. Reports are computer-generated and are not medical, legal, financial or psychological advice. No promise, guarantee or legal obligation is created by this site or any report; use it at your own risk. <span lang="hi"><b>केवल मनोरंजन के लिए।</b> ज्योतिष एक पारंपरिक विश्वास है, विज्ञान नहीं। रिपोर्ट कंप्यूटर से बनती है और चिकित्सा, कानूनी, आर्थिक या मनोवैज्ञानिक सलाह नहीं है। इस साइट या किसी रिपोर्ट से कोई वादा, गारंटी या कानूनी बाध्यता नहीं बनती; अपने विवेक और जोखिम पर उपयोग करें।</span></div>
+ <span class="legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a><a href="/contact">Contact</a><a class="oss" href="/licence">Open-source licence</a></span>
+ <span class="copy">© kundali.lifebook. All rights reserved (report text and design).</span>
 </footer>
 <div class="load" id="load" aria-live="polite"><div class="box glass"><div class="orb"></div><div class="t1">Casting your chart…</div><div class="t2" id="loadt">Planets, dashas and vargas</div></div></div>
 <div class="sheet-bg" id="sbg"></div>
@@ -433,7 +434,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang2"><span class="thumb"></span>
    <button type="button" role="radio" aria-checked="true" data-v="en">EN</button><button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिं</button><button type="button" role="radio" aria-checked="false" data-v="hl">HL</button><button type="button" role="radio" aria-checked="false" data-v="bi">Both</button></div>
   <div class="seg vseg" role="radiogroup" aria-label="Report version" data-seg="ver2"><span class="thumb"></span>
-   <button type="button" role="radio" aria-checked="true" data-v="v6" aria-label="V6 Complete Kundali Report">V6</button><button type="button" role="radio" aria-checked="false" data-v="v7" aria-label="V7 Life Book">V7</button></div>
+   <button type="button" role="radio" aria-checked="true" data-v="v6" aria-label="Complete Kundali Report">Complete Report</button><button type="button" role="radio" aria-checked="false" data-v="v7" aria-label="Life Book">Life Book</button></div>
   <button type="button" class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹599"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹599</span></button>
   <button type="button" class="btn ic" id="listen" aria-label="Listen to summary" title="Listen to summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button type="button" class="btn primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="lbl-t">Download PDF</span></button>
@@ -445,14 +446,14 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <button type="button" class="btn ic x" id="payx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  <h3 id="payh">Unlock the full report</h3>
  <div class="prod" id="prod" role="radiogroup" aria-label="Choose report">
-  <button type="button" role="radio" aria-checked="true" data-p="v3"><b id="p4b">V6 · ₹599</b><small id="p4s">Full birth-chart report <span lang="hi">· पूरी जन्म-पत्रिका</span></small></button></div>
+  <button type="button" role="radio" aria-checked="true" data-p="v6"><b id="p4b">Complete report · ₹599</b><small id="p4s">Full birth-chart report <span lang="hi">· पूरी जन्म-पत्रिका</span></small></button></div>
  <div class="pp"><s id="ppold" hidden>₹599</s><b id="ppnow">₹599</b><span id="ppnote">total for one report · incl. all taxes</span></div>
  <ul><li id="ppinc"><span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span></li></ul>
  <p class="fine" id="payabout">Calculated with Swiss Ephemeris, Lahiri ayanamsa and whole-sign houses. The same birth details always give the same report. No fear-based predictions, no paid question packs. Remedies are optional guidance, not guarantees. <span lang="hi">गणना Swiss Ephemeris, लाहिरी अयनांश और पूर्ण-राशि भाव से। एक ही जन्म विवरण से हर बार वही रिपोर्ट। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं।</span></p>
  <form class="cpn" id="cpnf" autocomplete="off"><input id="cpn" maxlength="24" placeholder="Coupon code" aria-label="Coupon code" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="cpnapply" type="submit">Apply</button></form>
  <p class="cpnmsg" id="cpnmsg" role="status"></p>
  <div class="ptabs" id="ptabs" hidden role="tablist"><button type="button" class="on" data-m="upi" role="tab">Pay via UPI</button><button type="button" data-m="rzp" role="tab">Card / other</button></div>
- <label class="consent" id="consentl"><input type="checkbox" id="agree"> <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a>, <a href="/privacy" target="_blank" rel="noopener">Privacy</a> and <a href="/refund" target="_blank" rel="noopener">Refund policy</a> (no refund once the report is unlocked; payment problems can be raised within 7 days), and confirm I am 18+ or have a parent’s or guardian’s consent.</span></label>
+ <label class="consent" id="consentl"><input type="checkbox" id="agree"> <span>I understand this is for entertainment only, I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a>, <a href="/privacy" target="_blank" rel="noopener">Privacy</a> and <a href="/refund" target="_blank" rel="noopener">Refunds</a>, and I am 18+ or have a parent’s consent.</span></label>
  <div class="upi" id="upibox" hidden>
   <div class="upitop"><div class="qr" id="qrwrap"><img id="upiqr" alt="UPI QR code" width="148" height="148"></div>
    <div class="upiinfo"><small>Pay <b id="upiamt">₹599</b> to</small><div class="upiid" id="upiid">[UPI ID to be set by owner]</div><small id="upinm"></small>
@@ -474,12 +475,12 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <button type="button" class="btn demo" id="paydemo" hidden>Demo payment (test mode, no money charged)</button>
   <button type="button" class="btn ghost" id="paycancel">Not now</button></div>
  <p class="fine hi" id="payhi" lang="hi">यह रिपोर्ट केवल मनोरंजन एवं मार्गदर्शन हेतु है; किसी परिणाम की गारंटी नहीं। रिपोर्ट खुलने के बाद कोई रिफ़ंड नहीं (पुराने अपग्रेड सहित)। यदि धन हमारे खाते में पहुँच गया और रिपोर्ट नहीं खुली, या आपने दो बार भुगतान किया, तो 7 दिनों में UTR या भुगतान आईडी के साथ लिखें — हम रिपोर्ट खोलेंगे या बेमेल राशि लौटाएँगे। ख़रीद आपके अपने जोखिम पर। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं। महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श लें।</p>
- <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. Once the full report is unlocked, the sale is final and there is no refund. If money reached us and the report was never unlocked, or you paid twice, write within 7 days with the UTR or payment id — we will unlock the report or return the unmatched amount. By paying you agree to the <a href="/terms">Terms</a>, <a href="/privacy">Privacy policy</a> and <a href="/refund">Refund policy</a>. <b>For entertainment and informational purposes only. We cannot be held responsible in any way. Buy and use at your own discretion.</b> For important life decisions, please consult a qualified astrologer.</p>
+ <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. Payment is final once the report opens; if you were charged and it did not open, write within 7 days with the payment id or UTR. For entertainment only: see the <a href="/terms">Terms</a>.</p>
 </section>
 <div class="toast glass" id="toast" role="status"></div>
 <audio id="aud" hidden></audio>
 <script>
-/* KundaliV3 on-device saved birth profiles.
+/* kundali.lifebook on-device saved birth profiles.
    Storage helpers only: no network, no cookies, no server. This file is copied
    verbatim into a script block in web/index.html; keep the two identical.
    Node tests load this file directly. */
@@ -678,7 +679,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 </script>
 <script src="/v6/engine.js"></script>
 <script>
-(()=>{const $=s=>document.getElementById(s);const st={ver:'v6',ver2:'v3',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false,genq:false};
+(()=>{const $=s=>document.getElementById(s);const st={ver:'v6',ver2:'v6',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false,genq:false};
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
 /* light/dark theme (Nagrik family) */
 (()=>{const root=document.documentElement,meta=document.querySelector('meta[name=theme-color]');
@@ -802,6 +803,27 @@ let lastFocus;
 function fit(){const f=$('rep');try{const d=f.contentDocument;if(!d||!d.documentElement)return;const w=f.clientWidth,m=w<=640;d.documentElement.style.zoom=(!m&&w<860)?(w/860).toFixed(3):'';const c=d.querySelector('body>.cover');if(c){if(m){const z=w/793.7,pd=parseFloat(getComputedStyle(d.body).paddingLeft)||0;c.style.zoom=z.toFixed(4);c.style.margin='0 0 '+(24/z).toFixed(1)+'px '+(-pd/z).toFixed(1)+'px'}else{c.style.zoom='';c.style.margin=''}}}catch(e){}}
 addEventListener('resize',fit);
 
+
+function hookV6(d){if(!d)return;
+ const root=d.documentElement;
+ const tabs=d.querySelectorAll('.v6tabs button[data-v6t]');
+ if(!tabs.length)return;
+ const panels=d.querySelectorAll('.v6panel');
+ const allBtn=d.getElementById('v6allBtn');
+ const prBtn=d.getElementById('v6prAllBtn');
+ const show=id=>{
+  root.classList.remove('v6-show-all');if(allBtn)allBtn.classList.remove('on');
+  tabs.forEach(b=>{const on=b.getAttribute('data-v6t')===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+  panels.forEach(p=>p.classList.toggle('active',p.getAttribute('data-v6p')===id));
+ };
+ tabs.forEach(b=>b.addEventListener('click',()=>{show(b.getAttribute('data-v6t'));const bar=d.querySelector('.v6tabs');if(bar)bar.scrollIntoView({behavior:'smooth',block:'start'});}));
+ if(allBtn) allBtn.addEventListener('click',()=>{const on=root.classList.toggle('v6-show-all');allBtn.classList.toggle('on',on);if(on){tabs.forEach(b=>{b.classList.remove('on');b.setAttribute('aria-selected','false');});}else{const first=tabs[0]&&tabs[0].getAttribute('data-v6t');if(first)show(first);}});
+ const openAcc=()=>{d.querySelectorAll('details.v6acc').forEach(el=>el.setAttribute('open',''));};
+ const w=d.defaultView;
+ if(prBtn&&w){prBtn.addEventListener('click',()=>{openAcc();root.classList.add('v6-print-all');w.print();});w.addEventListener('beforeprint',openAcc);w.addEventListener('afterprint',()=>root.classList.remove('v6-print-all'));}
+ d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1),el=id&&d.getElementById(id);if(!el)return;const acc=el.closest&&el.closest('details.v6acc');if(acc)acc.setAttribute('open','');const pan=el.closest&&el.closest('.v6panel');if(pan&&!root.classList.contains('v6-show-all'))show(pan.getAttribute('data-v6p'));});
+}
+
 function hookV7(d){if(!d)return;
  /* Brief/Detailed lives in the report HTML as an inline script, but the sheet
     loads that HTML via iframe srcdoc. The home page CSP does not allow
@@ -834,7 +856,7 @@ function hookV7(d){if(!d)return;
  const icsDl=async ev=>{ev.preventDefault();if(!st.last||st.ver!=='v7'||st.access!=='full')return;
   try{const r=await fetch('/api/v7/calendar',{method:'POST',headers:H(),body:JSON.stringify(st.last)});
    if(!r.ok)throw 0;const blob=await r.blob();const a=document.createElement('a');
-   a.href=URL.createObjectURL(blob);a.download='KundaliV3_V7_dates.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+   a.href=URL.createObjectURL(blob);a.download='kundali.lifebook_dates.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
   catch(e){toast('Could not download the calendar. Please try again.')}};
  d.querySelectorAll('[data-kv3=ics]').forEach(x=>x.addEventListener('click',icsDl));
  const fb=d.querySelector('[data-kv3=feedback]');
@@ -844,25 +866,6 @@ function hookV7(d){if(!d)return;
   try{const r=await fetch('/api/v7/feedback',{method:'POST',headers:H(),body:JSON.stringify({report:st.last,matches,failed})});
    const j=await r.json().catch(()=>({}));if(!r.ok)throw 0;toast(j.stored===false?'Matches applied for this rebuild only (not saved on the server).':'Matches saved. Rebuilding the report…');generate(true)}
   catch(e){toast('Could not save the matches. Please try again.')}})}
-function hookV6(d){if(!d)return;
- const root=d.documentElement;
- const tabs=d.querySelectorAll('.v6tabs button[data-v6t]');
- if(!tabs.length)return;
- const panels=d.querySelectorAll('.v6panel');
- const allBtn=d.getElementById('v6allBtn');
- const prBtn=d.getElementById('v6prAllBtn');
- const show=id=>{
-  root.classList.remove('v6-show-all');if(allBtn)allBtn.classList.remove('on');
-  tabs.forEach(b=>{const on=b.getAttribute('data-v6t')===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
-  panels.forEach(p=>p.classList.toggle('active',p.getAttribute('data-v6p')===id));
- };
- tabs.forEach(b=>b.addEventListener('click',()=>{show(b.getAttribute('data-v6t'));const bar=d.querySelector('.v6tabs');if(bar)bar.scrollIntoView({behavior:'smooth',block:'start'});}));
- if(allBtn) allBtn.addEventListener('click',()=>{const on=root.classList.toggle('v6-show-all');allBtn.classList.toggle('on',on);if(on){tabs.forEach(b=>{b.classList.remove('on');b.setAttribute('aria-selected','false');});}else{const first=tabs[0]&&tabs[0].getAttribute('data-v6t');if(first)show(first);}});
- const openAcc=()=>{d.querySelectorAll('details.v6acc').forEach(el=>el.setAttribute('open',''));};
- const w=d.defaultView;
- if(prBtn&&w){prBtn.addEventListener('click',()=>{openAcc();root.classList.add('v6-print-all');w.print();});w.addEventListener('beforeprint',openAcc);w.addEventListener('afterprint',()=>root.classList.remove('v6-print-all'));}
- d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1),el=id&&d.getElementById(id);if(!el)return;const acc=el.closest&&el.closest('details.v6acc');if(acc)acc.setAttribute('open','');const pan=el.closest&&el.closest('.v6panel');if(pan&&!root.classList.contains('v6-show-all'))show(pan.getAttribute('data-v6p'));});
-}
 function openSheet(){const f=$('rep');f.onload=()=>{fit();try{const d=f.contentDocument;const b=d.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay);hookV7(d);hookV6(d)}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
 function closeSheet(){$('sheet').classList.remove('on');$('sbg').classList.remove('on');document.body.style.overflow='';stopAudio();setTimeout(()=>{if($('sheet').classList.contains('on'))return;$('rep').srcdoc='';st.html=null},RM.matches?0:650);lastFocus&&lastFocus.focus()}
 $('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
@@ -872,7 +875,7 @@ $('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keyd
  g.addEventListener('pointermove',e=>{if(y0==null)return;const d=Math.max(0,e.clientY-y0);s.style.transform=`translate(-50%,${d}px)`});
  g.addEventListener('pointerup',e=>{if(y0==null)return;const d=e.clientY-y0;y0=null;s.style.transition='';s.style.transform='';if(d>120)closeSheet()})})();
 /* PDF: server render when available, else the browser's print to PDF */
-const fname=()=>`${(st.last&&st.last.name||'Kundali').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_Kundali_${(st.ver||'v6').toUpperCase()}_${st.lang.toUpperCase()}.pdf`;
+const FN={v6:'Complete_Report',v7:'Life_Book'};const fname=()=>`${(st.last&&st.last.name||'Kundali').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_Kundali_${FN[st.ver]||'Report'}_${st.lang.toUpperCase()}.pdf`;
 $('pdf').onclick=async()=>{if(!st.last)return;const b=$('pdf');b.classList.add('busy');b.disabled=true;
  try{const r=await fetch('/api/pdf',{method:'POST',headers:H(),body:JSON.stringify({...st.last,lang:st.lang,ver:st.ver})});
   if(r.ok){const bl=await r.blob();const u=URL.createObjectURL(bl);const a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('PDF downloaded');return}
@@ -896,10 +899,9 @@ function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);const rec={t,exp};
 function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.length)h['X-Unlock-Token']=a.map(x=>x.t).join(',');return h}
 const locked=()=>st.access!=='full';
 const PR={v6:'599',v7:'699'};   /* every version is its own paid product; the server price table (/api/pay/config) overrides these */
-const VN={v6:'V6 · Complete Kundali Report',v7:'V7 · Life Book'};
+const VN={v6:'Complete Kundali Report',v7:'Life Book'};
 const VD={v6:'Complete Kundali Report under 5 clean topic heads <span lang="hi">· 5 साफ़ खंडों में संपूर्ण जन्म-पत्रिका</span>',v7:'Written life book, 5-year map &amp; partner match <span lang="hi">· जीवन-पुस्तक, 5 साल का नक्शा और मिलान</span>'};
-const VALIAS={v2:'v6',v21:'v6','v2.1':'v6',v3:'v6',v3orig:'v6',v3new:'v6',v4:'v6',v5:'v6',v45:'v6',upg:'v6'};
-const wantProd=sel=>{sel=VALIAS[sel]||sel;return PR[sel]?sel:'v6'};
+const wantProd=sel=>PR[sel]?sel:'v6';
 function priceTags(){document.querySelectorAll('.vp[data-pr]').forEach(s=>{const v=PR[s.dataset.pr];if(v)s.textContent='· ₹'+v})}
 function setLock(){const L=locked();$('unlock').hidden=!L;const pr=wantProd(st.ver);
  $('unl1').textContent='Unlock';$('unl2').textContent=' full report';$('unl3').textContent=rs(PR[pr]);
@@ -909,7 +911,7 @@ function setLock(){const L=locked();$('unlock').hidden=!L;const pr=wantProd(st.v
 st.pay={mode:'demo',test:true,methods:{upi:true,razorpay:false},demo:true,upi:{configured:false,ready:false},coupons:false};st.cp=null;st.ptab=null;st.q=null;st.cpcode='';st.paysel='v6';
 fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;if(c.prices)Object.assign(PR,c.prices);priceTags();setLock();payUI();upiPoll()}).catch(()=>payUI());
 const proofIds=()=>ureqs().filter(x=>x.s==='done').map(x=>x.id).slice(0,5);
-/* price quote: product, upgrade proof and coupon are all checked on the server */
+/* price quote: product and coupon are checked on the server */
 async function quote(){if(!st.last)return;const product=wantProd(st.paysel);
  try{const r=await fetch('/api/upi/quote',{method:'POST',headers:H(),body:JSON.stringify({report:{...st.last,ver:st.paysel},product,coupon:st.cpcode||'',proof_ids:proofIds()})});const j=await r.json();
   if(!r.ok){st.q=null;st.cp=null;if(j.message)toast(j.message);return j}
@@ -925,7 +927,7 @@ function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'
  {$('ppinc').innerHTML=st.paysel==='v6'?'<span>All 10 chapters (about 4 printed pages per language) in English, Hindi and Hinglish, with print or save as PDF · <span lang="hi">सभी 10 अध्याय (हर भाषा में लगभग 4 छपे पृष्ठ), अंग्रेज़ी, हिंदी और हिंग्लिश में, प्रिंट या PDF के साथ</span></span>':st.paysel==='v7'?'<span>The full Life Book in brief and detailed chapters, a one-page summary, calendar of key dates, and the birth-time check, in English, Hindi and bilingual, with PDF · <span lang="hi">पूरी जीवन-पुस्तक संक्षेप और विस्तार के अध्यायों में, एक पृष्ठ का सार, मुख्य तिथियों का कैलेंडर और जन्म-समय जाँच, हिंदी, अंग्रेज़ी व द्विभाषी में, PDF के साथ</span></span>':'<span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span>';const pb=$('prod').querySelector('button');pb.dataset.p=st.paysel;pb.setAttribute('aria-checked','true');$('p4b').textContent=VN[st.paysel]+' · ₹'+PR[st.paysel];$('p4s').innerHTML=VD[st.paysel]}
  $('payh').textContent='Unlock the full report · पूरी पत्रिका';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
  $('tpill').hidden=!c.test;$('cpnf').hidden=!c.coupons;$('cpnmsg').hidden=!c.coupons;
- $('ppold').hidden=fin===lst;$('ppold').textContent=rs(lst);$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':(cp?'total with coupon '+cp.code:q&&q.product==='upg'?'upgrade price for this chart':'total for one report')+' · incl. all taxes';
+ $('ppold').hidden=fin===lst;$('ppold').textContent=rs(lst);$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':(cp?'total with coupon '+cp.code:'total for one report')+' · incl. all taxes';
  $('ptabs').hidden=!(m.upi&&m.razorpay)||free;$('ptabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.ptab));
  const w=ureqs().find(x=>x.s==='pending'||x.s==='rejected'),upiOn=m.upi&&st.ptab==='upi'&&!free;
  $('upiwait').hidden=!(upiOn&&w);$('upibox').hidden=!upiOn||!!w;if(upiOn&&w){$('cpnf').hidden=true;$('cpnmsg').hidden=true}
@@ -935,19 +937,19 @@ function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'
   $('uwid').textContent='Request '+w.id.slice(0,8)+'…'+(w.s==='pending'?' · checking every 15 s':'');$('uwnew').textContent=w.s==='rejected'?'Submit again':'Submit a different payment'}
  const u=c.upi||{},ok=!!u.configured;$('upiid').textContent=ok?u.id:'[UPI ID to be set by owner]';$('upiid').classList.toggle('ph',!ok);$('upinm').textContent=ok&&u.name?u.name:'';
  $('upiamt').textContent=rs(fin);$('qrwrap').classList.toggle('none',!ok);
- if(ok){const qs=q&&q.q?'/api/upi/qr.svg?q='+encodeURIComponent(q.q):'/api/upi/qr.svg'+(st.paysel==='v6'&&cp&&!free?'?coupon='+encodeURIComponent(cp.code):'');if(!$('upiqr').src.endsWith(qs))$('upiqr').src=qs;$('upiqr').hidden=false;$('qrwrap').firstChild.nodeType===3&&$('qrwrap').firstChild.remove()}
+ if(ok){const qs=q&&q.q?'/api/upi/qr.svg?q='+encodeURIComponent(q.q):'/api/upi/qr.svg?product='+encodeURIComponent(wantProd(st.paysel))+(cp&&!free?'&coupon='+encodeURIComponent(cp.code):'');if(!$('upiqr').src.endsWith(qs))$('upiqr').src=qs;$('upiqr').hidden=false;$('qrwrap').firstChild.nodeType===3&&$('qrwrap').firstChild.remove()}
  else{$('upiqr').hidden=true;if($('qrwrap').firstChild.nodeType!==3)$('qrwrap').prepend('QR appears once the owner sets the UPI ID')}
- const uri=ok?((q&&q.upi_uri)||(u.uri)):null;$('upiopen').href=uri||'#';$('upiopen').setAttribute('aria-disabled',uri?'false':'true');$('upiopen').textContent='Open UPI app · '+rs(fin);
+ const uri=ok?((q&&q.upi_uri)||null):null;$('upiopen').href=uri||'#';$('upiopen').setAttribute('aria-disabled',uri?'false':'true');$('upiopen').textContent='Open UPI app · '+rs(fin);
  $('upisend').disabled=!(ok&&u.ready);$('upisend').title=ok&&u.ready?'':'UPI payments are not set up yet';
  $('payfree').hidden=!free;$('paygo').hidden=free||!(m.razorpay&&st.ptab==='rzp');$('paygo').textContent='Pay '+rs(fin)+' · card, UPI, netbanking';
  $('paydemo').hidden=!demo||free;
  $('payfine').innerHTML=(demo?'Test mode: '+(m.upi&&!ok?'the UPI ID is not set yet, so ':'')+'the demo button charges nothing. ':'')+
   (m.upi&&st.ptab==='upi'?'UPI payments are verified by hand before the report unlocks. Your birth details are never shared. ':'Secure checkout by Razorpay. Your birth details are not sent to Razorpay. ')+
-  'The unlock lasts 24 hours on this device. Once the full report is unlocked, the sale is final and there is no refund. If money reached us and the report was never unlocked, or you paid twice, write within 7 days with the UTR or payment id — we will unlock the report or return the unmatched amount. By paying you agree to the <a href="/terms">Terms</a>, <a href="/privacy">Privacy policy</a> and <a href="/refund">Refund policy</a>. <b>For entertainment and informational purposes only. We cannot be held responsible in any way. Buy and use at your own discretion.</b> For important life decisions, please consult a qualified astrologer.';
+  'The unlock lasts 24 hours on this device. Payment is final once the report opens; if you were charged and it did not open, write within 7 days with the payment id or UTR. For entertainment only: see the <a href="/terms">Terms</a>.';
  agreeUI()}
 const agreed=()=>$('agree').checked;
 function agreeUI(){const a=agreed();$('upibox').classList.toggle('na',!a);$('upiopen').tabIndex=a?0:-1;if(a)$('consentl').classList.remove('need')}
-function needAgree(){if(agreed())return false;const l=$('consentl');l.classList.add('need');l.scrollIntoView({block:'nearest',behavior:'smooth'});$('agree').focus({preventScroll:true});toast('Please tick the box to agree to the Terms, Privacy and Refund policy.');return true}
+function needAgree(){if(agreed())return false;const l=$('consentl');l.classList.add('need');l.scrollIntoView({block:'nearest',behavior:'smooth'});$('agree').focus({preventScroll:true});toast('Please tick the box to continue.');return true}
 $('agree').onchange=agreeUI;
 $('upiopen').addEventListener('click',e=>{if(needAgree())e.preventDefault()});
 $('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){st.ptab=b.dataset.m;payUI()}};
@@ -988,7 +990,7 @@ async function upiPoll(){clearTimeout(upiT);const a=ureqs(),p=a.filter(x=>x.s===
  upiT=setTimeout(upiPoll,p.some(x=>Date.now()-x.ts<180000)?15000:45000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upiPoll()});
 let payFocus;
-function setVer(v){v=VALIAS[v]||v;st.ver=v;segs.ver._set(v);segs.ver2._set(v);v7box()}
+function setVer(v){v=v==='v7'?'v7':'v6';st.ver=v;segs.ver._set(v);segs.ver2._set(v);v7box()}
 async function openPay(){if(!st.last)return;payFocus=document.activeElement;st.paysel=wantProd(st.ver);st.q=null;payUI();await quote();payUI();$('pay').classList.add('on');$('paybg').classList.add('on');
  setTimeout(()=>{const f=['payfree','paygo','paydemo','utr','paycancel'].map($).find(x=>x&&x.offsetParent);f&&f.focus({preventScroll:true})},60)}
 function closePay(){$('pay').classList.remove('on');$('paybg').classList.remove('on');payFocus&&payFocus.focus()}
@@ -1007,15 +1009,14 @@ function rzpLoad(){return window.Razorpay?Promise.resolve():new Promise((ok,no)=
 $('paygo').onclick=async()=>{if(needAgree())return;const b=$('paygo');busy(b,true);
  try{await rzpLoad();const qp=new URLSearchParams({product:st.q?st.q.product:wantProd(st.paysel),proof:proofIds().join(',')});if(st.cp&&!st.cp.free)qp.set('coupon',st.cp.code);
   const r=await fetch('/api/pay/order?'+qp,{method:'POST',headers:H(),body:JSON.stringify({...st.last,ver:st.paysel})});const o=await r.json();if(!r.ok)throw 0;
-  const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'KundaliV3',description:'Kundali report · all languages',
+  const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'kundali.lifebook',description:'Kundali report · all languages',
    theme:{color:'#D9542B',backdrop_color:'rgba(20,16,10,.45)'},modal:{ondismiss:()=>busy(b,false)},
    handler:async p=>{try{const v=await fetch('/api/pay/verify',{method:'POST',headers:H(),body:JSON.stringify({...p,order_token:o.order_token,report:{...st.last,ver:st.paysel}})});const j=await v.json();
     if(!v.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Payment received. Full report unlocked.',j.ver)}catch(e){toast('Payment could not be verified. If you were charged, contact us with the payment id.')}finally{busy(b,false)}}});
   rz.on('payment.failed',()=>{toast('Payment failed. No money was taken.');busy(b,false)});rz.open()}
  catch(e){toast('Could not start the payment. Please try again.');busy(b,false)}};
-  const _vmap={"/":"v6","/v2":"v6","/v21":"v6","/v2.1":"v6","/v3orig":"v6","/v3":"v6","/v3new":"v6","/v4":"v6","/v5":"v6","/v45":"v6","/v6":"v6","/v7":"v7"};
   const _vp=(location.pathname.replace(/\/+$/,"")||"/");
-  setVer(_vmap[_vp]||"v6");
+  setVer(_vp==="/v7"?"v7":"v6");
 })();
 
 document.getElementById('paidal').addEventListener('click',e=>{e.preventDefault();const u=document.getElementById('utr');u.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>u.focus({preventScroll:true}),250)});

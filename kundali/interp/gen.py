@@ -8,7 +8,7 @@ from .lib_a import LAGNA, RASHI, NAK
 from .lib_b import KARAKA, PH, DIG_MOD, RETRO, COMB, REMEDY, GEM, DAY, COLOR, TR
 from .lib_c import YOGA, HOW, VIP, PARI, OTHER, KEMA_CANC, KEMA_ON, SADE_PH, DHAIYA, FN
 from .topics import TOPIC, CHILD, CAREER_BY
-from ..heads_v3 import CAUTION
+from ..heads import CAUTION
 from ..translit import d2l
 from ..i18n_dict import _syl
 CAUTION_EN=dict(

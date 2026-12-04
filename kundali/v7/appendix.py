@@ -192,6 +192,23 @@ def render_appendix(lg, tech, now, birth, ythis, L='en'):
         jrows = [[T(*_KAR.get(k_name, (k_name, k_name))), _pl(lg, pln), f"{deg:.2f}°"] for k_name, pln, deg in jm["karakas"]]
         bits.append(html_table([T("कारक", "Karaka"), T("ग्रह", "Planet"), T("अंश", "Degree")], jrows))
 
+    # Jaimini Chara Dasha (Sign-by-Sign Sequence)
+    cd_rows = tech.get("chara_dasha") or []
+    if cd_rows:
+        bits.append(f'<h3 class="s" id="charadasha">{T("जैमिनी चर दशा — राशि क्रम", "Jaimini Chara Dasha — Sign-by-Sign Sequence")}</h3>')
+        bits.append(f'<p>{P("के.एन. राव पद्धति के अनुसार राशि-आधारित चर दशा; प्रत्येक अवधि में उस राशि का भाव और उसमें बैठे ग्रह मुख्य विषय दिखाते हैं।", "Sign-based Jaimini Chara Dasha (K.N. Rao method); each window highlights the house from Lagna and any natal planets sitting in that sign.")}</p>')
+        crows = []
+        for r in cd_rows[:12]:
+            tag = f" <b>({T('वर्तमान', 'Current')})</b>" if r.get("active") else ""
+            occ = ", ".join(_pl(lg, x) for x in r.get("planets") or []) or "—"
+            crows.append([
+                _sg(lg, r["sign"]) + tag,
+                T(f"भाव {r['house']}", f"House {r['house']}"),
+                occ,
+                _d(lg, r["start"]) + " – " + _d(lg, r["end"]),
+            ])
+        bits.append(html_table([T("राशि", "Sign"), T("भाव", "House"), T("राशि में ग्रह", "Planets in Sign"), T("अवधि", "Dates")], crows))
+
     # Nakshatra Pada & Tara Bala Monthly Rhythm
     tr = tech.get("tara") or {}
     if tr:

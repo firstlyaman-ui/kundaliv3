@@ -1,4 +1,4 @@
-"""KundaliV3 web app (FastAPI).
+"""kundali.lifebook web app (FastAPI).
 Privacy: birth data is never stored. Each request computes the report in memory,
 returns it, and discards it. No database, no files, no logging of inputs."""
 import sys, os, io, re, datetime as dt, zipfile, shutil, tempfile
@@ -15,22 +15,17 @@ sys.path.insert(0, str(LIB / "vendor")); sys.path.insert(0, str(LIB))
 from fastapi import FastAPI, HTTPException, Request, Query
 sys.path.insert(0, str(ROOT))
 import pay, legal
-from fastapi.responses import HTMLResponse, Response, JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, Response, JSONResponse, StreamingResponse, RedirectResponse
 from pydantic import BaseModel, Field, field_validator
 import logging
 logging.basicConfig(level=logging.INFO)
-from kundali.report import build_html, compute, norm_input
-from kundali.v4.report_v4 import build_html_v4
-from kundali.v5.report_v5 import build_html_v5      # earlier V5 layout (kept for tests / reference)
-from kundali.v5.report_v5full import build_html_v5full
-from kundali.v3orig.report import build_html as build_html_v3orig   # used inside the V3 combined builder
-from kundali.v2.report_v2 import build_html_v2, build_html_v21
-from kundali.combined.merge import build_html_v2c, build_html_v3c, build_html_v45, build_html_v6_all
+from kundali.report import compute, norm_input
+from kundali.combined.merge import build_html_v6_all   # the complete kundali report
 from kundali.v7.report_v7 import build_html_v7
-# Final lineup: V2 combined, V3 combined, V4+V5, V6 (built in the browser) and V7 life timeline.
-BUILD = {'v2': build_html_v6_all, 'v3': build_html_v6_all, 'v45': build_html_v6_all, 'v6': build_html_v6_all, 'v7': build_html_v7}
+# Two products are sold: "v6" (complete report) and "v7" (life book). Any other name, or an old token, means the complete report (pay.canon).
+BUILD = {'v6': build_html_v6_all, 'v7': build_html_v7}
 
-app = FastAPI(title="KundaliV3", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="kundali.lifebook", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
 
 # ---------------- security: headers, CSP, body caps, rate limits, no stack traces ----------------
@@ -38,13 +33,13 @@ import hashlib as _hl, base64 as _b64m, time as _t, threading as _th
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as _StarHTTP
 INDEX_HTML = (ROOT / "web" / "index.html").read_text()
-APP_PAGES = {"/", "/v2", "/v21", "/v2.1", "/v3", "/v3new", "/v3orig", "/v4", "/v5", "/v45", "/v6", "/v7"}
+APP_PAGES = {"/", "/v6", "/v7", "/report", "/lifebook"}
 def _h256(s): return "'sha256-" + _b64m.b64encode(_hl.sha256(s.encode()).digest()).decode() + "'"
 from kundali.v7.lifebook import SCRIPT as _V7_VIEW_JS
-from kundali.combined.merge import V6ALL_JS_BODY as _V6_TABS_JS
+from kundali.combined.merge import V6ALL_JS_INNER as _V6_TAB_JS
 _RZP = "https://checkout.razorpay.com https://api.razorpay.com https://*.razorpay.com"
 CSP_APP = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in re.findall(r"<script>(.*?)</script>", INDEX_HTML, re.S))
-           + " " + _h256(_V7_VIEW_JS) + " " + _h256(_V6_TABS_JS)
+           + " " + _h256(_V7_VIEW_JS) + " " + _h256(_V6_TAB_JS)
            + f" {_RZP}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; "
            f"img-src 'self' data: blob: {_RZP}; media-src 'self' blob:; connect-src 'self' https://geocoding-api.open-meteo.com {_RZP}; "
            f"frame-src 'self' {_RZP}; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' {_RZP}; "
@@ -137,6 +132,21 @@ class Person(BaseModel):
     name_hi: str | None = Field(default=None, max_length=80)
     place_hi: str | None = Field(default=None, max_length=160)
 
+    @field_validator("name", "place", "country", "name_hi", "place_hi", mode="before")
+    @classmethod
+    def _clean_text(cls, v):
+        """Free text goes into report pages and PDF headers: drop markup and quote characters and control characters, so nothing typed can become HTML."""
+        if not isinstance(v, str): return v
+        v = v.replace("'", "\u2019").translate({ord(ch): None for ch in '<>"`\\'})
+        v = "".join(ch for ch in v if ch == " " or ch.isprintable())
+        return " ".join(v.split())
+
+    @field_validator("tz_name", mode="before")
+    @classmethod
+    def _clean_tz(cls, v):
+        if isinstance(v, str) and not re.fullmatch(r"[A-Za-z0-9_+\-/]{1,64}", v): raise ValueError("Not a time-zone name.")
+        return v
+
     @field_validator("date")
     @classmethod
     def _sane_birth_date(cls, v):
@@ -170,8 +180,8 @@ class LifeAnswers(BaseModel):
 class ReportReq(Person):
     lang: str = Field(default="en", max_length=3)   # en / hi / bi
     # report version (v6 is built in the browser; the server only prices and unlocks it); not part of the chart fingerprint.
-    # Retired names (v21, v3orig, v3new, v4, v5) are accepted and mapped to the combined version.
-    ver: str = Field(default="v6", pattern=r"^(v2|v21|v2\.1|v3|v3orig|v3new|v4|v5|v45|upg|v6|v7)$")
+    # Any name that is not a current product is read as the complete report (pay.canon), so old pages and tokens keep working.
+    ver: str = Field(default="v6", pattern=r"^[a-z0-9.]{1,8}$")
     partner: Person | None = None
     time_sure: bool = False   # birth time from a record; enables D10/D7/D4/D12/D60. Not part of the chart fingerprint
     events: list[LifeEvent] | None = Field(default=None, max_length=6)   # V7 rectification events (optional)
@@ -255,14 +265,13 @@ def _grants(req: Request, r=None):
     return pay.granted_versions(_tokens(req), bh)
 def _serve_ver(asked, grants=None):
     """Version to serve: exactly the one asked for. Paying for one version never opens another."""
-    return asked if asked in BUILD else pay.SALE_VER
+    return pay.canon(asked)
 def _is_full(sv, grants):
     return sv in set(grants or ())
 def _unlocked(req: Request, r=None):
     grants = _grants(req, r)
     if r is None: return bool(grants)
     return _is_full(_serve_ver(r.ver, grants), grants)
-LEGACY_VER = {1: "v3", 2: "v4"}
 
 def _block(h, start):
     """Return the balanced <div>...</div> starting at index start."""
@@ -283,27 +292,23 @@ TEASE_CSS = """<style>.kv3lock{margin:10mm 0 6mm;padding:9mm 8mm;border-radius:2
 .kv3lock button{font:700 13pt -apple-system,system-ui,sans-serif;border:0;border-radius:999px;padding:12px 26px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff9a3c,#ff6a3d);box-shadow:0 10px 26px -8px rgba(255,106,61,.65)}
 .kv3lock .kv3note{margin:6mm 0 0;font-size:10.5pt;color:#5b4a40;text-align:center;line-height:1.5}@media print{.kv3lock .cta{display:none}}</style>"""
 
-_CONSULT = {"en": '<p class="kv3note">This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</p>',
-            "hi": '<p class="kv3note">यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।</p>',
-            "hl": '<p class="kv3note">Yeh computer se bani report hai. Zaroori faislon ke liye kisi yogya jyotishi se salah zaroor lein.</p>',
-            "bi": '<p class="kv3note">यह कंप्यूटर द्वारा बनी रिपोर्ट है। जीवन के महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श अवश्य लें।<br>This is a computer-generated report. For important life decisions, please consult a qualified astrologer.</p>'}
-_BTN = {k: f"Unlock full report · ₹{v // 100}" for k, v in pay.ALL_PRICES.items()}
-_BTN["upg"] = "Upgrade to V5 · ₹148"
-_BTN_HI = {k: f"पूरी पत्रिका खोलें · ₹{v // 100}" for k, v in pay.ALL_PRICES.items()}
-_BTN_HI["upg"] = "V5 में अपग्रेड करें · ₹148"
-def _preview(html, L, product="v3"):
+from kundali.disclaimer import CONSULT as _C, CONSULT_HL as _CHL
+_CONSULT = {"en": f'<p class="kv3note">{_C[1]}</p>', "hi": f'<p class="kv3note">{_C[0]}</p>',
+            "hl": f'<p class="kv3note">{_CHL}</p>', "bi": f'<p class="kv3note">{_C[0]}<br>{_C[1]}</p>'}
+_BTN = {k: f"Unlock full report · ₹{v // 100}" for k, v in pay.PRICES.items()}
+_BTN_HI = {k: f"पूरी पत्रिका खोलें · ₹{v // 100}" for k, v in pay.PRICES.items()}
+def _preview(html, L, product="v6"):
+    product = pay.canon(product)
     """Free preview: cover (with the lagna chart), At a glance, and 1.1 birth details. The rest is
     replaced by a blurred list of section titles; locked text is never sent."""
     head, body = html.split("<body>", 1)
     parts = []
-    v2 = product in ("v2", "v21")   # V2 / V2.1: the cover and the birth-details block are free; the chapters are locked
-    marks = ('<div class="v2cw">', 'id="v2jp"') if v2 else (('<div class="v7cover">', 'id="glance"', 'id="janma"') if product == "v7" else ('<div class="cover">', 'id="glance"', 'id="janma"'))
+    marks = ('<div class="v7cover">', 'id="glance"', 'id="janma"') if product == "v7" else ('<div class="cover">', 'id="glance"', 'id="janma"')
     for mk in marks:
         i = body.find(mk) if mk.startswith("<div") else _divstart(body, mk)
         if i >= 0: parts.append(_block(body, i))
-    if v2 and len(parts) == 2: parts[1] = '<div class="v2">' + parts[1] + '</div>'
-    elif len(parts) == 3: parts[2] = '<div class="pg-jp">' + parts[2] + '</div>'
-    j = body.find('id="v2jp"' if v2 else 'id="janma"')
+    if len(parts) == 3: parts[2] = '<div class="pg-jp">' + parts[2] + '</div>'
+    j = body.find('id="janma"')
     titles = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(1))).strip()
               for m in re.finditer(r'<h2 class="h"[^>]*>(.*?)</h2>', body[j + 10:], re.S)]
     t = {"en": ("The full report is locked", f"{len(titles)} more sections, Download PDF and audio, in English, Hindi and Bilingual."),
@@ -355,7 +360,7 @@ def report(r: ReportReq, request: Request):
     del inp, comp
     if not full: html = _preview(html, L, sv)
     have = ",".join(sorted(grants)) if grants else "none"
-    return HTMLResponse(html.replace("</head>", PRINT_FIX + ("" if sv == "v3" else WATERMARK) + "</head>", 1),
+    return HTMLResponse(html.replace("</head>", PRINT_FIX + WATERMARK + "</head>", 1),
                         headers={**NOSTORE, "X-KV3-Access": "full" if full else "preview", "X-KV3-Have": have, "X-KV3-Ver": sv,
                                  "Access-Control-Expose-Headers": "X-KV3-Access, X-KV3-Have, X-KV3-Ver"})
 
@@ -425,7 +430,7 @@ def pdf(r: ReportReq, request: Request):
             if l_ == "hl" and sv != "v7": h_ = _html_to_hinglish(h_)
             if sv == "v6": h_ = _hydrate_v6_pdf(h_, i_, l_)
             return h_, r_
-        build_pdf(inp, L, now, comp, out, ver=sv, head_extra="" if sv == "v3" else WATERMARK, builder=_pdf_builder)
+        build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK, builder=_pdf_builder)
         data = open(out, "rb").read()
     fn = re.sub(r"[^A-Za-z0-9]+", "_", inp["name_en"]).strip("_") + f"_Kundali_{sv.upper()}_{L.upper()}.pdf"
     return Response(data, media_type="application/pdf",
@@ -444,7 +449,7 @@ def v7_feedback(body: V7FeedbackReq, request: Request):
     if pay.canon(r.ver) != "v7":
         return JSONResponse({"error": "not_v7"}, 400, headers=NOSTORE)
     if not _unlocked(request, r):
-        return JSONResponse({"error": "locked", "detail": "Unlock V7 to send matches."}, 402, headers=NOSTORE)
+        return JSONResponse({"error": "locked", "detail": "Unlock the Life Book to send matches."}, 402, headers=NOSTORE)
     tok = request.headers.get("X-Unlock-Token") or ""
     matches = [m.model_dump() for m in (body.matches or [])][:20]
     failed = [m.model_dump() for m in (body.failed or [])][:20]
@@ -462,13 +467,13 @@ def v7_calendar(r: ReportReq, request: Request):
     if pay.canon(r.ver) != "v7":
         return JSONResponse({"error": "not_v7"}, 400, headers=NOSTORE)
     if not _unlocked(request, r):
-        return JSONResponse({"error": "locked", "detail": "Unlock V7 to download the calendar."}, 402, headers=NOSTORE)
+        return JSONResponse({"error": "locked", "detail": "Unlock the Life Book to download the calendar."}, 402, headers=NOSTORE)
     inp, L, now, comp = _build(r)
     inp = _v7_feedback(inp, r, request)
     html, R = BUILD["v7"](inp, L, now, comp)
     del html, inp, comp
     ics = getattr(R, "ics", None) or "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
-    fn = re.sub(r"[^A-Za-z0-9]+", "_", r.name.strip())[:40] + "_KundaliV3_V7.ics"
+    fn = re.sub(r"[^A-Za-z0-9]+", "_", r.name.strip())[:40] + "_kundali.lifebook.ics"
     return Response(ics.encode("utf-8"), media_type="text/calendar",
                     headers={**NOSTORE, "Content-Disposition": f'attachment; filename="{fn}"'})
 
@@ -513,7 +518,7 @@ def source():
                     for f in sorted(p.rglob("*")):
                         if "__pycache__" not in f.parts: add(f, str(f.relative_to(r)))
     return Response(buf.getvalue(), media_type="application/zip",
-                    headers={"Content-Disposition": 'attachment; filename="kundaliv3-source.zip"', "X-Robots-Tag": "noindex, nofollow",
+                    headers={"Content-Disposition": 'attachment; filename="kundali-lifebook-source.zip"', "X-Robots-Tag": "noindex, nofollow",
                              "Cache-Control": "public, max-age=3600"})
 
 @app.get("/licence", response_class=HTMLResponse)
@@ -536,8 +541,8 @@ def pay_config():
                          "amount": pay.PRICE_PAISE, "currency": "INR", "label": _BTN[pay.SALE_VER], "per_version": True,
                          "prices": {k: upi.amt(v) for k, v in pay.PRICES.items()}}, headers=NOSTORE)
 
-# ---- product + upgrade proof (all on the server) ----
-PRODUCTS = tuple(pay.PRICES)          # on sale: V2, V3, V4+V5, V6, V7 (retired names map to these through pay.canon)
+# ---- product (all on the server) ----
+PRODUCTS = tuple(pay.PRICES)          # on sale: the complete report and the life book
 def _effective(product, r, request, proof_ids=()):
     """(product, error). Each version is its own product with its own price. Someone who already holds this
     version for this chart has nothing to buy; holding another version changes nothing."""
@@ -547,7 +552,7 @@ def _effective(product, r, request, proof_ids=()):
     return product, None
 
 @app.post("/api/pay/order")
-def pay_order(r: ReportReq, request: Request, coupon: str = Query("", max_length=40), product: str = Query("v3", max_length=8),
+def pay_order(r: ReportReq, request: Request, coupon: str = Query("", max_length=40), product: str = Query("v6", max_length=8),
               proof: str = Query("", max_length=200)):
     if pay.demo_mode():
         return JSONResponse({"error": "demo_mode"}, 409, headers=NOSTORE)
@@ -576,20 +581,20 @@ def pay_verify(v: VerifyReq):
     bh = pay.bind_hash(v.report)
     if not pay.verify_payment(v.razorpay_order_id, v.razorpay_payment_id, v.razorpay_signature, v.order_token, bh):
         return JSONResponse({"error": "bad_signature"}, 400, headers=NOSTORE)
-    ver = pay.GRANT[pay.order_product(v.order_token)]
+    ver = pay.order_product(v.order_token)
     tok, exp = pay.issue_unlock(bh, v.razorpay_payment_id, ver)
     cp = pay.order_coupon(v.order_token)
     if cp: upi.record_use(cp, "rzp_" + re.sub(r"[^A-Za-z0-9_]", "", v.razorpay_payment_id))
     return JSONResponse({"token": tok, "exp": exp, "ver": ver}, headers=NOSTORE)
 
 @app.post("/api/pay/demo")
-def pay_demo(r: ReportReq, product: str = Query("v3", max_length=8)):
+def pay_demo(r: ReportReq, product: str = Query("v6", max_length=8)):
     """DEMO only (no Razorpay keys configured): no money is charged. Disabled once keys exist."""
     if not upi.demo_allowed():
         return JSONResponse({"error": "not_demo"}, 403, headers=NOSTORE)
     product = pay.canon(product)
     if product not in PRODUCTS: return JSONResponse({"error": "bad_product"}, 400, headers=NOSTORE)
-    ver = pay.GRANT[product]
+    ver = pay.canon(product)
     tok, exp = pay.issue_unlock(pay.bind_hash(r), "demo_" + os.urandom(6).hex(), ver)
     return JSONResponse({"token": tok, "exp": exp, "demo": True, "ver": ver}, headers=NOSTORE)
 
@@ -613,7 +618,7 @@ import upi, asyncio, hmac as _hm, base64 as _b64, json as _json, time as _time, 
 def _ip(req: Request):
     return (req.headers.get("x-real-ip") or (req.headers.get("x-forwarded-for") or "").split(",")[0].strip()
             or (req.client.host if req.client else "?"))
-def _priced(code, product="v3"):
+def _priced(code, product="v6"):
     p, terms, err = upi.price(code, product)
     return p, terms, err
 CP_MSG = {"unknown": "This coupon code is not valid.", "expired": "This coupon has expired.",
@@ -621,7 +626,7 @@ CP_MSG = {"unknown": "This coupon code is not valid.", "expired": "This coupon h
 
 class CouponReq(BaseModel):
     code: str = Field(max_length=40)
-    product: str = Field(default="v3", max_length=8)
+    product: str = Field(default="v6", max_length=8)
     report: ReportReq | None = None
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/coupon/check")
@@ -644,7 +649,7 @@ PROD_MSG = {"bad_product": "This product is not on sale.", **{"already_" + k: "T
 
 class QuoteReq(BaseModel):
     report: ReportReq
-    product: str = Field(default="v3", max_length=8)
+    product: str = Field(default="v6", max_length=8)
     coupon: str = Field(default="", max_length=40)
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/upi/quote")
@@ -661,7 +666,7 @@ def upi_quote(qr: QuoteReq, request: Request):
         if err == "unknown": upi.coupon_failed(_ip(request))
         if err: p, terms = lp, None
     bh = pay.bind_hash(qr.report)
-    out = {"product": prod, "asked": qr.product, "grants": pay.GRANT[prod], "list": upi.amt(lp), "final": upi.amt(p), "paise": p,
+    out = {"product": prod, "asked": qr.product, "grants": pay.canon(prod), "list": upi.amt(lp), "final": upi.amt(p), "paise": p,
            "free": p == 0, "coupon": terms["code"] if terms else None, "expires": terms.get("expires") if terms else None,
            "coupon_error": err, "coupon_message": CP_MSG.get(err) if err else None,
            "label": (f'{terms["value"]}% off' if terms["type"] == "percent" else f'₹{terms["value"]} off') if terms else None,
@@ -671,7 +676,7 @@ def upi_quote(qr: QuoteReq, request: Request):
 class FreeReq(BaseModel):
     report: ReportReq
     coupon: str = Field(max_length=40)
-    product: str = Field(default="v3", max_length=8)
+    product: str = Field(default="v6", max_length=8)
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/coupon/free")
 def coupon_free(f: FreeReq, request: Request):
@@ -688,22 +693,22 @@ def coupon_free(f: FreeReq, request: Request):
     if p != 0: return JSONResponse({"error": "not_free", "final": upi.amt(p)}, 400, headers=NOSTORE)
     ref = "free_" + os.urandom(6).hex()
     if not upi.claim_free(terms["code"], ref): return JSONResponse({"error": "exhausted", "message": CP_MSG["exhausted"]}, 400, headers=NOSTORE)
-    ver = pay.GRANT[prod]
+    ver = pay.canon(prod)
     tok, exp = pay.issue_unlock(pay.bind_hash(f.report), ref, ver)
     return JSONResponse({"token": tok, "exp": exp, "coupon": terms["code"], "ver": ver, "product": prod}, headers=NOSTORE)
 
 @app.get("/api/upi/qr.svg")
-def upi_qr(coupon: str = Query("", max_length=40), q: str = Query("", max_length=600)):
-    """?q=<signed quote> (any product; the amount inside was computed and signed by the server) or the legacy
-    ?coupon= form, which prices the product on sale (original V3)."""
-    prod = pay.SALE_VER
+def upi_qr(coupon: str = Query("", max_length=40), q: str = Query("", max_length=600), product: str = Query("", max_length=8)):
+    """?q=<signed quote> (any product; the amount inside was computed and signed by the server) or, without q,
+    the selected product from ?product= (default: the Complete Kundali Report), optionally with ?coupon=."""
+    prod = pay.canon(product) if product else pay.SALE_VER
     if q:
         qt = pay.open_quote(q)
         if not qt: return JSONResponse({"error": "bad_quote"}, 400, headers=NOSTORE)
         p, prod = qt["a"], qt["pr"]
     else:
-        p, terms, err = _priced(coupon) if coupon else (upi.PRICE_P, None, None)
-        if err: p = upi.PRICE_P
+        p, terms, err = _priced(coupon, prod) if coupon else (pay.PRICES[prod], None, None)
+        if err: p = pay.PRICES[prod]
     if p == 0: return Response(status_code=204, headers=NOSTORE)
     svg = upi.qr_svg(p, prod)
     if not svg: return JSONResponse({"error": "upi_not_configured"}, 404, headers=NOSTORE)
@@ -716,7 +721,7 @@ class UpiReq(BaseModel):
     coupon: str = Field(default="", max_length=40)
     shot: str = Field(max_length=4_500_000)     # base64 image, <= 3 MB decoded
     consent: bool = False                       # "I agree to the Terms, Privacy and Refund policy" box
-    product: str = Field(default="v3", max_length=8)
+    product: str = Field(default="v6", max_length=8)
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/upi/request")
 def upi_request(u: UpiReq, request: Request):
@@ -744,14 +749,10 @@ def upi_request(u: UpiReq, request: Request):
         if err == "unknown": upi.coupon_failed(_ip(request))
         return JSONResponse({"error": "coupon_" + err, "detail": CP_MSG.get(err)}, 400, headers=NOSTORE)
     if p == 0: return JSONResponse({"error": "free", "detail": "This coupon unlocks without payment."}, 400, headers=NOSTORE)
-    upg_from = None
-    if prod == "upg":
-        bh_ = pay.bind_hash(u.report)
-        upg_from = next((i for i in u.proof_ids[:5] if upi.approved_v3_for(i, bh_)), None) or "token"
-    try: rid = upi.create_request(pay.bind_hash(u.report), u.report.name.strip(), utr, c, img, p, terms, prod, upg_from)
+    try: rid = upi.create_request(pay.bind_hash(u.report), u.report.name.strip(), utr, c, img, p, terms, prod)
     except upi.UtrTaken:
         return JSONResponse({"error": "utr_used", "detail": "This UTR has already been submitted. Each payment can unlock one report. If this is your payment, please wait for that request to be checked."}, 409, headers=NOSTORE)
-    return JSONResponse({"id": rid, "status": "pending", "amount": upi.amt(p), "product": prod, "grants": pay.GRANT[prod]}, headers=NOSTORE)
+    return JSONResponse({"id": rid, "status": "pending", "amount": upi.amt(p), "product": prod, "grants": pay.canon(prod)}, headers=NOSTORE)
 
 @app.get("/api/upi/status")
 def upi_status(request: Request, id: str = Query("", max_length=40)):
@@ -767,6 +768,10 @@ def cron_cleanup(request: Request):
 ADM = {**NOSTORE, "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin"}
 def _sid(req: Request): return upi.session_id(req.cookies.get(upi.COOKIE))
 def _is_admin(req: Request): return _sid(req) is not None
+def _admin_ip_ok(req: Request) -> bool:
+    allow = [x.strip() for x in (os.environ.get("ADMIN_ALLOWED_IPS") or "").split(",") if x.strip()]
+    return (not allow) or (_ip(req) in allow)
+
 def _origin_ok(req: Request):
     """Admin POSTs must come from this site: Origin (or, failing that, Referer) has to match the Host."""
     o = req.headers.get("origin") or req.headers.get("referer")
@@ -776,7 +781,7 @@ async def _form(req: Request):
 async def _admin_post(req: Request):
     """Signed-in + same origin + valid CSRF token, or 403. Returns the parsed form."""
     sid = _sid(req)
-    if not sid or not _origin_ok(req): raise HTTPException(403)
+    if not _admin_ip_ok(req) or not sid or not _origin_ok(req): raise HTTPException(403)
     f = await _form(req)
     if not _hm.compare_digest(f.get("csrf", ""), upi.csrf_token(sid)): raise HTTPException(403)
     return f
@@ -788,6 +793,7 @@ def _redir(to): return Response(status_code=303, headers={**ADM, "Location": to}
 
 @app.get("/admin", response_class=HTMLResponse)
 def admin_home(request: Request, f: str = "pending", m: str = ""):
+    if not _admin_ip_ok(request): raise HTTPException(403)
     if not _is_admin(request): return _adm_html(request, upi.login_page())
     st = upi.store()
     if not st: return _adm_html(request, upi._page("Admin", '<div class="glass" style="padding:24px">Storage is not connected (BLOB_READ_WRITE_TOKEN missing).</div>'))
@@ -798,7 +804,7 @@ def admin_home(request: Request, f: str = "pending", m: str = ""):
 
 @app.post("/admin/login")
 async def admin_login(request: Request):
-    if not _origin_ok(request): raise HTTPException(403)
+    if not _admin_ip_ok(request) or not _origin_ok(request): raise HTTPException(403)
     ip = _ip(request)
     if upi.throttled(ip):
         return _adm_html(request, upi.login_page("Too many wrong attempts. Try again later."), 429)
@@ -902,7 +908,7 @@ def v6_ticket(r: ReportReq, request: Request):
     """V6 is a paid product like the others. The free preview is public (/v6/engine.js); the full text
     lives only in a gated file. A valid V6 unlock for THIS chart gets a short-lived ticket to load it."""
     if "v6" not in _grants(request, r):
-        return JSONResponse({"error": "locked", "detail": "Unlock the V6 report to read it."}, 402, headers=NOSTORE)
+        return JSONResponse({"error": "locked", "detail": "Unlock the Complete Kundali Report to read it."}, 402, headers=NOSTORE)
     chart = None
     try:
         import swisseph as _swe
@@ -930,27 +936,47 @@ def v6_full(k: str = Query("", max_length=600)):
     js = (ROOT / "web" / "v6" / "full.js").read_text()
     return Response(js, media_type="application/javascript; charset=utf-8", headers=NOSTORE)
 
-@app.get("/v2", response_class=HTMLResponse)
-@app.get("/v21", response_class=HTMLResponse)
-@app.get("/v2.1", response_class=HTMLResponse)
-@app.get("/v3", response_class=HTMLResponse)
-@app.get("/v3new", response_class=HTMLResponse)
-@app.get("/v3orig", response_class=HTMLResponse)
-@app.get("/v4", response_class=HTMLResponse)
-@app.get("/v5", response_class=HTMLResponse)
-@app.get("/v45", response_class=HTMLResponse)
 @app.get("/v6", response_class=HTMLResponse)
 @app.get("/v7", response_class=HTMLResponse)
+@app.get("/report", response_class=HTMLResponse)
+@app.get("/lifebook", response_class=HTMLResponse)
+def _serve_app_html(request: Request):
+    h = INDEX_HTML
+    site_url = (os.environ.get("SITE_URL") or "").strip().rstrip("/")
+    if site_url:
+        rp = request.url.path if request.url.path in ("/", "/report", "/lifebook", "/v6", "/v7") else "/"
+        canon_url = site_url + ("" if rp == "/" else rp)
+        h = h.replace("</head>", f'<link rel="canonical" href="{canon_url}">\n</head>', 1)
+    return HTMLResponse(h, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_APP})
+
 @app.get("/v6/", response_class=HTMLResponse, include_in_schema=False)
-def version_page():
-    return HTMLResponse(INDEX_HTML, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_APP})
+def version_page(request: Request):
+    return _serve_app_html(request)
+
+MANIFEST = {"name": "kundali.lifebook · Vedic birth chart", "short_name": "kundali.lifebook", "start_url": "/", "scope": "/", "display": "standalone",
+            "background_color": "#FBF8F2", "theme_color": "#6E1428", "lang": "en-IN",
+            "description": "A full Vedic birth chart and life book in English, Hindi or both.",
+            "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                      {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                      {"src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def manifest():
+    return JSONResponse(MANIFEST, media_type="application/manifest+json", headers={"Cache-Control": "public, max-age=86400"})
+
+@app.get("/icons/{name}", include_in_schema=False)
+def app_icon(name: str):
+    if name not in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"): raise HTTPException(404)
+    return Response((ROOT / "web" / "icons" / name).read_bytes(), media_type="image/png", headers={"Cache-Control": "public, max-age=604800"})
 
 @app.get("/{slug}", response_class=HTMLResponse)
 def legal_page(slug: str):
+    if re.fullmatch(r"v[0-9][0-9a-z.]*", slug):          # any other old product page goes to the complete report
+        return RedirectResponse("/v6", status_code=301)
     if slug not in legal.PAGES: raise HTTPException(404)
     t, b = legal.PAGES[slug]
     return HTMLResponse(legal.page(slug, t, b), headers={"Cache-Control": "public, max-age=300"})
 
 @app.get("/", response_class=HTMLResponse)
-def index():
-    return HTMLResponse(INDEX_HTML, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_APP})
+def index(request: Request):
+    return _serve_app_html(request)

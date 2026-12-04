@@ -1,4 +1,4 @@
-"""KundaliV3 manual UPI payments + owner admin.
+"""kundali.lifebook manual UPI payments + owner admin.
 
 What is stored (Vercel Blob, private store; local folder when developing):
   kv3/req/<id>/r.json    {id, ts, h (keyed hash of the birth input, not reversible), name, utr, contact, amount}
@@ -18,9 +18,8 @@ import requests
 import pay
 
 PRICE = pay.PRICES["v6"] // 100  # list price of the default product, rupees (follows pay.PRICES so the config UPI URI cannot drift)
-PRICE_P = pay.PRICES["v6"]        # paise (all money maths is in paise)
-PRODUCT_NAME = {"v2": "V2 report (V2 + V2.1)", "v3": "V3 report (original + new)", "v45": "V4+V5 report", "v6": "V6 Complete Kundali Report", "v7": "V7 Life Book",
-                "v21": "V2.1 report (retired)", "v3orig": "V3 original report (retired)", "v4": "V4 report (retired)", "v5": "V5 report (retired)", "upg": "V3 → V5 upgrade (retired)"}
+PRICE_P = pay.PRICES["v6"]       # paise (all money maths is in paise)
+PRODUCT_NAME = {"v6": "Complete kundali report", "v7": "Life book"}
 def list_paise(product): return pay.PRICES[product]
 def amt(p):
     """Paise -> rupee string for UPI/display: 25100 -> '251', 22590 -> '225.90'."""
@@ -56,7 +55,7 @@ def demo_allowed():
 def secret_ready(): return bool(_env("UNLOCK_TOKEN_SECRET"))
 def upi_uri(paise=PRICE_P, product="v6"):
     if not upi_ready(): return None
-    tn = {"v2": "Kundali V2 report", "v3": "Kundali V3 report", "v45": "Kundali V4+V5 report", "v6": "Kundali V6 simple report", "v7": "Kundali V7 life timeline"}.get(pay.canon(product) or "v6", "Kundali V6 report")
+    tn = {"v6": "kundali.lifebook complete report", "v7": "kundali.lifebook life book"}[pay.canon(product)]
     q = urllib.parse.urlencode({"pa": upi_id(), "pn": payee() or upi_id(), "am": amt(paise), "cu": "INR", "tn": tn},
                                quote_via=lambda v, *a: urllib.parse.quote(v, safe="@"))
     return "upi://pay?" + q
@@ -197,9 +196,9 @@ def strip_meta(b):
     except Exception: return None
     return c if c and sniff(c) == k else None
 
-def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=None, product="v6", upgrade_from=None):
+def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=None, product="v6"):
     """amount and coupon come from price() on the server; the coupon's terms are frozen into the request.
-    product (v2 | v3 | v45 | v6 | v7 on sale) and its list price are stored too, so approval issues the right unlock (retired products map to their combined version)."""
+    product (v6 | v7) and its list price are stored too, so approval issues the right unlock."""
     if product not in pay.PRICES or not (0 < int(paise) <= pay.PRICES[product]): raise ValueError("product")
     st = store()
     shot = strip_meta(shot)
@@ -209,7 +208,7 @@ def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=No
     if not claim_utr(st, utr, rid): raise UtrTaken()
     rec = {"id": rid, "ts": int(_now()), "h": bh, "name": name[:80], "utr": utr, "contact": (contact or "")[:120],
            "amount": amt(paise), "paise": int(paise), "list_price": pay.PRICES[product] // 100, "coupon": coupon, "shot": kind[0],
-           "product": product, "grants": pay.GRANT[product], "upgrade_from": upgrade_from}
+           "product": product, "grants": pay.canon(product)}
     st.put(f"kv3/req/{rid}/shot.{kind[0]}", shot, kind[1])
     st.put(f"kv3/req/{rid}/r.json", json.dumps(rec).encode(), "application/json")
     st.put(f"kv3/utr/{utr}/{rid}", b"1", "text/plain")
@@ -249,19 +248,10 @@ def status(rid):
         if d["decision"] == "approved":
             if _now() - d["ts"] > REISSUE_TTL: out["status"] = "expired"
             else:
-                ver = pay.GRANT.get(rec.get("product", "v3"), "v3")      # records made before V4 are V3
+                ver = pay.canon(rec.get("product"))
                 tok, exp = pay.issue_unlock(rec["h"], "upi_" + rid[:10], ver)
                 out.update(token=tok, exp=exp, ver=ver)
     return out
-
-def approved_v3_for(rid, bh):
-    """Upgrade proof: an approved UPI request for the same chart fingerprint that unlocked V3 (or more)."""
-    st = store()
-    if not st or not ID_RE.match(rid or ""): return False
-    r = st.get(f"kv3/req/{rid}/r.json"); dj = st.get(f"kv3/req/{rid}/d.json")
-    if not r or not dj: return False
-    rec, d = json.loads(r), json.loads(dj)
-    return d.get("decision") == "approved" and hmac.compare_digest(str(rec.get("h", "")), bh) and pay.GRANT.get(rec.get("product", "v3")) == "v3"   # proof = an approved V3 purchase
 
 def decide(rid, decision):
     """Idempotent (d.json is create-only). Approving also takes the create-only kv3/utrused/<utr> marker, so one UTR
@@ -486,12 +476,12 @@ ADMIN_JS = "document.addEventListener('submit',function(e){var b=e.submitter;if(
 ADMIN_JS_HASH = "'sha256-" + __import__("base64").b64encode(hashlib.sha256(ADMIN_JS.encode()).digest()).decode() + "'"
 def _page(title, body):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<meta name="robots" content="noindex,nofollow"><title>{E(title)} · KundaliV3 admin</title><style>{CSS}</style><script>{ADMIN_JS}</script></head><body><main>{body}</main></body></html>')
+            f'<meta name="robots" content="noindex,nofollow"><title>{E(title)} · kundali.lifebook admin</title><style>{CSS}</style><script>{ADMIN_JS}</script></head><body><main>{body}</main></body></html>')
 def login_page(msg=""):
     m = f'<div class="msg">{E(msg)}</div>' if msg else ""
     if not admin_ready():
         return _page("Admin", '<div class="glass login" style="max-width:460px;margin:12vh auto;padding:26px"><h1>Admin is not set up</h1><p>Set the <b>ADMIN_PASSWORD</b> environment variable (at least 8 characters) in Vercel and redeploy.</p></div>')
-    return _page("Sign in", f'<form class="glass login" method="post" action="/admin/login"><h1 style="margin:0">KundaliV3 admin</h1>{m}'
+    return _page("Sign in", f'<form class="glass login" method="post" action="/admin/login"><h1 style="margin:0">kundali.lifebook admin</h1>{m}'
                  '<input type="password" name="password" placeholder="Admin password" autocomplete="current-password" required autofocus>'
                  '<button class="btn" type="submit">Sign in</button></form>')
 def _ist(ts): return dt.datetime.fromtimestamp(ts, IST).strftime("%d %b %Y, %I:%M %p IST")
@@ -514,7 +504,7 @@ def list_page(recs, f="pending", msg="", limits=None):
         if r.get("coupon"):
             c = r["coupon"]
             cp = f' (coupon {E(c["code"])}: {c["value"]}{"%" if c["type"] == "percent" else " ₹"} off ₹{r.get("list_price", PRICE)})'
-        prod = r.get("product", "v3")
+        prod = pay.canon(r.get("product"))
         badge = f'<span class="tag t-prod">{E(PRODUCT_NAME.get(prod, prod))} · list ₹{r.get("list_price", PRICE)}</span>'
         lim = ""
         if s == "pending" and r.get("coupon") and norm_code(r["coupon"]["code"]) in limits:
@@ -530,13 +520,13 @@ def list_page(recs, f="pending", msg="", limits=None):
             acts = (f'<form class="acts" method="post" action="/admin/decide"><input type="hidden" name="id" value="{E(r["id"])}"><input type="hidden" name="f" value="{E(f)}">'
                     f'<button class="btn ok" name="action" value="approve">Approve</button><button class="btn no" name="action" value="reject">Reject</button>{ov}</form>')
         cards.append(f'<article class="glass req">{shot}<div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="utr">UTR {E(r["utr"])}</span><span class="tag t-{s}">{s}</span>{badge}</div>'
-                     f'<div class="kv"><b>Received</b><span>{_ist(r["ts"])}</span><b>Product</b><span>{E(PRODUCT_NAME.get(prod, prod))} (unlocks {E({"v45": "V4+V5"}.get(pay.GRANT.get(prod, "v3"), pay.GRANT.get(prod, "v3").upper()))})</span><b>Expected amount</b><span>₹{r["amount"]}{cp}</span><b>Name</b><span>{E(r["name"])}</span>'
+                     f'<div class="kv"><b>Received</b><span>{_ist(r["ts"])}</span><b>Product</b><span>{E(PRODUCT_NAME[prod])}</span><b>Expected amount</b><span>₹{r["amount"]}{cp}</span><b>Name</b><span>{E(r["name"])}</span>'
                      f'<b>Contact</b><span>{E(r["contact"]) or "—"}</span><b>Request</b><span>{E(r["id"][:10])}…</span></div>{dec}{dup}{lim}{chk}</div>{acts}</article>')
     m = f'<div class="msg">{E(msg)}</div>' if msg else ""
     empty = '<div class="glass empty">No ' + E(f if f != "all" else "") + ' requests.</div>'
-    body = (f'<header class="glass"><h1>KundaliV3 · UPI requests</h1>{_nav("req")}<div class="pill">{tabs}</div><span class="sp"></span>'
+    body = (f'<header class="glass"><h1>kundali.lifebook · UPI requests</h1>{_nav("req")}<div class="pill">{tabs}</div><span class="sp"></span>'
             f'<form method="post" action="/admin/logout"><button class="btn ghost">Sign out</button></form></header>'
-            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (V6 Complete Kundali Report ₹{amt(pay.PRICES["v6"])}, V7 Life Book ₹{amt(pay.PRICES["v7"])}, less any coupon; older requests unlock V6 automatically).</div>{m}'
+            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (Complete Kundali Report ₹{amt(pay.PRICES["v6"])}, Life Book ₹{amt(pay.PRICES["v7"])}, less any coupon; older requests without a product field unlock the Complete Kundali Report automatically).</div>{m}'
             f'<div class="list">{"".join(cards) or empty}</div>')
     return _page("Requests", body)
 
@@ -566,10 +556,10 @@ def _expired(c):
     except Exception: return True
     return _now() > end.timestamp()
 def price(code, product="v6"):
-    """Server-side price of a product from pay.PRICES (on sale) or pay.ALL_PRICES (legacy records). Returns (paise, coupon_terms|None, error|None).
+    """Server-side price of a product from pay.PRICES. Returns (paise, coupon_terms|None, error|None).
     A bad code gives the product's full price plus an error."""
-    if product not in pay.ALL_PRICES: raise ValueError("product")
-    base = pay.ALL_PRICES[product]
+    if product not in pay.PRICES: raise ValueError("product")
+    base = pay.PRICES[product]
     code = norm_code(code)
     if not code: return base, None, None
     st = store()
@@ -698,7 +688,7 @@ def coupons_page(cs, msg=""):
     rows = []
     for c in cs:
         val = f'{c["value"]}% off' if c["type"] == "percent" else f'₹{c["value"]} off'
-        final = PRICE_P - discount_of(c)
+        final_v6 = pay.PRICES["v6"] - discount_of(c, pay.PRICES["v6"]); final_v7 = pay.PRICES["v7"] - discount_of(c, pay.PRICES["v7"])
         state = ("disabled" if not c.get("enabled", True) else "expired" if _expired(c)
                  else "used up" if c.get("max_uses") and c["uses"] >= c["max_uses"] else "active")
         tag = {"active": "t-approved", "disabled": "t-rejected", "expired": "t-pending", "used up": "t-pending"}[state]
@@ -706,7 +696,7 @@ def coupons_page(cs, msg=""):
         exp = f'end of {c["expires"]} (IST)' if c.get("expires") else "never"
         act = "disable" if c.get("enabled", True) else "enable"
         rows.append(f'<article class="glass req cpn"><div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="utr">{E(c["code"])}</span><span class="tag {tag}">{state}</span></div>'
-                    f'<div class="kv"><b>Discount</b><span>{val} → customer pays ₹{amt(final)}</span><b>Expires</b><span>{E(exp)}</span>'
+                    f'<div class="kv"><b>Discount</b><span>{val} → Complete Kundali Report ₹{amt(final_v6)}, Life Book ₹{amt(final_v7)}</span><b>Expires</b><span>{E(exp)}</span>'
                     f'<b>Uses</b><span>{uses}</span><b>Note</b><span>{E(c.get("note") or "—")}</span><b>Created</b><span>{_ist(c.get("created", 0))}</span></div></div>'
                     f'<form class="acts" method="post" action="/admin/coupons/act"><input type="hidden" name="code" value="{E(c["code"])}">'
                     f'<button class="btn ghost" name="action" value="{act}">{act.title()}</button>'
@@ -719,11 +709,11 @@ def coupons_page(cs, msg=""):
             '<label>Expires after (optional)<input name="expires" type="date"></label>'
             '<label>Max total uses (optional)<input name="max_uses" type="number" min="1" placeholder="no limit"></label>'
             '<label class="wide">Note (optional)<input name="note" maxlength="200" placeholder="for your reference only"></label>'
-            f'<p class="wide hint">Codes are case-insensitive. List price ₹{PRICE}; the price never goes below ₹0, and a 100%-off coupon unlocks without payment. '
+            f'<p class="wide hint">Codes are case-insensitive. List price: Complete Kundali Report ₹{amt(pay.PRICES["v6"])}, Life Book ₹{amt(pay.PRICES["v7"])}; the price never goes below ₹0, and a 100%-off coupon unlocks without payment. '
             'An expiry date is valid until 23:59 IST that day. Uses count when you approve a UPI request with the coupon, or when a 100%-off coupon unlocks. Once a limited coupon is used up, approving another request with it is refused.</p>'
             '<button class="btn wide" type="submit">Create coupon</button></form>')
     empty = '<div class="glass empty">No coupons yet.</div>'
-    body = (f'<header class="glass"><h1>KundaliV3 · Coupons</h1>{_nav("cpn")}<span class="sp"></span>'
+    body = (f'<header class="glass"><h1>kundali.lifebook · Coupons</h1>{_nav("cpn")}<span class="sp"></span>'
             f'<form method="post" action="/admin/logout"><button class="btn ghost">Sign out</button></form></header>{m}{form}'
             f'<div class="list" style="margin-top:14px">{"".join(rows) or empty}</div>')
     return _page("Coupons", body)

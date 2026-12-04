@@ -198,7 +198,7 @@ for L in ("en", "hi", "hl"):
     check(f"{L}: no Confidence: or Fit score", "Confidence:" not in html and "Fit score" not in html)
     check(f"{L}: no death or specific-disease claims",
           not any(w in html.lower() for w in ("will die", "death will", "you will get cancer", "you will have cancer")))
-    check(f"{L}: KundaliV3 brand kept", "KundaliV3" in html)
+    check(f"{L}: kundali.lifebook brand kept", "kundali.lifebook" in html)
     check(f"{L}: last dasha continues", "continues" in html or "जारी" in html or "jaaree" in html.lower() or "jari" in html.lower())
     check(f"{L}: optional matching section present when partner given", 'id="matching"' in html)
     check(f"{L}: tables can scroll inside themselves on a phone", "overflow-x" in html or "class=\"tw\"" in html or "class='tw'" in html)
@@ -251,9 +251,9 @@ partner_req = dict(name="Sample Devi", gender="F", date="1992-02-02", time="11:0
                    lat=26.8467, lon=80.9462, tz_name="Asia/Kolkata", place="Lucknow")
 check("V7 partner is not part of the fingerprint (optional matching after unlock)",
       bh == pay.bind_hash(ReportReq(**R, ver="v7", partner=partner_req)))
-bh3 = pay.bind_hash(ReportReq(**R, ver="v3"))
-bh3p = pay.bind_hash(ReportReq(**R, ver="v3", partner=partner_req))
-check("V3 partner remains part of the fingerprint", bh3 != bh3p)
+bh3 = pay.bind_hash(ReportReq(**R, ver="classic"))
+bh3p = pay.bind_hash(ReportReq(**R, ver="classic", partner=partner_req))
+check("classic partner remains part of the fingerprint", bh3 != bh3p)
 
 # HTTP gating / preview / home settings
 from fastapi.testclient import TestClient
@@ -273,8 +273,8 @@ check("V7 preview keeps cover / glance / janma and hides appendix, verify, dasha
       and 'id="appendix"' not in pt and 'id="verify"' not in pt and 'id="dashatable"' not in pt
       and 'id="summary"' not in pt and 'id="feedback"' not in pt)
 # other versions still work
-p3 = tc.post("/api/report", json={**R, "ver": "v3", "lang": "en"})
-check("V3 report still builds", p3.status_code == 200 and len(p3.text) > 1000)
+p3 = tc.post("/api/report", json={**R, "ver": "classic", "lang": "en"})
+check("classic report still builds", p3.status_code == 200 and len(p3.text) > 1000)
 # demo unlock + full has appendix
 d = tc.post("/api/pay/demo?product=v7", json=body)
 tok = (d.json() or {}).get("token") if d.status_code == 200 else None
@@ -292,9 +292,9 @@ if tok:
 
 # other-version token must not open V7
 bh_v = pay.bind_hash(ReportReq(**body))
-t3, _ = pay.issue_unlock(bh_v, "x", "v3")
+t3, _ = pay.issue_unlock(bh_v, "x", "classic")
 r = tc.post("/api/report", json=body, headers={"X-Unlock-Token": t3})
-check("a V3 token does not unlock V7", r.headers.get("X-KV3-Access") == "preview")
+check("a classic token does not unlock V7", r.headers.get("X-KV3-Access") == "preview")
 
 # ----- calibration (recompute a 400-chart sample; allow small slack) -----
 def collect(n=400, seed=42):

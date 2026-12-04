@@ -402,6 +402,9 @@ ul.pts{margin:1mm 0 3mm 5mm;padding:0}ul.pts li{margin:0 0 1.2mm}
 
 def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     from .tech import calc_context, norm_calc
+    from ..translit import name_hi as _nh
+    if not inp.get('place_hi') and inp.get('place_en'): inp = dict(inp, place_hi=_nh(inp['place_en']))   # "Lucknow" -> "लखनऊ" even if only the English name was given
+    if not inp.get('name_hi') and inp.get('name_en'): inp = dict(inp, name_hi=_nh(inp['name_en']))
     opts = norm_calc(inp.get('v7_calc'))
     with calc_context(opts):
         return _build_html_v7_inner(inp, L, now, computed, pages, opts)
@@ -431,7 +434,7 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
         kp = None
     birth = cc.local
     nm_en = inp['name_en']; nm_hi = inp.get('name_hi') or nm_en
-    place = inp.get('place_short_en') or inp.get('place_en', ''); place_hi = inp.get('place_short_hi') or place
+    place = inp.get('place_short_en') or inp.get('place_en', ''); place_hi = inp.get('place_short_hi') or (inp.get('place_hi') or place).split(',')[0].strip()
     cur = D.at(now); ycur = D.yog(now)
     def S(key, num, th, te, body): return f'<div class="sec" id="{key}"><h2 class="h" id="{key}_h"><span class="n">{num}</span><span>{T(th, te)}</span></h2>{body}</div>'
     def pill(cls, txt): return f'<span class="pill {cls}">{txt}</span>'
@@ -501,9 +504,9 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
 
     # ---------------- Life Book (reader-facing prose; engine stays above)
     try:
-        from ..heads_v3 import chart_items_v3
-        from ..render_v3 import north_chart_v3
-        b_, it_ = chart_items_v3(cc, 1, 'Asc')
+        from ..heads import chart_items_std
+        from ..render_pdf import north_chart_std
+        b_, it_ = chart_items_std(cc, 1, 'Asc')
         if L in ('en', 'hl'):
             _en_map = [('ल', 'Asc'), ('सू', 'Su'), ('चं', 'Mo'), ('मं', 'Ma'), ('बु', 'Me'),
                        ('गु', 'Ju'), ('शु', 'Ve'), ('श', 'Sa'), ('रा', 'Ra'), ('के', 'Ke'),
@@ -513,7 +516,7 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
                     s = s.replace(k, v)
                 return s
             it_ = {h: [(_tr_lab(lab), col, dg) for (lab, col, dg) in lst] for h, lst in it_.items()}
-        chart_svg = north_chart_v3(b_, it_, 300, 300, fs=16, numfs=12)
+        chart_svg = north_chart_std(b_, it_, 300, 300, fs=16, numfs=12)
     except Exception:
         chart_svg = ''
     from .lifebook import render as render_book
@@ -559,6 +562,7 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
         shodashvarga=_tech.shodashvarga_rows(cc),
         kp_subs=_tech.kp_sublord_rows(cc),
         jaimini=_tech.jaimini_summary(cc),
+        chara_dasha=_tech.chara_dasha_rows(cc, C, birth, now),
         tara=_tech.nakshatra_tara_info(cc),
     )
     html = render_book(

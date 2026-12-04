@@ -210,7 +210,7 @@ def season_label(start, end, lg=None):
         a = mid - dt.timedelta(days=45)
         b = mid + dt.timedelta(days=45)
     def mon(d, lang="en"):
-        if lang == "hi" and lg is not None:
+        if lang == "hi":
             return f"{MON_HI[d.month - 1]} {d.year}"
         return f"{MON_EN[d.month - 1][:3]} {d.year}"
     if a.year == b.year and a.month == b.month:
@@ -1133,3 +1133,29 @@ def nakshatra_tara_info(cc):
         return {"nak": n, "pada": p}
     except Exception:
         return {}
+
+
+def chara_dasha_rows(cc, C, birth, now, until_age=84):
+    """K.N. Rao Jaimini Chara Dasha sign-by-sign periods with house from Lagna & planets in sign."""
+    out = []
+    if not C or not getattr(C, "maha", None):
+        return out
+    cutoff = birth + dt.timedelta(days=int(until_age * 365.25))
+    lag = int(getattr(cc, "lagna", 0)) % 12
+    pl9 = ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu")
+    for s_dt, e_dt, sg in C.maha:
+        if s_dt > cutoff:
+            break
+        if e_dt < birth:
+            continue
+        h = ((sg - lag) % 12) + 1
+        occ = [pln for pln in pl9 if hasattr(cc, "sign") and cc.sign(pln) == sg]
+        out.append({
+            "sign": sg,
+            "house": h,
+            "planets": occ,
+            "start": s_dt,
+            "end": e_dt,
+            "active": (s_dt <= now <= e_dt),
+        })
+    return out

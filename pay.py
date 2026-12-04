@@ -1,29 +1,19 @@
-"""KundaliV3 payments (Razorpay) and stateless unlock tokens.
+"""kundali.lifebook payments (Razorpay) and stateless unlock tokens.
 No database: an unlock is a signed token held by the browser. It carries only an HMAC of the
 birth input (never the input itself), an expiry and the payment id. Nothing is written anywhere."""
 import os, hmac, hashlib, json, time, base64, secrets, logging
 import requests
 
-# Server-side price table (paise). The client never sends an amount or a version that is trusted.
-# Final lineup: five products, each its own paid unlock (tax-inclusive, paise). An unlock opens that version only.
-#   v2  = V2 combined (V2 + V2.1)        v3  = V3 combined (V3 original + V3 new)
-#   v45 = V4+V5 combined                 v6  = V6 simple report        v7 = V7 life book
+# Server-side price table (paise, tax-inclusive). The client never sends an amount or a product that is trusted.
+# Two products, each its own paid unlock:  "v6" = the complete kundali report,  "v7" = the life book.
 PRICES = {"v6": 59900, "v7": 69900}
-# Retired products: still priced so pending UPI requests made at those prices can be approved; they grant the merged V6 Complete Collection.
-LEGACY_PRICES = {"v2": 49900, "v21": 49900, "v3": 35100, "v3orig": 25100, "v4": 45100, "v5": 55100, "v45": 59900, "upg": 14800}
-ALL_PRICES = {**LEGACY_PRICES, **PRICES}
-# Old version names -> the merged V6 Complete Collection (paths, ?product=, ver, old tokens and old UPI records).
-ALIAS = {"v2": "v6", "v21": "v6", "v2.1": "v6", "v3": "v6", "v3orig": "v6", "v3new": "v6", "v4": "v6", "v5": "v6", "v45": "v6", "upg": "v6"}
-def canon(v):
-    """Canonical (on-sale) version for any current or retired version name; unknown -> None."""
-    v = (v or "").strip().lower()
-    v = ALIAS.get(v, v)
-    return v if v in PRICES else None
-GRANT = {**{k: k for k in PRICES}, **ALIAS}       # every product (current or retired) grants its combined version
-LEVEL = {k: 1 for k in PRICES}                     # kept for old callers; no version opens another one
 PRICE_PAISE = PRICES["v6"]
-SALE_VER = "v6"                                          # default version of the page and of /api/pay/config
-CLASSIC = {}                                             # the old V3<V4<V5 ladder is retired: one unlock = one version
+SALE_VER = "v6"                                          # default product of the page and of /api/pay/config
+def canon(v):
+    """The product a name or an old token stands for. Anything that is not a current product (an empty value, or a name or
+    token from before the two-product lineup) means the complete report, so people who already paid keep access."""
+    v = (v or "").strip().lower()
+    return v if v in PRICES else SALE_VER
 TOKEN_TTL = 24 * 3600
 ORDER_TTL = 2 * 3600
 log = logging.getLogger("kv3.pay")
@@ -69,38 +59,29 @@ def bind_hash(req) -> str:
         if not p: return None
         return {k: (round(v, 5) if isinstance(v, float) else (v.strip() if isinstance(v, str) else v))
                 for k, v in sorted(p.items()) if k != "partner"}
-    # V7 matching and calc options are optional after unlock; other versions still bind the partner.
+    # The life book ignores the partner (matching is optional after unlock); the complete report binds it.
     partner = None if getattr(req, "ver", None) == "v7" else d.get("partner")
     c = {"a": canon(d), "p": canon(partner)}
     return _b64(hmac.new(_secret(), b"bind|" + json.dumps(c, sort_keys=True, ensure_ascii=False).encode(), hashlib.sha256).digest()[:18])
 
 def issue_unlock(bh: str, pid: str, ver: str = "v6"):
-    ver = canon(ver) or ""
-    if ver not in LEVEL: raise ValueError("ver")
+    ver = canon(ver)
     exp = int(time.time()) + TOKEN_TTL
     return _sign({"h": bh, "exp": exp, "langs": "en,hi,bi", "pid": pid, "v": ver}, "unlock"), exp
 
-def unlock_level(tok: str, bh: str | None = None) -> int:
-    """0 = not valid (or another chart), 1 = V3 or v3orig, 2 = V4, 3 = V5. Tokens made before V4 carry no "v" and count as V3."""
-    p = _open(tok, "unlock")
-    if not p: return 0
-    if bh is not None and not hmac.compare_digest(str(p.get("h", "")), bh): return 0
-    return LEVEL.get(canon(p.get("v", "v3")) or "", 0)
-
 def token_ver(tok: str, bh: str | None = None) -> str | None:
-    """The report version this token grants, or None if invalid / another chart. Tokens with no "v" are V3."""
+    """The product this token opens, or None if it is invalid, expired or for another chart. A token with no product means v6."""
     p = _open(tok, "unlock")
     if not p: return None
     if bh is not None and not hmac.compare_digest(str(p.get("h", "")), bh): return None
-    return canon(p.get("v", "v3")) or "v6"     # old V2.1 / V3 original / V4 / V5 tokens open the combined version
+    return canon(p.get("v"))
 
 def granted_versions(tokens, bh: str | None = None) -> set:
     return {v for t in tokens if (v := token_ver(t, bh))}
 
 def check_unlock(tok: str, bh: str | None = None, need: str = "v6"):
-    """A token opens exactly the version it was bought for."""
-    need = canon(need)
-    return bool(need) and token_ver(tok, bh) == need
+    """A token opens exactly the product it was bought for."""
+    return token_ver(tok, bh) == canon(need)
 
 def sign_quote(product: str, paise: int, bh: str, coupon: str = ""):
     """Short-lived signed price for the UPI QR image (an <img> cannot send headers). Amount always comes from the server."""
@@ -129,8 +110,7 @@ def order_coupon(order_token):
     return (ot or {}).get("c", "")
 def order_product(order_token):
     ot = _open(order_token, "order") or {}
-    p = ot.get("p", "v3")                      # orders made before V4 were V3 orders
-    return p if p in GRANT else "v3"           # retired products still map (via GRANT) to the combined version
+    return canon(ot.get("p"))
 
 def verify_payment(order_id, payment_id, signature, order_token, bh):
     ot = _open(order_token, "order")
@@ -145,8 +125,7 @@ def verify_webhook(raw: bytes, sig: str):
     want = hmac.new(s.encode(), raw, hashlib.sha256).hexdigest()
     return hmac.compare_digest(want, sig or "")
 
-PRODUCT_LABEL = {"v2": "Kundali V2 report (V2 + V2.1)", "v3": "Kundali V3 report (original + new)", "v45": "Kundali V4+V5 report",
-                 "v6": "Kundali V6 simple report", "v7": "Kundali V7 life book"}
+PRODUCT_LABEL = {"v6": "kundali.lifebook complete report", "v7": "kundali.lifebook life book"}
 
 V6_TICKET_TTL = 600
 def sign_v6_ticket(bh: str):

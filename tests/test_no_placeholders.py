@@ -1,4 +1,4 @@
-"""Regression: V3 and V4 report HTML must not leak unformatted {identifier} placeholders.
+"""Regression: classic and plain report HTML must not leak unformatted {identifier} placeholders.
 Ignores CSS braces. Run: /workspace/kundali-venv/bin/python tests/test_no_placeholders.py
 """
 import os, sys, re, datetime as dt
@@ -50,15 +50,15 @@ for ch in CHARTS:
         for bad in ("{pl}", "{p}"):
             check(f"no {bad} · {label}", bad not in html)
 
-# ---- V4: same checks, plus plain-language, no book refs, no engine names, brand and disclaimers ----
-from kundali.v4.report_v4 import build_html_v4, banned_in
+# ---- plain: same checks, plus plain-language, no book refs, no engine names, brand and disclaimers ----
+from kundali.plain.report_plain import build_plain, banned_in
 TAGS = re.compile(r"<[^>]+>"); SCRIPT = re.compile(r"<script\b.*?</script>", re.I | re.S)
-from kundali.v4.refguard import find_refs
+from kundali.plain.refguard import find_refs
 ENGINE = ("jhora", "pyjhora", "swiss", "ephemeris", "swisseph", "engine", "algorithm", "lahiri", "ayanamsa", "python", "skyfield")
 for ch in CHARTS:
     for L in LANGS:
-        html, R = build_html_v4(ch, L, NOW, None)
-        label = f"V4 {ch['name_en']}/{L}"
+        html, R = build_plain(ch, L, NOW, None)
+        label = f"plain {ch['name_en']}/{L}"
         left = leftovers(html)
         check(f"no placeholders · {label}", not left, ",".join("{"+x+"}" for x in left))
         text = TAGS.sub(" ", SCRIPT.sub("", STYLE.sub("", html)))
@@ -68,12 +68,12 @@ for ch in CHARTS:
         refs = find_refs(text); check(f"no book refs · {label}", not refs, ",".join(refs))
         eng = [w for w in ENGINE if re.search(rf"\b{w}\b", low)]   # word match: "engineering" (a career field) is fine; check(f"no engine names · {label}", not eng, ",".join(eng))
         check(f"no footnotes · {label}", "<sup" not in html)
-        check(f"brand, no title · {label}", "KundaliV3" in html)
-        check(f"om + frame · {label}", "ॐ" in html and "PRIVATE · V4" in html)
+        check(f"brand, no title · {label}", "kundali.lifebook" in html)
+        check(f"om + frame · {label}", "ॐ" in html and "PRIVATE · plain" in html)
         if L in ("en", "bi"):
-            check(f"EN disclaimer · {label}", "entertainment" in low and "no refunds" in low and "own risk" in low and low.count("consult a qualified astrologer") == 1)
+            check(f"EN disclaimer · {label}", "entertainment" in low and "legal obligation" in low and "own risk" in low and low.count("speak to a qualified professional") == 1)
         if L in ("hi", "bi"):
-            check(f"HI disclaimer · {label}", "मनोरंजन" in text and "रिफ़ंड" in text and "जोखिम" in text and "कोई रिफ़ंड नहीं" in text and text.count("योग्य ज्योतिषी से परामर्श") == 1)
+            check(f"HI disclaimer · {label}", "मनोरंजन" in text and "जोखिम" in text and "कानूनी बाध्यता" in text and text.count("किसी योग्य विशेषज्ञ से सलाह लें") == 1)
         check(f"uses KB rules · {label}", len(set(R.used)) >= 30, str(len(set(R.used))))
 
 

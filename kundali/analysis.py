@@ -1,7 +1,7 @@
 """Chart facts for the rule-based interpretation engine (no text here)."""
 import datetime as dt
 from .engine import PL, LORD, EXALT, DEBIL, OWN, NF, VIM, yogini
-from .heads_v3 import saturn_segments
+from .heads import saturn_segments
 KENDRA=(1,4,7,10); TRIKONA=(1,5,9); DUSTHANA=(6,8,12); UPACHAYA=(3,6,10,11)
 BENEFIC_N=('Jupiter','Venus','Mercury','Moon')
 ASPECT={'Mars':(4,7,8),'Jupiter':(5,7,9),'Saturn':(3,7,10)}
