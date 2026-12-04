@@ -654,7 +654,7 @@ class QuoteReq(BaseModel):
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @app.post("/api/upi/quote")
 def upi_quote(qr: QuoteReq, request: Request):
-    """Server price for the pay sheet: product (after upgrade-proof check), coupon, amount, upi:// link and a signed
+    """Server price for the pay sheet: product, coupon, amount, upi:// link and a signed
     quote for the QR image. Nothing here is trusted later: /api/upi/request recomputes everything."""
     prod, perr = _effective(qr.product, qr.report, request, qr.proof_ids)
     if perr: return JSONResponse({"error": perr, "message": PROD_MSG.get(perr)}, 400, headers=NOSTORE)

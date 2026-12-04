@@ -271,7 +271,8 @@ details.v6acc[open] summary::after{content:" −"}
 @media print{.v6tabs{display:none!important}.v6panel{display:none!important}.v6panel.active{display:block!important}html.v6-show-all .v6panel,html.v6-print-all .v6panel{display:block!important}html.v6-show-all .v6panel+.v6panel,html.v6-print-all .v6panel+.v6panel{break-before:page;page-break-before:always}details.v6acc{border:0;padding:0}}"""
 
 V6ALL_JS_INNER = """(function(){
-var root=document.documentElement,tabs=document.querySelectorAll('.v6tabs button[data-v6t]'),panels=document.querySelectorAll('.v6panel'),allBtn=document.getElementById('v6allBtn'),prBtn=document.getElementById('v6prAllBtn');
+var root=document.documentElement;if(root.dataset.v6bound)return;root.dataset.v6bound="1";
+var tabs=document.querySelectorAll('.v6tabs button[data-v6t]'),panels=document.querySelectorAll('.v6panel'),allBtn=document.getElementById('v6allBtn'),prBtn=document.getElementById('v6prAllBtn');
 function show(id){root.classList.remove('v6-show-all');if(allBtn)allBtn.classList.remove('on');
  tabs.forEach(function(b){var on=b.getAttribute('data-v6t')===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
  panels.forEach(function(p){p.classList.toggle('active',p.getAttribute('data-v6p')===id);});}
@@ -420,6 +421,7 @@ def merge_v6_all(h45, h23, L='en'):
     )
     h45 = re.sub(r'<li><span class="n"></span><span class="x"><a href="#partA">.*?</a></span><span class="p"></span></li>', '', h45)
     h45 = re.sub(r'<li><span class="n"></span><span class="x"><a href="#partB">.*?</a></span><span class="p"></span></li>', '', h45)
+    h45 = re.sub(r'<li><span class="n"></span><span class="x"><a href="#simple00?">.*?</a></span><span class="p"></span></li>', '', h45)
     m_toc = re.search(r'<li><span class="n"></span><span class="x"><a href="#glance">.*?</li>', h45)
     if m_toc:
         toc_rows = (

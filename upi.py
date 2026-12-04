@@ -248,9 +248,12 @@ def status(rid):
         if d["decision"] == "approved":
             if _now() - d["ts"] > REISSUE_TTL: out["status"] = "expired"
             else:
-                ver = pay.canon(rec.get("product"))
-                tok, exp = pay.issue_unlock(rec["h"], "upi_" + rid[:10], ver)
-                out.update(token=tok, exp=exp, ver=ver)
+                ver = rec.get("product")
+                if ver not in pay.PRICES:
+                    out["status"] = "unknown"
+                else:
+                    tok, exp = pay.issue_unlock(rec["h"], "upi_" + rid[:10], ver)
+                    out.update(token=tok, exp=exp, ver=ver)
     return out
 
 def decide(rid, decision):
@@ -526,7 +529,7 @@ def list_page(recs, f="pending", msg="", limits=None):
     empty = '<div class="glass empty">No ' + E(f if f != "all" else "") + ' requests.</div>'
     body = (f'<header class="glass"><h1>kundali.lifebook · UPI requests</h1>{_nav("req")}<div class="pill">{tabs}</div><span class="sp"></span>'
             f'<form method="post" action="/admin/logout"><button class="btn ghost">Sign out</button></form></header>'
-            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (Complete Kundali Report ₹{amt(pay.PRICES["v6"])}, Life Book ₹{amt(pay.PRICES["v7"])}, less any coupon; older requests without a product field unlock the Complete Kundali Report automatically).</div>{m}'
+            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (Complete Kundali Report ₹{amt(pay.PRICES["v6"])}, Life Book ₹{amt(pay.PRICES["v7"])}, less any coupon).</div>{m}'
             f'<div class="list">{"".join(cards) or empty}</div>')
     return _page("Requests", body)
 

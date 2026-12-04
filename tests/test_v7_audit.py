@@ -292,7 +292,7 @@ if tok:
 
 # other-version token must not open V7
 bh_v = pay.bind_hash(ReportReq(**body))
-t3, _ = pay.issue_unlock(bh_v, "x", "classic")
+t3, _ = pay.issue_unlock(bh_v, "x", "v6")
 r = tc.post("/api/report", json=body, headers={"X-Unlock-Token": t3})
 check("a classic token does not unlock V7", r.headers.get("X-KV3-Access") == "preview")
 

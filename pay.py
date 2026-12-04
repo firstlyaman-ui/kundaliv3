@@ -65,23 +65,24 @@ def bind_hash(req) -> str:
     return _b64(hmac.new(_secret(), b"bind|" + json.dumps(c, sort_keys=True, ensure_ascii=False).encode(), hashlib.sha256).digest()[:18])
 
 def issue_unlock(bh: str, pid: str, ver: str = "v6"):
-    ver = canon(ver)
+    if ver not in PRICES: raise ValueError("product")
     exp = int(time.time()) + TOKEN_TTL
     return _sign({"h": bh, "exp": exp, "langs": "en,hi,bi", "pid": pid, "v": ver}, "unlock"), exp
 
 def token_ver(tok: str, bh: str | None = None) -> str | None:
-    """The product this token opens, or None if it is invalid, expired or for another chart. A token with no product means v6."""
+    """The product this token opens ("v6" or "v7"), or None if invalid, expired, missing a valid product, or for another chart."""
     p = _open(tok, "unlock")
     if not p: return None
     if bh is not None and not hmac.compare_digest(str(p.get("h", "")), bh): return None
-    return canon(p.get("v"))
+    v = p.get("v")
+    return v if v in PRICES else None
 
 def granted_versions(tokens, bh: str | None = None) -> set:
     return {v for t in tokens if (v := token_ver(t, bh))}
 
 def check_unlock(tok: str, bh: str | None = None, need: str = "v6"):
-    """A token opens exactly the product it was bought for."""
-    return token_ver(tok, bh) == canon(need)
+    """A token opens exactly the product it was bought for (strictly v6 or v7)."""
+    return need in PRICES and token_ver(tok, bh) == need
 
 def sign_quote(product: str, paise: int, bh: str, coupon: str = ""):
     """Short-lived signed price for the UPI QR image (an <img> cannot send headers). Amount always comes from the server."""
@@ -110,11 +111,12 @@ def order_coupon(order_token):
     return (ot or {}).get("c", "")
 def order_product(order_token):
     ot = _open(order_token, "order") or {}
-    return canon(ot.get("p"))
+    p = ot.get("p")
+    return p if p in PRICES else None
 
 def verify_payment(order_id, payment_id, signature, order_token, bh):
     ot = _open(order_token, "order")
-    if not ot or ot.get("o") != order_id or not hmac.compare_digest(ot.get("h", ""), bh):
+    if not ot or ot.get("p") not in PRICES or ot.get("o") != order_id or not hmac.compare_digest(ot.get("h", ""), bh):
         return False
     want = hmac.new(key_secret().encode(), f"{order_id}|{payment_id}".encode(), hashlib.sha256).hexdigest()
     return hmac.compare_digest(want, signature or "")

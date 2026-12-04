@@ -643,10 +643,10 @@ def strength_and_avastha_card(tech, lg, P, T):
         top2_hi = " और ".join(lg.pl(x["planet"]) for x in plns[:2])
         h3_en = ", ".join(_HOUSE_LIFE_EN.get(x["house"], f"House {x['house']}") for x in hses[:3]) if hses else ""
         h3_hi = ", ".join(_HOUSE_LIFE_HI.get(x["house"], f"भाव {x['house']}") for x in hses[:3]) if hses else ""
-        line_en = f"Your strongest inner tools by Shadbala strength are <b>{top2}</b>."
+        line_en = f"Your strongest planets (by Shadbala strength score) are <b>{top2}</b>."
         line_hi = f"षड्बल के अनुसार आपके सबसे मज़बूत ग्रह <b>{top2_hi}</b> हैं।"
         if h3_en:
-            line_en += f" Your strongest life areas (Bhavabala) are <b>{h3_en}</b>."
+            line_en += f" Your strongest life areas (house strength) are <b>{h3_en}</b>."
             line_hi += f" आपके सबसे मज़बूत जीवन क्षेत्र <b>{h3_hi}</b> हैं।"
         bits.append(f"<p>{P(line_hi, line_en)}</p>")
     if prime:

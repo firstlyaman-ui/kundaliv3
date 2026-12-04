@@ -32,6 +32,30 @@ def render_appendix(lg, tech, now, birth, ythis, L='en'):
         return ""
     bits = [f'<div class="prose"><p>{P("नीचे की तालिकाएँ सहायक परिशिष्ट हैं। कहानी के अध्याय गद्य में ही रहते हैं। तालिकाएँ फ़ोन पर पढ़ी जा सकें, इसके लिए यदि ज़रूरी हो तो तालिका के अंदर क्षैतिज स्क्रॉल है, पूरे पृष्ठ का नहीं।", "The tables below are a supporting appendix. The story chapters stay in prose. On a phone the table itself may scroll sideways if needed; the page does not.")}</p></div>']
 
+    _jlinks = [
+        ("planets", T("ग्रह", "Planets")),
+        ("yogas", T("योग", "Yogas")),
+        ("houses", T("12 भाव", "Houses")),
+        ("dashatable", T("दशा", "Dashas")),
+        ("transits", T("गोचर", "Transits")),
+        ("shadbala", T("षड्बल", "Strength")),
+        ("avastha", T("अवस्था", "Avasthas")),
+        ("sadesati", T("साढ़ेसाती", "Saturn Cycles")),
+        ("jaimini", T("जैमिनी", "Jaimini")),
+        ("charadasha", T("चर दशा", "Chara Dasha")),
+        ("kpsub", T("केपी", "KP Sub-Lords")),
+        ("shodash", T("D1–D60", "D1–D60")),
+        ("varsha", T("वर्षफल", "Year Chart")),
+    ]
+    bits.append(
+        '<style>.appx-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:8px 10px;background:#fbf7ee;border:1px solid #e2d5bc;border-radius:8px}'
+        '.appx-nav a{font-size:12px;font-weight:700;color:#5E1224;text-decoration:none;padding:4px 9px;border-radius:999px;background:#fff;border:1px solid #e2d5bc}'
+        '.appx-nav a:hover{background:#5E1224;color:#fff}@media print{.appx-nav{display:none!important}}</style>'
+        '<nav class="appx-nav" aria-label="Appendix quick jump">'
+        + "".join(f'<a href="#{k}">{lbl}</a>' for k, lbl in _jlinks)
+        + '</nav>'
+    )
+
     # Planet table
     headers = [
         T("ग्रह", "Planet"), T("राशि", "Sign"), T("भाव", "House"),

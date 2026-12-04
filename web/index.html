@@ -805,7 +805,7 @@ addEventListener('resize',fit);
 
 
 function hookV6(d){if(!d)return;
- const root=d.documentElement;
+ const root=d.documentElement;if(root.dataset.v6bound)return;root.dataset.v6bound="1";
  const tabs=d.querySelectorAll('.v6tabs button[data-v6t]');
  if(!tabs.length)return;
  const panels=d.querySelectorAll('.v6panel');
@@ -924,7 +924,7 @@ const rs=v=>'₹'+v;
 function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'},demo=c.demo!=null?c.demo:c.mode==='demo',cp=st.cp,free=!!(cp&&cp.free);
  const q=st.q,lst=q?q.list:PR[wantProd(st.paysel)],fin=q?q.final:lst;
  $('prod').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.p===st.paysel));
- {$('ppinc').innerHTML=st.paysel==='v6'?'<span>All 10 chapters (about 4 printed pages per language) in English, Hindi and Hinglish, with print or save as PDF · <span lang="hi">सभी 10 अध्याय (हर भाषा में लगभग 4 छपे पृष्ठ), अंग्रेज़ी, हिंदी और हिंग्लिश में, प्रिंट या PDF के साथ</span></span>':st.paysel==='v7'?'<span>The full Life Book in brief and detailed chapters, a one-page summary, calendar of key dates, and the birth-time check, in English, Hindi and bilingual, with PDF · <span lang="hi">पूरी जीवन-पुस्तक संक्षेप और विस्तार के अध्यायों में, एक पृष्ठ का सार, मुख्य तिथियों का कैलेंडर और जन्म-समय जाँच, हिंदी, अंग्रेज़ी व द्विभाषी में, PDF के साथ</span></span>':'<span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span>';const pb=$('prod').querySelector('button');pb.dataset.p=st.paysel;pb.setAttribute('aria-checked','true');$('p4b').textContent=VN[st.paysel]+' · ₹'+PR[st.paysel];$('p4s').innerHTML=VD[st.paysel]}
+ {$('ppinc').innerHTML=st.paysel==='v6'?'<span>Complete Kundali Report under 5 topic heads: plain summary, charts &amp; verification tables, 12 houses, 10-year timing, yogas &amp; PDF in English, Hindi, Hinglish and Bilingual · <span lang="hi">5 साफ़ खंडों में संपूर्ण जन्म-पत्रिका: सरल सार, कुंडलियाँ व तालिकाएँ, 12 भाव, 10-वर्षीय समय, योग और PDF — सभी भाषाओं में</span></span>':st.paysel==='v7'?'<span>The full Life Book in brief and detailed chapters, a one-page summary, calendar of key dates, and the birth-time check, in English, Hindi, Hinglish and bilingual, with PDF · <span lang="hi">पूरी जीवन-पुस्तक संक्षेप और विस्तार के अध्यायों में, एक पृष्ठ का सार, मुख्य तिथियों का कैलेंडर और जन्म-समय जाँच, हिंदी, अंग्रेज़ी, हिंग्लिश व द्विभाषी में, PDF के साथ</span></span>':'<span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span>';const pb=$('prod').querySelector('button');pb.dataset.p=st.paysel;pb.setAttribute('aria-checked','true');$('p4b').textContent=VN[st.paysel]+' · ₹'+PR[st.paysel];$('p4s').innerHTML=VD[st.paysel]}
  $('payh').textContent='Unlock the full report · पूरी पत्रिका';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
  $('tpill').hidden=!c.test;$('cpnf').hidden=!c.coupons;$('cpnmsg').hidden=!c.coupons;
  $('ppold').hidden=fin===lst;$('ppold').textContent=rs(lst);$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':(cp?'total with coupon '+cp.code:'total for one report')+' · incl. all taxes';
