@@ -18,7 +18,9 @@ def _sec(h, sid):
     i = h.find(f'id="{sid}"')
     if i < 0: return -1, ''
     s = h.rfind('<div class="sec', 0, i)
-    return s, _block(h, s)
+    if s < 0: return -1, ''
+    b = _block(h, s)
+    return (s, b) if s + len(b) > i else (-1, '')
 
 # ---------------------------------------------------------------- book combined
 def build_part_book(inp, L='en', now=None, computed=None, pages=None):
@@ -196,6 +198,30 @@ def build_part_plain(inp, L='en', now=None, computed=None, pages=None):
     h5, R5 = build_full(inp, L, now, computed, pages)
     return merge_rear(h4, h5, L), R5
 
+def _refs_to_titles(h5):
+    tmap = {n: (sid, re.sub(r'<[^>]+>', '', t).strip()) for n, sid, t in
+            re.findall(r'<li(?: class="sub")?><span class="n">(\d+(?:\.\d+)?)</span><span class="x"><a href="#([^"]+)">(.*?)</a>', h5)}
+    for sid, n, t in re.findall(r'<h3 class="s" id="(la-[^"]+)">(\d+\.\d+) (.*?)</h3>', h5):
+        tmap.setdefault(n, (sid, re.sub(r'<[^>]+>', '', t).strip()))
+    if not tmap: return h5
+    a = lambda n: f'<a href="#{tmap[n][0]}">“{tmap[n][1]}”</a>'
+    def en(m):
+        n1, n2 = m.group(2), m.group(3)
+        if n1 not in tmap or (n2 and n2 not in tmap): return m.group(0)
+        return f'the sections {a(n1)} and {a(n2)}' if n2 else f'the section {a(n1)}'
+    def hi(m):
+        n1, n2 = m.group(1), m.group(2)
+        if n1 not in tmap or (n2 and n2 not in tmap): return m.group(0)
+        return f'{a(n1)} और {a(n2)} खंड' if n2 else f'{a(n1)} खंड'
+    ti = h5.find('<div class="toc">'); tb = _block(h5, ti) if ti >= 0 else ''
+    head, rest = (h5[:ti + len(tb)], h5[ti + len(tb):]) if ti >= 0 else ('', h5)
+    parts = re.split(r'(<style\b[^>]*>.*?</style>|<script\b[^>]*>.*?</script>|<[^>]+>)', rest, flags=re.S | re.I)
+    for i in range(0, len(parts), 2):
+        if parts[i] and ('ection' in parts[i] or 'खंड' in parts[i]):
+            t = re.sub(r'\b(sections?) (\d+(?:\.\d+)?)(?: and (\d+(?:\.\d+)?))?\b(?!\.\d)', en, parts[i])
+            parts[i] = re.sub(r'खंड (\d+(?:\.\d+)?)(?: और (\d+(?:\.\d+)?))?(?![\d.]\d)', hi, t)
+    return head + ''.join(parts)
+
 def merge_rear(h4, h5, L):
     T = (lambda hi, en: hi) if L == 'hi' else (lambda hi, en: en) if L == 'en' else (lambda hi, en: f'{hi} · {en}')
     i = h4.find('<div class="pg-phal">')
@@ -206,16 +232,17 @@ def merge_rear(h4, h5, L):
     j = h4.find('<div class="pg-jp">')
     front = _block(h4, j) if j >= 0 else ''
     front = front.replace('id="glance"', 'id="simple0"', 1).replace('id="janma"', 'id="simple00"', 1)
-    front = re.sub(r'(id="simple00?"><span><span class="gen">)(.*?)(</span>)', lambda m: m.group(1) + m.group(2) + ' · ' + T('आसान भाषा में', 'in simple words') + m.group(3), front)
+    front = re.sub(r'(id="simple00"><span><span class="gen">)(.*?)(</span>)', lambda m: m.group(1) + m.group(2) + ' · ' + T('आसान भाषा में', 'in simple words') + m.group(3), front)
+    front = re.sub(r'(id="simple0"><span><span class="gen">)(.*?)(</span>)', lambda m: m.group(1) + T('आपकी कुंडली आसान भाषा में', 'Your chart in simple words') + m.group(3), front)
     # one disclaimer only (Part B, methodology section): drop plain's closing disclaimer + consult note
     phal = re.sub(r'<div class="disc">.*?</div><p class="kv3note">.*?</p>', '', phal, count=1, flags=re.S)
     # Part A numbering A1..A15, with ids for the contents list
     toc_a = []
     def numa(m):
         n = m.group(1); toc_a.append(n)
-        return f'<h2 class="h" id="simple{n}"><span class=n>A{n}</span>'
+        return f'<h2 class="h" id="simple{n}">'
     phal = re.sub(r'<h2 class="h"><span class=n>(\d+)</span>', numa, phal)
-    titles = {n: re.sub(r'<[^>]+>', '', t).strip() for n, t in re.findall(r'id="simple(\d+)"><span class=n>A\d+</span><span>(.*?)</span></h2>', phal)}
+    titles = {n: re.sub(r'<[^>]+>', '', t).strip() for n, t in re.findall(r'id="simple(\d+)"><span>(.*?)</span></h2>', phal)}
     # plain page CSS, scoped so it cannot restyle the detail part
     css4 = ''.join(re.findall(r'<style>(.*?)</style>', h4.split('</head>', 1)[0], re.S))
     css4 = _scope_css(css4, '.rears')
@@ -228,9 +255,12 @@ def merge_rear(h4, h5, L):
              f'<div class="rears">{front}{phal}</div>')
     partB = (f'<div class="rearpart" id="partB"><h1>{T("भाग B · पूरी विस्तृत रिपोर्ट", "Part B · The full detailed report")}</h1>'
              f'<p>{T("हर कथन दो स्रोतों से जाँचा गया, सभी 12 भाव, 10 साल की समय-खिड़कियाँ, शब्दावली और पद्धति।", "Every reading line source-checked, all 12 houses, 10-year timing windows, glossary and method.")}</p></div>')
-    # detail numbering B1..B14 (headings + contents list)
-    h5 = re.sub(r'(<h2 class="h" id="[a-z0-9_]+"><span class="n">)(\d+)(</span>)', lambda m: m.group(1) + 'B' + m.group(2) + m.group(3), h5)
-    h5 = re.sub(r'(<li(?: class="sub")?><span class="n">)(\d+(?:\.\d+)?)(</span>)', lambda m: m.group(1) + 'B' + m.group(2) + m.group(3), h5)
+    # detail numbering: the merged report groups sections under its five parts, so the detail's own numbers are dropped and
+    # its "see section 10" references become links that name the section
+    h5 = _refs_to_titles(h5)
+    h5 = re.sub(r'(<h2 class="h" id="[a-z0-9_]+">)<span class="n">\d+</span>', r'\1', h5)
+    h5 = re.sub(r'(<li(?: class="sub")?><span class="n">)\d+(?:\.\d+)?(</span>)', r'\1\2', h5)
+    h5 = re.sub(r'(<h3 class="s" id="la-[^"]+">)\d+\.\d+ ', r'\1', h5)
     # insert Part A after "At a glance"; Part B header before the first detail section
     gs, g = _sec(h5, 'glance')
     if gs < 0: return h5
@@ -238,7 +268,7 @@ def merge_rear(h4, h5, L):
     # contents: Part A rows after "At a glance"
     t0 = [(k, re.sub(r'<[^>]+>', '', t).strip()) for k, t in re.findall(r'id="(simple00?)"><span>(.*?)</span></h2>', front)]
     rows = ''.join(f'<li><span class="n"></span><span class="x"><a href="#{k}">{t}</a></span><span class="p"></span></li>' for k, t in t0)
-    rows += ''.join(f'<li><span class="n">A{n}</span><span class="x"><a href="#simple{n}">{titles.get(n, "")}</a></span><span class="p"></span></li>' for n in toc_a)
+    rows += ''.join(f'<li><span class="n"></span><span class="x"><a href="#simple{n}">{titles.get(n, "")}</a></span><span class="p"></span></li>' for n in toc_a)
     head_a = f'<li><span class="n"></span><span class="x"><a href="#partA"><b>{T("भाग A · आसान भाषा में सार", "Part A · Simple summary")}</b></a></span><span class="p"></span></li>'
     head_b = f'<li><span class="n"></span><span class="x"><a href="#partB"><b>{T("भाग B · पूरी विस्तृत रिपोर्ट", "Part B · Full detailed report")}</b></a></span><span class="p"></span></li>'
     m = re.search(r'<li><span class="n"></span><span class="x"><a href="#glance">.*?</li>', h5)
@@ -364,7 +394,9 @@ def merge_v6_all(h45, h23, L='en'):
 
     # Compacting: drop exact duplicate "At a glance" & birth-header boilerplate that already appear on page 1
     # (100% of charts, planetary tables, Dashas, verification tables, life chapters, saral/sujhav boxes, yogas & technical tables are kept)
-    for _dup_sid in ('front_glance', 'v2jp'):
+    front_inner = re.sub(r'(id="front_glance"><span><span class="gen">)(.*?)(</span>)', lambda m: m.group(1) + T('जन्म-पत्रिका का सार', 'Janma Patrika summary') + m.group(3), front_inner, count=1)
+    front_inner = re.sub(r'<h2 class="h c" id="toc"><span>.*?</span></h2>', f'<h2 class="h c" id="toc_patrika"><span>{T("जन्म-पत्रिका की सूची", "Janma Patrika contents")}</span></h2>', front_inner, count=1)
+    for _dup_sid in ('v2jp',):
         _ds, _db = _sec(front_inner, _dup_sid)
         if _ds >= 0 and _db:
             front_inner = front_inner[:_ds] + front_inner[_ds + len(_db):]
@@ -389,11 +421,6 @@ def merge_v6_all(h45, h23, L='en'):
     # Strip redundant inner Part A / Part B maroon banners (the 5 Topic Heads already have clean headers)
     pl_chunk = re.sub(r'<div class="rearpart"[^>]*>.*?</div>', '', pl_chunk, count=1, flags=re.S)
     dt_chunk = re.sub(r'<div class="rearpart"[^>]*>.*?</div>', '', dt_chunk, count=1, flags=re.S)
-    # Strip duplicate glance/birth box inside pl_chunk (simple0/simple00) while keeping 100% of plain chapters A1..A15
-    for _psid in ('simple0', 'simple00'):
-        _ps, _pb = _sec(pl_chunk, _psid)
-        if _ps >= 0 and _pb:
-            pl_chunk = pl_chunk[:_ps] + pl_chunk[_ps + len(_pb):]
     # Split detail into Life Houses vs Timing/Years+Yogas+Method at id="years"
     yr_i = dt_chunk.find('id="years"')
     if yr_i > 0:
@@ -480,6 +507,7 @@ def merge_v6_all(h45, h23, L='en'):
         )
         h45 = h45[:m_toc.end()] + toc_rows + h45[m_toc.end():]
 
+    h45 = _toc_by_part(h45)
     h45 = _scrub_legacy_labels(h45)
     h45 = h45.replace('</style></head>', css23 + V6ALL_CSS + '</style></head>', 1)
     return h45
@@ -557,6 +585,26 @@ def customer_words(html):
             for rx, rep in _CW: t = rx.sub(rep, t)
             parts[i] = t
     return ''.join(parts)
+
+_PARTS = ('partSummary', 'partCharts', 'partLife', 'partTiming', 'partYogas')
+_PANELS = ('headSummary', 'headCharts', 'headLife', 'headTiming', 'headYogas')
+def _toc_by_part(h):
+    """Master contents: each section listed under the part (1-5) that holds it, in reading order."""
+    m = re.search(r'(<div class="toc">.*?<ol>)(.*?)(</ol>)', h, re.S)
+    if not m: return h
+    lis = re.findall(r'<li(?: class="sub")?>.*?</li>', m.group(2), re.S)
+    starts = sorted((h.find(f'id="{pid}"'), k) for k, pid in enumerate(_PANELS) if h.find(f'id="{pid}"') >= 0)
+    heads, groups, lead, tail = {}, {k: [] for k in range(5)}, [], []
+    for li in lis:
+        a = re.search(r'href="#([^"]+)"', li); sid = a.group(1) if a else ''
+        if sid in _PARTS: heads[_PARTS.index(sid)] = li; continue
+        i = h.find(f'id="{sid}"') if sid else -1
+        k = None
+        for st, kk in starts:
+            if i >= st: k = kk
+        (groups[k] if k is not None else (lead if not heads else tail)).append(li)
+    body = ''.join(lead) + ''.join(heads.get(k, '') + ''.join(groups[k]) for k in range(5)) + ''.join(tail)
+    return h[:m.start(2)] + body + h[m.end(2):]
 
 def build_html_v6_all(inp, L='en', now=None, computed=None, pages=None):
     h45, R5 = build_part_plain(inp, L, now, computed, pages)

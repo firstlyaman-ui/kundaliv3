@@ -866,10 +866,10 @@ def build_full(inp, L='en', now=None, computed=None, pages=None):
             o += P('चंद्र राशि और जन्म नक्षत्र से स्वभाव खंड 2 में है।', 'Your nature from the Moon sign and birth star is in section 2.')
             o += D.colour_day()
         if key == 'children':
-            o += P('संतान का विचार 5वें भाव और गुरु से होता है। 5वें भाव के तथ्य और पुष्ट कथन खंड 10.5 में हैं; यहाँ गुरु की स्थिति दी गई है।', 'Children are judged from the 5th house and from Jupiter. The 5th-house facts and confirmed readings are in 10.5; Jupiter’s position is given here.')
+            o += P('संतान का विचार 5वें भाव और गुरु से होता है। 5वें भाव के तथ्य और पुष्ट कथन खंड 10.5 में हैं; यहाँ गुरु की स्थिति दी गई है।', 'Children are judged from the 5th house and from Jupiter. The 5th-house facts and confirmed readings are in section 10.5; Jupiter’s position is given here.')
             o += P(f'गुरु {SIGNS_HI[c.sign("Jupiter")]} में, {c.house("Jupiter")}वें भाव में ({dgh("Jupiter")}); 5वें भाव से {(c.sign("Jupiter") - c.lagna - 4) % 12 + 1}वें।', f'Jupiter is in {SIGN_EN[c.sign("Jupiter")]}, the {ORD_EN[c.house("Jupiter")-1]} house ({dge("Jupiter")}); {ORD_EN[(c.sign("Jupiter") - c.lagna - 4) % 12]} from the 5th house.')
         if key == 'social':
-            o += P(f'मित्र और लाभ 11वें भाव से देखे जाते हैं; उसके तथ्य खंड 10.6 में हैं। 11वें भाव में {savh(11)} अंक हैं ({sav_label(savh(11))})।', f'Friends and gains are read from the 11th house; its facts are in 10.6. The 11th house has {savh(11)} points ({sav_label(savh(11))}).')
+            o += P(f'मित्र और लाभ 11वें भाव से देखे जाते हैं; उसके तथ्य खंड 10.6 में हैं। 11वें भाव में {savh(11)} अंक हैं ({sav_label(savh(11))})।', f'Friends and gains are read from the 11th house; its facts are in section 10.6. The 11th house has {savh(11)} points ({sav_label(savh(11))}).')
         pts_ = []
         for h in hs:
             o += D.house_intro(h) + D.house_judge(h) + house_fact(h); pts_ += house_pts(h)
