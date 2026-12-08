@@ -5,8 +5,8 @@ import os, hmac, hashlib, json, time, base64, secrets, logging
 import requests
 
 # Server-side price table (paise, tax-inclusive). The client never sends an amount or a product that is trusted.
-# Two products, each its own paid unlock:  "v6" = the complete kundali report,  "v7" = the life book.
-PRICES = {"v6": 59900, "v7": 69900}
+# Three products, each its own paid unlock:  "v6" = the complete kundali report,  "v7" = the life book,  "v8" = the life diary.
+PRICES = {"v6": 59900, "v7": 69900, "v8": 49900}
 PRICE_PAISE = PRICES["v6"]
 SALE_VER = "v6"                                          # default product of the page and of /api/pay/config
 def canon(v):
@@ -60,7 +60,7 @@ def bind_hash(req) -> str:
         return {k: (round(v, 5) if isinstance(v, float) else (v.strip() if isinstance(v, str) else v))
                 for k, v in sorted(p.items()) if k != "partner"}
     # The life book ignores the partner (matching is optional after unlock); the complete report binds it.
-    partner = None if getattr(req, "ver", None) == "v7" else d.get("partner")
+    partner = None if getattr(req, "ver", None) in ("v7", "v8") else d.get("partner")
     c = {"a": canon(d), "p": canon(partner)}
     return _b64(hmac.new(_secret(), b"bind|" + json.dumps(c, sort_keys=True, ensure_ascii=False).encode(), hashlib.sha256).digest()[:18])
 
@@ -70,7 +70,7 @@ def issue_unlock(bh: str, pid: str, ver: str = "v6"):
     return _sign({"h": bh, "exp": exp, "langs": "en,hi,bi", "pid": pid, "v": ver}, "unlock"), exp
 
 def token_ver(tok: str, bh: str | None = None) -> str | None:
-    """The product this token opens ("v6" or "v7"), or None if invalid, expired, missing a valid product, or for another chart."""
+    """The product this token opens ("v6", "v7" or "v8"), or None if invalid, expired, missing a valid product, or for another chart."""
     p = _open(tok, "unlock")
     if not p: return None
     if bh is not None and not hmac.compare_digest(str(p.get("h", "")), bh): return None
@@ -81,7 +81,7 @@ def granted_versions(tokens, bh: str | None = None) -> set:
     return {v for t in tokens if (v := token_ver(t, bh))}
 
 def check_unlock(tok: str, bh: str | None = None, need: str = "v6"):
-    """A token opens exactly the product it was bought for (strictly v6 or v7)."""
+    """A token opens exactly the product it was bought for (strictly v6, v7 or v8)."""
     return need in PRICES and token_ver(tok, bh) == need
 
 def sign_quote(product: str, paise: int, bh: str, coupon: str = ""):
@@ -127,7 +127,7 @@ def verify_webhook(raw: bytes, sig: str):
     want = hmac.new(s.encode(), raw, hashlib.sha256).hexdigest()
     return hmac.compare_digest(want, sig or "")
 
-PRODUCT_LABEL = {"v6": "kundali.lifebook complete report", "v7": "kundali.lifebook life book"}
+PRODUCT_LABEL = {"v6": "kundali.lifebook complete report", "v7": "kundali.lifebook life book", "v8": "kundali.lifebook life diary"}
 
 V6_TICKET_TTL = 600
 def sign_v6_ticket(bh: str):

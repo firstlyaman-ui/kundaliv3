@@ -17,7 +17,8 @@ c = TestClient(app.app)
 for p in ("/v9", "/v10x", "/v9.5"):
     r = c.get(p, follow_redirects=False); check(f"{p} (an old product page) redirects permanently to /v6", r.status_code == 301 and r.headers.get("location") == "/v6")
 check("/v6 and /v7 pages load", c.get("/v6").status_code == 200 and c.get("/v7").status_code == 200)
-check("BUILD has only the two live products", set(app.BUILD) == {"v6", "v7"})
+check("BUILD has only the three live products", set(app.BUILD) == {"v6", "v7", "v8"})
+check("/v8 and /diary pages load", c.get("/v8").status_code == 200 and c.get("/diary").status_code == 200)
 for src in ("build_plain", "build_detail", "build_classic", "build_book", "build_part_plain"):
     check(f"app.py no longer imports {src}", src not in open(os.path.join(ROOT, "app.py"), encoding="utf-8").read().split("BUILD =")[0])
 check("web/parts (stale index fragments) is gone", not os.path.exists(os.path.join(ROOT, "web", "parts")))

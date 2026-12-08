@@ -23,3 +23,10 @@ def build_lifebook(inp, L='en', now=None, computed=None, pages=None):
     now = now or dt.datetime.now()
     inp, E, F, R = prepare(inp, L, now, computed)
     return render(inp, L, now, E, F, R), _meta(E)
+
+
+def build_diary(inp, L='en', now=None, computed=None, pages=None):
+    from .diary import render
+    now = now or dt.datetime.now()
+    inp, E, F, R = prepare(inp, L, now, computed)
+    return render(inp, L, now, E, F, R), _meta(E)

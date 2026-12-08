@@ -19,7 +19,7 @@ import pay
 
 PRICE = pay.PRICES["v6"] // 100  # list price of the default product, rupees (follows pay.PRICES so the config UPI URI cannot drift)
 PRICE_P = pay.PRICES["v6"]       # paise (all money maths is in paise)
-PRODUCT_NAME = {"v6": "Complete kundali report", "v7": "Life book"}
+PRODUCT_NAME = {"v6": "Complete kundali report", "v7": "Life book", "v8": "Life diary"}
 def list_paise(product): return pay.PRICES[product]
 def amt(p):
     """Paise -> rupee string for UPI/display: 25100 -> '251', 22590 -> '225.90'."""
@@ -55,7 +55,7 @@ def demo_allowed():
 def secret_ready(): return bool(_env("UNLOCK_TOKEN_SECRET"))
 def upi_uri(paise=PRICE_P, product="v6"):
     if not upi_ready(): return None
-    tn = {"v6": "kundali.lifebook complete report", "v7": "kundali.lifebook life book"}[pay.canon(product)]
+    tn = {"v6": "kundali.lifebook complete report", "v7": "kundali.lifebook life book", "v8": "kundali.lifebook life diary"}[pay.canon(product)]
     q = urllib.parse.urlencode({"pa": upi_id(), "pn": payee() or upi_id(), "am": amt(paise), "cu": "INR", "tn": tn},
                                quote_via=lambda v, *a: urllib.parse.quote(v, safe="@"))
     return "upi://pay?" + q
@@ -198,7 +198,7 @@ def strip_meta(b):
 
 def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=None, product="v6"):
     """amount and coupon come from price() on the server; the coupon's terms are frozen into the request.
-    product (v6 | v7) and its list price are stored too, so approval issues the right unlock."""
+    product (v6 | v7 | v8) and its list price are stored too, so approval issues the right unlock."""
     if product not in pay.PRICES or not (0 < int(paise) <= pay.PRICES[product]): raise ValueError("product")
     st = store()
     shot = strip_meta(shot)
@@ -529,7 +529,7 @@ def list_page(recs, f="pending", msg="", limits=None):
     empty = '<div class="glass empty">No ' + E(f if f != "all" else "") + ' requests.</div>'
     body = (f'<header class="glass"><h1>kundali.lifebook · UPI requests</h1>{_nav("req")}<div class="pill">{tabs}</div><span class="sp"></span>'
             f'<form method="post" action="/admin/logout"><button class="btn ghost">Sign out</button></form></header>'
-            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (Complete Kundali Report ₹{amt(pay.PRICES["v6"])}, Life Book ₹{amt(pay.PRICES["v7"])}, less any coupon).</div>{m}'
+            f'<div class="warn">Check the UTR and the expected amount shown on each request in your bank/UPI app before approving (Complete Kundali Report ₹{amt(pay.PRICES["v6"])}, Life Book ₹{amt(pay.PRICES["v7"])}, Life Diary ₹{amt(pay.PRICES["v8"])}, less any coupon).</div>{m}'
             f'<div class="list">{"".join(cards) or empty}</div>')
     return _page("Requests", body)
 
@@ -691,7 +691,7 @@ def coupons_page(cs, msg=""):
     rows = []
     for c in cs:
         val = f'{c["value"]}% off' if c["type"] == "percent" else f'₹{c["value"]} off'
-        final_v6 = pay.PRICES["v6"] - discount_of(c, pay.PRICES["v6"]); final_v7 = pay.PRICES["v7"] - discount_of(c, pay.PRICES["v7"])
+        final_v6 = pay.PRICES["v6"] - discount_of(c, pay.PRICES["v6"]); final_v7 = pay.PRICES["v7"] - discount_of(c, pay.PRICES["v7"]); final_v8 = pay.PRICES["v8"] - discount_of(c, pay.PRICES["v8"])
         state = ("disabled" if not c.get("enabled", True) else "expired" if _expired(c)
                  else "used up" if c.get("max_uses") and c["uses"] >= c["max_uses"] else "active")
         tag = {"active": "t-approved", "disabled": "t-rejected", "expired": "t-pending", "used up": "t-pending"}[state]
@@ -699,7 +699,7 @@ def coupons_page(cs, msg=""):
         exp = f'end of {c["expires"]} (IST)' if c.get("expires") else "never"
         act = "disable" if c.get("enabled", True) else "enable"
         rows.append(f'<article class="glass req cpn"><div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="utr">{E(c["code"])}</span><span class="tag {tag}">{state}</span></div>'
-                    f'<div class="kv"><b>Discount</b><span>{val} → Complete Kundali Report ₹{amt(final_v6)}, Life Book ₹{amt(final_v7)}</span><b>Expires</b><span>{E(exp)}</span>'
+                    f'<div class="kv"><b>Discount</b><span>{val} → Complete Kundali Report ₹{amt(final_v6)}, Life Book ₹{amt(final_v7)}, Life Diary ₹{amt(final_v8)}</span><b>Expires</b><span>{E(exp)}</span>'
                     f'<b>Uses</b><span>{uses}</span><b>Note</b><span>{E(c.get("note") or "—")}</span><b>Created</b><span>{_ist(c.get("created", 0))}</span></div></div>'
                     f'<form class="acts" method="post" action="/admin/coupons/act"><input type="hidden" name="code" value="{E(c["code"])}">'
                     f'<button class="btn ghost" name="action" value="{act}">{act.title()}</button>'
@@ -712,7 +712,7 @@ def coupons_page(cs, msg=""):
             '<label>Expires after (optional)<input name="expires" type="date"></label>'
             '<label>Max total uses (optional)<input name="max_uses" type="number" min="1" placeholder="no limit"></label>'
             '<label class="wide">Note (optional)<input name="note" maxlength="200" placeholder="for your reference only"></label>'
-            f'<p class="wide hint">Codes are case-insensitive. List price: Complete Kundali Report ₹{amt(pay.PRICES["v6"])}, Life Book ₹{amt(pay.PRICES["v7"])}; the price never goes below ₹0, and a 100%-off coupon unlocks without payment. '
+            f'<p class="wide hint">Codes are case-insensitive. List price: Complete Kundali Report ₹{amt(pay.PRICES["v6"])}, Life Book ₹{amt(pay.PRICES["v7"])}, Life Diary ₹{amt(pay.PRICES["v8"])}; the price never goes below ₹0, and a 100%-off coupon unlocks without payment. '
             'An expiry date is valid until 23:59 IST that day. Uses count when you approve a UPI request with the coupon, or when a 100%-off coupon unlocks. Once a limited coupon is used up, approving another request with it is refused.</p>'
             '<button class="btn wide" type="submit">Create coupon</button></form>')
     empty = '<div class="glass empty">No coupons yet.</div>'

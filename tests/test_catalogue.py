@@ -14,7 +14,7 @@ def check(name, cond, extra=""):
 c = TestClient(app.app)
 txt = lambda h: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)[^>]*>.*?</\1>", "", h, flags=re.S))))
 cfg = c.get("/api/pay/config").json()
-check("config prices are V6 599 and V7 699", cfg.get("prices") == {"v6": "599", "v7": "699"}, str(cfg.get("prices")))
+check("config prices are V6 599, V7 699 and V8 499", cfg.get("prices") == {"v6": "599", "v7": "699", "v8": "499"}, str(cfg.get("prices")))
 R = dict(name="T", gender="M", date="1990-05-17", time="10:30", place="Lucknow", lat=26.85, lon=80.95, tz=5.5, lang="en")
 for p, want in (("v6", "599"), ("v7", "699")):
     j = c.post("/api/upi/quote", json={"report": {**R, "ver": p}, "product": p, "coupon": ""}).json()

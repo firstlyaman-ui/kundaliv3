@@ -301,3 +301,25 @@ ANSWER = {
                   ('पढ़ाई में प्रगति मेहनत से है; बीच में रुकावट या विषय बदलना संभव।', 'Study progresses through effort; breaks or a change of subject are possible.'),
                   ('पढ़ाई में रुकावटें कुंडली में दिखती हैं; व्यावहारिक कौशल पर ज़ोर अधिक लाभ देगा।', 'The chart shows obstacles in formal study; practical skills will pay you more.')),
 }
+
+MOON_SIGN = [   # emotional nature by Moon sign (plain)
+    ('भावनाएँ तेज़ और सीधी: जल्दी गुस्सा, जल्दी शांत। इंतज़ार करना कठिन लगता है।', 'Feelings are quick and direct: fast to anger, fast to cool. Waiting is hard for you.'),
+    ('मन स्थिर और सुख चाहने वाला: सुरक्षा, अच्छा भोजन और अपने लोग मन को शांत रखते हैं। बदलाव से असहज।', 'A steady mind that seeks comfort: security, good food and your own people keep you calm. Change unsettles you.'),
+    ('मन जिज्ञासु और बेचैन: बात करके हल्का होता है, एक साथ कई विचार। ज़्यादा सोचने की आदत।', 'A curious, restless mind: talking lightens it; many thoughts at once. A habit of overthinking.'),
+    ('मन बहुत भावुक और परिवार से जुड़ा: माँ और घर मन की जड़ हैं। चोट जल्दी लगती है, देर से भरती है।', 'A very emotional mind tied to family: mother and home are its roots. Hurt comes fast and heals slowly.'),
+    ('मन को सम्मान और पहचान चाहिए: उदार, गर्वीला; अनदेखी से आहत।', 'The mind needs respect and recognition: generous, proud; hurt by being ignored.'),
+    ('मन व्यवस्था और सुधार चाहता है: चिंता और आलोचना की आदत, विशेषकर अपनी ही।', 'The mind wants order and improvement: a habit of worry and criticism, especially of yourself.'),
+    ('मन को संतुलन और साथ चाहिए: अकेले निर्णय लेना कठिन, झगड़े से बचना।', 'The mind needs balance and company: deciding alone is hard; you avoid conflict.'),
+    ('मन गहरा और तीव्र: भरोसा देर से, भूलना कठिन। भीतर बहुत कुछ छिपा रहता है।', 'A deep, intense mind: slow to trust, slow to forget. Much stays hidden inside.'),
+    ('मन आशावादी और स्वतंत्र: आदर्श और विश्वास मन को ऊपर रखते हैं; बंधन पसंद नहीं।', 'An optimistic, free mind: ideals and faith keep it up; you dislike being tied down.'),
+    ('मन व्यावहारिक और संयमी: भावनाएँ कम दिखाते हैं; ज़िम्मेदारी का बोझ मन पर रहता है।', 'A practical, restrained mind: you show little emotion; the weight of duty sits on you.'),
+    ('मन अलग और विचारशील: भीड़ में अकेला महसूस करना; मित्रों और बड़े उद्देश्य से जुड़ाव।', 'A detached, thoughtful mind: feeling alone in a crowd; drawn to friends and larger causes.'),
+    ('मन कोमल, कल्पनाशील और करुणामय: दूसरों का दुख अपना लेते हैं; सीमाएँ तय करना सीखें।', 'A soft, imaginative, compassionate mind: you take on others’ pain; learn to set limits.'),
+]
+AGE_STAGE = [(0, 12, ('बचपन', 'childhood')), (12, 22, ('पढ़ाई और किशोरावस्था', 'school years and youth')), (22, 35, ('काम और घर बसाने के वर्ष', 'the years of work and settling down')),
+             (35, 50, ('मध्य जीवन', 'middle life')), (50, 65, ('परिपक्व वर्ष', 'the mature years')), (65, 130, ('जीवन की संध्या', 'later life'))]
+PHASE_TONE = {
+    'good': ('यह जीवन का सहारा देने वाला अध्याय है: प्रयास का फल आसानी से मिलता है।', 'This is a supportive chapter of life: effort pays off more easily.'),
+    'mixed': ('यह मिला-जुला अध्याय है: कुछ दरवाज़े खुलते हैं, कुछ बंद होते हैं।', 'This is a mixed chapter: some doors open, others close.'),
+    'hard': ('यह कठिन अध्याय है: दबाव, देरी या नुकसान के दौर; पर यही वर्ष सबसे अधिक सिखाते हैं।', 'This is a hard chapter: phases of pressure, delay or loss; but these years also teach the most.'),
+}

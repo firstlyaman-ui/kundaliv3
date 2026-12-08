@@ -22,9 +22,10 @@ logging.basicConfig(level=logging.INFO)
 from kundali.report import compute, norm_input
 from kundali.combined.merge import build_html_v6_all   # the complete kundali report
 from kundali.v7.report_v7 import build_html_v7
-from kundali.books.build import build_lifebook   # the Life Book (v7 product), rewritten on the shared reading
-# Two products are sold: "v6" (complete report) and "v7" (life book). Any other name, or an old token, means the complete report (pay.canon).
-BUILD = {'v6': build_html_v6_all, 'v7': build_lifebook}
+from kundali.books.build import build_lifebook, build_diary   # the Life Book (v7) and the Life Diary (v8), built on the shared reading
+# Three products are sold: "v6" (complete report), "v7" (life book) and "v8" (life diary). Any other name, or an old token, means the complete report (pay.canon).
+BUILD = {'v6': build_html_v6_all, 'v7': build_lifebook, 'v8': build_diary}
+BOOKS = {'v7', 'v8'}   # built on kundali.books: they take the life questions and write Hinglish themselves
 
 app = FastAPI(title="kundali.lifebook", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
@@ -34,7 +35,7 @@ import hashlib as _hl, base64 as _b64m, time as _t, threading as _th
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as _StarHTTP
 INDEX_HTML = (ROOT / "web" / "index.html").read_text()
-APP_PAGES = {"/", "/v6", "/v7", "/report", "/lifebook"}
+APP_PAGES = {"/", "/v6", "/v7", "/v8", "/report", "/lifebook", "/diary"}
 def _h256(s): return "'sha256-" + _b64m.b64encode(_hl.sha256(s.encode()).digest()).decode() + "'"
 from kundali.v7.lifebook import SCRIPT as _V7_VIEW_JS
 from kundali.combined.merge import V6ALL_JS_INNER as _V6_TAB_JS
@@ -228,7 +229,7 @@ def _build(r: ReportReq, pages=None):
     inp = _inp(r)
     if r.partner: inp["partner"] = _inp(r.partner)
     inp["time_sure"] = bool(getattr(r, "time_sure", False))
-    if r.ver == "v7":
+    if r.ver in BOOKS:
         inp["events"] = [e.model_dump() for e in (r.events or [])]
         inp["life"] = r.life.model_dump() if r.life else {}
         inp["feedback"] = [m.model_dump() for m in (r.feedback or [])]
@@ -322,7 +323,7 @@ def _preview(html, L, product="v6"):
     if len(parts) == 3: parts[2] = '<div class="pg-jp">' + parts[2] + '</div>'
     j = body.find('id="janma"')
     titles = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(1))).strip()
-              for m in re.finditer(r'<h2 class="h"[^>]*>(.*?)</h2>', body[j + 10:], re.S)]
+              for m in re.finditer(r'<h2 class="h"[^>]*>(.*?)</h2>', body[(body.find("</h2>", j) + 5 if j >= 0 else 0):], re.S)]   # sections after the free birth-details block
     t = {"en": ("The full report is locked", f"{len(titles)} more sections, Download PDF and audio, in English, Hindi and Bilingual."),
          "hi": ("पूरी पत्रिका लॉक है", f"{len(titles)} और खंड, PDF डाउनलोड एवं ऑडियो, हिंदी, अंग्रेज़ी व द्विभाषी में।"),
          "hl": ("Poori report lock hai", f"{len(titles)} aur sections, PDF download aur audio, English, Hindi aur Hinglish mein."),
@@ -365,9 +366,9 @@ def report(r: ReportReq, request: Request):
     inp, L, now, comp = _build(r)
     if sv == "v7" and full:
         inp = _v7_feedback(inp, r, request)
-    build_L = "hi" if (L == "hl" and sv != "v7") else L
+    build_L = "hi" if (L == "hl" and sv not in BOOKS) else L
     html, _ = BUILD[sv](inp, build_L, now, comp)
-    if L == "hl" and sv != "v7":
+    if L == "hl" and sv not in BOOKS:
         html = _html_to_hinglish(html)
     del inp, comp
     if not full: html = _preview(html, L, sv)
@@ -437,9 +438,9 @@ def pdf(r: ReportReq, request: Request):
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "r.pdf")
         def _pdf_builder(i_, l_, n_, c_, pg=None):
-            bl = "hi" if (l_ == "hl" and sv != "v7") else l_
+            bl = "hi" if (l_ == "hl" and sv not in BOOKS) else l_
             h_, r_ = BUILD[sv](i_, bl, n_, c_, pg) if pg is not None else BUILD[sv](i_, bl, n_, c_)
-            if l_ == "hl" and sv != "v7": h_ = _html_to_hinglish(h_)
+            if l_ == "hl" and sv not in BOOKS: h_ = _html_to_hinglish(h_)
             if sv == "v6": h_ = _hydrate_v6_pdf(h_, i_, l_)
             return h_, r_
         build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK, builder=_pdf_builder)
@@ -475,14 +476,15 @@ def v7_feedback(body: V7FeedbackReq, request: Request):
 
 @app.post("/api/v7/calendar")
 def v7_calendar(r: ReportReq, request: Request):
-    """Download an .ics calendar of upcoming V7 windows and favourable months. Paid V7 only."""
-    if pay.canon(r.ver) != "v7":
+    """Download an .ics calendar of upcoming windows and favourable months. Paid Life Book or Life Diary only."""
+    if pay.canon(r.ver) not in BOOKS:
         return JSONResponse({"error": "not_v7"}, 400, headers=NOSTORE)
     if not _unlocked(request, r):
-        return JSONResponse({"error": "locked", "detail": "Unlock the Life Book to download the calendar."}, 402, headers=NOSTORE)
+        return JSONResponse({"error": "locked", "detail": "Unlock the book to download the calendar."}, 402, headers=NOSTORE)
     inp, L, now, comp = _build(r)
-    inp = _v7_feedback(inp, r, request)
-    html, R = BUILD["v7"](inp, L, now, comp)
+    sv = pay.canon(r.ver)
+    if sv == "v7": inp = _v7_feedback(inp, r, request)
+    html, R = BUILD[sv](inp, L, now, comp)
     del html, inp, comp
     ics = getattr(R, "ics", None) or "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
     fn = re.sub(r"[^A-Za-z0-9]+", "_", r.name.strip())[:40] + "_kundali.lifebook.ics"
@@ -982,13 +984,15 @@ def v6_full(k: str = Query("", max_length=600)):
 
 @app.get("/v6", response_class=HTMLResponse)
 @app.get("/v7", response_class=HTMLResponse)
+@app.get("/v8", response_class=HTMLResponse)
+@app.get("/diary", response_class=HTMLResponse)
 @app.get("/report", response_class=HTMLResponse)
 @app.get("/lifebook", response_class=HTMLResponse)
 def _serve_app_html(request: Request):
     h = INDEX_HTML
     site_url = (os.environ.get("SITE_URL") or "").strip().rstrip("/")
     if site_url:
-        rp = request.url.path if request.url.path in ("/", "/report", "/lifebook", "/v6", "/v7") else "/"
+        rp = request.url.path if request.url.path in ("/", "/report", "/lifebook", "/diary", "/v6", "/v7", "/v8") else "/"
         canon_url = site_url + ("" if rp == "/" else rp)
         h = h.replace("</head>", f'<link rel="canonical" href="{canon_url}">\n</head>', 1)
     return HTMLResponse(h, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_APP})
