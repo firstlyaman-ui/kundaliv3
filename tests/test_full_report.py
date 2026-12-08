@@ -39,7 +39,9 @@ for name, ch in FX["charts"].items():
             n_n, n_s = html.count('North Indian') if L != 'hi' else html.count('उत्तर भारतीय'), html.count('South Indian') if L != 'hi' else html.count('दक्षिण भारतीय')
             want = 8 if sure else 3
             check(f"{tag}: {want} charts in both styles", html.count('<svg') >= 2 * want + 1 and n_n == n_s, f"svg={html.count('<svg')} N={n_n} S={n_s}")
-            check(f"{tag}: D10+ only when time is reliable", ('Dashamsa (D10)' in html or 'D10 ·' in html) == sure or L == 'hi')
+            # the D10 chart (heading + drawn chart) only with a confirmed time; the planet-only varga readings table may name D10 either way
+            check(f"{tag}: D10+ charts only when time is reliable", ('Dashamsa (D10)' in html or bool(re.search(r'D10 · [^<]*(North Indian|उत्तर भारतीय)', html))) == sure or L == 'hi')
+            check(f"{tag}: divisional readings present", ('What each divisional chart says' in html or 'हर वर्ग चार्ट क्या कहता है' in html) and ('D60 ·' in html) == sure)
             bad = [i for i in R.used if not ok2(i) or KB.get(i, {}).get('use') == 'omit']
             check(f"{tag}: all {len(R.used)} rule ids pass the two-work gate", not bad, str(bad[:5]))
             from kundali.detail.deep5 import KBD

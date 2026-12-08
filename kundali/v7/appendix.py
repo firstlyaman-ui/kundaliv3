@@ -254,6 +254,9 @@ def render_appendix(lg, tech, now, birth, ythis, L='en'):
         hdr = [T("वर्ग", "Varga"), T("लग्न", "Asc")] + [_pl(lg, x)[:3] for x in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu")]
         srows = [[r["varga"], _sg(lg, r["Asc"])[:3]] + [_sg(lg, r[x])[:3] for x in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu")] for r in sv]
         bits.append(html_table(hdr, srows))
+        vr = tech.get("varga_read") or ""
+        if vr:
+            bits.append(f'<h3 class="s" id="vargaread">{T("हर वर्ग चार्ट क्या कहता है", "What each divisional chart says")}</h3>' + vr)
 
     # Current-year Varshaphal
     bits.append(f'<h3 class="s" id="varsha">{T("इस वर्ष का वर्षफल", "This year’s Varshaphal")}</h3>')

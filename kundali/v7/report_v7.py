@@ -534,6 +534,13 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
         ythis['pvb'] = pvb_scores
         ythis['ylord_method'] = ylord_method
         ylord_now = ylord_full
+    def _varga_read(cc_, lg_, sure_, g_):
+        try:
+            from ..varga_read import varga_readings
+            from .tech import html_table
+            return varga_readings(cc_, lg_.t, sure_, g_, html_table, lg_.p)
+        except Exception:
+            return ''
     tech = dict(
         calc=opts,
         planets=_tech.planet_rows(cc),
@@ -560,6 +567,7 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
         sky_today=_tech.todays_sky(cc, now),
         sade_sati=_tech.sade_sati_table(cc, birth, now),
         shodashvarga=_tech.shodashvarga_rows(cc),
+        varga_read=_varga_read(cc, lg, bool(inp.get('time_sure')), gender),
         kp_subs=_tech.kp_sublord_rows(cc),
         jaimini=_tech.jaimini_summary(cc),
         chara_dasha=_tech.chara_dasha_rows(cc, C, birth, now),

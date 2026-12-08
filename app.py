@@ -199,6 +199,15 @@ def _inp(p: Person):
         hh, mm, *ss = [int(x) for x in p.time.split(":")]
     except Exception:
         raise HTTPException(422, "Invalid date or time")
+    if not (0 <= hh < 24 and 0 <= mm < 60 and all(0 <= x < 60 for x in ss)):
+        raise HTTPException(422, "Invalid date or time")
+    today = dt.date.today()
+    if d > today:
+        raise HTTPException(422, "Birth date is in the future")
+    if (today - d).days > 119 * 365.25:   # one Vimshottari cycle is 120 years; the dasha tables end there
+        raise HTTPException(422, "Birth date is more than 119 years ago; the dasha calculations do not reach that far")
+    if abs(p.lat) > 66.5:   # no daily sunrise/sunset inside the polar circles, so panchang and hora are undefined
+        raise HTTPException(422, "Births inside the Arctic or Antarctic circle (latitude beyond 66.5°) are not supported")
     tz = p.tz
     if tz is None:
         try:
@@ -227,6 +236,8 @@ def _build(r: ReportReq, pages=None):
     now = dt.datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
     inp = norm_input(inp)
     comp = compute(inp, now)
+    if getattr(comp[3], "cur_md", True) is None:   # the 120-year Vimshottari cycle (which starts part-way through the birth dasha) has ended
+        raise HTTPException(422, "This birth date is too far back: the dasha periods for this chart ended before today")
     return inp, L, now, comp
 
 
@@ -298,9 +309,9 @@ _CONSULT = {"en": f'<p class="kv3note">{_C[1]}</p>', "hi": f'<p class="kv3note">
 _BTN = {k: f"Unlock full report · ₹{v // 100}" for k, v in pay.PRICES.items()}
 _BTN_HI = {k: f"पूरी पत्रिका खोलें · ₹{v // 100}" for k, v in pay.PRICES.items()}
 def _preview(html, L, product="v6"):
-    product = pay.canon(product)
     """Free preview: cover (with the lagna chart), At a glance, and 1.1 birth details. The rest is
     replaced by a blurred list of section titles; locked text is never sent."""
+    product = pay.canon(product)
     head, body = html.split("<body>", 1)
     parts = []
     marks = ('<div class="v7cover">', 'id="glance"', 'id="janma"') if product == "v7" else ('<div class="cover">', 'id="glance"', 'id="janma"')
@@ -874,7 +885,7 @@ async def admin_decide(request: Request):
 
 @app.get("/admin/shot/{rid}")
 def admin_shot(rid: str, request: Request):
-    if not _is_admin(request): raise HTTPException(403)
+    if not _admin_ip_ok(request) or not _is_admin(request): raise HTTPException(403)
     st = upi.store()
     if not upi.ID_RE.match(rid) or not st: raise HTTPException(404)
     for b in st.list(f"kv3/req/{rid}/shot."):
@@ -887,6 +898,7 @@ def admin_shot(rid: str, request: Request):
 
 @app.get("/admin/audit", response_class=HTMLResponse)
 def admin_audit(request: Request):
+    if not _admin_ip_ok(request): raise HTTPException(403)
     if not _is_admin(request): return _adm_html(request, upi.login_page())
     st = upi.store()
     if not st: return _redir("/admin")
@@ -894,6 +906,7 @@ def admin_audit(request: Request):
 
 @app.get("/admin/coupons", response_class=HTMLResponse)
 def admin_coupons(request: Request, m: str = ""):
+    if not _admin_ip_ok(request): raise HTTPException(403)
     if not _is_admin(request): return _adm_html(request, upi.login_page())
     if not upi.store(): return _redir("/admin")
     return _adm_html(request, upi.coupons_page(upi.all_coupons(), m[:200]))
@@ -901,6 +914,7 @@ def admin_coupons(request: Request, m: str = ""):
 @app.post("/admin/coupons/new")
 async def admin_coupon_new(request: Request):
     f = await _admin_post(request)
+    if not upi.store(): return _redir("/admin")
     res = upi.save_coupon(f.get("code", ""), f.get("type", ""), f.get("value", ""), f.get("expires") or None, f.get("max_uses"), f.get("note", ""))
     upi.audit("coupon_new", upi.norm_code(f.get("code")), _ip(request), res)
     msg = {"ok": f"Coupon {upi.norm_code(f.get('code'))} created.", "exists": "A coupon with that code already exists.",

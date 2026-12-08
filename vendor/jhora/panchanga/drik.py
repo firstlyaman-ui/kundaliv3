@@ -1676,7 +1676,10 @@ def bhaava_madhya_swe(jd,place,house_code='P'):
         flags = swe.FLG_SWIEPH
     else:
         flags = swe.FLG_SIDEREAL
-    return list(swe.houses_ex(jd_utc, lat, lon,hsys, flags = flags)[0])
+    try:
+        return list(swe.houses_ex(jd_utc, lat, lon,hsys, flags = flags)[0])
+    except swe.Error:   # e.g. Placidus/Koch inside the polar circles
+        return list(swe.houses_ex(jd_utc, lat, lon,b'O', flags = flags)[0])
 def bhaava_madhya_kp(jd,place):
     """
         Compute the mid angle / cusp of each of each house.
@@ -1689,7 +1692,10 @@ def bhaava_madhya_kp(jd,place):
         flags = swe.FLG_SWIEPH
     else:
         flags = swe.FLG_SIDEREAL
-    return list(swe.houses_ex(jd_utc, lat, lon, hsys=b'P', flags = flags)[0])
+    try:
+        return list(swe.houses_ex(jd_utc, lat, lon, hsys=b'P', flags = flags)[0])
+    except swe.Error:   # Placidus is undefined inside the polar circles; Porphyry is the usual fallback
+        return list(swe.houses_ex(jd_utc, lat, lon, hsys=b'O', flags = flags)[0])
 def bhaava_madhya_bv_raman(jd, place, divisional_chart_factor=1):
     bm = bhaava_madhya_swe(jd, place, house_code='S')
     from jhora.horoscope.chart import charts
@@ -1732,7 +1738,7 @@ def ascendant(jd, place,dhasa_progression_correction=0.0):
         flags = swe.FLG_SWIEPH
     else:
         flags = swe.FLG_SWIEPH | swe.FLG_SIDEREAL | _rise_flags
-    nirayana_lagna = utils.norm360(swe.houses_ex(jd_utc, lat, lon, flags = flags)[1][0]+dhasa_progression_correction)
+    nirayana_lagna = utils.norm360(swe.houses_ex(jd_utc, lat, lon, b"W", flags = flags)[1][0]+dhasa_progression_correction)
     nak_no,paadha_no,_ = nakshatra_pada(nirayana_lagna)
     constellation = int(nirayana_lagna / 30)
     coordinates = nirayana_lagna-constellation*30

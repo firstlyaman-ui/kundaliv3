@@ -201,7 +201,7 @@ def build_full(inp, L='en', now=None, computed=None, pages=None):
              (T('अभी की दशा', 'Current period'), T(f'{P2[md]} महादशा · {P2[ad]} अंतर्दशा', f'{md} mahadasha · {ad} antardasha') if md else '—'),
              (T('साढ़ेसाती', 'Sade Sati'), T('चल रही है', 'running') if sat_hm in (12, 1, 2) else T('नहीं चल रही', 'not running')),
              (T('ढैया', 'Dhaiya'), (T('कंटक ढैया चल रही है', 'Kantaka Dhaiya running') if sat_hm == 4 else T('अष्टम ढैया चल रही है', 'Ashtama Dhaiya running')) if sat_hm in (4, 8) else T('नहीं चल रही', 'not running')),
-             (T('जन्म-समय', 'Birth time'), T('रिकॉर्ड से पक्का बताया गया', 'stated as from a record') if sure else T('पुष्टि नहीं (D10–D60 छोड़े गए)', 'not confirmed (D10–D60 left out)'))])
+             (T('जन्म-समय', 'Birth time'), T('रिकॉर्ड से पक्का बताया गया', 'stated as from a record') if sure else T('पुष्टि नहीं (D10–D60 के चार्ट छोड़े गए; वर्ग-फल केवल ग्रहों से)', 'not confirmed (D10–D60 charts left out; divisional readings use planets only)'))])
     glance = f'<div class="sec">{h2("", "एक नज़र में", "At a glance", "glance")}{gl}{D.legend()}</div>'
 
     # ---------------- 1 birth details
@@ -308,6 +308,8 @@ def build_full(inp, L='en', now=None, computed=None, pages=None):
             b4 += f'<h3 class="s">{term(k)}</h3>' + mk_pair(n, f'D{n}')
         b4 += f'<div class="note">{T("वर्ग चार्ट मानक विभाजन-नियमों से बने हैं।", "Divisional charts use the standard division rules.")}</div>'
     b4 += f'<div class="note">{term("varga")}. {T("चिह्न", "Marks")}: {T("ल = लग्न", "As = Lagna")}; {T("व = वक्री; अ = अस्त (D1)", "R = retrograde; C = combust (D1)")}.</div>'
+    from ..varga_read import varga_readings
+    b4 += f'<h3 class="s">{T("हर वर्ग चार्ट क्या कहता है", "What each divisional chart says")}</h3>' + varga_readings(c, T, sure, inp.get('gender', 'M'), table)
     S('charts', 4, 'कुंडली चार्ट', 'Charts', b4)
 
     mk = (lambda k_: f'<span class="pgk" aria-hidden="true">QQ{k_.upper()}QQ</span>') if pages is not None else (lambda k_: '')

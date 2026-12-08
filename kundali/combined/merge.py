@@ -292,6 +292,51 @@ def _strip_blocks_by_class(html, cls_prefix):
         html = html[:m.start()] + html[m.start() + len(blk):]
     return html
 
+_UNIT_END = re.compile(r'</(?:p|li|tr|h[1-6]|div|summary|table)>', re.I)
+def _norm_txt(x):
+    import html as _h
+    x = re.sub(r'<span class="pgk"[^>]*>.*?</span>', '', x, flags=re.S)
+    x = re.sub(r'<(style|script|svg)\b.*?</\1>', ' ', x, flags=re.S | re.I)
+    return re.sub(r'\s+', ' ', _h.unescape(re.sub(r'<[^>]+>', ' ', x))).strip()
+def _secs(h):
+    """[(start, html)] of the top-level <div class="sec ..."> blocks in h."""
+    out, i = [], 0
+    while True:
+        i = h.find('<div class="sec', i)
+        if i < 0: return out
+        b = _block(h, i); out.append((i, b)); i += len(b)
+
+def dedupe_against(ref, html, T):
+    """Book sections whose every line is already, word for word, in the classic part (ref) are replaced by
+    their heading plus a link to the classic section(s) holding that text. A section with even one line of
+    its own is kept whole, so no information is lost."""
+    idx = []
+    for _, b in _secs(ref):
+        m = re.search(r'<h2[^>]*\bid="([^"]+)"[^>]*>(.*?)</h2>', b, re.S)
+        if not m: continue
+        num = re.search(r'<span class="?n"?>([^<]+)</span>', m.group(2))
+        idx.append((m.group(1), (num.group(1).strip() if num else _norm_txt(m.group(2))[:40]), _norm_txt(b)))
+    if not idx: return html
+    out, last = [], 0
+    for st, b in _secs(html):
+        hm = re.search(r'<h2\b[^>]*>.*?</h2>', b, re.S)
+        if not hm: continue
+        units = [u for u in (_norm_txt(x) for x in _UNIT_END.split(b[hm.end():])) if len(u) >= 12]
+        if len(units) < 3 or sum(map(len, units)) < 150: continue
+        hits = []
+        for u in units:
+            k = next((j for j, (_, _, t) in enumerate(idx) if u in t), None)
+            if k is None: break
+            if k not in hits: hits.append(k)
+        else:
+            links = ', '.join(f'<a href="#{idx[k][0]}">{idx[k][1]}</a>' for k in hits)
+            note = (f'<p class="small dupref">{T("यह अध्याय शब्दशः इसी रिपोर्ट में पहले, जन्म-पत्रिका खंड में, आ चुका है", "This chapter appears word for word earlier in this report, in the Janma Patrika section")}: '
+                    f'{links}. {T("दोहराव से बचने के लिए यहाँ नहीं छापा गया।", "It is not printed again here.")}</p>')
+            open_tag = b[:b.find('>') + 1]
+            out.append(html[last:st] + open_tag + hm.group(0) + note + '</div>'); last = st + len(b)
+    out.append(html[last:])
+    return ''.join(out)
+
 def _scrub_legacy_labels(html):
     """Remove internal the earlier parts version labels from visible report headings/subtitles."""
     return re.sub(r"(?<![A-Za-z0-9_])V[2-5](?:\.[01])?(?:\s*\+\s*V[2-5](?:\.[01])?)*\s*[·:\-–]?\s*", "", html)
@@ -331,6 +376,8 @@ def merge_v6_all(h45, h23, L='en'):
         bk_chunk = re.sub(r'<div class="frontpart" id="partBook">.*?</div>', '', front_inner[pbk_i:], count=1, flags=re.S)
     else:
         g_chunk, bk_chunk = front_inner, ''
+    # The book repeats many classic sections word for word (T1–T15 tables, dasha, yogas, phases ...): link instead of reprinting
+    if bk_chunk: bk_chunk = dedupe_against(g_chunk, bk_chunk, T)
 
     # 2. Clean plain+detail nav & scrub legacy labels from partA/partB
     h45 = re.sub(r'<nav class="rearnav".*?</nav>', '', h45, count=1, flags=re.S)

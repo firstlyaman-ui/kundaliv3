@@ -995,7 +995,7 @@ def ascendant(jd, place):
         flags = swe.FLG_SIDEREAL
         set_ayanamsa_mode(_ayanamsa_mode,_ayanamsa_value,jd) # needed for swe.houses_ex()
     # returns two arrays, cusps and ascmc, where ascmc[0] = Ascendant
-    nirayana_lagna = swe.houses_ex(jd_utc, lat, lon, flags = flags)[1][0]
+    nirayana_lagna = swe.houses_ex(jd_utc, lat, lon, b"W", flags = flags)[1][0]
     nak_no,paadha_no,_ = nakshatra_pada(nirayana_lagna)
     # 12 zodiac signs span 360°, so each one takes 30°
     # 0 = Mesha, 1 = Vrishabha, ..., 11 = Meena
