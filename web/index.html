@@ -1,0 +1,1024 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#FBF8F2">
+<title>kundali.lifebook · Vedic birth chart</title>
+<meta name="description" content="kundali.lifebook: a full Vedic birth chart (janma patrika) in English, Hindi or bilingual. We do not store your birth details.">
+<meta property="og:type" content="website"><meta property="og:title" content="kundali.lifebook · Vedic birth chart"><meta property="og:description" content="A full Vedic birth chart and life book in English, Hindi or both. Private by design."><meta name="twitter:card" content="summary">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236E1428' transform='rotate(-4 32 32)'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff'%3E%E0%A5%90%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..600&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{
+  --paper:#FBF8F2;--paper2:#F1EAE0;--card:#FFFFFF;--ink:#1B1917;--ink2:#3A362F;--muted:#665E54;
+  --line:rgba(27,25,23,.10);--line2:rgba(27,25,23,.18);
+  --acc:#6E1428;--acc-ink:#fff;--gold:#B57B2E;--accent:var(--acc);
+  --shadow:0 1px 0 rgba(28,26,22,.06),0 10px 30px -12px rgba(60,40,10,.22);
+  --t-red:#F6D9CF;--t-rose:#F3D8DF;--t-amber:#F6E3BE;--t-olive:#E3E6C4;--t-teal:#CFE5DF;--t-indigo:#D8DBF0;
+  --k-red:#A8321F;--k-rose:#9C3456;--k-amber:#8A5A0E;--k-olive:#4F5A17;--k-teal:#155C53;--k-indigo:#2D3A8C;
+  --r:20px;--r-card:20px;--r-sheet:24px;--pad:22px;--r-in:14px;
+  --serif:"Fraunces",Georgia,serif;--sans:"Bricolage Grotesque",system-ui,sans-serif;--deva:"Noto Sans Devanagari","Tiro Devanagari Hindi","Kohinoor Devanagari","Mangal",sans-serif;
+  --font:var(--sans);
+  --bg0:var(--paper);--mat:var(--card);--mat-b:var(--line);--glass:color-mix(in oklab,var(--paper) 80%,transparent);--glass-b:var(--line);
+  --hair:var(--line);--field:var(--paper2);--spec:rgba(255,255,255,.5);
+  --ink3:var(--muted);--tint:var(--acc);--tint2:#520E1D;
+  --spring:cubic-bezier(.34,1.36,.64,1);--ease:cubic-bezier(.22,.8,.25,1);
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --paper:#121011;--paper2:#1B1719;--card:#231E20;--ink:#F5EFE4;--ink2:#DDD4C6;--muted:#A69B8E;
+  --line:rgba(245,239,228,.11);--line2:rgba(245,239,228,.22);
+  --acc:#E06D53;--acc-ink:#121011;--gold:#D99B43;--accent:var(--acc);
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 14px 34px -14px rgba(0,0,0,.7);
+  --t-red:#3A211B;--t-rose:#38202A;--t-amber:#372B17;--t-olive:#2C2E1A;--t-teal:#17302C;--t-indigo:#1F2340;
+  --k-red:#F4A08A;--k-rose:#EFA3BC;--k-amber:#EBC47A;--k-olive:#C9D38A;--k-teal:#8CD3C5;--k-indigo:#AEB6F0;
+  --bg0:var(--paper);--mat:var(--card);--mat-b:var(--line);--glass:color-mix(in oklab,var(--paper) 80%,transparent);--glass-b:var(--line);
+  --hair:var(--line);--field:var(--paper2);--spec:rgba(255,255,255,.08);--ink3:var(--muted);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;min-height:100%;font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;overflow-x:hidden;
+  background-image:radial-gradient(1200px 500px at 85% -10%,color-mix(in oklab,var(--acc) 12%,transparent),transparent 60%)}
+.hi,[lang=hi]{font-family:var(--deva)}
+html[lang=hi] body{font-family:var(--sans),var(--deva)}
+a{color:var(--acc)}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:8px}
+/* aurora: kept as an empty node so the markup stays valid */
+.aurora{display:none!important}
+/* frosted header chrome only; content cards stay solid paper */
+.glass{position:relative;background:var(--glass);border:1px solid var(--glass-b);
+ -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+.mat{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* sticky frosted header */
+.bar{position:sticky;top:0;z-index:20;margin:0;width:100%;
+ display:flex;align-items:center;gap:12px;padding:10px 20px;border-radius:0;border-bottom:1px solid var(--line);
+ background:color-mix(in oklab,var(--paper) 80%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+ transition:padding .3s var(--ease)}
+.bar.small{padding-block:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em;white-space:nowrap;font-family:var(--serif)}
+.om{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font:600 22px/1 var(--deva);background:var(--acc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15);transform:rotate(-4deg)}
+.brand small{display:block;font:500 11.5px var(--sans);color:var(--muted);letter-spacing:0}
+.sp{flex:1}
+.icon-btn{height:38px;min-width:38px;border-radius:11px;border:1px solid var(--line2);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0 10px;flex:none}
+.icon-btn:hover{border-color:var(--ink)}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* segmented control */
+.seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:999px;background:var(--paper2);border:1px solid var(--line)}
+.seg button{position:relative;z-index:1;border:0;background:none;font:600 13.5px/1 var(--sans);color:var(--ink2);padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .3s}
+.seg button[aria-checked=true]{color:var(--ink)}
+.seg .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;border-radius:999px;background:var(--card);
+ box-shadow:0 1px 4px rgba(28,26,22,.12),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .55s var(--spring),width .55s var(--spring)}
+[data-theme=dark] .seg .thumb{box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.seg.pressing .thumb{transform:var(--tx) scale(1.08,1.12)}
+/* layout */
+main{width:min(980px,calc(100% - 40px));margin:28px auto 0;display:grid;gap:20px}
+.hero{padding:8px 6px 0}
+.hero h1{font:600 clamp(30px,5vw,46px)/1.05 var(--serif);letter-spacing:-.025em;margin:0 0 10px;font-variation-settings:"opsz" 120}
+.hero h1 span{color:var(--acc);font-style:italic;font-weight:500}
+.hero p{margin:0 0 8px;max-width:640px;font-size:16.5px;line-height:1.5;color:var(--ink2)}
+.card{border-radius:var(--r-card);padding:var(--pad)}
+.card h2{font:600 19px/1.2 var(--serif);margin:2px 4px 14px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.f{grid-column:span 6;display:flex;flex-direction:column;gap:6px;position:relative}
+.f.w12{grid-column:span 12}.f.w4{grid-column:span 4}.f.w3{grid-column:span 3}
+label,.lbl{font-size:12.5px;font-weight:600;color:var(--ink2);padding-left:6px;letter-spacing:.01em}
+input,select{font:500 16px/1.2 var(--sans);color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:var(--r-in);padding:13px 14px;outline:none;width:100%;
+ transition:border-color .2s,box-shadow .3s var(--ease),background .2s;-webkit-appearance:none;appearance:none;min-height:48px}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in oklab,var(--acc) 18%,transparent)}
+input::placeholder{color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);padding-left:6px}
+.coords{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--ink2);padding:2px 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.link{background:none;border:0;color:var(--acc);font:600 13px var(--sans);cursor:pointer;padding:6px}
+/* suggestions popover */
+.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;border-radius:18px;padding:6px;display:none;max-height:300px;overflow:auto;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.sug.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}
+.sug.on{display:block;animation:pop .45s var(--spring)}
+.sug button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:500 15px/1.3 var(--sans);padding:10px 12px;border-radius:12px;cursor:pointer}
+.sug button small{display:block;color:var(--ink2);font-size:12.5px;font-weight:400}
+.sug button:hover,.sug button.act{background:var(--paper2)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+/* switch */
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 4px}
+.sw b{font:650 17px var(--sans)}.sw span{display:block;font-size:13px;color:var(--ink2);font-weight:400;margin-top:2px}
+.tog{position:relative;width:52px;height:32px;flex:none;border-radius:999px;background:var(--paper2);border:1px solid var(--line);cursor:pointer;transition:background .3s}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:38px;height:28px;border-radius:999px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .5s var(--spring),width .3s var(--spring)}
+.tog:active::after{width:44px}
+.tog[aria-checked=true]{background:var(--acc);border-color:transparent}.tog[aria-checked=true]::after{transform:translateX(10px)}
+.tog[aria-checked=true]:active::after{transform:translateX(4px)}
+.partner{overflow:hidden;max-height:0;opacity:0;transition:max-height .6s var(--ease),opacity .4s,margin .4s;margin-top:0}
+.partner.on{max-height:900px;opacity:1;margin-top:14px}
+.partner.on.open{overflow:visible}
+/* buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);cursor:pointer;font:600 15px/1 var(--sans);color:var(--ink);
+ padding:14px 20px;border-radius:14px;min-height:48px;background:var(--card);transition:transform .45s var(--spring),box-shadow .3s,background .3s,border-color .2s}
+.btn:hover{border-color:var(--ink)}
+.btn:active{transform:scale(.96)}
+.btn.primary{color:#fff;background:var(--acc);border-color:transparent;box-shadow:none}
+.btn.primary:hover{filter:brightness(1.06);border-color:transparent}
+.btn.ic{width:44px;height:44px;min-height:44px;padding:0;border-radius:12px}
+.btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.actions{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.actions .note{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:center;max-width:520px}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;animation:rot .8s linear infinite;display:none}
+.btn.busy .spin{display:block}.btn.busy .t{opacity:.9}
+@keyframes rot{to{transform:rotate(1turn)}}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.feat div{border-radius:var(--r);padding:18px;font-size:13.5px;line-height:1.45;color:var(--ink2);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.feat b{display:block;color:var(--ink);font:600 15px var(--serif);margin-bottom:4px}
+.err{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--t-red);color:var(--k-red);font-size:14px;border:1px solid transparent}
+.err.on{display:block;animation:pop .4s var(--spring)}
+footer{width:min(980px,calc(100% - 40px));margin:26px auto 40px;font-size:12.5px;line-height:1.55;color:var(--muted);padding:20px 4px;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+footer b{color:var(--ink)} footer a{color:var(--ink2);font-weight:600}
+/* loading */
+.load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(20,16,10,.35);opacity:0;pointer-events:none;transition:opacity .35s}
+.load.on{opacity:1;pointer-events:auto}
+.load .box{padding:26px 30px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:240px;transform:scale(.9);transition:transform .6s var(--spring);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.load.on .box{transform:none}
+.orb{width:56px;height:56px;border-radius:50%;background:conic-gradient(from 0deg,var(--acc),#EBC47A,var(--acc));animation:rot 1.4s linear infinite;
+ mask:radial-gradient(circle,transparent 52%,#000 54%);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54%)}
+.load .t1{font-weight:650;font-size:16px;font-family:var(--serif)}.load .t2{font-size:13px;color:var(--ink2)}
+/* report sheet */
+.sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(20,16,10,.45);opacity:0;pointer-events:none;transition:opacity .4s;backdrop-filter:blur(3px)}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:50;left:50%;bottom:0;width:min(1100px,100%);height:calc(100dvh - max(18px,env(safe-area-inset-top)));
+ transform:translate(-50%,104%);transition:transform .65s var(--spring);border-radius:var(--r-sheet) var(--r-sheet) 0 0;overflow:hidden;
+ background:var(--paper);border:1px solid var(--line);border-bottom:0;box-shadow:-20px 0 60px -20px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.sheet.on{transform:translate(-50%,0)}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line2);margin:8px auto 0;flex:none;opacity:.8}
+.stool{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:8px;align-items:center;padding:6px;border-radius:999px;max-width:calc(100% - 24px);
+ background:color-mix(in oklab,var(--paper) 85%,transparent);border:1px solid var(--line);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+.stool .btn{min-height:40px;height:40px;padding:0 16px;font-size:14.5px;background:transparent;border-color:transparent}
+.stool .btn:hover{background:var(--paper2);border-color:var(--line)}
+.stool .btn.ic{width:40px;padding:0}
+.stool .btn.primary{background:var(--acc);color:#fff}
+.stool .seg button{padding:8px 12px;font-size:13px}
+.frame{flex:1;position:relative;margin-top:6px;overflow:hidden;border-radius:calc(var(--r-sheet) - 8px) calc(var(--r-sheet) - 8px) 0 0}
+.frame::before{content:"";position:absolute;left:0;right:0;top:0;height:90px;z-index:2;pointer-events:none;
+ background:linear-gradient(var(--paper),transparent);opacity:.75;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+iframe{width:100%;height:100%;border:0;background:#ece7df;display:block}
+.toast{position:fixed;z-index:70;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,140%);padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;transition:transform .6s var(--spring);background:var(--ink);color:var(--paper);border:0}
+.toast.on{transform:translate(-50%,0)}
+@media (max-width:720px){
+ .bar{padding:8px 12px;gap:8px}.brand small{display:none}.brand{font-size:16px}
+ .bar .seg button{padding:7px 6px;font-size:12px;white-space:nowrap}
+ .f,.f.w4,.f.w3{grid-column:span 12}.f.half{grid-column:span 6}
+ .feat{grid-template-columns:1fr}
+ main{margin-top:18px;width:min(980px,calc(100% - 24px))}.card{--pad:16px}
+ footer{width:min(980px,calc(100% - 24px))}
+ .stool{top:16px;gap:4px;padding:4px}.stool .btn{padding:0 12px}.stool .lbl-t{display:none}
+ .stool .seg button{padding:7px 6px;font-size:12px;white-space:nowrap}
+ .actions .btn.primary{width:100%}
+ .sheet{top:6vh;height:auto;bottom:0;border-radius:24px 24px 0 0}
+}
+@media (prefers-reduced-transparency:reduce){
+ .glass,.bar,.stool,.load .box{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--paper)!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+@media (prefers-contrast:more){.glass,.mat,.card{border-color:var(--ink2)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.bar,.stool{background:var(--paper)}}
+.toast:not(.on){opacity:0;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ---- paywall (editorial paper) ---- */
+.tpill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:700 11px/1 var(--sans);letter-spacing:.08em;color:var(--k-amber);background:var(--t-amber);border:1px solid transparent;margin-left:10px;white-space:nowrap}
+.tpill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.btn.unlock{color:#fff;background:var(--acc);border-color:transparent;font-weight:700}
+.btn.locked{opacity:.55}.btn.locked::after{content:"🔒";font-size:12px;margin-left:4px}
+.btn.ic.locked::after{position:absolute;right:2px;top:0}.btn.ic{position:relative}
+.pay-bg{position:fixed;inset:0;z-index:80;background:rgba(20,16,10,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.pay-bg.on{opacity:1;pointer-events:auto}
+.pay{position:fixed;z-index:81;left:50%;top:50%;width:min(440px,calc(100vw - 28px));transform:translate(-50%,-46%) scale(.94);opacity:0;pointer-events:none;
+ border-radius:24px;padding:26px 24px 20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .5s var(--spring),opacity .3s var(--ease)}
+.pay.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+.pay h3{margin:0;font:700 22px/1.2 var(--serif);letter-spacing:-.02em}.pay .pp{display:flex;align-items:baseline;gap:8px;margin:8px 0 14px}
+.pay .pp b{font:800 40px/1 var(--serif);letter-spacing:-.03em;color:var(--ink)}
+.pay .pp span{color:var(--ink2);font-size:14px}
+.pay ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}.pay li{display:flex;gap:10px;align-items:flex-start;color:var(--ink2);font-size:14.5px}
+.pay li::before{content:"✓";flex:none;width:auto;height:auto;font-size:14px;font-weight:800;color:var(--acc);background:none}
+.pay .acts{display:grid;gap:10px}.pay .btn{width:100%;height:50px;min-height:50px;font-size:16px;border-radius:14px;justify-content:center}
+.pay .btn.demo{color:var(--k-amber);background:var(--t-amber);border:1px dashed color-mix(in oklab,var(--k-amber) 40%,transparent);font-weight:700;height:auto;min-height:50px;padding:10px 16px;line-height:1.25}
+.pay .btn.ghost{background:transparent;color:var(--ink2);height:40px;min-height:40px;border-color:transparent}
+.pay .fine{margin:12px 2px 0;font-size:12px;line-height:1.45;color:var(--muted);text-align:center}.pay .fine a{color:inherit}
+.pay .x{position:absolute;right:14px;top:14px;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%}
+.stool .btn{white-space:nowrap}
+.legal{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.legal a{color:inherit;font-weight:600}.legal a.oss{font-weight:400;opacity:.75;font-size:.92em}
+footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
+.pay .consent{display:flex;gap:10px;align-items:flex-start;margin:0 2px 14px;padding:10px 12px;border-radius:14px;background:var(--paper2);font-size:13px;line-height:1.45;color:var(--ink2);cursor:pointer}.pay .consent input{-webkit-appearance:checkbox;appearance:auto;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;min-height:0;width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--acc);cursor:pointer}.pay .consent a{color:inherit;font-weight:600}.pay .consent.need{outline:2px solid #d4351c;outline-offset:1px}
+.pay .upi.na .upitop{filter:blur(7px);opacity:.35;pointer-events:none;user-select:none}.pay .upi.na .upitop+.natip{display:block}.pay .natip{display:none;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink2);margin:-6px 0 10px}
+@media (prefers-reduced-motion:reduce){.pay,.pay-bg{transition:none}}
+@media (max-width:720px){.pay{top:auto;bottom:10px;transform:translate(-50%,30px);border-radius:22px}.pay.on{transform:translate(-50%,0)}.tpill{margin-left:6px;height:22px;padding:0 8px;font-size:12px}
+ .stool .btn.unlock .lbl-u,.stool .btn.unlock .lbl-a{display:none}.stool .btn.unlock::before{content:"🔓";margin-right:4px}.stool .btn.unlock{padding:0 12px;font-size:14px}.stool{gap:5px;padding:5px}.stool .seg button{padding:9px 9px;font-size:13px}.stool .btn.ic{width:38px;min-width:38px}}
+@media (max-width:480px){.bar{gap:8px;padding-left:10px}.brand:has(.tpill:not([hidden])) small{display:none}.bar .tpill{font-size:0;gap:4px;padding:0 7px;margin-left:2px}.bar .tpill::after{content:"TEST";font-size:12px;letter-spacing:.06em}.bar .seg button{padding:9px 10px}.bar .seg button[data-v=en],.bar .seg button[data-v=bi]{font-size:0}.bar .seg button[data-v=en]::after{content:"EN";font-size:13.5px}.bar .seg button[data-v=bi]::after{content:"Both";font-size:13.5px}}
+
+.pay{max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain}
+.pay .pp s{font:600 20px/1 var(--sans);color:var(--muted);text-decoration-thickness:2px}
+.pay .cpn{display:flex;gap:8px;margin:0 0 4px}.pay .cpn input{flex:1;min-width:0;height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--field);font:600 15px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.pay .cpn input::placeholder{text-transform:none;letter-spacing:0;font-weight:500}
+.pay .cpn .btn{width:auto;height:44px;min-height:44px;padding:0 18px;font-size:15px;background:transparent;color:var(--acc);border-color:transparent}
+.pay .cpnmsg{margin:0 4px 12px;min-height:16px;font-size:13px;font-weight:600;color:var(--ink2)}.pay .cpnmsg.ok{color:#1f9e48}.pay .cpnmsg.bad{color:#d4351c}
+.pay .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--paper2);margin:0 0 12px}
+.pay .ptabs button{border:0;background:transparent;border-radius:999px;height:36px;font:600 14px/1 var(--sans);color:var(--ink2);cursor:pointer}.pay .ptabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(28,26,22,.12)}
+.pay .upi{margin:0 0 12px}.pay .upitop{display:flex;gap:14px;align-items:center;padding:12px;border-radius:18px;background:var(--paper2);border:1px solid var(--line)}
+.pay .qr{flex:none;width:148px;height:148px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden}.pay .qr img{width:148px;height:148px;display:block}
+.pay .qr.none{background:repeating-linear-gradient(45deg,var(--line) 0 8px,transparent 8px 16px);font-size:12px;color:var(--muted);text-align:center;padding:10px}
+.pay .upiinfo{display:grid;gap:4px;min-width:0}.pay .upiinfo small{color:var(--ink2);font-size:12.5px}.pay .upiinfo .tip{color:var(--muted)}
+.pay .upiid{font:700 16px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}.pay .upiid.ph{font:600 13.5px/1.3 var(--sans);color:var(--k-amber)}
+.pay .upiinfo .btn{height:42px;min-height:42px;font-size:15px;margin-top:4px;text-decoration:none}.pay .upiinfo .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.pay #upif{display:grid;gap:10px;margin-top:12px}.pay #upif .step{margin:0;font-size:13px;color:var(--ink2)}
+.pay #upif label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--ink2)}.pay #upif label i{font-weight:400;font-style:normal;color:var(--muted)}
+.pay #upif input{height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);font:500 15px/1 var(--sans);color:var(--ink)}
+.pay #upif input[type=file]{padding:10px 12px;height:auto;font-size:13px}.pay #utr{letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.pay .ferr{margin:0;min-height:0;font-size:13px;font-weight:600;color:#d4351c}.pay .ferr:empty{display:none}
+.pay .upiwait{text-align:center;padding:14px 8px 6px;margin-bottom:10px;border-radius:18px;background:var(--paper2)}.pay .upiwait h4{margin:10px 0 6px;font:700 18px/1.2 var(--serif)}
+.pay .upiwait p{margin:0 0 8px;font-size:13.5px;color:var(--ink2)}.pay .upiwait small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.pay .spin{width:34px;height:34px;margin:4px auto 0;border-radius:50%;border:3px solid color-mix(in oklab,var(--acc) 25%,transparent);border-top-color:var(--acc);animation:kvspin 1s linear infinite}
+.pay .upiwait.rej .spin{animation:none;border-color:#ff3b30;display:grid;place-items:center}.pay .upiwait.rej .spin::after{content:"!";font:800 18px/1 var(--sans);color:#ff3b30}
+@keyframes kvspin{to{transform:rotate(360deg)}}
+[data-theme=dark] .pay .ptabs button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+@media (max-width:420px){.pay .upitop{flex-direction:column;text-align:center}.pay .upiinfo{justify-items:center;width:100%}.pay .upiinfo .btn{width:100%}}
+#upisend:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5);box-shadow:none}.pay .paidal{display:block;margin:10px 0 2px;font-size:13.5px;font-weight:600;color:var(--acc);text-decoration:underline;text-underline-offset:3px}.pay .paidal span{font-weight:500}
+
+/* ---- paper polish (keeps pay/form usability) ---- */
+.vpick{margin:16px 0 4px;display:grid;gap:8px}.vpick .lbl{font-size:13px;font-weight:600;color:var(--ink2)}.vpick .seg{max-width:340px}
+.vnote{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}.vnote b{color:var(--ink)}
+.stool .vseg button{padding:9px 10px;font-size:13px}
+@media (max-width:640px){.stool{gap:3px;padding:4px}.stool .seg button,.stool .vseg button{padding:8px 6px;font-size:12px}
+ .stool .btn.ic{width:34px;min-width:34px}.stool .btn.unlock{padding:0 9px;font-size:13px}.stool .btn.unlock::before{content:none}.stool .btn.primary{padding:0;width:34px;min-width:34px}}
+.pay .prod{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.pay .prod button{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--paper2);color:var(--ink);cursor:pointer;font:inherit}
+.pay .prod button[aria-checked=true]{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in oklab,var(--acc) 35%,transparent);background:var(--card)}
+.pay .prod b{font:700 15px var(--serif)}.pay .prod small{font-size:12px;line-height:1.35;color:var(--muted)}
+.pay .fine.hi{margin-bottom:4px}
+.pay .upiinfo .btn.primary{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc);border-color:transparent}
+.pay .paidal:hover{text-decoration:underline}
+.stool .btn.primary.locked{background:transparent;color:var(--ink2)}
+.pay .cpn input{text-transform:none;letter-spacing:.02em;font-weight:500}
+@media (max-width:640px){.card{--pad:18px}main{margin-top:22px;gap:18px}.feat{gap:12px}}
+
+/* ---- saved profiles (this device only) ---- */
+#form .consent{display:flex;gap:10px;align-items:flex-start;grid-column:1/-1;margin-top:2px;padding:10px 12px;border-radius:14px;background:var(--paper2);font-size:13px;line-height:1.45;color:var(--ink2);cursor:pointer;font-weight:400}
+#form .consent input{-webkit-appearance:checkbox;appearance:auto;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;min-height:0;width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--acc);cursor:pointer}
+#form .consent small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.savedbox{margin:0 0 16px;padding:12px;border-radius:16px;background:var(--paper2);border:1px solid var(--line);display:grid;gap:8px}
+.savedbox .saved-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.savedbox .saved-head .lbl{padding-left:2px;font-size:13px}
+.saved-acts{display:flex;flex-wrap:wrap;gap:8px}
+.saved-acts .btn{min-height:40px;height:40px;padding:0 12px;font-size:13.5px;background:var(--card)}
+.savedbox select{min-height:44px;padding:10px 12px}
+#savedrenbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#savedrenbox[hidden]{display:none!important}
+#savedrenbox input{flex:1;min-width:140px;min-height:44px}
+.unlocksbox{margin-top:4px;padding-top:8px;border-top:1px solid var(--line)}
+.unlocksbox .lbl{display:block;margin-bottom:6px}
+.unlocksbox ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.unlocksbox li{font-size:13px;color:var(--ink2);padding:4px 2px}
+#savedui[hidden],#unlocksbox[hidden]{display:none!important}
+#unlocksbox:first-child,#savedui:only-child .unlocksbox,#savedui[hidden]+#unlocksbox{border-top:0;padding-top:0;margin-top:0}
+#form .consent.savelocal{margin:14px 0 0}
+@media (max-width:720px){.saved-acts .btn{flex:1 1 calc(50% - 8px)}}
+
+/* report version list in the birth-details form */
+.vlist{display:grid;gap:8px}
+.vlist button{display:grid;gap:4px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.vlist button[aria-checked=true]{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in oklab,var(--acc) 30%,transparent);background:var(--paper)}
+.vlist button b{font-size:14px;font-weight:700;color:var(--ink)}
+.vlist button small{font:500 12.5px/1.45 var(--sans);color:var(--muted)}
+.vlist button b .vp{color:var(--acc);white-space:nowrap}
+.vlist button small [lang=hi]{display:block;margin-top:2px}
+.vpick .vlist{max-width:none}
+.v7box{display:grid;gap:8px;margin-top:6px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--paper)}.v7box[hidden]{display:none}.v7adv{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.v7adv summary{cursor:pointer;font-weight:600}.v7box .lbl{font-size:13px;font-weight:600;color:var(--ink2)}.v7box em{font-style:normal;font-weight:500;color:var(--muted)}
+.evlist{display:grid;gap:8px}.evrow{display:grid;grid-template-columns:minmax(0,1.4fr) 76px 86px minmax(0,1fr) 36px;gap:6px;align-items:center}.evrow select,.evrow input,.lq select,.lq input{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.evrow .evx{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:18px;line-height:1}
+.evadd{justify-self:start}.lq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.lq label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2);min-width:0}
+@media (max-width:480px){.evrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}.evrow .evk,.evrow .evc{grid-column:1/-1}}
+@media (max-width:900px){.stool{width:calc(100% - 20px);max-width:none;flex-wrap:wrap;justify-content:center;row-gap:3px;border-radius:22px}.stool .vseg{order:9;flex:1 1 100%;display:flex;max-width:none}.stool .vseg button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:12px}}
+
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--acc);color:var(--acc-ink);padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
+.navlinks{display:none;gap:18px;margin-left:20px;font-size:13.5px;font-weight:600}.navlinks a{color:var(--ink2);text-decoration:none;transition:color .15s}.navlinks a:hover{color:var(--acc)}@media(min-width:860px){.navlinks{display:flex}}.trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tp{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink2);box-shadow:0 2px 8px -4px rgba(0,0,0,.08)}.tp svg{width:14px;height:14px;color:var(--acc);flex:none}.h2ico{display:inline-flex;align-items:center;gap:8px}.h2ico svg{width:20px;height:20px;color:var(--acc)}.fdisc{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--paper2);border-left:3.5px solid var(--acc);font-size:12.5px;line-height:1.55;color:var(--ink2)}</style></head>
+<body>
+<a class="skip" href="#main">Skip to the form · फ़ॉर्म पर जाएँ</a>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="bar glass" id="bar">
+ <div class="brand"><div class="om" aria-hidden="true">ॐ</div><div>kundali.lifebook<small>Vedic birth chart</small></div><span class="tpill" id="tpill" hidden title="Payments are in test mode. No real money is charged.">TEST MODE</span></div>
+ <div class="sp"></div>
+ <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang">
+  <span class="thumb"></span>
+  <button type="button" role="radio" aria-checked="true" data-v="en">English</button>
+  <button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिंदी</button>
+  <button type="button" role="radio" aria-checked="false" data-v="hl">Hinglish</button>
+  <button type="button" role="radio" aria-checked="false" data-v="bi">Bilingual</button>
+ </div>
+ <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+
+
+<main id="main" tabindex="-1">
+ <section class="hero">
+  <h1>Your full <span>janma patrika</span>, in the language you read.</h1>
+  <p>Charts, dashas, yogas and simple remedies, in English, Hindi or both.</p>
+  <p>Calculated with Swiss Ephemeris, Lahiri ayanamsa and whole-sign houses. The same birth details always give the same report — not a random AI answer. No fear-based predictions, no paid question packs. Remedies are optional guidance, not guarantees. <span lang="hi">गणना Swiss Ephemeris, लाहिरी अयनांश और पूर्ण-राशि भाव से। एक ही जन्म विवरण से हर बार वही रिपोर्ट — कोई यादृच्छिक एआई उत्तर नहीं। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं।</span></p>
+ </section>
+ <form class="card mat" id="form" novalidate autocomplete="off">
+  <h2 class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Birth details</h2>
+  <div class="savedbox" id="savedwrap" hidden>
+   <div id="savedui" hidden>
+    <div class="saved-head"><span class="lbl" id="savedlbl">Saved profiles <span lang="hi">· सहेजे हुए विवरण</span></span>
+     <button type="button" class="link" id="savedclear">Clear all <span lang="hi">· सभी हटाएँ</span></button></div>
+    <label class="sr" for="savedpick">Saved profiles</label>
+    <select id="savedpick" aria-label="Saved profiles"></select>
+    <div class="saved-acts">
+     <button type="button" class="btn" id="saveduse">Use</button>
+     <button type="button" class="btn" id="savedren">Rename</button>
+     <button type="button" class="btn" id="saveddel">Delete</button>
+    </div>
+    <div id="savedrenbox" hidden>
+     <input id="savedreninp" maxlength="80" aria-label="New profile name">
+     <button type="button" class="btn" id="savedrenok">Save</button>
+     <button type="button" class="link" id="savedrencancel">Cancel</button>
+    </div>
+   </div>
+   <div class="unlocksbox" id="unlocksbox" hidden>
+    <span class="lbl">Unlocked reports on this device <span lang="hi">· इस डिवाइस पर खुली पत्रिकाएँ</span></span>
+    <ul id="unlockslist"></ul>
+    <p class="hint">To reopen one, load the same birth details and create the report. The unlock stays in this browser. <span lang="hi">फिर से खोलने के लिए वही जन्म विवरण भरें और रिपोर्ट बनाएँ। अनलॉक इसी ब्राउज़र में रहता है।</span></p>
+   </div>
+  </div>
+  <div class="grid">
+   <div class="f w12"><label for="name">Full name</label><input id="name" required maxlength="80" placeholder="e.g. Rohit Agarwal" autocomplete="off"></div>
+   <div class="f w4"><span class="lbl" id="gl">Gender</span>
+    <div class="seg" role="radiogroup" aria-labelledby="gl" data-seg="gender" style="display:grid"><span class="thumb"></span>
+     <button type="button" role="radio" aria-checked="true" data-v="M">Male</button><button type="button" role="radio" aria-checked="false" data-v="F">Female</button></div></div>
+   <div class="f w4 half"><label for="date">Date of birth</label><input id="date" type="date" required min="1800-01-01" max="2100-12-31"></div>
+   <div class="f w4 half"><label for="time">Time of birth</label><input id="time" type="time" step="1" required></div>
+   <label class="consent tsure" style="grid-column:1/-1;margin-top:2px"><input type="checkbox" id="tsure"> <span>Birth time is from a record (hospital or certificate). <span lang="hi">जन्म-समय रिकॉर्ड से है।</span> Adds the fine divisional charts (D10, D7, D4, D12, D60).</span></label>
+   <div class="f w12"><label for="place">Place of birth</label>
+    <input id="place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug">
+    <div class="sug glass" id="sug" role="listbox"></div>
+    <div class="coords" id="coords"><span class="hint">Pick a place from the list, or enter coordinates by hand.</span></div>
+   </div>
+   <div class="f w12" id="manual" hidden><div class="grid">
+    <div class="f w4 half"><label for="lat">Latitude (° N +)</label><input id="lat" inputmode="decimal" placeholder="26.7606"></div>
+    <div class="f w4 half"><label for="lon">Longitude (° E +)</label><input id="lon" inputmode="decimal" placeholder="83.3732"></div>
+    <div class="f w4"><label for="tz">Time zone</label><input id="tz" placeholder="Asia/Kolkata or +5.5" value="Asia/Kolkata"></div></div></div>
+  </div>
+  <div class="sw" style="margin-top:14px"><div><b>Add partner for guna milan</b><span>Ashtakoota matching (36 points) and a manglik check, added to the report.</span></div>
+   <button type="button" class="tog" id="ptog" role="switch" aria-checked="false" aria-label="Add partner"></button></div>
+  <div class="partner" id="partner"><div class="grid">
+   <div class="f w12"><label for="p_name">Partner's name</label><input id="p_name" maxlength="80" placeholder="Full name"></div>
+   <div class="f w4"><span class="lbl" id="pgl">Gender</span><div class="seg" role="radiogroup" aria-labelledby="pgl" data-seg="p_gender" style="display:grid"><span class="thumb"></span>
+    <button type="button" role="radio" aria-checked="false" data-v="M">Male</button><button type="button" role="radio" aria-checked="true" data-v="F">Female</button></div></div>
+   <div class="f w4 half"><label for="p_date">Date of birth</label><input id="p_date" type="date" min="1800-01-01" max="2100-12-31"></div>
+   <div class="f w4 half"><label for="p_time">Time of birth</label><input id="p_time" type="time" step="1"></div>
+   <div class="f w12"><label for="p_place">Place of birth</label><input id="p_place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p_sug">
+    <div class="sug glass" id="p_sug" role="listbox"></div><div class="coords" id="p_coords"><span class="hint">Pick a place from the list.</span></div></div>
+  </div></div>
+  <div class="vpick"><span class="lbl" id="vl">Report version <span lang="hi">· रिपोर्ट संस्करण</span></span>
+   <div class="vlist" role="radiogroup" aria-labelledby="vl" data-seg="ver">
+    <div class="vpick-guide" style="margin:0 0 10px;padding:9px 12px;border-radius:10px;background:rgba(140,74,39,.07);border:1px solid rgba(140,74,39,.22);font-size:12.5px;line-height:1.5"><b>Choose your report:</b> Pick <b>Complete Kundali Report</b> for charts, divisional tables, 12-house analysis, yogas, dashas &amp; plain-language summary organized under 5 clean topic heads. Pick <b>Life Book</b> for the modern personal life-book with Hard Times, 5-year map &amp; partner match. <span lang="hi"><b>रिपोर्ट चुनें:</b> कुंडलियाँ, तालिकाएँ, 12 भाव, योग, दशा और सरल सार के लिए <b>संपूर्ण जन्म-पत्रिका</b> चुनें, या आधुनिक <b>जीवन-पुस्तक</b> चुनें।</span></div>
+    <button type="button" role="radio" aria-checked="true" data-v="v6"><b>Complete Kundali Report <span lang="hi">· संपूर्ण जन्म-पत्रिका</span> <span class="vp" data-pr="v6">· ₹599</span></b><small>Organized into 5 easy-to-read heads without long scrolling: Plain Summary, Charts &amp; Verification Tables, Life Areas &amp; 12 Houses, 10-Year Timing &amp; Dashas, and Yogas/Glossary. <span lang="hi">बिना लंबी स्क्रॉलिंग के 5 साफ़ खंडों में: सरल सार, कुंडलियाँ व सत्यापन तालिकाएँ, जीवन क्षेत्र व 12 भाव, 10-वर्षीय दशा-समय और योग/शब्दावली।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v7"><b>Life Book <span lang="hi">· जीवन-पुस्तक</span> <span class="vp" data-pr="v7">· ₹699</span></b><small>A written life guide in brief or in detail: who you are, what you have lived, what is happening now, and the years ahead, with practical guidance — no confidence scores. <span lang="hi">संक्षेप या विस्तार में लिखी जीवन-मार्गदर्शिका: आप कौन हैं, क्या जिया, अब क्या हो रहा है, और आगे के वर्ष, व्यावहारिक सुझाव के साथ — बिना अंकों के भरोसे के।</span></small></button>
+   </div>
+   <p class="vnote" id="vnote">Each report is a separate purchase (incl. all taxes), with a free preview. An unlock opens only that report. One-time unlock per chart across English, Hindi, Hinglish and Bilingual. <span lang="hi">हर रिपोर्ट अलग खरीदनी होती है (सभी कर सहित), मुफ़्त नमूने के साथ। अनलॉक केवल उसी रिपोर्ट को खोलता है। एक चार्ट के लिए एक बार का अनलॉक, सभी भाषाओं में।</span></p>
+   <div class="v7box" id="v7box" hidden>
+    <span class="lbl">Life events for birth-time check <span lang="hi">· जन्म-समय जाँच के लिए जीवन की घटनाएँ</span> <em>(optional · वैकल्पिक)</em></span>
+    <p class="vnote">Add up to 6 past events and how sure you are of each date, in plain words. The book searches about ±2 hours around your birth time and may gently adjust it. Without events the book still works and says the time was not checked. <span lang="hi">6 तक पिछली घटनाएँ और हर तारीख का भरोसा, सादी भाषा में जोड़ें। पुस्तक जन्म-समय के लगभग ±2 घंटे में खोज कर समय को कोमलता से मिला सकती है। घटनाओं के बिना भी पुस्तक बनती है और बताती है कि समय जाँचा नहीं गया।</span></p>
+    <div class="evlist" id="evlist"></div>
+    <button type="button" class="btn ghost evadd" id="evadd">+ Add event <span lang="hi">· घटना जोड़ें</span></button>
+    <span class="lbl" style="margin-top:6px">A few questions about your life <span lang="hi">· आपके जीवन के बारे में कुछ प्रश्न</span> <em>(optional · वैकल्पिक)</em></span>
+    <p class="vnote">Used only so the report does not predict things that are already untrue for you. Not stored. <span lang="hi">केवल इसलिए कि रिपोर्ट ऐसी बात न कहे जो आपके लिए पहले से ग़लत है। सहेजा नहीं जाता।</span></p>
+    <div class="lq">
+     <label>Work <span lang="hi">· काम</span><select id="lq_job"><option value="">—</option><option value="salaried">Salaried job · नौकरी</option><option value="business">Business · व्यापार</option><option value="student">Student · विद्यार्थी</option><option value="homemaker">Homemaker · गृहिणी/गृहस्थ</option><option value="not_working">Not working now · अभी काम नहीं</option><option value="retired">Retired · सेवानिवृत्त</option></select></label>
+     <label>Marital status <span lang="hi">· वैवाहिक स्थिति</span><select id="lq_marital"><option value="">—</option><option value="single">Single · अविवाहित</option><option value="married">Married · विवाहित</option><option value="divorced">Divorced · तलाक़शुदा</option><option value="widowed">Widowed · विधवा/विधुर</option></select></label>
+     <label>Siblings <span lang="hi">· भाई-बहन</span><input id="lq_sib" type="number" min="0" max="15" inputmode="numeric" placeholder="—"></label>
+     <label>Children <span lang="hi">· संतान</span><input id="lq_kids" type="number" min="0" max="15" inputmode="numeric" placeholder="—"></label>
+     <label>Health history <span lang="hi">· स्वास्थ्य</span><select id="lq_health"><option value="">—</option><option value="none">No major issue · कोई बड़ी समस्या नहीं</option><option value="ongoing">Ongoing condition · चल रही समस्या</option><option value="past_major">Past major illness/surgery · पहले बड़ी बीमारी/ऑपरेशन</option></select></label>
+    </div>
+    <p class="vnote">Optional marriage matching (Ashtakoota + Mangal) uses the partner details above, included in the Life Book at ₹699. <span lang="hi">वैकल्पिक विवाह-मिलान (अष्टकूट + मंगल) ऊपर के साथी-विवरण से, जीवन-पुस्तक में ₹699 में शामिल।</span></p>
+    <details class="v7adv" id="v7adv"><summary>Advanced calculation options <span lang="hi">· उन्नत गणना विकल्प</span></summary>
+     <p class="vnote">Defaults stay Lahiri ayanamsa, mean node, and a 365.25-day year. Changing these rebuilds the same story with a different traditional convention. <span lang="hi">पूर्व-निर्धारित: लाहिरी अयनांश, मध्यम नोड, 365.25 दिन का वर्ष।</span></p>
+     <div class="lq">
+      <label>Ayanamsa <span lang="hi">· अयनांश</span><select id="v7_ayanamsa"><option value="lahiri" selected>Lahiri (default)</option><option value="kp">KP (Krishnamurti)</option><option value="raman">Raman</option></select></label>
+      <label>Rahu–Ketu <span lang="hi">· नोड</span><select id="v7_node"><option value="mean" selected>Mean node (default)</option><option value="true">True node</option></select></label>
+      <label>Year length <span lang="hi">· वर्ष</span><select id="v7_year"><option value="mean365" selected>365.25 days (default)</option><option value="360">360 days</option><option value="sidereal">True sidereal year</option></select></label>
+     </div>
+    </details>
+   </div></div>
+  <div class="err" id="err" role="alert"></div>
+  <label class="consent savelocal"><input type="checkbox" id="savelocal"> <span>Save these details on this device. <span lang="hi">इन विवरणों को इस डिवाइस पर सहेजें।</span><small>Saved only in this browser, on this device. We never store them on our server. <span lang="hi">केवल इस डिवाइस के ब्राउज़र में रहता है। हमारे सर्वर पर नहीं सहेजा जाता।</span></small></span></label>
+  <div class="actions">
+   <div class="note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Computed on the fly and discarded on our server. Saving on this device is optional. <span lang="hi">हमारे सर्वर पर नहीं रखा जाता। इस डिवाइस पर सहेजना वैकल्पिक है।</span></div>
+   <button class="btn primary" id="go" type="submit"><span class="spin"></span><span class="t">Create my report</span></button>
+  </div>
+ </form>
+ <section class="feat">
+  <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Complete Charts &amp; Life Book</b>Lagna, Navamsha, 12 houses, Dashas, Yogas, Shadbala, and plain-word chapters.</div>
+  <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>4 Language Modes</b>Read in English, हिंदी, conversational Hinglish, or Bilingual side by side.</div>
+  <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print-Ready A4 PDF</b>Clean page numbering, topic-head tabs, and instant PDF export.</div>
+ </section>
+</main>
+<footer class="mat">
+ <b>Privacy.</b> Your birth details are used in memory to build the report and discarded; they are never stored on our servers. A saved profile stays in your own browser. If you pay by UPI we keep only what is needed to check the payment (your name, a one-way code of the birth details, the UTR, the screenshot and any contact you add) and delete it on a schedule. The place you type is sent to Open-Meteo to find coordinates. No account, no ads, no tracking. <a href="/privacy">Privacy</a>.<br>
+ <div class="fdisc" id="site-disclaimer"><b>For entertainment only.</b> Astrology is a traditional belief, not science. Reports are computer-generated and are not medical, legal, financial or psychological advice. No promise, guarantee or legal obligation is created by this site or any report; use it at your own risk. <span lang="hi"><b>केवल मनोरंजन के लिए।</b> ज्योतिष एक पारंपरिक विश्वास है, विज्ञान नहीं। रिपोर्ट कंप्यूटर से बनती है और चिकित्सा, कानूनी, आर्थिक या मनोवैज्ञानिक सलाह नहीं है। इस साइट या किसी रिपोर्ट से कोई वादा, गारंटी या कानूनी बाध्यता नहीं बनती; अपने विवेक और जोखिम पर उपयोग करें।</span></div>
+ <span class="legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a><a href="/contact">Contact</a><a class="oss" href="/licence">Open-source licence</a></span>
+ <span class="copy">© kundali.lifebook. All rights reserved (report text and design).</span>
+</footer>
+<div class="load" id="load" aria-live="polite"><div class="box glass"><div class="orb"></div><div class="t1">Casting your chart…</div><div class="t2" id="loadt">Planets, dashas and vargas</div></div></div>
+<div class="sheet-bg" id="sbg"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Your report">
+ <div class="grab"></div>
+ <div class="stool glass">
+  <button type="button" class="btn ic" id="close" aria-label="Close report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang2"><span class="thumb"></span>
+   <button type="button" role="radio" aria-checked="true" data-v="en">EN</button><button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिं</button><button type="button" role="radio" aria-checked="false" data-v="hl">HL</button><button type="button" role="radio" aria-checked="false" data-v="bi">Both</button></div>
+  <div class="seg vseg" role="radiogroup" aria-label="Report version" data-seg="ver2"><span class="thumb"></span>
+   <button type="button" role="radio" aria-checked="true" data-v="v6" aria-label="Complete Kundali Report">Complete Report</button><button type="button" role="radio" aria-checked="false" data-v="v7" aria-label="Life Book">Life Book</button></div>
+  <button type="button" class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹599"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹599</span></button>
+  <button type="button" class="btn ic" id="listen" aria-label="Listen to summary" title="Listen to summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+  <button type="button" class="btn primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="lbl-t">Download PDF</span></button>
+ </div>
+ <div class="frame"><iframe id="rep" title="Kundali report"></iframe></div>
+</section>
+<div class="pay-bg" id="paybg"></div>
+<section class="pay" id="pay" role="dialog" aria-modal="true" aria-labelledby="payh">
+ <button type="button" class="btn ic x" id="payx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ <h3 id="payh">Unlock the full report</h3>
+ <div class="prod" id="prod" role="radiogroup" aria-label="Choose report">
+  <button type="button" role="radio" aria-checked="true" data-p="v6"><b id="p4b">Complete report · ₹599</b><small id="p4s">Full birth-chart report <span lang="hi">· पूरी जन्म-पत्रिका</span></small></button></div>
+ <div class="pp"><s id="ppold" hidden>₹599</s><b id="ppnow">₹599</b><span id="ppnote">total for one report · incl. all taxes</span></div>
+ <ul><li id="ppinc"><span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span></li></ul>
+ <p class="fine" id="payabout">Calculated with Swiss Ephemeris, Lahiri ayanamsa and whole-sign houses. The same birth details always give the same report. No fear-based predictions, no paid question packs. Remedies are optional guidance, not guarantees. <span lang="hi">गणना Swiss Ephemeris, लाहिरी अयनांश और पूर्ण-राशि भाव से। एक ही जन्म विवरण से हर बार वही रिपोर्ट। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं।</span></p>
+ <form class="cpn" id="cpnf" autocomplete="off"><input id="cpn" maxlength="24" placeholder="Coupon code" aria-label="Coupon code" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="cpnapply" type="submit">Apply</button></form>
+ <p class="cpnmsg" id="cpnmsg" role="status"></p>
+ <div class="ptabs" id="ptabs" hidden role="tablist"><button type="button" class="on" data-m="upi" role="tab">Pay via UPI</button><button type="button" data-m="rzp" role="tab">Card / other</button></div>
+ <label class="consent" id="consentl"><input type="checkbox" id="agree"> <span>I understand this is for entertainment only, I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a>, <a href="/privacy" target="_blank" rel="noopener">Privacy</a> and <a href="/refund" target="_blank" rel="noopener">Refunds</a>, and I am 18+ or have a parent’s consent.</span></label>
+ <div class="upi" id="upibox" hidden>
+  <div class="upitop"><div class="qr" id="qrwrap"><img id="upiqr" alt="UPI QR code" width="148" height="148"></div>
+   <div class="upiinfo"><small>Pay <b id="upiamt">₹599</b> to</small><div class="upiid" id="upiid">[UPI ID to be set by owner]</div><small id="upinm"></small>
+    <a class="btn primary" id="upiopen" href="#">Open UPI app</a><small class="tip">Or scan the QR with any UPI app.</small></div></div>
+  <a class="paidal" id="paidal" href="#utr">Paid already? Enter your UTR here <span lang="hi">· भुगतान कर चुके हैं? यहाँ UTR डालें</span></a>
+  <p class="natip">Tick the box above to see the UPI QR and payment details.</p>
+  <form id="upif" novalidate><p class="step">After paying, enter the details below. We check each payment by hand and unlock your report.</p>
+   <label>UTR / UPI reference no. <input id="utr" inputmode="numeric" maxlength="14" pattern="[0-9]{12}" placeholder="12 digits" required></label>
+   <label>Phone or email <i>(optional, only if we need to reach you)</i><input id="ucontact" maxlength="120" placeholder="Optional"></label>
+   <label>Payment screenshot<input id="ushot" type="file" accept="image/*" required></label>
+   <p class="ferr" id="uerr" role="alert"></p>
+   <button class="btn primary" id="upisend" type="submit">Submit for approval</button></form>
+ </div>
+ <div class="upiwait" id="upiwait" hidden><div class="spin" aria-hidden="true"></div><h4 id="uwt">Waiting for approval</h4>
+  <p id="uwp">We have your payment details. We check each UPI payment by hand, usually within a few hours. Keep this tab open, or come back later on this device: the report unlocks automatically once approved.</p>
+  <small id="uwid"></small><button class="btn ghost" id="uwnew" type="button">Submit a different payment</button></div>
+ <div class="acts"><button type="button" class="btn primary" id="payfree" hidden>Unlock free with coupon</button>
+  <button type="button" class="btn primary" id="paygo">Unlock full report · ₹599</button>
+  <button type="button" class="btn demo" id="paydemo" hidden>Demo payment (test mode, no money charged)</button>
+  <button type="button" class="btn ghost" id="paycancel">Not now</button></div>
+ <p class="fine hi" id="payhi" lang="hi">यह रिपोर्ट केवल मनोरंजन एवं मार्गदर्शन हेतु है; किसी परिणाम की गारंटी नहीं। रिपोर्ट खुलने के बाद कोई रिफ़ंड नहीं (पुराने अपग्रेड सहित)। यदि धन हमारे खाते में पहुँच गया और रिपोर्ट नहीं खुली, या आपने दो बार भुगतान किया, तो 7 दिनों में UTR या भुगतान आईडी के साथ लिखें — हम रिपोर्ट खोलेंगे या बेमेल राशि लौटाएँगे। ख़रीद आपके अपने जोखिम पर। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं। महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श लें।</p>
+ <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. Payment is final once the report opens; if you were charged and it did not open, write within 7 days with the payment id or UTR. For entertainment only: see the <a href="/terms">Terms</a>.</p>
+</section>
+<div class="toast glass" id="toast" role="status"></div>
+<audio id="aud" hidden></audio>
+<script>
+/* kundali.lifebook on-device saved birth profiles.
+   Storage helpers only: no network, no cookies, no server. This file is copied
+   verbatim into a script block in web/index.html; keep the two identical.
+   Node tests load this file directly. */
+(function (root) {
+  var KEY = "kv3_saved_profiles";
+  var UNLOCK_KEY = "kv3_unlocks";
+  var MAX = 20;
+  var LABEL_MAX = 80;
+
+  function safeParse(storage, key, fallback) {
+    try {
+      var raw = storage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function uid() {
+    return "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function cleanPlace(pl) {
+    if (!pl || typeof pl !== "object") return null;
+    var lat = Number(pl.lat), lon = Number(pl.lon);
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+    var o = { name: String(pl.name || pl.place || "").trim().slice(0, 120), lat: lat, lon: lon };
+    if (pl.tz_name) o.tz_name = String(pl.tz_name).trim().slice(0, 80);
+    if (pl.tz != null && pl.tz !== "" && isFinite(Number(pl.tz))) o.tz = Number(pl.tz);
+    if (pl.country) o.country = String(pl.country).trim().slice(0, 80);
+    if (pl.admin1) o.admin1 = String(pl.admin1).trim().slice(0, 80);
+    if (pl.place_hi) o.place_hi = String(pl.place_hi).trim().slice(0, 120);
+    if (!o.name) o.name = "Birthplace";
+    return o;
+  }
+
+  function cleanPerson(p, withSure) {
+    if (!p || typeof p !== "object") return null;
+    var name = String(p.name || "").trim().slice(0, LABEL_MAX);
+    var date = String(p.date || "").trim();
+    var time = String(p.time || "").trim();
+    var gender = p.gender === "F" ? "F" : (p.gender === "M" ? "M" : "");
+    if (!name || !date || !time || !gender) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    if (!/^\d{2}:\d{2}(:\d{2})?$/.test(time)) return null;
+    var place = cleanPlace(p.place) || cleanPlace(p);
+    if (!place) return null;
+    var o = { name: name, gender: gender, date: date, time: time, place: place };
+    if (withSure) o.time_sure = !!p.time_sure;
+    if (p.manual) o.manual = true;
+    return o;
+  }
+
+  function fingerprint(rec) {
+    var p = rec.partner;
+    return [rec.name, rec.date, rec.time, rec.gender, p ? (p.name + "|" + p.date + "|" + p.time) : ""].join("|");
+  }
+
+  function normalize(rec, keepId) {
+    var core = cleanPerson(rec, true);
+    if (!core) return null;
+    var id = keepId && typeof rec.id === "string" && /^p_[A-Za-z0-9_]+$/.test(rec.id) ? rec.id : uid();
+    var out = {
+      id: id,
+      label: String(rec.label || core.name).trim().slice(0, LABEL_MAX) || core.name,
+      savedAt: Number(rec.savedAt) > 0 ? Number(rec.savedAt) : Date.now(),
+      name: core.name,
+      gender: core.gender,
+      date: core.date,
+      time: core.time,
+      time_sure: !!core.time_sure,
+      place: core.place,
+      manual: !!rec.manual
+    };
+    if (rec.partner) {
+      var pr = cleanPerson(rec.partner, false);
+      if (pr) out.partner = pr;
+    }
+    return out;
+  }
+
+  function create(storage) {
+    function read() {
+      if (!storage) return [];
+      var data = safeParse(storage, KEY, null);
+      var list = [];
+      if (Array.isArray(data)) list = data;
+      else if (data && Array.isArray(data.profiles)) list = data.profiles;
+      var out = [];
+      for (var i = 0; i < list.length; i++) {
+        var n = normalize(list[i], true);
+        if (n) out.push(n);
+      }
+      return out;
+    }
+    function write(list) {
+      if (!storage) return false;
+      try {
+        storage.setItem(KEY, JSON.stringify({ v: 1, profiles: list.slice() }));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    function cap(list, keepId) {
+      if (list.length <= MAX) return list;
+      var dec = list.map(function (p, i) { return { p: p, i: i }; });
+      dec.sort(function (a, b) {
+        if (a.p.id === keepId && b.p.id !== keepId) return 1;
+        if (b.p.id === keepId && a.p.id !== keepId) return -1;
+        var da = a.p.savedAt || 0, db = b.p.savedAt || 0;
+        if (da !== db) return da - db;
+        return a.i - b.i;
+      });
+      return dec.slice(dec.length - MAX).map(function (x) { return x.p; });
+    }
+    return {
+      key: KEY,
+      unlockKey: UNLOCK_KEY,
+      max: MAX,
+      list: function () {
+        return read().sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
+      },
+      get: function (id) {
+        var list = read();
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+        return null;
+      },
+      upsert: function (rec) {
+        var list = read();
+        var cur = normalize(rec, !!rec.id);
+        if (!cur) return { ok: false, error: "invalid" };
+        cur.savedAt = Date.now();
+        var idx = -1;
+        if (rec.id) {
+          for (var i = 0; i < list.length; i++) if (list[i].id === rec.id) { idx = i; break; }
+        }
+        if (idx < 0) {
+          var fp = fingerprint(cur);
+          for (var j = 0; j < list.length; j++) if (fingerprint(list[j]) === fp) { idx = j; break; }
+        }
+        if (idx >= 0) {
+          cur.id = list[idx].id;
+          if (!rec.label) cur.label = list[idx].label;
+          list[idx] = cur;
+        } else {
+          list.push(cur);
+        }
+        list = cap(list, cur.id);
+        if (!write(list)) return { ok: false, error: "storage" };
+        return { ok: true, profile: cur };
+      },
+      rename: function (id, label) {
+        var list = read();
+        label = String(label || "").trim().slice(0, LABEL_MAX);
+        if (!label) return { ok: false, error: "invalid" };
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) {
+          list[i].label = label;
+          if (!write(list)) return { ok: false, error: "storage" };
+          return { ok: true, profile: list[i] };
+        }
+        return { ok: false, error: "missing" };
+      },
+      remove: function (id) {
+        var before = read();
+        var list = before.filter(function (p) { return p.id !== id; });
+        if (list.length === before.length) return { ok: false, error: "missing" };
+        if (!write(list)) return { ok: false, error: "storage" };
+        return { ok: true };
+      },
+      clearAll: function () {
+        if (!storage) return false;
+        try { storage.removeItem(KEY); return true; } catch (e) { return false; }
+      },
+      listUnlocks: function (nowSec) {
+        if (nowSec == null) nowSec = Date.now() / 1000;
+        var a = safeParse(storage, UNLOCK_KEY, []);
+        if (!Array.isArray(a)) return [];
+        var out = [];
+        for (var i = 0; i < a.length; i++) {
+          var x = a[i];
+          if (!x || !x.t || !(x.exp > nowSec + 60)) continue;
+          out.push({ t: x.t, exp: x.exp, label: x.label ? String(x.label).slice(0, LABEL_MAX) : "" });
+        }
+        return out;
+      }
+    };
+  }
+
+  var api = { create: create, KEY: KEY, UNLOCK_KEY: UNLOCK_KEY, MAX: MAX, LABEL_MAX: LABEL_MAX };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.KV3Saved = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+</script>
+<script src="/v6/engine.js"></script>
+<script>
+(()=>{const $=s=>document.getElementById(s);const st={ver:'v6',ver2:'v6',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false,genq:false};
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
+/* light/dark theme (Nagrik family) */
+(()=>{const root=document.documentElement,meta=document.querySelector('meta[name=theme-color]');
+ const set=th=>{root.dataset.theme=th;try{localStorage.setItem('kv3-theme',th)}catch(e){};if(meta)meta.content=th==='dark'?'#13120F':'#F5EFE4'};
+ let th;try{th=localStorage.getItem('kv3-theme')}catch(e){th=null}
+ set(th||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+ document.getElementById('themeBtn').onclick=()=>set(root.dataset.theme==='dark'?'light':'dark')})();
+/* segmented controls with a sliding glass thumb */
+function segInit(seg){const k=seg.dataset.seg,th=seg.querySelector('.thumb'),bs=[...seg.querySelectorAll('button')];
+ const place=()=>{if(!th)return;const b=bs.find(x=>x.getAttribute('aria-checked')==='true')||bs[0];th.style.width=b.offsetWidth+'px';th.style.transform=`translateX(${b.offsetLeft-3}px)`;seg.style.setProperty('--tx',`translateX(${b.offsetLeft-3}px)`)};
+ seg._set=v=>{bs.forEach(b=>b.setAttribute('aria-checked',b.dataset.v===v));st[k]=v;place()};
+ bs.forEach(b=>{b.addEventListener('pointerdown',()=>seg.classList.add('pressing'));b.addEventListener('click',()=>{seg._set(b.dataset.v);seg.dispatchEvent(new CustomEvent('change',{detail:b.dataset.v}))})});
+ addEventListener('pointerup',()=>seg.classList.remove('pressing'));
+ seg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=bs.findIndex(x=>x.getAttribute('aria-checked')==='true');const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.click();n.focus()});
+ new ResizeObserver(place).observe(seg);place();return seg}
+const segs={};document.querySelectorAll('[data-seg]').forEach(s=>segs[s.dataset.seg]=segInit(s));
+segs.lang.addEventListener('change',e=>{segs.lang2._set(e.detail)});
+segs.lang2.addEventListener('change',e=>{segs.lang._set(e.detail);if(st.last)generate(true)});
+segs.ver.addEventListener('change',e=>{segs.ver2._set(e.detail);v7box();if(st.last)generate(true)});
+segs.ver2.addEventListener('change',e=>{segs.ver._set(e.detail);v7box();if(st.last)generate(true)});
+/* toolbar shrinks on scroll */
+addEventListener('scroll',()=>$('bar').classList.toggle('small',scrollY>24),{passive:true});
+/* place search: Open-Meteo geocoder (English + Hindi names) */
+function placeSearch(id){const inp=$(id),box=$(id==='place'?'sug':'p_sug'),co=$(id==='place'?'coords':'p_coords');let t,ctl,items=[],act=-1;
+ const close=()=>{box.classList.remove('on');inp.setAttribute('aria-expanded','false');act=-1};
+ const pick=async it=>{close();inp.value=[it.name,it.admin1,it.country].filter(Boolean).join(', ');
+  const p={name:it.name,lat:it.latitude,lon:it.longitude,tz_name:it.timezone||'UTC',country:it.country||'',admin1:it.admin1||'',place_hi:''};st[id]=p;showCo();
+  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(it.name)}&count=10&language=hi&format=json`);const j=await r.json();
+   const m=(j.results||[]).find(x=>x.id===it.id);if(m&&/[\u0900-\u097F]/.test(m.name))p.place_hi=m.name}catch(e){}};
+ const showCo=()=>{const p=st[id];if(!p)return;co.innerHTML=`<span class="chip">${p.lat.toFixed(4)}° , ${p.lon.toFixed(4)}°</span><span class="chip">${esc(p.tz_name)}</span>`+(id==='place'?'<button type="button" class="link" id="edit">Edit coordinates</button>':'');
+  if(id==='place'){$('edit').onclick=()=>{$('manual').hidden=false;$('lat').value=p.lat;$('lon').value=p.lon;$('tz').value=p.tz_name}}};
+ const render=()=>{box.innerHTML=items.map((it,i)=>`<button type="button" role="option" class="${i===act?'act':''}" data-i="${i}">${esc(it.name)}<small>${esc([it.admin1,it.country].filter(Boolean).join(', '))} · ${it.latitude.toFixed(2)}, ${it.longitude.toFixed(2)}</small></button>`).join('')||'<div class="hint" style="padding:10px">No matches. Try another spelling, or enter coordinates.</div>';
+  box.classList.add('on');inp.setAttribute('aria-expanded','true');box.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(items[+b.dataset.i]))};
+ inp.addEventListener('input',()=>{st[id]=null;clearTimeout(t);const q=inp.value.trim();if(q.length<2){close();return}
+  t=setTimeout(async()=>{ctl&&ctl.abort();ctl=new AbortController();try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.split(',')[0])}&count=8&language=en&format=json`,{signal:ctl.signal});
+   const j=await r.json();items=j.results||[];act=-1;render()}catch(e){}},220)});
+ inp.addEventListener('keydown',e=>{if(!box.classList.contains('on'))return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=(act+(e.key==='ArrowDown'?1:items.length-1))%items.length;render()}
+  else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(items[act])}else if(e.key==='Escape')close()});
+ document.addEventListener('click',e=>{if(!inp.contains(e.target)&&!box.contains(e.target))close()});
+ const blank=()=>{st[id]=null;inp.value='';if(id==='place'){co.innerHTML='<span class="hint">Pick a place from the list, or enter coordinates by hand.</span><button type="button" class="link" id="man0">Enter coordinates</button>';$('man0').onclick=()=>{$('manual').hidden=false;$('lat').focus()}}else co.innerHTML='<span class="hint">Pick a place from the list.</span>'};
+ const restore=p=>{if(!p){blank();return}const name=p.name||p.place||'';st[id]={name,lat:+p.lat,lon:+p.lon,tz_name:p.tz_name||(p.tz!=null&&p.tz!==''?String(p.tz):'Asia/Kolkata'),country:p.country||'',admin1:p.admin1||'',place_hi:p.place_hi||''};inp.value=[st[id].name,st[id].admin1,st[id].country].filter(Boolean).join(', ');showCo()};
+ return {restore}}
+const places={place:placeSearch('place'),p_place:placeSearch('p_place')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* partner switch */
+$('ptog').onclick=()=>{st.partner=!st.partner;$('ptog').setAttribute('aria-checked',st.partner);const pb=$('partner');pb.classList.remove('open');pb.classList.toggle('on',st.partner);clearTimeout(pb._t);if(st.partner)pb._t=setTimeout(()=>{if(st.partner)pb.classList.add('open')},620)};
+const err=m=>{const e=$('err');e.textContent=m||'';e.classList.toggle('on',!!m)};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)};
+function tzOf(s){s=String(s||'').trim();if(/^[+-]?\d+(\.\d+)?$/.test(s))return{tz:parseFloat(s)};const m=s.match(/^([+-])(\d{1,2}):(\d{2})$/);if(m)return{tz:(m[1]==='-'?-1:1)*(+m[2]+m[3]/60)};return{tz_name:s||'Asia/Kolkata'}}
+function person(pre){const g=k=>$(pre+k).value.trim();const name=g('name'),date=g('date'),time=g('time');if(!name)throw(pre?'Enter the partner\'s name.':'Enter a name.');
+ if(!date)throw(pre?'Enter the partner\'s date of birth.':'Enter the date of birth.');if(!time)throw(pre?'Enter the partner\'s time of birth.':'Enter the time of birth.');
+ const p={name,gender:st[pre+'gender'],date,time};if(!pre&&$('tsure')&&$('tsure').checked)p.time_sure=true;const pl=st[pre+'place'];
+ if(!pre&&!$('manual').hidden&&$('lat').value&&$('lon').value){const la=parseFloat($('lat').value),lo=parseFloat($('lon').value);if(!(Math.abs(la)<=90&&Math.abs(lo)<=180))throw'Latitude or longitude is out of range.';
+  Object.assign(p,{lat:la,lon:lo,place:pl?pl.name:($('place').value.split(',')[0].trim()||'Birthplace'),country:pl?pl.country:''},tzOf($('tz').value));if(pl&&pl.place_hi)p.place_hi=pl.place_hi}
+ else if(pl)Object.assign(p,{lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name,place:pl.name,country:pl.country,place_hi:pl.place_hi||undefined});
+ else throw(pre?'Pick the partner\'s birthplace from the list.':'Pick a birthplace from the list, or use Edit coordinates.');return p}
+$('coords').insertAdjacentHTML('beforeend','<button type="button" class="link" id="man0">Enter coordinates</button>');$('man0').onclick=()=>{$('manual').hidden=false;$('lat').focus()};
+/* saved profiles and unlock labels live only in this browser */
+const Saved=(window.KV3Saved&&KV3Saved.create(localStorage))||{list:()=>[],get:()=>null,upsert:()=>({ok:false}),rename:()=>({ok:false}),remove:()=>({ok:false}),clearAll:()=>false,listUnlocks:()=>[]};
+function setPartnerOpen(on){st.partner=!!on;$('ptog').setAttribute('aria-checked',st.partner);const pb=$('partner');pb.classList.toggle('on',st.partner);if(st.partner)pb.classList.add('open');else pb.classList.remove('open')}
+function clearPartnerFields(){['p_name','p_date','p_time'].forEach(id=>$(id).value='');if(segs.p_gender)segs.p_gender._set('F');if(places.p_place)places.p_place.restore(null)}
+function snapPerson(pre){const p=person(pre);const pl=st[pre+'place'];const tzVal=(!pre&&$('tz')&&!$('manual').hidden)?$('tz').value.trim():'';const rec={name:p.name,gender:p.gender,date:p.date,time:p.time,place:{name:p.place,lat:p.lat,lon:p.lon,tz_name:p.tz_name||tzVal||'',country:p.country||'',place_hi:p.place_hi,admin1:pl&&pl.admin1}};if(p.tz!=null&&!rec.place.tz_name)rec.place.tz=p.tz;if(!pre){rec.time_sure=!!p.time_sure;rec.manual=!$('manual').hidden}return rec}
+function snapAll(){const rec=snapPerson('');if(st.partner)rec.partner=snapPerson('p_');return rec}
+function fillProfile(pr){if(!pr)return;$('name').value=pr.name||'';if(segs.gender)segs.gender._set(pr.gender==='F'?'F':'M');$('date').value=pr.date||'';$('time').value=pr.time||'';if($('tsure'))$('tsure').checked=!!pr.time_sure;if(places.place)places.place.restore(pr.place||null);if(pr.manual){$('manual').hidden=false;if(pr.place){$('lat').value=pr.place.lat;$('lon').value=pr.place.lon;$('tz').value=pr.place.tz_name||(pr.place.tz!=null?String(pr.place.tz):'Asia/Kolkata')}}else{$('manual').hidden=true}if(pr.partner){setPartnerOpen(true);$('p_name').value=pr.partner.name||'';if(segs.p_gender)segs.p_gender._set(pr.partner.gender==='F'?'F':'M');$('p_date').value=pr.partner.date||'';$('p_time').value=pr.partner.time||'';if(places.p_place)places.p_place.restore(pr.partner.place||null)}else{setPartnerOpen(false);clearPartnerFields()}if($('savelocal'))$('savelocal').checked=true;err('')}
+function hideRename(){$('savedrenbox').hidden=true}
+function selectedId(){return $('savedpick').value||''}
+function renderSaved(){const list=Saved.list();const uns=(window.KV3Saved?Saved.listUnlocks():(typeof toks==='function'?toks().map(x=>({t:x.t,exp:x.exp,label:x.label||''})):[]));const pick=$('savedpick'),uid=pick.value;pick.textContent='';list.forEach(pr=>{const o=document.createElement('option');o.value=pr.id;o.textContent=pr.label+(pr.date?' · '+pr.date:'');pick.appendChild(o)});if(uid&&list.some(p=>p.id===uid))pick.value=uid;else if(list[0])pick.value=list[0].id;$('savedui').hidden=!list.length;$('savedwrap').hidden=!list.length&&!uns.length;const box=$('unlocksbox'),ul=$('unlockslist');box.hidden=!uns.length;ul.textContent='';uns.forEach(u=>{const li=document.createElement('li');const when=(()=>{try{return new Date(u.exp*1000).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}})();li.textContent=(u.label||'Unlock')+(when?' · until '+when:'');ul.appendChild(li)});hideRename()}
+$('saveduse').onclick=()=>{const pr=Saved.get(selectedId());if(!pr){toast('Choose a saved profile.');return}fillProfile(pr);toast('Loaded '+pr.label+'. Create the report to see it.')};
+$('savedren').onclick=()=>{const pr=Saved.get(selectedId());if(!pr)return;$('savedrenbox').hidden=false;$('savedreninp').value=pr.label;$('savedreninp').focus();$('savedreninp').select()};
+$('savedrencancel').onclick=hideRename;
+$('savedrenok').onclick=()=>{const r=Saved.rename(selectedId(),$('savedreninp').value);if(!r.ok){toast(r.error==='invalid'?'Enter a name.':'Could not rename.');return}hideRename();renderSaved();toast('Renamed')};
+$('savedreninp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('savedrenok').click()}else if(e.key==='Escape'){e.preventDefault();hideRename()}});
+$('saveddel').onclick=()=>{const pr=Saved.get(selectedId());if(!pr)return;if(!confirm('Delete “'+pr.label+'” from this device?\nइस डिवाइस से “'+pr.label+'” हटाएँ?'))return;if(!Saved.remove(pr.id).ok){toast('Could not delete.');return}renderSaved();toast('Deleted')};
+$('savedclear').onclick=()=>{if(!Saved.list().length)return;if(!confirm('Delete all saved profiles on this device? Unlocks are not removed.\nइस डिवाइस के सभी सहेजे हुए विवरण हटाएँ? अनलॉक नहीं हटेंगे।'))return;if(!Saved.clearAll()){toast('Could not clear saved profiles.');return}renderSaved();toast('Saved profiles cleared')};
+$('savedpick').addEventListener('change',hideRename);
+function maybeSaveLocal(){if(!($('savelocal')&&$('savelocal').checked))return;try{const r=Saved.upsert(snapAll());if(r.ok)renderSaved();else if(r.error==='storage')toast('Could not save on this device. Storage may be full or blocked.')}catch(e){}}
+renderSaved();
+/* generate */
+const LT=['Planets, dashas and vargas','Panchang and yogas','Writing your reading','Laying out the pages'];
+function tzHoursFromName(tz,date,time){try{const d=new Date(Date.UTC(+(date||'').slice(0,4),11,15,12,0,0));const s=d.toLocaleString('en-US',{timeZone:tz||'Asia/Kolkata',timeZoneName:'longOffset'});const m=s.match(/GMT([+-])(\d{1,2})(?::?(\d{2}))?/);if(!m)return 5.5;return (m[1]==='-'?-1:1)*(+m[2]+(m[3]?+m[3]/60:0))}catch(e){return 5.5}}
+function g1Input(p){const tz=(typeof p.tz==='number'&&isFinite(p.tz))?p.tz:tzHoursFromName(p.tz_name||'Asia/Kolkata',p.date,p.time);return{name:p.name,gender:String(p.gender||'M').toUpperCase().startsWith('F')?'Female':'Male',dob:p.date,tob:p.time,place:p.place||'Birthplace',lat:+p.lat,lon:+p.lon,tz}}
+function loadV6(k){return new Promise((ok,no)=>{if(typeof KV3G1.build==='function')return ok();const s=document.createElement('script');s.src='/api/v6/full.js?k='+encodeURIComponent(k);s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+/* V7: optional life events (birth-time check) and life questions; never stored */
+const EVK=[['marriage','Marriage · विवाह'],['job','First job / new job · नौकरी'],['child','Birth of a child · संतान का जन्म'],['property','Bought home, land or vehicle · घर/ज़मीन/वाहन'],['move','Moved city or abroad · स्थान-परिवर्तन/विदेश'],['education','Degree or exam result · शिक्षा/परीक्षा'],['parent','Loss of a parent · माता/पिता का निधन'],['health','Major illness or surgery · बड़ी बीमारी/ऑपरेशन']];
+const MONS=['Month · महीना','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function v7box(){const b=$('v7box');if(b)b.hidden=st.ver!=='v7';if(st.ver==='v7'&&$('evlist')&&!$('evlist').children.length)evAdd()}
+function evAdd(){const L=$('evlist');if(!L||L.children.length>=6)return;const r=document.createElement('div');r.className='evrow';
+ r.innerHTML='<select class="evk" aria-label="Event type">'+EVK.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select><input class="evy" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Year · वर्ष" aria-label="Year"><select class="evm" aria-label="Month">'+MONS.map((t,i)=>'<option value="'+(i||'')+'">'+t+'</option>').join('')+'</select><select class="evc" aria-label="How sure"><option value="sure">Sure · पक्का</option><option value="fairly" selected>Fairly · लगभग पक्का</option><option value="approx">Approx · अनुमान</option></select><button type="button" class="evx" aria-label="Remove event">×</button>';
+ r.querySelector('.evx').onclick=()=>{r.remove();$('evadd').hidden=false};L.appendChild(r);$('evadd').hidden=L.children.length>=6}
+function v7extras(){const ev=[];document.querySelectorAll('#evlist .evrow').forEach(r=>{const y=parseInt(r.querySelector('.evy').value,10);if(!y)return;if(y<1800||y>2100)throw 'Check the year of each life event.';const m=parseInt(r.querySelector('.evm').value,10);ev.push(Object.assign(m?{kind:r.querySelector('.evk').value,year:y,month:m}:{kind:r.querySelector('.evk').value,year:y},{certainty:(r.querySelector('.evc')||{value:'fairly'}).value||'fairly'}))});
+ const life={};const v=id=>$(id)?$(id).value.trim():'';if(v('lq_job'))life.job=v('lq_job');if(v('lq_marital'))life.marital=v('lq_marital');if(v('lq_health'))life.health=v('lq_health');
+ const n=id=>{const x=v(id);if(x==='')return null;const k=parseInt(x,10);return isNaN(k)?null:Math.max(0,Math.min(15,k))};if(n('lq_sib')!==null)life.siblings=n('lq_sib');if(n('lq_kids')!==null)life.children=n('lq_kids');
+ return {events:ev.slice(0,6),life:Object.keys(life).length?life:null}}
+$('evadd')&&($('evadd').onclick=evAdd);
+async function generate(regen){if(st.busy){st.genq=true;return}let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}
+  delete body.events;delete body.life;delete body.v7_calc;if(st.ver==='v7'){const x=v7extras();if(x.events.length)body.events=x.events;if(x.life)body.life=x.life;const calc={ayanamsa:(($('v7_ayanamsa')||{}).value||'lahiri'),node:(($('v7_node')||{}).value||'mean'),year:(($('v7_year')||{}).value||'mean365')};body.v7_calc=calc}}
+ catch(m){err(m);return}
+ st.busy=true;$('go').classList.add('busy');$('load').classList.add('on');let i=0;$('loadt').textContent=LT[0];const iv=setInterval(()=>{$('loadt').textContent=LT[++i%LT.length]},1600);
+ try{
+  {const r=await fetch('/api/report',{method:'POST',headers:H(),body:JSON.stringify(body)});
+  if(!r.ok){let m='Could not create the report. Please check the details and try again.';try{const j=await r.json();if(j.detail&&typeof j.detail==='string')m=j.detail;else if(Array.isArray(j.detail))m='Please check: '+j.detail.map(d=>d.loc.slice(-1)[0]).join(', ')}catch(e){}throw m}
+  st.access=r.headers.get('X-KV3-Access')||'preview';st.have=r.headers.get('X-KV3-Have')||'none';st.html=await r.text();
+  if(st.ver==='v6'&&st.access==='full'&&st.html.includes('id="v6simple-mount"')){
+   try{const input=g1Input(body),lg=body.lang||st.lang;
+    const rt=await fetch('/api/v6/ticket',{method:'POST',headers:H(),body:JSON.stringify(body)});
+    if(rt.ok){const jt=await rt.json();if(jt.chart)input.sweph=jt.chart;await loadV6(jt.k);
+     if(globalThis.KV3G1&&typeof KV3G1.build==='function'){
+      const v6doc=KV3G1.build(input,lg);
+      const bm=v6doc.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      const sm=v6doc.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+      if(bm){
+       const scoped=sm?('<style>'+sm[1].replace(/([^{}@]+)\{/g,(_,s)=>s.trim().startsWith('@')?s+'{':s.split(',').map(x=>{x=x.trim();if(!x||x.startsWith('from')||x.startsWith('to')||/^\d+%/.test(x))return x;return /^(html|body|:root)\b/.test(x)?x.replace(/^(html|body|:root)\b/,'.v6sm'):'.v6sm '+x}).join(',')+'{')+'</style>'):'';
+       st.html=st.html.replace('<div class="v6sm" id="v6simple-mount"></div>','<div class="v6sm" id="v6simple-mount">'+scoped+bm[1]+'</div>');
+      }}}}catch(e){}}
+  st.last=body;openSheet();setLock()}
+ }catch(m){err(typeof m==='string'?m:'Network error. Please try again.')}
+ finally{clearInterval(iv);st.busy=false;$('go').classList.remove('busy');$('load').classList.remove('on');if(st.genq){st.genq=false;generate(true)}}}
+$('form').addEventListener('submit',e=>{e.preventDefault();maybeSaveLocal();generate(false)});
+/* sheet */
+let lastFocus;
+function fit(){const f=$('rep');try{const d=f.contentDocument;if(!d||!d.documentElement)return;const w=f.clientWidth,m=w<=640;d.documentElement.style.zoom=(!m&&w<860)?(w/860).toFixed(3):'';const c=d.querySelector('body>.cover');if(c){if(m){const z=w/793.7,pd=parseFloat(getComputedStyle(d.body).paddingLeft)||0;c.style.zoom=z.toFixed(4);c.style.margin='0 0 '+(24/z).toFixed(1)+'px '+(-pd/z).toFixed(1)+'px'}else{c.style.zoom='';c.style.margin=''}}}catch(e){}}
+addEventListener('resize',fit);
+
+
+function hookV6(d){if(!d)return;
+ const root=d.documentElement;if(root.dataset.v6bound)return;root.dataset.v6bound="1";
+ const tabs=d.querySelectorAll('.v6tabs button[data-v6t]');
+ if(!tabs.length)return;
+ const panels=d.querySelectorAll('.v6panel');
+ const allBtn=d.getElementById('v6allBtn');
+ const prBtn=d.getElementById('v6prAllBtn');
+ const show=id=>{
+  root.classList.remove('v6-show-all');if(allBtn)allBtn.classList.remove('on');
+  tabs.forEach(b=>{const on=b.getAttribute('data-v6t')===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+  panels.forEach(p=>p.classList.toggle('active',p.getAttribute('data-v6p')===id));
+ };
+ tabs.forEach(b=>b.addEventListener('click',()=>{show(b.getAttribute('data-v6t'));const bar=d.querySelector('.v6tabs');if(bar)bar.scrollIntoView({behavior:'smooth',block:'start'});}));
+ if(allBtn) allBtn.addEventListener('click',()=>{const on=root.classList.toggle('v6-show-all');allBtn.classList.toggle('on',on);if(on){tabs.forEach(b=>{b.classList.remove('on');b.setAttribute('aria-selected','false');});}else{const first=tabs[0]&&tabs[0].getAttribute('data-v6t');if(first)show(first);}});
+ const openAcc=()=>{d.querySelectorAll('details.v6acc').forEach(el=>el.setAttribute('open',''));};
+ const w=d.defaultView;
+ if(prBtn&&w){prBtn.addEventListener('click',()=>{openAcc();root.classList.add('v6-print-all');w.print();});w.addEventListener('beforeprint',openAcc);w.addEventListener('afterprint',()=>root.classList.remove('v6-print-all'));}
+ d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1),el=id&&d.getElementById(id);if(!el)return;const acc=el.closest&&el.closest('details.v6acc');if(acc)acc.setAttribute('open','');const pan=el.closest&&el.closest('.v6panel');if(pan&&!root.classList.contains('v6-show-all'))show(pan.getAttribute('data-v6p'));});
+}
+
+function hookV7(d){if(!d)return;
+ /* Brief/Detailed lives in the report HTML as an inline script, but the sheet
+    loads that HTML via iframe srcdoc. The home page CSP does not allow
+    unhashed inline scripts, and Safari/Chrome apply that CSP to srcdoc
+    frames, so the report's own toggle never runs. Bind it here instead. */
+ const root=d.documentElement;
+ const setView=m=>{
+  if(!root||(m!=='brief'&&m!=='detailed'))return;
+  root.classList.toggle('lb-detailed', m==='detailed');
+  root.classList.toggle('lb-brief', m!=='detailed');
+  d.querySelectorAll('[data-kv3="view"]').forEach(b=>{
+   b.setAttribute('aria-pressed', b.getAttribute('data-view')===m?'true':'false');
+  });
+ };
+ d.querySelectorAll('[data-kv3="view"]').forEach(b=>{
+  b.addEventListener('click', ev=>{ev.preventDefault();setView(b.getAttribute('data-view'));});
+ });
+ if(root && root.getAttribute('data-ht-print-bound')!=='1'){
+  root.setAttribute('data-ht-print-bound','1');
+  const w=d.defaultView;
+  if(w){
+   const opened=[];
+   w.addEventListener('beforeprint',()=>{
+    opened.length=0;
+    d.querySelectorAll('details.ht-d:not([open])').forEach(el=>{el.setAttribute('open','');opened.push(el);});
+   });
+   w.addEventListener('afterprint',()=>{opened.forEach(el=>el.removeAttribute('open'));opened.length=0;});
+  }
+ }
+ const icsDl=async ev=>{ev.preventDefault();if(!st.last||st.ver!=='v7'||st.access!=='full')return;
+  try{const r=await fetch('/api/v7/calendar',{method:'POST',headers:H(),body:JSON.stringify(st.last)});
+   if(!r.ok)throw 0;const blob=await r.blob();const a=document.createElement('a');
+   a.href=URL.createObjectURL(blob);a.download='kundali.lifebook_dates.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+  catch(e){toast('Could not download the calendar. Please try again.')}};
+ d.querySelectorAll('[data-kv3=ics]').forEach(x=>x.addEventListener('click',icsDl));
+ const fb=d.querySelector('[data-kv3=feedback]');
+ if(fb) fb.addEventListener('click',async ev=>{ev.preventDefault();
+  const matches=[...d.querySelectorAll('.v7tick:checked')].map(x=>({kind:x.dataset.kind,year:parseInt(x.dataset.year,10),month:parseInt(x.dataset.month,10)||undefined}));
+  const failed=[...d.querySelectorAll('.v7miss:checked')].map(x=>({kind:x.dataset.kind,year:parseInt(x.dataset.year,10),month:parseInt(x.dataset.month,10)||undefined}));
+  try{const r=await fetch('/api/v7/feedback',{method:'POST',headers:H(),body:JSON.stringify({report:st.last,matches,failed})});
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw 0;toast(j.stored===false?'Matches applied for this rebuild only (not saved on the server).':'Matches saved. Rebuilding the report…');generate(true)}
+  catch(e){toast('Could not save the matches. Please try again.')}})}
+function openSheet(){const f=$('rep');f.onload=()=>{fit();try{const d=f.contentDocument;const b=d.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay);hookV7(d);hookV6(d)}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
+function closeSheet(){$('sheet').classList.remove('on');$('sbg').classList.remove('on');document.body.style.overflow='';stopAudio();setTimeout(()=>{if($('sheet').classList.contains('on'))return;$('rep').srcdoc='';st.html=null},RM.matches?0:650);lastFocus&&lastFocus.focus()}
+$('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
+/* swipe down on the grabber to dismiss */
+(()=>{const g=document.querySelector('.grab'),s=$('sheet');let y0=null;g.style.touchAction='none';g.style.padding='6px 0';
+ g.addEventListener('pointerdown',e=>{y0=e.clientY;s.style.transition='none';g.setPointerCapture(e.pointerId)});
+ g.addEventListener('pointermove',e=>{if(y0==null)return;const d=Math.max(0,e.clientY-y0);s.style.transform=`translate(-50%,${d}px)`});
+ g.addEventListener('pointerup',e=>{if(y0==null)return;const d=e.clientY-y0;y0=null;s.style.transition='';s.style.transform='';if(d>120)closeSheet()})})();
+/* PDF: server render when available, else the browser's print to PDF */
+const FN={v6:'Complete_Report',v7:'Life_Book'};const fname=()=>`${(st.last&&st.last.name||'Kundali').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_Kundali_${FN[st.ver]||'Report'}_${st.lang.toUpperCase()}.pdf`;
+$('pdf').onclick=async()=>{if(!st.last)return;const b=$('pdf');b.classList.add('busy');b.disabled=true;
+ try{const r=await fetch('/api/pdf',{method:'POST',headers:H(),body:JSON.stringify({...st.last,lang:st.lang,ver:st.ver})});
+  if(r.ok){const bl=await r.blob();const u=URL.createObjectURL(bl);const a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('PDF downloaded');return}
+  toast('Choose “Save as PDF” in the print dialog');const w=$('rep').contentWindow;w.focus();w.print()}
+ catch(e){toast('Choose “Save as PDF” in the print dialog');try{$('rep').contentWindow.print()}catch(_){}}
+ finally{b.classList.remove('busy');b.disabled=false}};
+/* Listen: short spoken summary (edge-tts when the server has it, else the device voice) */
+let speaking=false;
+function stopAudio(){speaking=false;const a=$('aud');a.pause();a.removeAttribute('src');try{speechSynthesis.cancel()}catch(e){}$('listen').setAttribute('aria-pressed','false')}
+function summaryText(){try{const d=$('rep').contentDocument;const ps=[...d.querySelectorAll('p')].map(p=>p.innerText.trim()).filter(t=>t.length>60);
+ const want=st.lang==='hi'?/[\u0900-\u097F]/:/[A-Za-z]{3}/;let out='';for(const t of ps){if(!want.test(t))continue;if(out.length+t.length>1800)break;out+=t+' '}return out.trim()}catch(e){return''}}
+$('listen').onclick=async()=>{if(speaking){stopAudio();return}const text=summaryText();if(!text){toast('Nothing to read yet');return}
+ speaking=true;$('listen').setAttribute('aria-pressed','true');const lang=st.lang==='hi'?'hi':'en';
+ try{const r=await fetch('/api/tts',{method:'POST',headers:H(),body:JSON.stringify({text,lang})});
+  if(r.ok){const u=URL.createObjectURL(await r.blob());const a=$('aud');a.src=u;a.onended=stopAudio;await a.play();return}}catch(e){}
+ if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(text);u.lang=lang==='hi'?'hi-IN':'en-IN';u.onend=stopAudio;speechSynthesis.speak(u)}else{stopAudio();toast('Audio is not available here')}};
+/* ---- paywall: tokens live only in this browser; they hold no birth data ---- */
+const TK='kv3_unlocks';
+function toks(){try{const n=Date.now()/1000;return JSON.parse(localStorage.getItem(TK)||'[]').filter(x=>x&&x.t&&x.exp>n+60)}catch(e){return[]}}
+function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);const rec={t,exp};const lb=st.last&&st.last.name;if(lb)rec.label=String(lb).slice(0,80);a.unshift(rec);localStorage.setItem(TK,JSON.stringify(a.slice(0,8)))}catch(e){}}
+function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.length)h['X-Unlock-Token']=a.map(x=>x.t).join(',');return h}
+const locked=()=>st.access!=='full';
+const PR={v6:'599',v7:'699'};   /* every version is its own paid product; the server price table (/api/pay/config) overrides these */
+const VN={v6:'Complete Kundali Report',v7:'Life Book'};
+const VD={v6:'Complete Kundali Report under 5 clean topic heads <span lang="hi">· 5 साफ़ खंडों में संपूर्ण जन्म-पत्रिका</span>',v7:'Written life book, 5-year map &amp; partner match <span lang="hi">· जीवन-पुस्तक, 5 साल का नक्शा और मिलान</span>'};
+const wantProd=sel=>PR[sel]?sel:'v6';
+function priceTags(){document.querySelectorAll('.vp[data-pr]').forEach(s=>{const v=PR[s.dataset.pr];if(v)s.textContent='· ₹'+v})}
+function setLock(){const L=locked();$('unlock').hidden=!L;const pr=wantProd(st.ver);
+ $('unl1').textContent='Unlock';$('unl2').textContent=' full report';$('unl3').textContent=rs(PR[pr]);
+ $('unlock').setAttribute('aria-label','Unlock '+VN[pr]+' full report for ₹'+PR[pr]);['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});
+ $('listen').hidden=st.ver==='v6';$('pdf').title=L?'Unlock to download the PDF':(st.ver==='v6'?'Print or save as PDF':'');
+ $('listen').title=L?'Unlock to listen':'Listen to summary'}
+st.pay={mode:'demo',test:true,methods:{upi:true,razorpay:false},demo:true,upi:{configured:false,ready:false},coupons:false};st.cp=null;st.ptab=null;st.q=null;st.cpcode='';st.paysel='v6';
+fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;if(c.prices)Object.assign(PR,c.prices);priceTags();setLock();payUI();upiPoll()}).catch(()=>payUI());
+const proofIds=()=>ureqs().filter(x=>x.s==='done').map(x=>x.id).slice(0,5);
+/* price quote: product and coupon are checked on the server */
+async function quote(){if(!st.last)return;const product=wantProd(st.paysel);
+ try{const r=await fetch('/api/upi/quote',{method:'POST',headers:H(),body:JSON.stringify({report:{...st.last,ver:st.paysel},product,coupon:st.cpcode||'',proof_ids:proofIds()})});const j=await r.json();
+  if(!r.ok){st.q=null;st.cp=null;if(j.message)toast(j.message);return j}
+  st.q=j;st.cp=j.coupon?{code:j.coupon,final:j.final,free:j.free,label:j.label,upi_uri:j.upi_uri,expires:j.expires}:null;return j}
+ catch(e){st.q=null;return null}}
+const UK='kv3_upi';  /* UPI request ids only; no birth data */
+function ureqs(){try{return JSON.parse(localStorage.getItem(UK)||'[]').filter(x=>x&&x.id&&Date.now()-x.ts<31*864e5)}catch(e){return[]}}
+function usave(a){try{localStorage.setItem(UK,JSON.stringify(a.slice(0,6)))}catch(e){}}
+const rs=v=>'₹'+v;
+function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'},demo=c.demo!=null?c.demo:c.mode==='demo',cp=st.cp,free=!!(cp&&cp.free);
+ const q=st.q,lst=q?q.list:PR[wantProd(st.paysel)],fin=q?q.final:lst;
+ $('prod').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.p===st.paysel));
+ {$('ppinc').innerHTML=st.paysel==='v6'?'<span>Complete Kundali Report under 5 topic heads: plain summary, charts &amp; verification tables, 12 houses, 10-year timing, yogas &amp; PDF in English, Hindi, Hinglish and Bilingual · <span lang="hi">5 साफ़ खंडों में संपूर्ण जन्म-पत्रिका: सरल सार, कुंडलियाँ व तालिकाएँ, 12 भाव, 10-वर्षीय समय, योग और PDF — सभी भाषाओं में</span></span>':st.paysel==='v7'?'<span>The full Life Book in brief and detailed chapters, a one-page summary, calendar of key dates, and the birth-time check, in English, Hindi, Hinglish and bilingual, with PDF · <span lang="hi">पूरी जीवन-पुस्तक संक्षेप और विस्तार के अध्यायों में, एक पृष्ठ का सार, मुख्य तिथियों का कैलेंडर और जन्म-समय जाँच, हिंदी, अंग्रेज़ी, हिंग्लिश व द्विभाषी में, PDF के साथ</span></span>':'<span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span>';const pb=$('prod').querySelector('button');pb.dataset.p=st.paysel;pb.setAttribute('aria-checked','true');$('p4b').textContent=VN[st.paysel]+' · ₹'+PR[st.paysel];$('p4s').innerHTML=VD[st.paysel]}
+ $('payh').textContent='Unlock the full report · पूरी पत्रिका';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
+ $('tpill').hidden=!c.test;$('cpnf').hidden=!c.coupons;$('cpnmsg').hidden=!c.coupons;
+ $('ppold').hidden=fin===lst;$('ppold').textContent=rs(lst);$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':(cp?'total with coupon '+cp.code:'total for one report')+' · incl. all taxes';
+ $('ptabs').hidden=!(m.upi&&m.razorpay)||free;$('ptabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.ptab));
+ const w=ureqs().find(x=>x.s==='pending'||x.s==='rejected'),upiOn=m.upi&&st.ptab==='upi'&&!free;
+ $('upiwait').hidden=!(upiOn&&w);$('upibox').hidden=!upiOn||!!w;if(upiOn&&w){$('cpnf').hidden=true;$('cpnmsg').hidden=true}
+ if(w){$('upiwait').classList.toggle('rej',w.s==='rejected');$('uwt').textContent=w.s==='rejected'?'Payment not verified':'Waiting for approval';
+  $('uwp').innerHTML=w.s==='rejected'?'Sorry, we could not match this payment with our UPI account, so the report was not unlocked. Please check the UTR and submit again. If money left your account, write to us through the <a href="/contact">Contact</a> page with the UTR.'
+   :'We have your payment details. Each UPI payment is checked by hand. Keep this tab open, or come back later on this device: the report unlocks automatically once it is approved.';
+  $('uwid').textContent='Request '+w.id.slice(0,8)+'…'+(w.s==='pending'?' · checking every 15 s':'');$('uwnew').textContent=w.s==='rejected'?'Submit again':'Submit a different payment'}
+ const u=c.upi||{},ok=!!u.configured;$('upiid').textContent=ok?u.id:'[UPI ID to be set by owner]';$('upiid').classList.toggle('ph',!ok);$('upinm').textContent=ok&&u.name?u.name:'';
+ $('upiamt').textContent=rs(fin);$('qrwrap').classList.toggle('none',!ok);
+ if(ok){const qs=q&&q.q?'/api/upi/qr.svg?q='+encodeURIComponent(q.q):'/api/upi/qr.svg?product='+encodeURIComponent(wantProd(st.paysel))+(cp&&!free?'&coupon='+encodeURIComponent(cp.code):'');if(!$('upiqr').src.endsWith(qs))$('upiqr').src=qs;$('upiqr').hidden=false;$('qrwrap').firstChild.nodeType===3&&$('qrwrap').firstChild.remove()}
+ else{$('upiqr').hidden=true;if($('qrwrap').firstChild.nodeType!==3)$('qrwrap').prepend('QR appears once the owner sets the UPI ID')}
+ const uri=ok?((q&&q.upi_uri)||null):null;$('upiopen').href=uri||'#';$('upiopen').setAttribute('aria-disabled',uri?'false':'true');$('upiopen').textContent='Open UPI app · '+rs(fin);
+ $('upisend').disabled=!(ok&&u.ready);$('upisend').title=ok&&u.ready?'':'UPI payments are not set up yet';
+ $('payfree').hidden=!free;$('paygo').hidden=free||!(m.razorpay&&st.ptab==='rzp');$('paygo').textContent='Pay '+rs(fin)+' · card, UPI, netbanking';
+ $('paydemo').hidden=!demo||free;
+ $('payfine').innerHTML=(demo?'Test mode: '+(m.upi&&!ok?'the UPI ID is not set yet, so ':'')+'the demo button charges nothing. ':'')+
+  (m.upi&&st.ptab==='upi'?'UPI payments are verified by hand before the report unlocks. Your birth details are never shared. ':'Secure checkout by Razorpay. Your birth details are not sent to Razorpay. ')+
+  'The unlock lasts 24 hours on this device. Payment is final once the report opens; if you were charged and it did not open, write within 7 days with the payment id or UTR. For entertainment only: see the <a href="/terms">Terms</a>.';
+ agreeUI()}
+const agreed=()=>$('agree').checked;
+function agreeUI(){const a=agreed();$('upibox').classList.toggle('na',!a);$('upiopen').tabIndex=a?0:-1;if(a)$('consentl').classList.remove('need')}
+function needAgree(){if(agreed())return false;const l=$('consentl');l.classList.add('need');l.scrollIntoView({block:'nearest',behavior:'smooth'});$('agree').focus({preventScroll:true});toast('Please tick the box to continue.');return true}
+$('agree').onchange=agreeUI;
+$('upiopen').addEventListener('click',e=>{if(needAgree())e.preventDefault()});
+$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){st.ptab=b.dataset.m;payUI()}};
+$('cpnf').onsubmit=async e=>{e.preventDefault();const code=$('cpn').value.trim(),msg=$('cpnmsg'),b=$('cpnapply');msg.className='cpnmsg';
+ st.cpcode=code;if(!code){msg.textContent='';await quote();payUI();return}busy(b,true);
+ try{const j=await quote();
+  if(st.cp){msg.classList.add('ok');msg.textContent='Coupon '+st.cp.code+' applied: '+st.cp.label+(st.cp.free?'. Your report is free.':'.')+' '+cpExp(st.cp.expires)}
+  else{st.cpcode='';msg.classList.add('bad');msg.textContent=(j&&(j.coupon_message||j.message))||'Could not check the coupon. Please try again.'}}
+ catch(x){msg.classList.add('bad');msg.textContent='Could not check the coupon. Please try again.'}finally{busy(b,false);payUI()}};
+$('prod').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled||b.dataset.p===st.paysel)return;st.paysel=b.dataset.p;await quote();payUI()};
+function cpExp(d){if(!d)return'No set expiry date.';const x=new Date(d+'T12:00:00+05:30');return'Valid until '+(isNaN(x)?d:x.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}))+', 11:59 pm IST.'}
+$('payfree').onclick=async()=>{if(needAgree())return;const b=$('payfree');busy(b,true);
+ try{const r=await fetch('/api/coupon/free',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:{...st.last,ver:st.paysel},coupon:st.cp.code,product:st.q?st.q.product:wantProd(st.paysel),proof_ids:proofIds()})});const j=await r.json();
+  if(!r.ok||!j.token){$('cpnmsg').className='cpnmsg bad';$('cpnmsg').textContent=j.message||'This coupon could not be used.';st.cp=null;payUI();return}
+  await unlocked(j.token,j.exp,'Coupon applied. Full report unlocked.',j.ver)}catch(e){toast('Could not apply the coupon. Please try again.')}finally{busy(b,false)}};
+function shrink(file){return new Promise((ok,no)=>{if(!/^image\//.test(file.type||''))return no('type');const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(url);let W=im.naturalWidth,Hh=im.naturalHeight,k=Math.min(1,1600/Math.max(W,Hh)),q=.82,out;const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+  for(let i=0;i<6;i++){cv.width=Math.round(W*k);cv.height=Math.round(Hh*k);cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
+   out=cv.toDataURL('image/jpeg',q);if(out.length*.75<2.8e6)return ok(out);q-=.12;k*=.8}no('big')};
+ im.onerror=()=>{URL.revokeObjectURL(url);no('decode')};im.src=url})}
+$('utr').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,12)};
+$('upif').onsubmit=async e=>{e.preventDefault();const er=$('uerr'),b=$('upisend');er.textContent='';if(needAgree())return;
+ const utr=$('utr').value.replace(/\D/g,''),f=$('ushot').files[0];
+ if(utr.length!==12){er.textContent='Enter the 12-digit UTR (UPI reference number) from your UPI app.';$('utr').focus();return}
+ if(!f){er.textContent='Add a screenshot of the payment.';return}
+ busy(b,true);let shot;try{shot=await shrink(f)}catch(x){er.textContent=x==='type'?'Please choose an image file.':'Could not read that image. Try a JPG or PNG screenshot.';busy(b,false);return}
+ try{const r=await fetch('/api/upi/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:{...st.last,ver:st.paysel},utr,contact:$('ucontact').value.trim(),coupon:st.cp&&!st.cp.free?st.cp.code:'',shot,consent:agreed(),product:st.q?st.q.product:wantProd(st.paysel),proof_ids:proofIds()})});
+  const j=await r.json();if(!r.ok||!j.id){er.textContent=j.detail||'Could not submit. Please try again.';return}
+  usave([{id:j.id,ts:Date.now(),s:'pending',p:j.product||'v6'},...ureqs().filter(x=>x.s!=='rejected')]);$('upif').reset();payUI();upiPoll()}
+ catch(x){er.textContent='Network problem. Please try again.'}finally{busy(b,false)}};
+$('uwnew').onclick=()=>{usave(ureqs().filter(x=>x.s!=='pending'&&x.s!=='rejected'));payUI()};
+let upiT=null;
+async function upiPoll(){clearTimeout(upiT);const a=ureqs(),p=a.filter(x=>x.s==='pending');if(!p.length)return;
+ if(!document.hidden){for(const x of p){try{const j=await(await fetch('/api/upi/status?id='+encodeURIComponent(x.id),{cache:'no-store'})).json();
+  if(j.status==='approved'&&j.token){x.s='done';usave(a);saveTok(j.token,j.exp);if(typeof renderSaved==='function')renderSaved();closePay();toast('Payment approved. Full report unlocked.');if(st.last)await generate(true)}
+  else if(j.status==='rejected'){x.s='rejected';usave(a);payUI();toast('We could not verify your UPI payment.')}
+  else if(j.status==='unknown'||j.status==='expired'){x.s='gone';usave(a)}}catch(e){}}payUI()}
+ upiT=setTimeout(upiPoll,p.some(x=>Date.now()-x.ts<180000)?15000:45000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)upiPoll()});
+let payFocus;
+function setVer(v){v=v==='v7'?'v7':'v6';st.ver=v;segs.ver._set(v);segs.ver2._set(v);v7box()}
+async function openPay(){if(!st.last)return;payFocus=document.activeElement;st.paysel=wantProd(st.ver);st.q=null;payUI();await quote();payUI();$('pay').classList.add('on');$('paybg').classList.add('on');
+ setTimeout(()=>{const f=['payfree','paygo','paydemo','utr','paycancel'].map($).find(x=>x&&x.offsetParent);f&&f.focus({preventScroll:true})},60)}
+function closePay(){$('pay').classList.remove('on');$('paybg').classList.remove('on');payFocus&&payFocus.focus()}
+$('payx').onclick=closePay;$('paycancel').onclick=closePay;$('paybg').onclick=closePay;$('unlock').onclick=openPay;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pay').classList.contains('on')){e.stopImmediatePropagation();closePay()}},true);
+addEventListener('message',e=>{if(e.source===$('rep').contentWindow&&e.data&&e.data.kv3==='unlock')openPay()});
+const _pdf=$('pdf').onclick,_listen=$('listen').onclick;
+$('pdf').onclick=e=>{if(st.ver==='v6'){if(locked()){openPay();return}try{const w=$('rep').contentWindow;if(w){w.focus();w.print()}}catch(err){toast('Could not print the report.')}return}locked()?openPay():_pdf(e)};
+$('listen').onclick=e=>{if(st.ver==='v6')return;locked()&&!speaking?openPay():_listen(e)};
+async function unlocked(tok,exp,msg,ver){saveTok(tok,exp);if(typeof renderSaved==='function')renderSaved();closePay();toast(msg);await generate(true)}
+function busy(b,on){b.classList.toggle('busy',on);b.disabled=on}
+$('paydemo').onclick=async()=>{if(needAgree())return;const b=$('paydemo');busy(b,true);
+ try{const r=await fetch('/api/pay/demo?product='+(st.q?st.q.product:wantProd(st.paysel)),{method:'POST',headers:H(),body:JSON.stringify({...st.last,ver:st.paysel})});const j=await r.json();if(!r.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Unlocked (demo, no money charged)',j.ver)}
+ catch(e){toast('Demo unlock failed. Please try again.')}finally{busy(b,false)}};
+function rzpLoad(){return window.Razorpay?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+$('paygo').onclick=async()=>{if(needAgree())return;const b=$('paygo');busy(b,true);
+ try{await rzpLoad();const qp=new URLSearchParams({product:st.q?st.q.product:wantProd(st.paysel),proof:proofIds().join(',')});if(st.cp&&!st.cp.free)qp.set('coupon',st.cp.code);
+  const r=await fetch('/api/pay/order?'+qp,{method:'POST',headers:H(),body:JSON.stringify({...st.last,ver:st.paysel})});const o=await r.json();if(!r.ok)throw 0;
+  const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'kundali.lifebook',description:'Kundali report · all languages',
+   theme:{color:'#D9542B',backdrop_color:'rgba(20,16,10,.45)'},modal:{ondismiss:()=>busy(b,false)},
+   handler:async p=>{try{const v=await fetch('/api/pay/verify',{method:'POST',headers:H(),body:JSON.stringify({...p,order_token:o.order_token,report:{...st.last,ver:st.paysel}})});const j=await v.json();
+    if(!v.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Payment received. Full report unlocked.',j.ver)}catch(e){toast('Payment could not be verified. If you were charged, contact us with the payment id.')}finally{busy(b,false)}}});
+  rz.on('payment.failed',()=>{toast('Payment failed. No money was taken.');busy(b,false)});rz.open()}
+ catch(e){toast('Could not start the payment. Please try again.');busy(b,false)}};
+  const _vp=(location.pathname.replace(/\/+$/,"")||"/");
+  setVer(_vp==="/v7"?"v7":"v6");
+})();
+
+document.getElementById('paidal').addEventListener('click',e=>{e.preventDefault();const u=document.getElementById('utr');u.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>u.focus({preventScroll:true}),250)});
+</script>
+</body></html>
