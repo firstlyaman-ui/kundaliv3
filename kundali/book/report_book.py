@@ -296,6 +296,7 @@ def build(inp, L='en', now=None, computed=None, ver='bk'):
         tech_html = '<div class="techhead gen"><div class="halfhead">तकनीकी भाग · Technical part</div><div class="halfsub">तालिकाएँ और कुंडलियाँ सीधे गणना से बनी हैं · Tables and charts come straight from the calculation</div></div>'
         for i, (kh, key) in enumerate(TECH21, 1):
             ttl, b = RT.SECS[(kh, key)]
+            if L != 'hi': ttl = i18n.translate(ttl, L)   # titles sit inside gen spans, which the page-level pass skips
             tid = f'tech_{key}'
             tech_html += f'<div class="sec" id="{tid}">{_heading("T" + str(i), tid + "_h", ttl)}{b}</div>'
             tech_toc.append((f'T{i}', tid, ttl))

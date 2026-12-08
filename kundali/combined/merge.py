@@ -462,10 +462,16 @@ _HI_FIX = {
     "palm never used": "हथेली (पामिस्ट्री) कभी प्रयोग नहीं की गई",
 }
 
+# Print layout for the complete report: sections flow on (with a divider) instead of each starting a new page,
+# headings stay with what follows, part titles are never left alone, and the page margins are a little tighter.
+# Only layout changes: no text is hidden or removed. Measured on a sample chart: EN 209 -> 145 pages, HI 192 -> 125, BI 336 -> 252.
+V6_PRINT_CSS = """@page{margin:15mm 16mm 15mm 16mm} @media print{ .toc{break-after:page!important} .sec{break-before:auto!important;page-break-before:auto!important;margin-top:7mm;padding-top:5mm;border-top:.6pt solid #d9c9b0} .toc+.sec,.cover+.sec{border-top:0;margin-top:0;padding-top:0} h1,h2,h3,h4,.h,.khand,.frontpart,.rearpart,.techhead,.ph{break-after:avoid!important;page-break-after:avoid!important} h1+*,h2+*,h3+*,h2.h+*{break-before:avoid!important} p,li{orphans:3;widows:3} .pg-front,.pg-jp,.pg-phal,.pg-tech{page:auto!important} .frontm .pb,.rears .pb,.frontm .bkm .pb,.frontm .bkm .bk .techhead,.frontm .frontpart,.rearpart,.frontm .bkm .bk .tocbk{break-before:auto!important;break-after:auto!important} .v6part{break-after:avoid!important} .orn+.sec.keep,.khandsub+.sec.keep,.khand+.sec.keep{break-inside:auto!important} html.v6-print-all .v6panel+.v6panel,html.v6-show-all .v6panel+.v6panel{break-before:auto!important;page-break-before:auto!important;margin-top:8mm} }"""
+
 def build_html_v6_all(inp, L='en', now=None, computed=None, pages=None):
     h45, R5 = build_part_plain(inp, L, now, computed, pages)
     h23, _ = build_part_classic(inp, L, now, computed, pages)
     out = merge_v6_all(h45, h23, L)
     if L == 'hi':
         for k, v in _HI_FIX.items(): out = out.replace(k, v)
+    out = out.replace('</head>', f'<style>{V6_PRINT_CSS}</style></head>', 1)
     return out, R5
