@@ -409,7 +409,8 @@ def build_html_v7(inp, L='en', now=None, computed=None, pages=None):
     with calc_context(opts):
         return _build_html_v7_inner(inp, L, now, computed, pages, opts)
 
-def _build_html_v7_inner(inp, L, now, computed, pages, opts):
+def engine(inp, L, now, computed, opts):
+    """All timing and chart data for the books (no prose). Shared by the Life Book, the Life Diary and the Complete Kundali."""
     from .tech import infer_life, vim_mode, norm_calc as _norm
     now = now or dt.datetime.now()
     lg = Lang('hi' if L == 'hl' else L); T, P = lg.t, lg.p
@@ -573,6 +574,17 @@ def _build_html_v7_inner(inp, L, now, computed, pages, opts):
         chara_dasha=_tech.chara_dasha_rows(cc, C, birth, now),
         tara=_tech.nakshatra_tara_info(cc),
     )
+    return dict(locals())
+
+
+def _build_html_v7_inner(inp, L, now, computed, pages, opts):
+    E = engine(inp, L, now, computed, opts)
+    (lg, T, P, gender, events, life, base, feedback, failed, rect, used, cc, D, C, sav, kp, birth, nm_en, nm_hi, place, place_hi,
+     allw, years, ythis, fam, inc, lean, jvb, hwins, area_l, area_6, muh, rems, chart_svg, tech, fit, now) = (
+        E[k] for k in ('lg', 'T', 'P', 'gender', 'events', 'life', 'base', 'feedback', 'failed', 'rect', 'used', 'cc', 'D', 'C', 'sav', 'kp', 'birth', 'nm_en', 'nm_hi', 'place', 'place_hi',
+                       'allw', 'years', 'ythis', 'fam', 'inc', 'lean', 'jvb', 'hwins', 'area_l', 'area_6', 'muh', 'rems', 'chart_svg', 'tech', 'fit', 'now'))
+    from .lifebook import render as render_book
+    from .extra import to_ics
     html = render_book(
         lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         events, life, feedback, allw, years, ythis, fam, inc, lean, jvb,

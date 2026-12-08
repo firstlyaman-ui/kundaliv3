@@ -281,9 +281,10 @@ tok = (d.json() or {}).get("token") if d.status_code == 200 else None
 check("demo unlock for V7 in test mode", bool(tok), str(d.status_code) + " " + str(d.text)[:160])
 if tok:
     full = tc.post("/api/report", json=body, headers={"X-Unlock-Token": tok})
-    check("unlocked V7 is full and contains appendix + verify",
-          full.headers.get("X-KV3-Access") == "full" and 'id="appendix"' in full.text and 'id="verify"' in full.text
-          and 'id="planets"' in full.text and 'id="dashatable"' in full.text)
+    # the rewritten Life Book has no jargon appendix: it answers questions, gives the 12-month plan and keeps the past-years check
+    check("unlocked V7 is full and contains answers, months, feedback + verify",
+          full.headers.get("X-KV3-Access") == "full" and 'id="answers"' in full.text and 'id="verify"' in full.text
+          and 'id="months"' in full.text and 'id="feedback"' in full.text and 'id="appendix"' not in full.text)
     fb = tc.post("/api/v7/feedback", json={"report": body, "matches": [{"kind": "job", "year": 2014, "month": 8}],
                                            "failed": [{"kind": "marriage", "year": 2016, "month": 3}]},
                  headers={"X-Unlock-Token": tok})

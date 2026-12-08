@@ -22,8 +22,9 @@ logging.basicConfig(level=logging.INFO)
 from kundali.report import compute, norm_input
 from kundali.combined.merge import build_html_v6_all   # the complete kundali report
 from kundali.v7.report_v7 import build_html_v7
+from kundali.books.build import build_lifebook   # the Life Book (v7 product), rewritten on the shared reading
 # Two products are sold: "v6" (complete report) and "v7" (life book). Any other name, or an old token, means the complete report (pay.canon).
-BUILD = {'v6': build_html_v6_all, 'v7': build_html_v7}
+BUILD = {'v6': build_html_v6_all, 'v7': build_lifebook}
 
 app = FastAPI(title="kundali.lifebook", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
