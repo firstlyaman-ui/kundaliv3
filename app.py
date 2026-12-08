@@ -57,7 +57,7 @@ BODY_CAP = {"/api/upi/request": 4_400_000}   # Vercel rejects bodies over ~4.5 M
 BODY_DEFAULT = 64_000
 # per-IP limits per instance: (requests, seconds)
 RATE = {"/api/report": (30, 60), "/api/pdf": (10, 60), "/api/tts": (20, 60), "/api/v7/": (20, 60), "/api/upi/request": (6, 600),
-        "/api/upi/status": (60, 60), "/api/upi/quote": (30, 60), "/api/v6/ticket": (30, 60), "/api/coupon/": (20, 60), "/api/pay/": (30, 60), "/admin/login": (10, 60)}
+        "/api/upi/status": (60, 60), "/api/upi/quote": (30, 60), "/api/v6/ticket": (30, 60), "/api/birthtime/": (20, 60),"/api/coupon/": (20, 60), "/api/pay/": (30, 60), "/admin/login": (10, 60)}
 _hits, _hlock = {}, _th.Lock()
 def _rate_key(path):
     for k in RATE:
@@ -497,6 +497,35 @@ async def tts(t: TTSReq, request: Request):
     except Exception:
         return JSONResponse({"error": "tts_failed"}, 502)
     return Response(buf.getvalue(), media_type="audio/mpeg", headers=NOSTORE)
+
+# ------------------------------------------------------------------ free birth-time check
+class BirthTimeReq(Person):
+    """Free "verify my birth time" check: questions about the person + optional dated life events. Nothing is stored."""
+    window: int = Field(default=60, ge=10, le=180)          # minutes either side of the recorded time
+    answers: dict[str, str] = Field(default_factory=dict, max_length=12)
+    events: list[LifeEvent] | None = Field(default=None, max_length=8)
+    @field_validator("answers")
+    @classmethod
+    def _clean_answers(cls, v):
+        for k, a in v.items():
+            if not re.fullmatch(r"[a-z_]{1,20}", k) or not re.fullmatch(r"[a-z_]{1,20}", str(a)): raise ValueError("Unknown answer.")
+        return v
+
+@app.get("/api/birthtime/questions")
+def birthtime_questions():
+    from kundali.birthtime import questions_public, WINDOWS
+    return JSONResponse({"questions": questions_public(), "windows": list(WINDOWS)}, headers={"Cache-Control": "public, max-age=3600"})
+
+@app.post("/api/birthtime/check")
+def birthtime_check(r: BirthTimeReq):
+    from kundali.birthtime import check
+    inp = norm_input(_inp(r))
+    base = dt.datetime(inp["Y"], inp["M"], inp["D"], inp["h"], inp["mi"], inp.get("s", 0))
+    res = check(inp, base, r.window, r.answers, [e.model_dump() for e in (r.events or [])], inp["gender"])
+    del inp
+    if not res.get("ok"):
+        raise HTTPException(422, "Answer at least one question or add one dated life event.")
+    return JSONResponse(res, headers=NOSTORE)
 
 @app.get("/api/health")
 def health():

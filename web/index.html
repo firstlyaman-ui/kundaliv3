@@ -294,6 +294,24 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 .evrow .evx{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:18px;line-height:1}
 .evadd{justify-self:start}.lq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.lq label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2);min-width:0}
 @media (max-width:480px){.evrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}.evrow .evk,.evrow .evc{grid-column:1/-1}}
+.btcta{margin-top:-2px}.btcta .link{padding:4px 0;text-align:left}
+.btdlg{width:min(720px,calc(100vw - 20px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden}
+.btdlg[open]{display:flex;flex-direction:column}.btdlg::backdrop{background:rgba(20,16,10,.5)}
+.bthead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);margin:0}.bthead h2{font-size:18px;margin:0}
+.btbody{padding:14px 16px 18px;overflow:auto}.btrow{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin:8px 0}.btrow .f{display:grid;gap:4px}
+.btrow input,.btrow select{font:inherit;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.bth3{font-size:15px;margin:18px 0 4px}.btqs{display:grid;gap:12px}.btq{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0}
+.btq legend{font-weight:600;padding:0 4px}.btq .hint{font-size:12.5px;opacity:.75;margin:2px 0 6px}.btopts{display:grid;gap:6px}
+.btopt{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px}
+.btopt:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.btopt input[type=radio]{all:revert;flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc)}
+.btgo{margin-top:14px;display:flex;justify-content:flex-end}
+.btverdict{border-radius:14px;padding:12px 14px;border:1px solid var(--line);margin-bottom:12px}.btverdict.ok{border-color:#2e7d4f}.btverdict.no{border-color:var(--gold)}
+.btverdict b{font-size:16px}.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;border:1px solid currentColor;margin-left:6px}
+.btbars{display:grid;gap:6px;margin:6px 0 12px}.btbar{display:grid;grid-template-columns:150px 1fr 48px;gap:8px;align-items:center;font-size:14px}
+.btbar .tr{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.btbar .tr i{display:block;height:100%;background:var(--acc)}.btbar.rec span:first-child{font-weight:700}
+.btwin{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}.btwin .top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.btev{margin:4px 0 0;padding-left:0;list-style:none;display:grid;gap:6px;font-size:13.5px}.btev li ul{list-style:none;padding-left:14px;margin:3px 0 0}.btev .y{color:#2e7d4f}.btev .n{opacity:.7}
+@media (max-width:480px){.btrow{grid-template-columns:1fr}.btbar{grid-template-columns:96px 1fr 40px}}
 @media (max-width:900px){.stool{width:calc(100% - 20px);max-width:none;flex-wrap:wrap;justify-content:center;row-gap:3px;border-radius:22px}.stool .vseg{order:9;flex:1 1 100%;display:flex;max-width:none}.stool .vseg button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:12px}}
 
 .skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--acc);color:var(--acc-ink);padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
@@ -354,6 +372,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
    <div class="f w4 half"><label for="date">Date of birth</label><input id="date" type="date" required min="1800-01-01" max="2100-12-31"></div>
    <div class="f w4 half"><label for="time">Time of birth</label><input id="time" type="time" step="1" required></div>
    <label class="consent tsure" style="grid-column:1/-1;margin-top:2px"><input type="checkbox" id="tsure"> <span>Birth time is from a record (hospital or certificate). <span lang="hi">जन्म-समय रिकॉर्ड से है।</span> Adds the fine divisional charts (D10, D7, D4, D12, D60).</span></label>
+   <div class="btcta" style="grid-column:1/-1"><button type="button" class="link" id="btopen">Not sure of the birth time? Verify it with a few questions <span lang="hi">· जन्म-समय पक्का नहीं? कुछ प्रश्नों से जाँचें</span></button></div>
    <div class="f w12"><label for="place">Place of birth</label>
     <input id="place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug">
     <div class="sug glass" id="sug" role="listbox"></div>
@@ -426,6 +445,25 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <span class="copy">© kundali.lifebook. All rights reserved (report text and design).</span>
 </footer>
 <div class="load" id="load" aria-live="polite"><div class="box glass"><div class="orb"></div><div class="t1">Casting your chart…</div><div class="t2" id="loadt">Planets, dashas and vargas</div></div></div>
+<dialog class="btdlg" id="btdlg" aria-labelledby="bth">
+ <form method="dialog" class="bthead"><h2 id="bth">Verify the birth time <span lang="hi">· जन्म-समय की जाँच</span></h2><button class="btn ic" value="x" aria-label="Close">×</button></form>
+ <div class="btbody" id="btask">
+  <p class="vnote">Answer what you can and add a few dated life events. We test every minute around your time and show which rising sign (lagna) fits you best. Nothing is stored. <span lang="hi">जितने उत्तर दे सकें दें और कुछ घटनाओं की तारीख जोड़ें। हम आपके समय के आस-पास हर मिनट को जाँचकर बताते हैं कि कौन-सा लग्न सबसे अधिक मेल खाता है। कुछ भी सहेजा नहीं जाता।</span></p>
+  <div class="btrow"><div class="f"><label for="bttime">Time you have <span lang="hi">· आपका समय</span></label><input id="bttime" type="time" step="60"></div>
+   <div class="f"><label for="btwin">How sure is it? <span lang="hi">· कितना पक्का?</span></label><select id="btwin">
+    <option value="15">Within 15 minutes · 15 मिनट</option><option value="30">Within 30 minutes · 30 मिनट</option><option value="60" selected>Within an hour · 1 घंटा</option><option value="120">Within 2 hours · 2 घंटे</option><option value="180">Only roughly (±3 h) · मोटा अनुमान</option></select></div></div>
+  <h3 class="bth3">1 · About you <span lang="hi">· आपके बारे में</span></h3>
+  <p class="vnote">Pick what is most true for most of your life, not just today. Skip any question you are unsure of. <span lang="hi">जो जीवन भर अधिकतर सच रहा हो वही चुनें। जिस प्रश्न पर संदेह हो उसे छोड़ दें।</span></p>
+  <div id="btqs" class="btqs"><p class="vnote">Loading questions… <span lang="hi">प्रश्न आ रहे हैं…</span></p></div>
+  <h3 class="bth3">2 · Dated life events <span lang="hi">· घटनाएँ और तारीख</span></h3>
+  <p class="vnote">Events sharpen the time to minutes. Up to 8; month helps when you know it. <span lang="hi">घटनाएँ समय को मिनटों तक सटीक करती हैं। 8 तक; महीना पता हो तो अवश्य दें।</span></p>
+  <div class="evlist" id="btev"></div>
+  <button type="button" class="link" id="btevadd">+ Add an event <span lang="hi">· घटना जोड़ें</span></button>
+  <p class="err" id="bterr" role="alert"></p>
+  <div class="btgo"><button type="button" class="btn primary" id="btgo">Check my birth time <span lang="hi">· समय जाँचें</span></button></div>
+ </div>
+ <div class="btbody" id="btres" hidden></div>
+</dialog>
 <div class="sheet-bg" id="sbg"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Your report">
  <div class="grab"></div>
@@ -774,6 +812,57 @@ function v7extras(){const ev=[];document.querySelectorAll('#evlist .evrow').forE
  const n=id=>{const x=v(id);if(x==='')return null;const k=parseInt(x,10);return isNaN(k)?null:Math.max(0,Math.min(15,k))};if(n('lq_sib')!==null)life.siblings=n('lq_sib');if(n('lq_kids')!==null)life.children=n('lq_kids');
  return {events:ev.slice(0,6),life:Object.keys(life).length?life:null}}
 $('evadd')&&($('evadd').onclick=evAdd);
+/* birth-time check: a short questionnaire plus dated events, scored around the given time. Nothing is stored. */
+const BT={qs:null,busy:false,res:null};
+function btRow(ev){const L=$('btev');if(!L||L.children.length>=8)return;const r=document.createElement('div');r.className='evrow';
+ r.innerHTML='<select class="evk" aria-label="Event type">'+EVK.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select><input class="evy" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Year · वर्ष" aria-label="Year"><select class="evm" aria-label="Month">'+MONS.map((t,i)=>'<option value="'+(i||'')+'">'+t+'</option>').join('')+'</select><select class="evc" aria-label="How sure"><option value="sure">Sure · पक्का</option><option value="fairly" selected>Fairly · लगभग पक्का</option><option value="approx">Approx · अनुमान</option></select><button type="button" class="evx" aria-label="Remove event">×</button>';
+ if(ev){r.querySelector('.evk').value=ev.kind;r.querySelector('.evy').value=ev.year;r.querySelector('.evm').value=ev.month||'';r.querySelector('.evc').value=ev.certainty||'fairly'}
+ r.querySelector('.evx').onclick=()=>{r.remove();$('btevadd').hidden=false};L.appendChild(r);$('btevadd').hidden=L.children.length>=8}
+function btEvents(){const ev=[];document.querySelectorAll('#btev .evrow').forEach(r=>{const y=parseInt(r.querySelector('.evy').value,10);if(!y)return;if(y<1800||y>2100)throw 'Check the year of each life event. · हर घटना का वर्ष जाँचें।';const m=parseInt(r.querySelector('.evm').value,10);const e={kind:r.querySelector('.evk').value,year:y,certainty:r.querySelector('.evc').value||'fairly'};if(m)e.month=m;ev.push(e)});return ev}
+async function btQuestions(){if(BT.qs)return;try{const r=await fetch('/api/birthtime/questions');if(!r.ok)throw 0;BT.qs=(await r.json()).questions}catch(e){$('btqs').innerHTML='<p class="vnote">Could not load the questions. You can still check with dated events. <span lang="hi">प्रश्न नहीं आ सके, घटनाओं से जाँच अब भी हो सकती है।</span></p>';return}
+ $('btqs').innerHTML=BT.qs.map(q=>'<fieldset class="btq"><legend>'+esc(q.en)+' <span lang="hi">· '+esc(q.hi)+'</span></legend>'+(q.hint_en?'<p class="hint">'+esc(q.hint_en)+' <span lang="hi">'+esc(q.hint_hi||'')+'</span></p>':'')+'<div class="btopts">'+q.options.map(o=>'<label class="btopt"><input type="radio" name="btq_'+esc(q.id)+'" value="'+esc(o.id)+'"><span>'+esc(o.en)+' <span lang="hi">· '+esc(o.hi)+'</span></span></label>').join('')+'<label class="btopt"><input type="radio" name="btq_'+esc(q.id)+'" value="" checked><span>Not sure / skip <span lang="hi">· पता नहीं</span></span></label></div></fieldset>').join('')}
+function btOpen(){const d=$('btdlg');$('bterr').textContent='';$('bterr').classList.remove('on');$('btask').hidden=false;$('btres').hidden=true;
+ const t=$('time').value;if(t)$('bttime').value=t.slice(0,5);
+ if(!$('btev').children.length){const pre=[];document.querySelectorAll('#evlist .evrow').forEach(r=>{const y=parseInt(r.querySelector('.evy').value,10);if(y)pre.push({kind:r.querySelector('.evk').value,year:y,month:parseInt(r.querySelector('.evm').value,10)||null,certainty:r.querySelector('.evc').value})});pre.length?pre.forEach(btRow):btRow()}
+ btQuestions();if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function btErr(m){const e=$('bterr');e.textContent=m||'';e.classList.toggle('on',!!m)}
+const CONF={high:['High','उच्च'],medium:['Medium','मध्यम'],low:['Low','कम']};
+function btRender(j){const R=$('btres'),c=CONF[j.confidence]||CONF.low,w0=j.windows[0]||null;
+ let h='<div class="btverdict '+(j.verified?'ok':'no')+'"><b>'+(j.verified?'Your time fits. <span lang="hi">आपका समय मेल खाता है।</span>':'Another time fits better. <span lang="hi">दूसरा समय अधिक मेल खाता है।</span>')+'</b><span class="chip">Confidence '+c[0]+' · भरोसा '+c[1]+'</span>'
+  +'<p class="vnote">You gave '+esc(j.recorded.time)+' ('+esc(j.recorded.lagna?j.recorded.lagna.en:'')+' lagna). '+(w0&&!j.verified?'Best fit: '+esc(w0.start)+'–'+esc(w0.end)+', '+esc(w0.lagna.en)+' lagna.':'')+' <span lang="hi">आपका समय '+esc(j.recorded.time)+' ('+esc(j.recorded.lagna?j.recorded.lagna.hi:'')+' लग्न)।'+(w0&&!j.verified?' सबसे उपयुक्त: '+esc(w0.start)+'–'+esc(w0.end)+', '+esc(w0.lagna.hi)+' लग्न।':'')+'</span></p>';
+ const notes=[];
+ if(j.precision==='rough')notes.push('Answers point to the rising sign; the exact minutes need three or more dated events. <span lang="hi">उत्तर लग्न बताते हैं; सटीक मिनट के लिए तीन या अधिक तिथि-सहित घटनाएँ चाहिए।</span>');
+ if(j.answered&&j.beats_chance.answers<0.75)notes.push('Your answers fit several signs about equally, so they count for little here. <span lang="hi">आपके उत्तर कई राशियों पर लगभग बराबर बैठते हैं, इसलिए उनका असर कम है।</span>');
+ if(j.events&&j.beats_chance.events<0.75)notes.push('Your events fit the dashas about as well as random dates would, so they count for little here. <span lang="hi">घटनाएँ दशाओं से उतना ही मेल खाती हैं जितना कोई भी तारीख, इसलिए उनका असर कम है।</span>');
+ if(j.agree.answers&&j.agree.events&&j.agree.answers.en!==j.agree.events.en)notes.push('Your answers point to '+esc(j.agree.answers.en)+' but your events point to '+esc(j.agree.events.en)+'. <span lang="hi">उत्तर '+esc(j.agree.answers.hi)+' और घटनाएँ '+esc(j.agree.events.hi)+' की ओर हैं।</span>');
+ h+=notes.map(n=>'<p class="vnote">'+n+'</p>').join('')+'</div>';
+ h+='<h3 class="bth3">Rising sign, how likely <span lang="hi">· लग्न की संभावना</span></h3><div class="btbars">'+j.lagnas.map(l=>{const p=Math.round(l.prob*100);return '<div class="btbar'+(l.recorded?' rec':'')+'"><span>'+esc(l.sign.en)+' · '+esc(l.sign.hi)+(l.recorded?' ✦':'')+'</span><span class="tr"><i style="width:'+Math.max(2,p)+'%"></i></span><span>'+p+'%</span></div>'}).join('')+'</div><p class="vnote">✦ the lagna of the time you gave <span lang="hi">· आपके दिए समय का लग्न</span></p>';
+ h+='<h3 class="bth3">Best time windows <span lang="hi">· सबसे उपयुक्त समय</span></h3>';
+ const evl=ev=>'<ul class="btev">'+ev.map(e=>'<li><b class="'+(e.fits?'y':'n')+'">'+(e.fits?'✓':'·')+' '+esc(e.en)+' '+(e.month?esc(MONS[e.month])+' ':'')+esc(e.year)+'</b> <span lang="hi">'+esc(e.hi)+'</span><ul>'+e.points.map(p=>'<li class="'+(p.ok?'y':'n')+'">'+(p.ok?'✓ ':'· ')+esc(p.en)+' <span lang="hi">· '+esc(p.hi)+'</span></li>').join('')+'</ul></li>').join('')+'</ul>';
+ h+=j.windows.map((w,i)=>'<div class="btwin"><div class="top"><span><b>'+esc(w.start)+'–'+esc(w.end)+'</b> · '+esc(w.lagna.en)+' lagna, '+esc(w.navamsha.en)+' navamsha <span lang="hi">· '+esc(w.lagna.hi)+' लग्न</span>'+(w.recorded?' ✦':'')+'</span><span>'+Math.round(w.prob*100)+'% <button type="button" class="btn" data-use="'+i+'">Use '+esc(w.suggest)+' <span lang="hi">· यह समय लें</span></button></span></div>'+(w.evidence&&w.evidence.length?'<details'+(i===0?' open':'')+'><summary>Why · क्यों</summary>'+evl(w.evidence)+'</details>':'')+'</div>').join('');
+ if(j.recorded_window&&j.recorded_window.evidence&&j.recorded_window.evidence.length)h+='<details><summary>How your given time scores · आपके समय का मिलान</summary>'+evl(j.recorded_window.evidence)+'</details>';
+ h+='<p class="vnote">This checks how well each time agrees with your answers and with the dashas and transits at your events. It is a guide, not proof: if your time is from a hospital record, keep it unless the events strongly disagree. <span lang="hi">यह जाँच बताती है कि हर समय आपके उत्तरों और घटनाओं के समय की दशा-गोचर से कितना मेल खाता है। यह मार्गदर्शन है, प्रमाण नहीं: अस्पताल के रिकॉर्ड वाला समय तभी बदलें जब घटनाएँ स्पष्ट रूप से असहमत हों।</span></p>';
+ h+='<div class="btgo"><button type="button" class="link" id="btback">← Change answers · उत्तर बदलें</button></div>';
+ R.innerHTML=h;R.hidden=false;$('btask').hidden=true;R.scrollTop=0;
+ R.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>btUse(j.windows[+b.dataset.use]));$('btback').onclick=()=>{R.hidden=true;$('btask').hidden=false}}
+function btUse(w){$('time').value=w.suggest+':00';if(w.suggest_date&&$('date').value&&w.suggest_date!==$('date').value)$('date').value=w.suggest_date;
+ if($('tsure'))$('tsure').checked=false;const ev=btEvents();
+ if(ev.length&&$('evlist')){const have=[...document.querySelectorAll('#evlist .evy')].some(x=>x.value);if(!have){$('evlist').innerHTML='';ev.slice(0,6).forEach(e=>{evAdd();const r=$('evlist').lastElementChild;r.querySelector('.evk').value=e.kind;r.querySelector('.evy').value=e.year;r.querySelector('.evm').value=e.month||'';r.querySelector('.evc').value=e.certainty})}}
+ $('btdlg').close();toast('Birth time set to '+w.suggest+' · समय '+w.suggest+' रखा गया')}
+async function btCheck(){if(BT.busy)return;btErr('');let body;
+ try{const tt=$('bttime').value;if(!tt)throw 'Enter the time you have, even a rough one. · अपना अनुमानित समय भरें।';
+  const keep=$('time').value;$('time').value=tt+':00';let p;try{p=person('')}finally{if(keep)$('time').value=keep}
+  p.time=tt;delete p.time_sure;const answers={};(BT.qs||[]).forEach(q=>{const x=document.querySelector('input[name="btq_'+q.id+'"]:checked');if(x&&x.value)answers[q.id]=x.value});
+  const events=btEvents();if(!Object.keys(answers).length&&!events.length)throw 'Answer at least one question or add one dated event. · कम से कम एक प्रश्न का उत्तर दें या एक घटना जोड़ें।';
+  body={...p,window:+$('btwin').value,answers,events}}
+ catch(m){btErr(typeof m==='string'?m:'Please check the details. · विवरण जाँचें।');return}
+ BT.busy=true;const b=$('btgo');b.classList.add('busy');b.disabled=true;const lbl=b.innerHTML;b.textContent='Checking every minute… · जाँच हो रही है…';
+ try{const r=await fetch('/api/birthtime/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){let m='Could not check the time. Please try again. · समय जाँचा नहीं जा सका।';try{const j=await r.json();if(typeof j.detail==='string')m=j.detail;else if(Array.isArray(j.detail))m='Please check: '+j.detail.map(d=>d.loc.slice(-1)[0]).join(', ')}catch(e){}if(r.status===429)m='Too many checks just now. Please wait a minute. · कृपया एक मिनट रुकें।';throw m}
+  BT.res=await r.json();btRender(BT.res)}
+ catch(m){btErr(typeof m==='string'?m:'Network error. Please try again. · नेटवर्क त्रुटि।')}
+ finally{BT.busy=false;b.classList.remove('busy');b.disabled=false;b.innerHTML=lbl}}
+$('btopen')&&($('btopen').onclick=btOpen);$('btevadd')&&($('btevadd').onclick=()=>btRow());$('btgo')&&($('btgo').onclick=btCheck);
 async function generate(regen){if(st.busy){st.genq=true;return}let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}
   delete body.events;delete body.life;delete body.v7_calc;if(st.ver==='v7'){const x=v7extras();if(x.events.length)body.events=x.events;if(x.life)body.life=x.life;const calc={ayanamsa:(($('v7_ayanamsa')||{}).value||'lahiri'),node:(($('v7_node')||{}).value||'mean'),year:(($('v7_year')||{}).value||'mean365')};body.v7_calc=calc}}
  catch(m){err(m);return}
