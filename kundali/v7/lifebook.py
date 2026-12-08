@@ -933,8 +933,8 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     if cf:
         amk = cf.get("amk")
         field_p = P(
-            f"दसवें भाव के स्वामी {lg.pl(cf['lord10'])} हैं, जो {cf['lord10_house']}वें भाव में हैं। अमात्यकारक {lg.pl(amk) if amk else '—'} है, और दशमांश का दसवाँ भाव {cf['field_hi']} की ओर झुकाव दिखाता है।",
-            f"The lord of the 10th house is {lg.pl(cf['lord10'])}, sitting in the {cf['lord10_house']}th. The Amatyakaraka is {lg.pl(amk) if amk else '—'}, and the 10th of the Dashamsa leans toward {cf['field_en']}.",
+            f"काम के भाव (दसवें) के स्वामी {lg.pl(cf['lord10'])} हैं, जो {cf['lord10_house']}वें भाव में हैं। करियर का संकेत देने वाला ग्रह (अमात्यकारक) {lg.pl(amk) if amk else '—'} है, और करियर का वर्ग चार्ट (दशमांश, D10) {cf['field_hi']} की ओर झुकाव दिखाता है।",
+            f"The planet that rules your house of work (the 10th) is {lg.pl(cf['lord10'])}, sitting in the {cf['lord10_house']}th house. Your career indicator planet (Amatyakaraka) is {lg.pl(amk) if amk else '—'}, and your career chart (Dashamsa, D10) leans toward {cf['field_en']}.",
         )
         field_p = f"<p>{field_p}</p>"
     car = [career_learning_money(cc, _cur_age_auth, P, T), f'<div class="prose"><p>{P(path_hi, path_en)}</p>{field_p}']
@@ -985,7 +985,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     mar.append(_wins_prose("marriage", allw.get("marriage") or []))
     sp = (tech or {}).get("spouse") or {}
     if sp:
-        mar.append(f'<p class="lb-d">{P("सातवें स्वामी " + lg.pl(sp["lord7"]) + " हैं; उपपदा और दारकारक (" + lg.pl(sp.get("darakaraka") or "—") + ") साथी की प्रवृत्ति के संकेत हैं, तथ्य नहीं — ये ग़लत भी हो सकते हैं।", "The 7th lord is " + lg.pl(sp["lord7"]) + "; the Upapada and Darakaraka (" + lg.pl(sp.get("darakaraka") or "—") + ") are indications of a partner’s tendencies, not facts — they can also be wrong.")}</p>')
+        mar.append(f'<p class="lb-d">{P("विवाह के भाव (सातवें) के स्वामी " + lg.pl(sp["lord7"]) + " हैं; जीवनसाथी का संकेत देने वाला ग्रह (दारकारक, " + lg.pl(sp.get("darakaraka") or "—") + ") और विवाह-पद (उपपद) साथी की प्रवृत्ति के संकेत हैं, तथ्य नहीं — ये ग़लत भी हो सकते हैं।", "The planet that rules your house of marriage (the 7th) is " + lg.pl(sp["lord7"]) + ". The spouse indicator planet (Darakaraka, " + lg.pl(sp.get("darakaraka") or "—") + ") and the marriage point (Upapada) hint at a partner’s tendencies, not facts — they can also be wrong.")}</p>')
     from .appendix import render_match as _render_match
     mar.append(_render_match(lg, tech))
     mar.append(f'<p class="lb-d">{P("रिश्ते केवल विवाह नहीं होते। मित्रता, परिवार और वह ढंग जिससे आप समझौता करते हैं, इसी अध्याय के अंग हैं। परिवार में तनाव हो तो दोष देने से पहले एक शांत बातचीत का समय चुनें।", "Relationships are not only marriage. Friendship, family, and the way you make peace belong to this chapter too. If there is tension at home, choose a calm moment to talk before you assign blame.")}</p></div>')
@@ -1006,7 +1006,7 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     fam_b = [f'<div class="prose"><p>{P("यह अध्याय माता-पिता, भाई-बहन और संतान के समय को छूता है। जहाँ आपने अपने परिवार के बारे में बताया है, उसका सम्मान किया गया है।", "This chapter touches on parents, siblings and children. Where you have told us about your family, that is respected.")}</p></div>']
     sp = (tech or {}).get("spouse") or {}
     if sp:
-        fam_b.append(f'<p class="lb-d">{P("पाँचवें स्वामी " + lg.pl(sp["lord5"]) + " और पुत्रकारक " + lg.pl(sp.get("putrakaraka") or "—") + " संतान के संकेत हैं, वचन नहीं — ये ग़लत भी हो सकते हैं।", "The 5th lord (" + lg.pl(sp["lord5"]) + ") and Putrakaraka (" + lg.pl(sp.get("putrakaraka") or "—") + ") are indications about children, not a promise — they can also be wrong.")}</p>')
+        fam_b.append(f'<p class="lb-d">{P("संतान के भाव (पाँचवें) के स्वामी " + lg.pl(sp["lord5"]) + " और संतान का संकेत देने वाला ग्रह (पुत्रकारक, " + lg.pl(sp.get("putrakaraka") or "—") + ") संतान के संकेत हैं, वचन नहीं — ये ग़लत भी हो सकते हैं।", "The planet that rules your house of children (the 5th) is " + lg.pl(sp["lord5"]) + ", and the children indicator planet (Putrakaraka) is " + lg.pl(sp.get("putrakaraka") or "—") + ". These are hints about children, not a promise — they can also be wrong.")}</p>')
     kids = (life or {}).get("children")
     if kids == 0:
         fam_b.append(f'<p>{P("आपने संतान नहीं बताई। आगे के समय को परिवार और, यदि आप योजना बना रहे हों, संतान के प्रश्न के रूप में पढ़ें; दबाव के रूप में नहीं।", "You reported no children. Read the times ahead as family-focused, and as a question of children only if you are considering that — not as pressure.")}</p>')

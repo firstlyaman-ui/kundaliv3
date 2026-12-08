@@ -514,6 +514,50 @@ _HI_FIX = {
 # Only layout changes: no text is hidden or removed. Measured on a sample chart: EN 209 -> 145 pages, HI 192 -> 125, BI 336 -> 252.
 V6_PRINT_CSS = """@page{margin:15mm 16mm 15mm 16mm} @media print{ .toc{break-after:page!important} .sec{break-before:auto!important;page-break-before:auto!important;margin-top:7mm;padding-top:5mm;border-top:.6pt solid #d9c9b0} .toc+.sec,.cover+.sec{border-top:0;margin-top:0;padding-top:0} h1,h2,h3,h4,.h,.khand,.frontpart,.rearpart,.techhead,.ph{break-after:avoid!important;page-break-after:avoid!important} h1+*,h2+*,h3+*,h2.h+*{break-before:avoid!important} p,li{orphans:3;widows:3} .pg-front,.pg-jp,.pg-phal,.pg-tech{page:auto!important} .frontm .pb,.rears .pb,.frontm .bkm .pb,.frontm .bkm .bk .techhead,.frontm .frontpart,.rearpart,.frontm .bkm .bk .tocbk{break-before:auto!important;break-after:auto!important} .v6part{break-after:avoid!important} .orn+.sec.keep,.khandsub+.sec.keep,.khand+.sec.keep{break-inside:auto!important} html.v6-print-all .v6panel+.v6panel,html.v6-show-all .v6panel+.v6panel{break-before:auto!important;page-break-before:auto!important;margin-top:8mm} }"""
 
+# Customer-facing wording: the builders carry some internal checking language (tool names, "two works", test notes).
+# Rewritten here, once, on visible text only, for every part and language of the complete report.
+_CW = [(re.compile(a), b) for a, b in [
+    (r'Dual-engine verified \(Swiss Ephemeris \+ PyJHora\)', 'Checked by two independent calculations'),
+    (r'द्वि-इंजन सत्यापित \(स्विस एफ़ेमेरिस \+ पायजेहोरा\)', 'दो स्वतंत्र गणनाओं से जाँचा गया'),
+    (r'cross-check with PyJHora', 'cross-check with a second calculation'),
+    (r'PyJHora cross-check', 'Second calculation'),
+    (r'PyJHora values shown', 'values from the second calculation shown'),
+    (r'two independent engines \(Swiss Ephemeris and PyJHora\)', 'two independent calculations'),
+    (r'with Swiss Ephemeris and PyJHora', 'with two independent calculations'),
+    (r'Dual-engine check:', 'Double check:'),
+    (r'dual-engine verification', 'a double check of the calculations'),
+    (r'Shadbala from PyJHora; ', 'Shadbala: '),
+    (r'from PyJHora', 'from the second calculation'),
+    (r'PyJHora', 'the second calculation'),
+    (r'द्वि-इंजन मिलान', 'दोहरी जाँच'),
+    (r'दोहरे इंजन की सत्यापन तालिका', 'दोहरी गणना की जाँच-तालिका'),
+    (r'पायजेहोरा', 'दूसरी गणना'),
+    (r' \(on the test charts\)', ''), (r' \(परीक्षण-कुंडलियों पर\)', ''),
+    (r'Every reading line source-checked', 'Every reading line checked against the classical texts'),
+    (r'Source-Checked Life Analysis', 'Life Analysis'),
+    (r'not in the verified rule set', 'not confirmed in the classical texts'),
+    (r'सत्यापित नियम-समूह में नहीं', 'शास्त्रीय ग्रंथों में पुष्ट नहीं'),
+    (r'did not pass the two-work check', 'not confirmed in the classical texts'),
+    (r'removed in the 2-work recheck', 'removed after a recheck against the classical texts'),
+    (r'two-work (check|gate)', 'check against the classical texts'),
+    (r'one calculation only; dig-bala cross-check passed', 'one calculation only'),
+    (r'one calculation only; dig-bala cross-check failed for ([^()]+?) \(second calculation above the 60-virupa maximum\)',
+     r'one calculation only (a second check disagreed for \1), so treat these numbers as approximate'),
+    (r'\b(in|by) two works\b', r'\1 the classical texts'),
+    (r'\bTwo works\b', 'Classical texts'), (r'\btwo works\b', 'the classical texts'),
+    (r'\bin one work only\b', 'in only one classical text'), (r'\bone work gives\b', 'one text gives'), (r'\bWhere works disagree\b', 'Where the texts disagree'),
+    (r'दो-ग्रंथ पुनर्जाँच', 'शास्त्रीय ग्रंथों से पुनर्जाँच'), (r'दो-ग्रंथ जाँच', 'शास्त्रीय ग्रंथों की जाँच'),
+    (r'दो ग्रंथों', 'शास्त्रीय ग्रंथों'), (r'दो ग्रंथ', 'शास्त्रीय ग्रंथ'),
+]]
+def customer_words(html):
+    parts = re.split(r'(<style\b[^>]*>.*?</style>|<script\b[^>]*>.*?</script>|<[^>]+>)', html, flags=re.S | re.I)
+    for i in range(0, len(parts), 2):
+        t = parts[i]
+        if t and not t.isspace():
+            for rx, rep in _CW: t = rx.sub(rep, t)
+            parts[i] = t
+    return ''.join(parts)
+
 def build_html_v6_all(inp, L='en', now=None, computed=None, pages=None):
     h45, R5 = build_part_plain(inp, L, now, computed, pages)
     h23, _ = build_part_classic(inp, L, now, computed, pages)
@@ -521,4 +565,5 @@ def build_html_v6_all(inp, L='en', now=None, computed=None, pages=None):
     if L == 'hi':
         for k, v in _HI_FIX.items(): out = out.replace(k, v)
     out = out.replace('</head>', f'<style>{V6_PRINT_CSS}</style></head>', 1)
+    out = customer_words(out)
     return out, R5

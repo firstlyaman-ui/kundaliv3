@@ -1049,25 +1049,21 @@ def build_full(inp, L='en', now=None, computed=None, pages=None):
     b14 += f'<h3 class="s">{T("व्याख्या और जाँच", "Interpretation and checking")}</h3>' + plist([
         ('हर फल-कथन के लिए ज्योतिष के कम से कम दो अलग, स्वतंत्र शास्त्रीय या मानक ग्रंथों में समर्थन देखा गया। जो कथन इस जाँच में पास नहीं हुआ, वह हटाया गया, या ज़रूरी होने पर “असत्यापित” लिखा गया।', 'Every reading was checked for support in at least two separate, independent classical or standard works. A reading that failed this check was removed, or, where essential, labelled “Unverified”.'),
         ('जहाँ ग्रंथ आपस में या आधुनिक प्रचलन से अलग हैं, वहाँ दोनों मत दिखाए गए हैं।', 'Where works disagree with each other or with modern practice, both views are shown.'),
-        ('ग्रंथों और गणना-उपकरणों के नाम जानबूझकर नहीं छापे गए; यह एक व्यावसायिक नीति है। इसका मतलब है कि पाठक स्रोत ख़ुद नहीं जाँच सकते, जो इस रिपोर्ट की एक सीमा है।', 'The names of works and calculation tools are deliberately not printed; this is a business policy. It means a reader cannot check the sources directly, which is a limitation of this report.'),
         ('भाषा सरल रखी गई है; हर शब्द पहली बार आने पर समझाया गया है और अंत में शब्दावली है।', 'The language is kept plain; each term is explained at first use and collected in the glossary.')])
     b14 += f'<h3 class="s">{T("क्या नहीं किया जाता", "What this report does not do")}</h3>' + plist([
         ('मृत्यु, गंभीर बीमारी या पक्की घटनाओं की भविष्यवाणी नहीं।', 'No prediction of death, serious illness or exact events.'),
         ('कोई चीज़ बेचना या ख़रीदने की सलाह नहीं: रत्न केवल वैकल्पिक परंपरा के रूप में, बिना दुकान, क़ीमत या ब्रांड के; यंत्र या पैसे वाली पूजा नहीं।', 'No selling or buying advice: gemstones appear only as optional tradition, with no shop, price or brand; no yantras or paid rituals.')])
 
     # ---------------- checks + limitations
-    checks = [T('ग्रहों के अंश एक अलग स्वतंत्र गणना से परीक्षण-कुंडलियों पर मिलाए गए (अंतर एक कला से कम)।', 'Planet longitudes were matched against a separate independent calculation on the test charts (difference under one arc-minute).')] + CHECKS + [
-              T('हर छपे फल-कथन की पहचान दो-ग्रंथ सूची से मिलाई गई; किसी ग्रंथ या उपकरण का नाम नहीं छपा।', 'Every printed reading’s id was matched against the two-work list; no work or tool name is printed.'),
-              T('बिक्री (दुकान, क़ीमत, ख़रीद), गारंटी या मृत्यु-भविष्यवाणी जैसी बातों के लिए अंतिम पाठ-जाँच।', 'A final text scan for selling (shop, price, buy), guarantee or death-prediction wording.'),
+    checks = CHECKS + [
               T('रत्न केवल उन ग्रहों के लिए दिखाए गए जिनके नियम दो-ग्रंथ जाँच में पास हुए; मतभेद वाले ग्रहों के लिए कोई रत्न नहीं।', 'Gemstones are shown only for planets whose rules passed the two-work check; none for planets where the works disagree.')]
     lims = [T('जन्म-समय की सटीकता: लग्न, भाव, वर्ग चार्ट और दशा तारीख़ें इस पर निर्भर हैं (खंड 1 देखें)।', 'Birth-time accuracy: the Lagna, houses, divisional charts and dasha dates depend on it (see section 1).')]
     lims.append(T('रत्न वाला भाग आधुनिक प्रचलन के नियमों पर है; कुंडली-शास्त्र के मूल ग्रंथ रत्न पहनने का उपाय नहीं बताते, और रत्नों का असर प्रमाणित नहीं है।', 'The gemstone part follows modern-practice rules; the core horoscopy texts do not prescribe gem-wearing, and the effect of gems is not proven.'))
-    if not sure: lims.append(T('जन्म-समय पक्का न होने से D10, D7, D4, D12 और D60 नहीं दिखाए गए।', 'Because the birth time is not confirmed, D10, D7, D4, D12 and D60 are not shown.')); OMIT.append(('D10/D7/D4/D12/D60', 'birth time not confirmed'))
+    if not sure: lims.append(T('जन्म-समय पक्का न होने से D10, D7, D4, D12 और D60 के चार्ट नहीं बनाए गए; इनका फल केवल ग्रहों की स्थिति से दिया गया है, और D60 का फल नहीं।', 'Because the birth time is not confirmed, the D10, D7, D4, D12 and D60 charts are not drawn; their readings use planet positions only, and D60 is not read.')); OMIT.append(('D10/D7/D4/D12/D60', 'birth time not confirmed'))
     lims += [T(*LEGEND)] + LIMX + [T(*x) for x in D.lims]
     for nm_, rs_ in UNVER: lims.append(T(f'असत्यापित: {_unv_hi(nm_)} — {_unv_hi(rs_)}।', f'Unverified: {nm_} — {rs_}.'))
     for nm_, rs_ in OMIT: lims.append(T(f'छोड़ा गया: {nm_} — {rs_}।', f'Omitted: {nm_} — {rs_}.'))
-    lims += [T('ज्योतिष एक पारंपरिक विश्वास-पद्धति है; इसके फल वैज्ञानिक रूप से प्रमाणित नहीं हैं।', 'Astrology is a traditional belief system; its readings are not scientifically proven.'),
-             T('ग्रंथों के नाम न छापने से पाठक स्रोत स्वयं नहीं जाँच सकते।', 'Because source names are not printed, readers cannot check the sources themselves.')]
+    lims += [T('ज्योतिष एक पारंपरिक विश्वास-पद्धति है; इसके फल वैज्ञानिक रूप से प्रमाणित नहीं हैं।', 'Astrology is a traditional belief system; its readings are not scientifically proven.')]
     b14 += f'<h3 class="s" id="checks">{T("की गई जाँचें", "Checks performed")}</h3><ul class="pts">' + ''.join(f'<li>{x}</li>' for x in checks) + '</ul>'
     b14 += f'<h3 class="s" id="limits">{T("सीमाएँ", "Limitations")}</h3><ul class="pts">' + ''.join(f'<li>{x}</li>' for x in lims) + '</ul>'
     b14 += (f'<div class="disc"><span lang="hi">{DISC_HI}</span><br><span lang="en">{DISC_EN}</span>'

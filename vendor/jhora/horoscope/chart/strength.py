@@ -425,7 +425,9 @@ def _dig_bala(jd,place,method=1):
     dbp = [0 for _ in const.SUN_TO_SATURN]
     for p,(h,long) in planet_positions[const.SUN_ID+1:const._pp_count_upto_saturn]:
         p_long = h*30+long
-        dbp[p] = round(abs(dbf[p]-p_long)/3,2)
+        arc = abs(dbf[p]-p_long) % 360
+        if arc > 180: arc = 360 - arc   # shortest arc from the powerless point; without this Dig bala could exceed its 60-virupa maximum
+        dbp[p] = round(arc/3,2)
     return dbp
 def _dig_bala_another(jd, place):
     """ From Abhinav Singh """  

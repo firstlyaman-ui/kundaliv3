@@ -643,7 +643,7 @@ def strength_and_avastha_card(tech, lg, P, T):
         top2_hi = " और ".join(lg.pl(x["planet"]) for x in plns[:2])
         h3_en = ", ".join(_HOUSE_LIFE_EN.get(x["house"], f"House {x['house']}") for x in hses[:3]) if hses else ""
         h3_hi = ", ".join(_HOUSE_LIFE_HI.get(x["house"], f"भाव {x['house']}") for x in hses[:3]) if hses else ""
-        line_en = f"Your strongest planets (by Shadbala strength score) are <b>{top2}</b>."
+        line_en = f"Your strongest planets (by Shadbala, the classical six-fold strength measure) are <b>{top2}</b>."
         line_hi = f"षड्बल के अनुसार आपके सबसे मज़बूत ग्रह <b>{top2_hi}</b> हैं।"
         if h3_en:
             line_en += f" Your strongest life areas (house strength) are <b>{h3_en}</b>."
@@ -652,7 +652,7 @@ def strength_and_avastha_card(tech, lg, P, T):
     if prime:
         pr_str = ", ".join(lg.pl(x) for x in prime[:3])
         bits.append(
-            f'<p>{P(f"सक्रिय अवस्था (युवा अवस्था): <b>{pr_str}</b> इस समय सीधे और स्पष्ट परिणाम देने की स्थिति में हैं।", f"Most active planets (Yuva Avastha): <b>{pr_str}</b> sit in prime maturity, so their qualities show clearly and steadily.")}</p>'
+            f'<p>{P(f"सक्रिय अवस्था (युवा अवस्था): <b>{pr_str}</b> इस समय सीधे और स्पष्ट परिणाम देने की स्थिति में हैं।", f"Most active planets (in their prime, the Yuva Avastha): <b>{pr_str}</b> sit in prime maturity, so their qualities show clearly and steadily.")}</p>'
         )
     if not bits:
         return ""
