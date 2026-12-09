@@ -315,7 +315,10 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
 @media (max-width:900px){.stool{width:calc(100% - 20px);max-width:none;flex-wrap:wrap;justify-content:center;row-gap:3px;border-radius:22px}.stool .vseg{order:9;flex:1 1 100%;display:flex;max-width:none}.stool .vseg button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:12px}}
 
 .skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--acc);color:var(--acc-ink);padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
-.navlinks{display:none;gap:18px;margin-left:20px;font-size:13.5px;font-weight:600}.navlinks a{color:var(--ink2);text-decoration:none;transition:color .15s}.navlinks a:hover{color:var(--acc)}@media(min-width:860px){.navlinks{display:flex}}.trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tp{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink2);box-shadow:0 2px 8px -4px rgba(0,0,0,.08)}.tp svg{width:14px;height:14px;color:var(--acc);flex:none}.h2ico{display:inline-flex;align-items:center;gap:8px}.h2ico svg{width:20px;height:20px;color:var(--acc)}.fdisc{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--paper2);border-left:3.5px solid var(--acc);font-size:12.5px;line-height:1.55;color:var(--ink2)}</style></head>
+.navlinks{display:none;gap:18px;margin-left:20px;font-size:13.5px;font-weight:600}.navlinks a{color:var(--ink2);text-decoration:none;transition:color .15s}.navlinks a:hover{color:var(--acc)}@media(min-width:860px){.navlinks{display:flex}}.trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tp{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink2);box-shadow:0 2px 8px -4px rgba(0,0,0,.08)}.tp svg{width:14px;height:14px;color:var(--acc);flex:none}.h2ico{display:inline-flex;align-items:center;gap:8px}.h2ico svg{width:20px;height:20px;color:var(--acc)}.fdisc{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--paper2);border-left:3.5px solid var(--acc);font-size:12.5px;line-height:1.55;color:var(--ink2)}
+/* type floor: helper and legal text never below 13px, hints at full colour (contrast ≥ 4.5:1) */
+.hint,.fine{font-size:13px!important;opacity:1!important}.vnote{font-size:13.5px}label{font-size:13px}footer.mat,.fdisc,.vpick-guide{font-size:13px}.hero .hero-hi{color:var(--muted);font-size:15px}
+</style></head>
 <body>
 <a class="skip" href="#main">Skip to the form · फ़ॉर्म पर जाएँ</a>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -337,7 +340,8 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <section class="hero">
   <h1>Your full <span>janma patrika</span>, in the language you read.</h1>
   <p>Charts, dashas, yogas and simple remedies, in English, Hindi or both.</p>
-  <p>Calculated with Swiss Ephemeris, Lahiri ayanamsa and whole-sign houses. The same birth details always give the same report — not a random AI answer. No fear-based predictions, no paid question packs. Remedies are optional guidance, not guarantees. <span lang="hi">गणना Swiss Ephemeris, लाहिरी अयनांश और पूर्ण-राशि भाव से। एक ही जन्म विवरण से हर बार वही रिपोर्ट — कोई यादृच्छिक एआई उत्तर नहीं। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं।</span></p>
+  <p>Every chart is calculated precisely from your birth date, time and place, so the same details always give the same report, never a random AI answer. No fear-based predictions, no paid question packs; remedies are simple suggestions, not guarantees.</p>
+  <p lang="hi" class="hero-hi">हर कुंडली आपकी जन्म-तिथि, समय और स्थान से सटीक गणना करके बनती है, इसलिए एक ही विवरण से हर बार वही रिपोर्ट मिलती है, कोई अंदाज़ा नहीं। डराने वाली भविष्यवाणी नहीं, अलग से पैसे वाले प्रश्न नहीं; उपाय सीधे सुझाव हैं, गारंटी नहीं।</p>
  </section>
  <form class="card mat" id="form" novalidate autocomplete="off">
   <h2 class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Birth details</h2>

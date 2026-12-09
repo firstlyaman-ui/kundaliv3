@@ -216,9 +216,30 @@ def build_html_v6_all(inp, L='en', now=None, computed=None, pages=None):
     if L == 'hi':
         for k, v in _HI_FIX.items(): out = out.replace(k, v)
     out = re.sub(r'(<div class="t2">).*?(</div>)', lambda m: m.group(1) + {'hi': 'संपूर्ण जन्म-पत्रिका', 'en': 'Complete Kundali Report'}.get(L, 'संपूर्ण जन्म-पत्रिका · Complete Kundali Report') + m.group(2), out, count=1)
-    out = out.replace('</head>', f'<style>{V6_PRINT_CSS}</style></head>', 1)
+    for c_old, c_new in V6_COLOURS: out = re.sub(c_old, c_new, out, flags=re.I)
+    out = out.replace('</head>', f'<style>{V6_PRINT_CSS}{V6_TYPE_CSS}</style></head>', 1)
     out = customer_words(out)
     return out, R5
+
+
+# Colours that read too faintly on the cream page (contrast under 4.5:1) are deepened to the same hue.
+V6_COLOURS = [(r'#EF6C00\b', '#9A4508'), (r'color:#D32F2F\b', 'color:#B71C1C'), (r'color:#2E7D32\b', 'color:#1B5E20'), (r'#D9731A\b', '#A0520C'), (r'#8A7D74\b', '#6B5F55'), (r'color:#B8902F\b', 'color:#7A5C14')]
+
+# One type scale for the whole report (it had 31 different text sizes): reading text, table text, small notes, headings.
+V6_TYPE_CSS = """
+p.formal,.saral,.sujhav,ul.pts li,.win p,.verdict,.sec p:not(.fn):not(.small),.sec li,.gbox,.caution{font-size:15px!important;line-height:1.6}
+.saral b.l,.sujhav span.l{font-size:inherit!important}
+table td,table th,.gl,.gl div,.toc .row,.toc .row span,span.m,span.why{font-size:12.5px!important}
+.kvt td,table td.k,table td.v{font-size:13px!important}
+p.fn,p.small,.small,small,.fn span{font-size:12px!important}
+h3,h3.s{font-size:16.5px!important}
+h2.h{font-size:20px!important}
+.bien{color:inherit!important}
+.bien,.bil{font-size:.92em!important}table .bien,table .bil,.gl .bil{font-size:.96em!important}
+@media print{p.formal,.saral,.sujhav,ul.pts li,.win p,.verdict,.sec p:not(.fn):not(.small),.sec li,.gbox,.caution{font-size:11pt!important}
+ table td,table th,.gl,.gl div,.toc .row,.toc .row span,span.m,span.why{font-size:9.5pt!important}.kvt td,table td.k,table td.v{font-size:10pt!important}
+ p.fn,p.small,.small,small,.fn span{font-size:9pt!important}h3,h3.s{font-size:12.5pt!important}h2.h{font-size:15pt!important}}
+"""
 
 
 def _swap_in_timing(h3, h5, L):
