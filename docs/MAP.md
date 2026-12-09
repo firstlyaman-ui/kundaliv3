@@ -59,10 +59,9 @@ kundali/
 ├─ detail/report_full.py (1,111)          detailed report ("Part B")         │  ~10 more near-identical
 ├─ detail/report_detail.py (995)          older detailed report              │
 ├─ book/report_book.py (329)              31-chapter book                    ┘
-├─ combined/merge.py (617)   v6 = classic + plain + detail + book stitched into 5 tabs by regex
+├─ combined/merge.py (244)   v6 = the classic patrika once, with the 10-year timing windows (no repeats)
 └─ v7/ (≈4,800 lines)        Life Book: lifebook.py, report_v7.py, tech.py, authentic.py, extra.py, hardtimes.py, appendix.py
 vendor/jhora/            third-party Jyotish library (AGPL) used for shadbala, jaimini, KP, etc.
-web/v6/full.js, engine.js  a JavaScript re-render of part of v6 in the browser
 tests/ (22 scripts)       all pass today (golden hashes for classic/plain)
 ```
 

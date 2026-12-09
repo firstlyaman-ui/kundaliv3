@@ -21,13 +21,13 @@ def d2l(s):
     r=''.join(out); return r[:1].upper()+r[1:]
 # Latin -> Devanagari (heuristic for Indian names)
 _LC=[('chh','छ'),('ksh','क्ष'),('kh','ख'),('gh','घ'),('ch','च'),('jh','झ'),('th','थ'),('dh','ध'),('ph','फ'),('bh','भ'),('sh','श'),('gy','ज्ञ'),
-     ('k','क'),('g','ग'),('c','क'),('j','ज'),('t','ट'),('d','ड'),('n','न'),('p','प'),('b','ब'),('m','म'),('y','य'),('r','र'),('l','ल'),('v','व'),('w','व'),
+     ('k','क'),('g','ग'),('c','क'),('j','ज'),('t','त'),('d','द'),('n','न'),('p','प'),('b','ब'),('m','म'),('y','य'),('r','र'),('l','ल'),('v','व'),('w','व'),
      ('s','स'),('h','ह'),('f','फ़'),('z','ज़'),('q','क'),('x','क्स')]
 _LV=[('aa','ा','आ'),('ai','ै','ऐ'),('au','ौ','औ'),('ee','ी','ई'),('ii','ी','ई'),('oo','ू','ऊ'),('ou','ौ','औ'),('a','','अ'),('e','े','ए'),('i','ि','इ'),('o','ो','ओ'),('u','ु','उ')]
 DENTAL_T={'preet','geet','amit','sumit','rohit','mohit','ankit','lalit','vinit','sachit','arpit','kshitij','nitin','nitya','satya','aditya','chaitanya','gupta','mittal','datta','dutt','bhatt','seth','sethi','nath','kant','anant','vasant','hemant','shant','prashant','nishant','santosh','tanya','tanu','tarun','tushar','swati','preeti','neeti','jyoti','shanti','aarti','arti','kirti','murti','smriti','vinod','devendra','dev','deep','deepak','pradeep','sandeep','kuldeep','dinesh','mahendra','surendra','narendra','rajendra','jitendra','upendra','vijendra','madhu','agrawal','agarwal'}
 def l2d(word):
     w=word.lower(); out='';i=0;prev_cons=False
-    dental = w in DENTAL_T or any(w.startswith(x) for x in ('dev','deep','din','sand','prad','nit','sat','tan','tar','tus','jyot','agr','adit','vin'))
+    dental = True   # Indian names use the soft त/द far more often than ट/ड; the hard ones come from the name list
     while i<len(w):
         m=None
         for a,mat,ind in _LV:
@@ -40,7 +40,7 @@ def l2d(word):
         for a,d in _LC:
             if w.startswith(a,i):
                 if dental and a in('t','d','th','dh'): d={'t':'त','d':'द','th':'थ','dh':'ध'}[a]
-                if a=='n' and i+1<len(w) and w[i+1] in 'kgcjtdpbm' and prev_cons is False and out: out+='ं'; i+=1; prev_cons=False; break
+                if a=='n' and i+1<len(w) and w[i+1] in 'kgcjtdpb' and prev_cons is False and out: out+='ं'; i+=1; prev_cons=False; break
                 if prev_cons: out+='्'
                 out+=d; i+=len(a); prev_cons=True; break
         else:
@@ -79,13 +79,21 @@ CITIES_HI = {
 }
 COMMON.update({k: v for k, v in CITIES_HI.items() if k not in COMMON})
 
+from .names_hi import NAMES_HI
+COMMON = {**COMMON, **NAMES_HI}
+
 def l2d_name(w):
     k=w.lower()
     if k in COMMON: return COMMON[k]
+    if len(k) > 3 and k.endswith(('ary', 'ari', 'ery')): return l2d(k[:-3]) + 'री'      # Chaudhary, Tiwari: -री
+    if len(k) > 3 and k.endswith('ey'): return l2d(k[:-2]) + 'े'                          # Dubey, Pandey
+    if len(k) > 2 and k.endswith('y') and k[-2] not in 'aeiou': return l2d(k[:-1]) + 'ी'   # Chaudhry
+    if len(k) > 2 and k.endswith('i') and k[-2] not in 'aeiou': return l2d(k[:-1]) + 'ी'   # Joshi, Negi, Kohli: a final i is long in Hindi
     if k.endswith('ia') and len(k)>3: return l2d(k[:-2])+'िया'
     if k.endswith('ya') and len(k)>3: return l2d(k[:-1])+'ा'
     if k.endswith('a') and len(k)>2 and k[-2] not in 'aeiou': return l2d(k[:-1])+'ा'
     return l2d(k)
 def name_hi(name):
     # transliterate each Latin word, keeping commas and other punctuation ("Bahraich, Uttar Pradesh")
-    return re.sub(r"[A-Za-z]+", lambda m: l2d_name(m.group(0)), ' '.join(name.split()))
+    name = re.sub(r"\b(Mohd|Md|Mohmd)\.", r"\1", ' '.join(name.split()), flags=re.I)   # "Mohd." is written out in Hindi
+    return re.sub(r"[A-Za-z]+", lambda m: l2d_name(m.group(0)), name)

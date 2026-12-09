@@ -83,7 +83,7 @@ main{width:min(980px,calc(100% - 40px));margin:28px auto 0;display:grid;gap:20px
 .card h2{font:600 19px/1.2 var(--serif);margin:2px 4px 14px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
 .f{grid-column:span 6;display:flex;flex-direction:column;gap:6px;position:relative}
-.f.w12{grid-column:span 12}.f.w4{grid-column:span 4}.f.w3{grid-column:span 3}
+.f.w12{grid-column:span 12}.f.w8{grid-column:span 8}#name_hi{font-family:var(--deva),var(--sans)}.f label .opt{font-weight:400;color:var(--muted,#6b5a48);font-size:.92em}.f.w4{grid-column:span 4}.f.w3{grid-column:span 3}
 label,.lbl{font-size:12.5px;font-weight:600;color:var(--ink2);padding-left:6px;letter-spacing:.01em}
 input,select{font:500 16px/1.2 var(--sans);color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:var(--r-in);padding:13px 14px;outline:none;width:100%;
  transition:border-color .2s,box-shadow .3s var(--ease),background .2s;-webkit-appearance:none;appearance:none;min-height:48px}
@@ -165,7 +165,7 @@ iframe{width:100%;height:100%;border:0;background:#ece7df;display:block}
 @media (max-width:720px){
  .bar{padding:8px 12px;gap:8px}.brand small{display:none}.brand{font-size:16px}
  .bar .seg button{padding:7px 6px;font-size:12px;white-space:nowrap}
- .f,.f.w4,.f.w3{grid-column:span 12}.f.half{grid-column:span 6}
+ .f,.f.w4,.f.w3,.f.w8{grid-column:span 12}.f.half{grid-column:span 6}
  .feat{grid-template-columns:1fr}
  main{margin-top:18px;width:min(980px,calc(100% - 24px))}.card{--pad:16px}
  footer{width:min(980px,calc(100% - 24px))}
@@ -365,7 +365,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
    </div>
   </div>
   <div class="grid">
-   <div class="f w12"><label for="name">Full name</label><input id="name" required maxlength="80" placeholder="e.g. Rohit Agarwal" autocomplete="off"></div>
+   <div class="f w8"><label for="name">Full name</label><input id="name" required maxlength="80" placeholder="e.g. Rohit Agarwal" autocomplete="off"></div><div class="f w4"><label for="name_hi">Name in Hindi <span class="opt">(check the spelling)</span></label><input id="name_hi" maxlength="80" lang="hi" placeholder="अपने आप भरेगा" autocomplete="off"></div>
    <div class="f w4"><span class="lbl" id="gl">Gender</span>
     <div class="seg" role="radiogroup" aria-labelledby="gl" data-seg="gender" style="display:grid"><span class="thumb"></span>
      <button type="button" role="radio" aria-checked="true" data-v="M">Male</button><button type="button" role="radio" aria-checked="false" data-v="F">Female</button></div></div>
@@ -716,7 +716,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   root.KV3Saved = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
-<script src="/v6/engine.js"></script>
+
 <script>
 (()=>{const $=s=>document.getElementById(s);const st={ver:'v6',ver2:'v6',have:'none',lang:'en',gender:'M',p_gender:'F',lang2:'en',place:null,p_place:null,partner:false,html:null,last:null,busy:false,genq:false};
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
@@ -770,19 +770,25 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTi
 function tzOf(s){s=String(s||'').trim();if(/^[+-]?\d+(\.\d+)?$/.test(s))return{tz:parseFloat(s)};const m=s.match(/^([+-])(\d{1,2}):(\d{2})$/);if(m)return{tz:(m[1]==='-'?-1:1)*(+m[2]+m[3]/60)};return{tz_name:s||'Asia/Kolkata'}}
 function person(pre){const g=k=>$(pre+k).value.trim();const name=g('name'),date=g('date'),time=g('time');if(!name)throw(pre?'Enter the partner\'s name.':'Enter a name.');
  if(!date)throw(pre?'Enter the partner\'s date of birth.':'Enter the date of birth.');if(!time)throw(pre?'Enter the partner\'s time of birth.':'Enter the time of birth.');
- const p={name,gender:st[pre+'gender'],date,time};if(!pre&&$('tsure')&&$('tsure').checked)p.time_sure=true;const pl=st[pre+'place'];
+ const p={name,gender:st[pre+'gender'],date,time};if(!pre&&$('name_hi')&&$('name_hi').value.trim())p.name_hi=$('name_hi').value.trim().slice(0,80);if(!pre&&$('tsure')&&$('tsure').checked)p.time_sure=true;const pl=st[pre+'place'];
  if(!pre&&!$('manual').hidden&&$('lat').value&&$('lon').value){const la=parseFloat($('lat').value),lo=parseFloat($('lon').value);if(!(Math.abs(la)<=90&&Math.abs(lo)<=180))throw'Latitude or longitude is out of range.';
   Object.assign(p,{lat:la,lon:lo,place:pl?pl.name:($('place').value.split(',')[0].trim()||'Birthplace'),country:pl?pl.country:''},tzOf($('tz').value));if(pl&&pl.place_hi)p.place_hi=pl.place_hi}
  else if(pl)Object.assign(p,{lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name,place:pl.name,country:pl.country,place_hi:pl.place_hi||undefined});
  else throw(pre?'Pick the partner\'s birthplace from the list.':'Pick a birthplace from the list, or use Edit coordinates.');return p}
+/* Hindi spelling of the name: suggested by the server, always editable; a hand-typed spelling is never overwritten */
+(()=>{const n=$('name'),h=$('name_hi');if(!n||!h)return;let seq=0;
+ h.addEventListener('input',()=>{h.dataset.own=h.value.trim()?'1':'';h.dataset.for=n.value.trim()});
+ const fill=async()=>{const v=n.value.trim();if(h.dataset.own==='1'&&h.dataset.for===v)return;h.dataset.own='';if(!v){h.value='';return}const my=++seq;
+  try{const r=await fetch('/api/name_hi?n='+encodeURIComponent(v));if(!r.ok)return;const j=await r.json();if(my===seq&&h.dataset.own!=='1')h.value=j.hi||''}catch(e){}};
+ n.addEventListener('change',fill);n.addEventListener('blur',fill)})();
 $('coords').insertAdjacentHTML('beforeend','<button type="button" class="link" id="man0">Enter coordinates</button>');$('man0').onclick=()=>{$('manual').hidden=false;$('lat').focus()};
 /* saved profiles and unlock labels live only in this browser */
 const Saved=(window.KV3Saved&&KV3Saved.create(localStorage))||{list:()=>[],get:()=>null,upsert:()=>({ok:false}),rename:()=>({ok:false}),remove:()=>({ok:false}),clearAll:()=>false,listUnlocks:()=>[]};
 function setPartnerOpen(on){st.partner=!!on;$('ptog').setAttribute('aria-checked',st.partner);const pb=$('partner');pb.classList.toggle('on',st.partner);if(st.partner)pb.classList.add('open');else pb.classList.remove('open')}
 function clearPartnerFields(){['p_name','p_date','p_time'].forEach(id=>$(id).value='');if(segs.p_gender)segs.p_gender._set('F');if(places.p_place)places.p_place.restore(null)}
-function snapPerson(pre){const p=person(pre);const pl=st[pre+'place'];const tzVal=(!pre&&$('tz')&&!$('manual').hidden)?$('tz').value.trim():'';const rec={name:p.name,gender:p.gender,date:p.date,time:p.time,place:{name:p.place,lat:p.lat,lon:p.lon,tz_name:p.tz_name||tzVal||'',country:p.country||'',place_hi:p.place_hi,admin1:pl&&pl.admin1}};if(p.tz!=null&&!rec.place.tz_name)rec.place.tz=p.tz;if(!pre){rec.time_sure=!!p.time_sure;rec.manual=!$('manual').hidden}return rec}
+function snapPerson(pre){const p=person(pre);const pl=st[pre+'place'];const tzVal=(!pre&&$('tz')&&!$('manual').hidden)?$('tz').value.trim():'';const rec={name:p.name,name_hi:p.name_hi||'',gender:p.gender,date:p.date,time:p.time,place:{name:p.place,lat:p.lat,lon:p.lon,tz_name:p.tz_name||tzVal||'',country:p.country||'',place_hi:p.place_hi,admin1:pl&&pl.admin1}};if(p.tz!=null&&!rec.place.tz_name)rec.place.tz=p.tz;if(!pre){rec.time_sure=!!p.time_sure;rec.manual=!$('manual').hidden}return rec}
 function snapAll(){const rec=snapPerson('');if(st.partner)rec.partner=snapPerson('p_');return rec}
-function fillProfile(pr){if(!pr)return;$('name').value=pr.name||'';if(segs.gender)segs.gender._set(pr.gender==='F'?'F':'M');$('date').value=pr.date||'';$('time').value=pr.time||'';if($('tsure'))$('tsure').checked=!!pr.time_sure;if(places.place)places.place.restore(pr.place||null);if(pr.manual){$('manual').hidden=false;if(pr.place){$('lat').value=pr.place.lat;$('lon').value=pr.place.lon;$('tz').value=pr.place.tz_name||(pr.place.tz!=null?String(pr.place.tz):'Asia/Kolkata')}}else{$('manual').hidden=true}if(pr.partner){setPartnerOpen(true);$('p_name').value=pr.partner.name||'';if(segs.p_gender)segs.p_gender._set(pr.partner.gender==='F'?'F':'M');$('p_date').value=pr.partner.date||'';$('p_time').value=pr.partner.time||'';if(places.p_place)places.p_place.restore(pr.partner.place||null)}else{setPartnerOpen(false);clearPartnerFields()}if($('savelocal'))$('savelocal').checked=true;err('')}
+function fillProfile(pr){if(!pr)return;$('name').value=pr.name||'';if($('name_hi')){$('name_hi').value=pr.name_hi||'';$('name_hi').dataset.own=pr.name_hi?'1':'';$('name_hi').dataset.for=(pr.name||'').trim()}if(segs.gender)segs.gender._set(pr.gender==='F'?'F':'M');$('date').value=pr.date||'';$('time').value=pr.time||'';if($('tsure'))$('tsure').checked=!!pr.time_sure;if(places.place)places.place.restore(pr.place||null);if(pr.manual){$('manual').hidden=false;if(pr.place){$('lat').value=pr.place.lat;$('lon').value=pr.place.lon;$('tz').value=pr.place.tz_name||(pr.place.tz!=null?String(pr.place.tz):'Asia/Kolkata')}}else{$('manual').hidden=true}if(pr.partner){setPartnerOpen(true);$('p_name').value=pr.partner.name||'';if(segs.p_gender)segs.p_gender._set(pr.partner.gender==='F'?'F':'M');$('p_date').value=pr.partner.date||'';$('p_time').value=pr.partner.time||'';if(places.p_place)places.p_place.restore(pr.partner.place||null)}else{setPartnerOpen(false);clearPartnerFields()}if($('savelocal'))$('savelocal').checked=true;err('')}
 function hideRename(){$('savedrenbox').hidden=true}
 function selectedId(){return $('savedpick').value||''}
 function renderSaved(){const list=Saved.list();const uns=(window.KV3Saved?Saved.listUnlocks():(typeof toks==='function'?toks().map(x=>({t:x.t,exp:x.exp,label:x.label||''})):[]));const pick=$('savedpick'),uid=pick.value;pick.textContent='';list.forEach(pr=>{const o=document.createElement('option');o.value=pr.id;o.textContent=pr.label+(pr.date?' · '+pr.date:'');pick.appendChild(o)});if(uid&&list.some(p=>p.id===uid))pick.value=uid;else if(list[0])pick.value=list[0].id;$('savedui').hidden=!list.length;$('savedwrap').hidden=!list.length&&!uns.length;const box=$('unlocksbox'),ul=$('unlockslist');box.hidden=!uns.length;ul.textContent='';uns.forEach(u=>{const li=document.createElement('li');const when=(()=>{try{return new Date(u.exp*1000).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}})();li.textContent=(u.label||'Unlock')+(when?' · until '+when:'');ul.appendChild(li)});hideRename()}
@@ -798,9 +804,6 @@ function maybeSaveLocal(){if(!($('savelocal')&&$('savelocal').checked))return;tr
 renderSaved();
 /* generate */
 const LT=['Planets, dashas and vargas','Panchang and yogas','Writing your reading','Laying out the pages'];
-function tzHoursFromName(tz,date,time){try{const d=new Date(Date.UTC(+(date||'').slice(0,4),11,15,12,0,0));const s=d.toLocaleString('en-US',{timeZone:tz||'Asia/Kolkata',timeZoneName:'longOffset'});const m=s.match(/GMT([+-])(\d{1,2})(?::?(\d{2}))?/);if(!m)return 5.5;return (m[1]==='-'?-1:1)*(+m[2]+(m[3]?+m[3]/60:0))}catch(e){return 5.5}}
-function g1Input(p){const tz=(typeof p.tz==='number'&&isFinite(p.tz))?p.tz:tzHoursFromName(p.tz_name||'Asia/Kolkata',p.date,p.time);return{name:p.name,gender:String(p.gender||'M').toUpperCase().startsWith('F')?'Female':'Male',dob:p.date,tob:p.time,place:p.place||'Birthplace',lat:+p.lat,lon:+p.lon,tz}}
-function loadV6(k){return new Promise((ok,no)=>{if(typeof KV3G1.build==='function')return ok();const s=document.createElement('script');s.src='/api/v6/full.js?k='+encodeURIComponent(k);s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 /* V7: optional life events (birth-time check) and life questions; never stored */
 const EVK=[['marriage','Marriage · विवाह'],['job','First job / new job · नौकरी'],['child','Birth of a child · संतान का जन्म'],['property','Bought home, land or vehicle · घर/ज़मीन/वाहन'],['move','Moved city or abroad · स्थान-परिवर्तन/विदेश'],['education','Degree or exam result · शिक्षा/परीक्षा'],['parent','Loss of a parent · माता/पिता का निधन'],['health','Major illness or surgery · बड़ी बीमारी/ऑपरेशन']];
 const MONS=['Month · महीना','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -872,18 +875,6 @@ async function generate(regen){if(st.busy){st.genq=true;return}let body;try{err(
   {const r=await fetch('/api/report',{method:'POST',headers:H(),body:JSON.stringify(body)});
   if(!r.ok){let m='Could not create the report. Please check the details and try again.';try{const j=await r.json();if(j.detail&&typeof j.detail==='string')m=j.detail;else if(Array.isArray(j.detail))m='Please check: '+j.detail.map(d=>d.loc.slice(-1)[0]).join(', ')}catch(e){}throw m}
   st.access=r.headers.get('X-KV3-Access')||'preview';st.have=r.headers.get('X-KV3-Have')||'none';st.html=await r.text();
-  if(st.ver==='v6'&&st.access==='full'&&st.html.includes('id="v6simple-mount"')){
-   try{const input=g1Input(body),lg=body.lang||st.lang;
-    const rt=await fetch('/api/v6/ticket',{method:'POST',headers:H(),body:JSON.stringify(body)});
-    if(rt.ok){const jt=await rt.json();if(jt.chart)input.sweph=jt.chart;await loadV6(jt.k);
-     if(globalThis.KV3G1&&typeof KV3G1.build==='function'){
-      const v6doc=KV3G1.build(input,lg);
-      const bm=v6doc.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-      const sm=v6doc.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
-      if(bm){
-       const scoped=sm?('<style>'+sm[1].replace(/([^{}@]+)\{/g,(_,s)=>s.trim().startsWith('@')?s+'{':s.split(',').map(x=>{x=x.trim();if(!x||x.startsWith('from')||x.startsWith('to')||/^\d+%/.test(x))return x;return /^(html|body|:root)\b/.test(x)?x.replace(/^(html|body|:root)\b/,'.v6sm'):'.v6sm '+x}).join(',')+'{')+'</style>'):'';
-       st.html=st.html.replace('<div class="v6sm" id="v6simple-mount"></div>','<div class="v6sm" id="v6simple-mount">'+scoped+bm[1]+'</div>');
-      }}}}catch(e){}}
   st.last=body;openSheet();setLock()}
  }catch(m){err(typeof m==='string'?m:'Network error. Please try again.')}
  finally{clearInterval(iv);st.busy=false;$('go').classList.remove('busy');$('load').classList.remove('on');if(st.genq){st.genq=false;generate(true)}}}
@@ -893,26 +884,6 @@ let lastFocus;
 function fit(){const f=$('rep');try{const d=f.contentDocument;if(!d||!d.documentElement)return;const w=f.clientWidth,m=w<=640;d.documentElement.style.zoom=(!m&&w<860)?(w/860).toFixed(3):'';const c=d.querySelector('body>.cover');if(c){if(m){const z=w/793.7,pd=parseFloat(getComputedStyle(d.body).paddingLeft)||0;c.style.zoom=z.toFixed(4);c.style.margin='0 0 '+(24/z).toFixed(1)+'px '+(-pd/z).toFixed(1)+'px'}else{c.style.zoom='';c.style.margin=''}}}catch(e){}}
 addEventListener('resize',fit);
 
-
-function hookV6(d){if(!d)return;
- const root=d.documentElement;if(root.dataset.v6bound)return;root.dataset.v6bound="1";
- const tabs=d.querySelectorAll('.v6tabs button[data-v6t]');
- if(!tabs.length)return;
- const panels=d.querySelectorAll('.v6panel');
- const allBtn=d.getElementById('v6allBtn');
- const prBtn=d.getElementById('v6prAllBtn');
- const show=id=>{
-  root.classList.remove('v6-show-all');if(allBtn)allBtn.classList.remove('on');
-  tabs.forEach(b=>{const on=b.getAttribute('data-v6t')===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
-  panels.forEach(p=>p.classList.toggle('active',p.getAttribute('data-v6p')===id));
- };
- tabs.forEach(b=>b.addEventListener('click',()=>{show(b.getAttribute('data-v6t'));const bar=d.querySelector('.v6tabs');if(bar)bar.scrollIntoView({behavior:'smooth',block:'start'});}));
- if(allBtn) allBtn.addEventListener('click',()=>{const on=root.classList.toggle('v6-show-all');allBtn.classList.toggle('on',on);if(on){tabs.forEach(b=>{b.classList.remove('on');b.setAttribute('aria-selected','false');});}else{const first=tabs[0]&&tabs[0].getAttribute('data-v6t');if(first)show(first);}});
- const openAcc=()=>{d.querySelectorAll('details.v6acc').forEach(el=>el.setAttribute('open',''));};
- const w=d.defaultView;
- if(prBtn&&w){prBtn.addEventListener('click',()=>{openAcc();root.classList.add('v6-print-all');w.print();});w.addEventListener('beforeprint',openAcc);w.addEventListener('afterprint',()=>root.classList.remove('v6-print-all'));}
- d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1),el=id&&d.getElementById(id);if(!el)return;const acc=el.closest&&el.closest('details.v6acc');if(acc)acc.setAttribute('open','');const pan=el.closest&&el.closest('.v6panel');if(pan&&!root.classList.contains('v6-show-all'))show(pan.getAttribute('data-v6p'));});
-}
 
 function hookV7(d){if(!d)return;
  /* Brief/Detailed lives in the report HTML as an inline script, but the sheet
@@ -956,7 +927,7 @@ function hookV7(d){if(!d)return;
   try{const r=await fetch('/api/v7/feedback',{method:'POST',headers:H(),body:JSON.stringify({report:st.last,matches,failed})});
    const j=await r.json().catch(()=>({}));if(!r.ok)throw 0;toast(j.stored===false?'Matches applied for this rebuild only (not saved on the server).':'Matches saved. Rebuilding the report…');generate(true)}
   catch(e){toast('Could not save the matches. Please try again.')}})}
-function openSheet(){const f=$('rep');f.onload=()=>{fit();try{const d=f.contentDocument;const b=d.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay);hookV7(d);hookV6(d)}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
+function openSheet(){const f=$('rep');f.onload=()=>{fit();try{const d=f.contentDocument;const b=d.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay);hookV7(d);}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
 function closeSheet(){$('sheet').classList.remove('on');$('sbg').classList.remove('on');document.body.style.overflow='';stopAudio();setTimeout(()=>{if($('sheet').classList.contains('on'))return;$('rep').srcdoc='';st.html=null},RM.matches?0:650);lastFocus&&lastFocus.focus()}
 $('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 /* swipe down on the grabber to dismiss */

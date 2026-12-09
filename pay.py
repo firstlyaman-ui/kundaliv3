@@ -57,6 +57,7 @@ def bind_hash(req) -> str:
     d = req.model_dump(exclude={"lang", "ver", "time_sure", "events", "life", "feedback", "failed", "v7_calc"})
     def canon(p):
         if not p: return None
+        p = dict(p, name_hi=None)   # the Hindi spelling is display-only: correcting it never changes what was paid for
         return {k: (round(v, 5) if isinstance(v, float) else (v.strip() if isinstance(v, str) else v))
                 for k, v in sorted(p.items()) if k != "partner"}
     # The life book ignores the partner (matching is optional after unlock); the complete report binds it.
@@ -129,10 +130,3 @@ def verify_webhook(raw: bytes, sig: str):
 
 PRODUCT_LABEL = {"v6": "kundali.lifebook complete report", "v7": "kundali.lifebook life book", "v8": "kundali.lifebook life diary"}
 
-V6_TICKET_TTL = 600
-def sign_v6_ticket(bh: str):
-    """Short-lived ticket that lets the browser load the gated V6 renderer (a <script src> cannot send headers)."""
-    return _sign({"h": bh, "exp": int(time.time()) + V6_TICKET_TTL, "v": "v6"}, "v6js")
-def open_v6_ticket(k: str):
-    p = _open(k, "v6js")
-    return p if p and p.get("v") == "v6" else None

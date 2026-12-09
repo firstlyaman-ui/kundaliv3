@@ -15,7 +15,7 @@ Optional
 - CRON_SECRET (cleanup job). Do NOT set ALLOW_DEMO in production.
 
 ## Vercel Firewall rate limits (the in-app limiter is per instance)
-Add rules for /admin/login, /api/upi/*, /api/pay/*, /api/coupon/*, /api/v6/ticket. Start with 10 per minute per IP on /admin/login and 30 per minute on the others.
+Add rules for /admin/login, /api/upi/*, /api/pay/*, /api/coupon/*, /api/name_hi. Start with 10 per minute per IP on /admin/login and 30 per minute on the others.
 
 ## After deploying
 1. Open /terms, /privacy, /refund, /contact and check the owner details.

@@ -38,10 +38,9 @@ INDEX_HTML = (ROOT / "web" / "index.html").read_text()
 APP_PAGES = {"/", "/v6", "/v7", "/v8", "/report", "/lifebook", "/diary"}
 def _h256(s): return "'sha256-" + _b64m.b64encode(_hl.sha256(s.encode()).digest()).decode() + "'"
 from kundali.v7.lifebook import SCRIPT as _V7_VIEW_JS
-from kundali.combined.merge import V6ALL_JS_INNER as _V6_TAB_JS
 _RZP = "https://checkout.razorpay.com https://api.razorpay.com https://*.razorpay.com"
 CSP_APP = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in re.findall(r"<script>(.*?)</script>", INDEX_HTML, re.S))
-           + " " + _h256(_V7_VIEW_JS) + " " + _h256(_V6_TAB_JS)
+           + " " + _h256(_V7_VIEW_JS)
            + f" {_RZP}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; "
            f"img-src 'self' data: blob: {_RZP}; media-src 'self' blob:; connect-src 'self' https://geocoding-api.open-meteo.com {_RZP}; "
            f"frame-src 'self' {_RZP}; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' {_RZP}; "
@@ -59,7 +58,7 @@ BODY_CAP = {"/api/upi/request": 4_400_000}   # Vercel rejects bodies over ~4.5 M
 BODY_DEFAULT = 64_000
 # per-IP limits per instance: (requests, seconds)
 RATE = {"/api/report": (30, 60), "/api/pdf": (10, 60), "/api/tts": (20, 60), "/api/v7/": (20, 60), "/api/upi/request": (6, 600),
-        "/api/upi/status": (60, 60), "/api/upi/quote": (30, 60), "/api/v6/ticket": (30, 60), "/api/birthtime/": (20, 60),"/api/coupon/": (20, 60), "/api/pay/": (30, 60), "/admin/login": (10, 60)}
+        "/api/upi/status": (60, 60), "/api/upi/quote": (30, 60), "/api/birthtime/": (20, 60),"/api/name_hi": (60, 60),"/api/coupon/": (20, 60), "/api/pay/": (30, 60), "/admin/login": (10, 60)}
 _hits, _hlock = {}, _th.Lock()
 def _rate_key(path):
     for k in RATE:
@@ -378,47 +377,6 @@ def report(r: ReportReq, request: Request):
                                  "Access-Control-Expose-Headers": "X-KV3-Access, X-KV3-Have, X-KV3-Ver"})
 
 
-def _hydrate_v6_pdf(html: str, inp: dict, L: str) -> str:
-    """Server-side paid PDF helper: inject full.js + exact Swiss Ephemeris data so headless Chrome
-    renders 100% of Part 1 (V6 Simple) and all 4 parts when exporting /api/pdf for V6."""
-    if 'id="v6simple-mount"' not in html:
-        return html
-    try:
-        import json as _json, swisseph as _swe
-        from kundali.engine import jd_ut, asc_of, body
-        _jd = jd_ut(inp["Y"], inp["M"], inp["D"], inp["h"], inp["mi"], inp["s"], inp["tz"])
-        sweph = {
-            "ayan": round(float(_swe.get_ayanamsa_ut(_jd)), 6),
-            "lagna": round(float(asc_of(_jd, inp["lat"], inp["lon"])[0]), 6),
-            "moon": round(float(body(_jd, "Moon")[0]), 6),
-            "sun": round(float(body(_jd, "Sun")[0]), 6),
-            "rahu": round(float(body(_jd, "Rahu")[0]), 6),
-            "ketu": round(float(body(_jd, "Ketu")[0]), 6),
-        }
-        v6_in = {
-            "name": inp["name_en"],
-            "gender": "Female" if inp["gender"] == "F" else "Male",
-            "dob": f'{inp["Y"]:04d}-{inp["M"]:02d}-{inp["D"]:02d}',
-            "tob": f'{inp["h"]:02d}:{inp["mi"]:02d}',
-            "place": inp["place_en"],
-            "lat": inp["lat"],
-            "lon": inp["lon"],
-            "tz": inp["tz"],
-            "sweph": sweph,
-        }
-        full_js = (ROOT / "web" / "v6" / "full.js").read_text(encoding="utf-8")
-        boot = (
-            f'<script>{full_js}\n'
-            f'(function(){{try{{document.documentElement.classList.add("v6-print-all");'
-            f'var d=globalThis.KV3G1&&KV3G1.build({_json.dumps(v6_in, ensure_ascii=False)},{_json.dumps(L)});'
-            f'var m=d&&d.match(/<body[^>]*>([\\s\\S]*?)<\\/body>/i);'
-            f'var el=document.getElementById("v6simple-mount");'
-            f'if(m&&el)el.innerHTML=m[1];}}catch(e){{}}}})();</script>'
-        )
-        return html.replace('</body>', boot + '</body>', 1)
-    except Exception:
-        return html
-
 def _chrome():
     for c in ("google-chrome", "chromium", "chromium-browser"):
         if shutil.which(c): return c
@@ -441,7 +399,6 @@ def pdf(r: ReportReq, request: Request):
             bl = "hi" if (l_ == "hl" and sv not in BOOKS) else l_
             h_, r_ = BUILD[sv](i_, bl, n_, c_, pg) if pg is not None else BUILD[sv](i_, bl, n_, c_)
             if l_ == "hl" and sv not in BOOKS: h_ = _html_to_hinglish(h_)
-            if sv == "v6": h_ = _hydrate_v6_pdf(h_, i_, l_)
             return h_, r_
         build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK, builder=_pdf_builder)
         data = open(out, "rb").read()
@@ -540,6 +497,13 @@ def birthtime_check(r: BirthTimeReq):
     if not res.get("ok"):
         raise HTTPException(422, "Answer at least one question or add one dated life event.")
     return JSONResponse(res, headers=NOSTORE)
+
+@app.get("/api/name_hi")
+def api_name_hi(n: str = Query("", max_length=80)):
+    """Suggested Hindi spelling of a name, for the form's editable 'Name in Hindi' field."""
+    from kundali.translit import name_hi
+    n = " ".join(n.split())
+    return JSONResponse({"hi": name_hi(n) if n else ""}, headers={"Cache-Control": "public, max-age=86400"})
 
 @app.get("/api/health")
 def health():
@@ -942,45 +906,6 @@ async def admin_coupon_act(request: Request):
 def robots():
     return Response("User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /licence\nDisallow: /license\n", media_type="text/plain", headers={"Cache-Control": "public, max-age=3600"})
 
-
-@app.get("/v6/engine.js")
-def v6_engine():
-    js = (ROOT / "web" / "v6" / "engine.js").read_text()
-    return Response(js, media_type="application/javascript; charset=utf-8",
-                    headers={"Cache-Control": "public, max-age=300"})
-
-@app.post("/api/v6/ticket")
-def v6_ticket(r: ReportReq, request: Request):
-    """V6 is a paid product like the others. The free preview is public (/v6/engine.js); the full text
-    lives only in a gated file. A valid V6 unlock for THIS chart gets a short-lived ticket to load it."""
-    if "v6" not in _grants(request, r):
-        return JSONResponse({"error": "locked", "detail": "Unlock the Complete Kundali Report to read it."}, 402, headers=NOSTORE)
-    chart = None
-    try:
-        import swisseph as _swe
-        from kundali.engine import jd_ut, asc_of, body
-        _i = _inp(r)
-        _jd = jd_ut(_i["Y"], _i["M"], _i["D"], _i["h"], _i["mi"], _i["s"], _i["tz"])
-        chart = {
-            "ayan": round(float(_swe.get_ayanamsa_ut(_jd)), 6),
-            "lagna": round(float(asc_of(_jd, _i["lat"], _i["lon"])[0]), 6),
-            "moon": round(float(body(_jd, "Moon")[0]), 6),
-            "sun": round(float(body(_jd, "Sun")[0]), 6),
-            "rahu": round(float(body(_jd, "Rahu")[0]), 6),
-            "ketu": round(float(body(_jd, "Ketu")[0]), 6),
-        }
-    except Exception:
-        chart = None
-    out = {"k": pay.sign_v6_ticket(pay.bind_hash(r)), "ttl": pay.V6_TICKET_TTL}
-    if chart: out["chart"] = chart
-    return JSONResponse(out, headers=NOSTORE)
-
-@app.get("/api/v6/full.js")
-def v6_full(k: str = Query("", max_length=600)):
-    if not pay.open_v6_ticket(k):
-        return Response("/* locked */", status_code=402, media_type="application/javascript; charset=utf-8", headers=NOSTORE)
-    js = (ROOT / "web" / "v6" / "full.js").read_text()
-    return Response(js, media_type="application/javascript; charset=utf-8", headers=NOSTORE)
 
 @app.get("/v6", response_class=HTMLResponse)
 @app.get("/v7", response_class=HTMLResponse)
