@@ -1,4 +1,69 @@
 PHR='''
+दोनों	both
+स्तर	Level
+धातु	Metal
+थोड़ी	some
+आधी	half
+पूरी	full
+बहुत कम	very little
+आत्मकारक ग्रह आपकी सबसे गहरी इच्छा और जीवन की मुख्य सीख दिखाता है; दारकारक जीवनसाथी के स्वभाव का संकेत है। "युवा" अवस्था वाला ग्रह अपना फल पूरी तरह देता है, "मृत" या "वृद्ध" अवस्था वाला ग्रह कम।	The atmakaraka planet shows your deepest wish and the main lesson of your life; the darakaraka hints at your partner's nature. A planet in the "young" state gives its results fully; one in the "old" or "dead" state gives less.
+चर कारक: सूर्य से शनि तक के सात ग्रहों को उनकी राशि में तय किए अंशों के क्रम से रखा जाता है; सबसे अधिक अंश वाला ग्रह आत्मकारक है। बालादि अवस्था: विषम राशि में 0–6° बाल, 6–12° कुमार, 12–18° युवा, 18–24° वृद्ध, 24–30° मृत; सम राशि में यह क्रम उलटा। राहु-केतु को चर कारक में नहीं गिना गया (सात-कारक पद्धति)।	Chara karakas: the seven planets from Sun to Saturn are ranked by the degrees they have covered in their sign; the planet with the most degrees is the atmakaraka. Baladi state: in odd signs 0–6° infant, 6–12° youth, 12–18° young adult, 18–24° old, 24–30° dead; in even signs the order is reversed. Rahu and Ketu are not counted as chara karakas (seven-karaka method).
+ये लग्न स्वामी एवं चंद्र राशि स्वामी से जुड़े पारंपरिक संबंध हैं, केवल जानकारी के लिए; इनसे कुंडली का फल नहीं बदलता।	These are traditional links of the ascendant lord and the Moon-sign lord, for information only; they do not change the chart's readings.
+चर कारक एवं ग्रह अवस्था	Chara karakas and planet states
+अनुकूल बिंदु (पारंपरिक)	Favourable points (traditional)
+आज चल रही दशा (पाँच स्तर)	Dasha running today (five levels)
+चर कारक (जैमिनी)	Chara karaka (Jaimini)
+किस विषय का कारक	Signifies
+बालादि अवस्था	Baladi state
+फल देने की क्षमता	Strength of results
+लग्न स्वामी · राशि स्वामी	Ascendant lord · Moon-sign lord
+अनुकूल वार	Favourable day
+अनुकूल अंक	Favourable number
+अनुकूल रंग	Favourable colour
+आराध्य	Deity
+सूक्ष्म दशा	Sookshma dasha
+प्राण दशा	Prana dasha
+प्रत्यंतर दशा	Pratyantar dasha
+आत्मकारक	Atmakaraka
+अमात्यकारक	Amatyakaraka
+भ्रातृकारक	Bhratrikaraka
+मातृकारक	Matrikaraka
+पुत्रकारक	Putrakaraka
+ज्ञातिकारक	Gnatikaraka
+दारकारक	Darakaraka
+स्वयं, आत्मा	Self, soul
+कार्य, करियर	Work, career
+भाई-बहन, साहस	Siblings, courage
+माता, सुख	Mother, comfort
+संतान, बुद्धि	Children, intellect
+विरोधी, रोग	Rivals, illness
+जीवनसाथी	Spouse
+बाल	Bala (infant)
+कुमार	Kumara (youth)
+युवा	Yuva (young adult)
+वृद्ध	Vriddha (old)
+मृत	Mrita (inactive)
+लगभग 0	almost 0
+नारंगी, सुनहरा	Orange, gold
+सफ़ेद, चाँदी जैसा	White, silver
+लाल	Red
+हरा	Green
+पीला	Yellow
+सफ़ेद, हल्का गुलाबी	White, light pink
+नीला, काला	Blue, black
+ताँबा, सोना	Copper, gold
+चाँदी	Silver
+ताँबा	Copper
+काँसा	Bronze
+सोना	Gold
+लोहा	Iron
+सूर्य देव	Surya Dev
+भगवान शिव	Lord Shiva
+हनुमान जी	Hanuman ji
+भगवान विष्णु	Lord Vishnu
+गुरु बृहस्पति, भगवान विष्णु	Guru Brihaspati, Lord Vishnu
+माँ लक्ष्मी	Maa Lakshmi
+शनि देव, हनुमान जी	Shani Dev, Hanuman ji
 सरल शब्दों में:	In simple words:
 स्वामी ग्रह	Lord
 (जन्म से पूर्व)	(before birth)

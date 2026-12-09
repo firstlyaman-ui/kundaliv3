@@ -80,14 +80,14 @@ class Report:
         c,P,N=s.c,s.P,s.P['notes']; T=s.T
         o='<div class="pg-jp">'+khand('खंड 1 · जन्म पत्रिका','जन्म के समय की गणना, पंचांग, कुंडलियाँ एवं दशाएँ')
         o+=s.sec(1,'janma','जन्म विवरण एवं जन्मकालीन पंचांग',kbk(birth_block(c,P),panchang_block(c))+f'<p class="fn">{N["janma_fn"]}</p>')
-        o+=s.sec(1,'avak','अवकहड़ा चक्र एवं घात चक्र',kbk(avakahada_block(c,P.get('nak_paya')),ghaat_block(c)+'<div class="kvh">गुण-मिलान हेतु मुख्य बिंदु</div>'+f'<p class="small">{N["avak_note"]}</p>')+saral(N['avak_saral']),True)
+        o+=s.sec(1,'avak','अवकहड़ा चक्र एवं घात चक्र',kbk(avakahada_block(c,P.get('nak_paya')),ghaat_block(c)+favourable_block(c)+'<div class="kvh">गुण-मिलान हेतु मुख्य बिंदु</div>'+f'<p class="small">{N["avak_note"]}</p>')+saral(N['avak_saral']),True)
         o+=s.sec(1,'graha','ग्रह स्पष्ट एवं जन्म कुंडली',planets_table(c,s.pj)+charts_page(c,P),True)
         o+=s.sec(1,'charts','चंद्र, नवांश एवं भाव चलित कुंडली · भाव स्पष्ट',charts_small(c,P.get('d9_note','जीवनसाथी, आंतरिक बल'))+'<div class="kvh">भाव स्पष्ट</div>'+bhava_table(c),True)
         o+=s.sec(1,'shodash','षोडशवर्ग कुंडलियाँ',varga_minis(c)+f'<p class="fn">प्रत्येक वर्ग कुंडली का पहला घर उस वर्ग का लग्न है; (व) = वक्री। राशियों एवं शुभाशुभ की पूरी सारणी खंड 3 में है। {N.get("shodash_fn","")}</p>',True)
         o+=s.sec(1,'tara','तारा चक्र',tara_table(c),True)
         bal=c.dasha_balance_years; md0=VIM[int(c.pos["Moon"]/(40/3))%9]
         chain=max([k for k,(a,b) in T.items() if a<=c.local<b],key=len)
-        o+=s.sec(1,'vim','विंशोत्तरी महादशा एवं अंतर्दशा',f'<p class="small" style="text-align:center">भोग्य दशा: <b>{PL_HI[md0]} {int(bal)} वर्ष {int((bal%1)*12)} मास {int(((bal%1)*12%1)*30.4375)} दिन</b> · जन्मकालीन दशा: {"–".join(PL_HI[k] for k in chain)} · नारंगी पंक्ति = वर्तमान</p>'+md_grid(c,T,s.NOW)+f'<p class="fn">जन्म से पहले समाप्त हुई अंतर्दशाएँ "—" से दिखाई गई हैं। आयु = उस महादशा के आरंभ एवं समाप्ति पर आयु (व = वर्ष, मा = मास)। {N.get("vim_fn","")}</p>')
+        o+=s.sec(1,'vim','विंशोत्तरी महादशा एवं अंतर्दशा',f'<p class="small" style="text-align:center">भोग्य दशा: <b>{PL_HI[md0]} {int(bal)} वर्ष {int((bal%1)*12)} मास {int(((bal%1)*12%1)*30.4375)} दिन</b> · जन्मकालीन दशा: {"–".join(PL_HI[k] for k in chain)} · नारंगी पंक्ति = वर्तमान</p>'+md_grid(c,T,s.NOW)+dasha_chain_table(c,T,s.NOW)+f'<p class="fn">जन्म से पहले समाप्त हुई अंतर्दशाएँ "—" से दिखाई गई हैं। आयु = उस महादशा के आरंभ एवं समाप्ति पर आयु (व = वर्ष, मा = मास)। {N.get("vim_fn","")}</p>')
         mds=P['adpd_mds']
         o+=s.sec(1,'adpd','विंशोत्तरी अंतर्दशा एवं प्रत्यंतर दशाएँ',f'<p class="small" style="text-align:center">{N["adpd_intro"]} · प्रत्येक प्रत्यंतर की <b>आरंभ एवं समाप्ति</b>, दोनों तिथियाँ</p>'+adpd_grid(c,T,s.NOW,mds)+'<p class="fn">प्र. = प्रत्यंतर (संक्षेप: सू चं मं बु गु शु श रा के)। दशा-तिथियाँ अलग-अलग सॉफ़्टवेयर में प्रायः ±1 दिन भिन्न आती हैं; विवरण खंड 3 में।</p>',True)
         o+=s.sec(1,'yogini','योगिनी दशा',yogini_table(c,s.Y,s.NOW)+saral(N['yogini_saral']),True)
@@ -102,6 +102,7 @@ class Report:
         o+='<p class="small" style="text-align:center">खंड 2 का फलादेश पढ़ने के लिए यह खंड आवश्यक नहीं। हर तालिका सीधे गणना से बनी है।</p>'
         o+=s.sec(3,'kp','ग्रह स्पष्ट (विस्तृत, के.पी.)',planets_kp_table(c))
         o+=s.sec(3,'panchdha','पंचधा मैत्री',maitri_table(c))
+        o+=s.sec(3,'karak','चर कारक एवं ग्रह अवस्था',karaka_avastha_table(c),True)
         o+=s.sec(3,'shadbala','षड्बल एवं भाव बल',shadbala_table(c,s.pj,s.P.get('pl_ratio')),True)
         o+=s.sec(3,'ashtak','अष्टकवर्ग · भिन्नाष्टक · सर्वाष्टक',ashtaka_table(c,s.pj))
         o+=s.sec(3,'sarani','षोडशवर्ग सारणी','<div class="tight">'+vargas_tables(c)+'</div>',True)

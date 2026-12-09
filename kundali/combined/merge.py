@@ -25,29 +25,31 @@ def merge_classic(hn, ho):
     so, ver = _sec(ho, 'satyapan')
     sn_d, dnote = _sec(hn, 'dashanote')
     if not ver or not dnote: return hn
-    # renumber Part 3 sections after 3.6 in the new text (3.7 -> 3.8 ...), headings and contents rows
-    def bump_h(m): return f'<span class=n>3.{int(m.group(1)) + 1}</span>' if int(m.group(1)) >= 7 else m.group(0)
-    def bump_t(m): return f'<span class="t">3.{int(m.group(1)) + 1} ' if int(m.group(1)) >= 7 else m.group(0)
+    # renumber Part 3 sections from the verification's number on in the new text, headings and contents rows
+    mv = re.search(r'id="satyapan"><span class=n>3\.(\d+)</span>', ver); nv = int(mv.group(1)) if mv else 7
+    def bump_h(m): return f'<span class=n>3.{int(m.group(1)) + 1}</span>' if int(m.group(1)) >= nv else m.group(0)
+    def bump_t(m): return f'<span class="t">3.{int(m.group(1)) + 1} ' if int(m.group(1)) >= nv else m.group(0)
     hn = re.sub(r'<span class=n>3\.(\d+)</span>', bump_h, hn)
     hn = re.sub(r'<span class="t">3\.(\d+) ', bump_t, hn)
     # 3.7 verification (from classic original) goes before the dasha-date note
     sn_d, dnote = _sec(hn, 'dashanote')
     hn = hn[:sn_d] + ver + hn[sn_d:]
-    m = re.search(r'<div class="row"><span class="t">3\.7 .*?</div>', ho)
-    m2 = re.search(r'<div class="row"><span class="t">3\.8 ', hn)
+    m = re.search(rf'<div class="row"><span class="t">3\.{nv} .*?</div>', ho)
+    m2 = re.search(rf'<div class="row"><span class="t">3\.{nv + 1} ', hn)
     if m and m2: hn = hn[:m2.start()] + m.group(0) + hn[m2.start():]
     # method of calculation (classic original) merged into the closing section, titled as in classic original
     _, po = _sec(ho, 'paddhati'); s_p, pn = _sec(hn, 'paddhati')
     if po and pn:
-        to = re.search(r'id="paddhati"><span class=n>3\.10</span><span>(.*?)</span></h2>', po)
+        to = re.search(r'id="paddhati"><span class=n>3\.\d+</span><span>(.*?)</span></h2>', po)
+        mp = re.search(r'id="paddhati"><span class=n>3\.(\d+)</span>', pn); npd = mp.group(1) if mp else '10'
         lis = re.findall(r'<li>.*?</li>', po.split('<ul class="pts">', 1)[1].split('</ul>', 1)[0]) if '<ul class="pts">' in po else []
         meth = ''.join(lis[:3])          # calculation, PyJHora-computed tables, dual-engine check
         pn2 = pn
-        if to: pn2 = re.sub(r'(id="paddhati"><span class=n>3\.10</span><span>).*?(</span></h2>)', lambda x: x.group(1) + to.group(1) + x.group(2), pn2, 1)
+        if to: pn2 = re.sub(r'(id="paddhati"><span class=n>3\.\d+</span><span>).*?(</span></h2>)', lambda x: x.group(1) + to.group(1) + x.group(2), pn2, 1)
         pn2 = pn2.replace('<ul class="pts">', '<ul class="pts">' + meth, 1) if meth and '<ul class="pts">' in pn2 else pn2
         hn = hn[:s_p] + pn2 + hn[s_p + len(pn):]
         if to:
-            tr = re.search(r'<div class="row"><span class="t">3\.10 ', hn)
+            tr = re.search(rf'<div class="row"><span class="t">3\.{npd} ', hn)
             if tr:
                 e = hn.find('</span>', tr.end())
                 hn = hn[:tr.end()] + to.group(1) + hn[e:]

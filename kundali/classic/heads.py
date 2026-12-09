@@ -403,3 +403,52 @@ GLOSSARY=[('लग्न','जन्म के समय पूर्व दि�
 ('मध्यम / स्पष्ट नोड','राहु-केतु की औसत / वास्तविक स्थिति'),('भाग्योदय','भाग्य के विशेष रूप से खुलने का समय-संकेत'),('शुभाशुभ','ग्रह की राशि में सहजता (स्थिति)')]
 def glossary_html():
     return '<div class="gl">'+''.join(f'<div><b>{k}</b>: {v}</div>' for k,v in GLOSSARY)+'</div>'
+
+# ---- added after comparing with five popular kundli sites (AstroSage, Astrotalk, Astroyogi, Prokerala, Drik Panchang)
+KARAKA7=[('आत्मकारक','स्वयं, आत्मा'),('अमात्यकारक','कार्य, करियर'),('भ्रातृकारक','भाई-बहन, साहस'),('मातृकारक','माता, सुख'),('पुत्रकारक','संतान, बुद्धि'),('ज्ञातिकारक','विरोधी, रोग'),('दारकारक','जीवनसाथी')]
+BALADI=['बाल','कुमार','युवा','वृद्ध','मृत']
+BALADI_FX={'बाल':'थोड़ी','कुमार':'आधी','युवा':'पूरी','वृद्ध':'बहुत कम','मृत':'बहुत कम'}
+def chara_karakas(c):
+    """Jaimini 7-karaka scheme: Sun..Saturn ranked by degrees travelled in their sign (highest = atmakaraka)."""
+    P7=PL[:7]; order=sorted(P7,key=lambda p:-(c.pos[p]%30))
+    return {p:KARAKA7[i] for i,p in enumerate(order)}
+def baladi(c,p):
+    d=c.pos[p]%30; i=min(int(d//6),4)
+    return BALADI[i] if c.sign(p)%2==0 else BALADI[4-i]   # odd signs (Aries=0) run Bala→Mrita, even signs reverse
+def karaka_avastha_table(c):
+    kk=chara_karakas(c); rows=[]
+    for p in PL[:9]:
+        k=kk.get(p); st=baladi(c,p)
+        rows.append([f'<b style="color:{PCOL[p]}">{PL_HI[p]}</b>',f'{SH[c.sign(p)]} {c.pos[p]%30:.2f}°',(f'<b>{k[0]}</b>' if k else '—'),(k[1] if k else '—'),st,BALADI_FX[st]])
+    out=table(['ग्रह','राशि · अंश','चर कारक (जैमिनी)','किस विषय का कारक','बालादि अवस्था','फल देने की क्षमता'],rows,'d')
+    out+='<p class="fn">चर कारक: सूर्य से शनि तक के सात ग्रहों को उनकी राशि में तय किए अंशों के क्रम से रखा जाता है; सबसे अधिक अंश वाला ग्रह आत्मकारक है। बालादि अवस्था: विषम राशि में 0–6° बाल, 6–12° कुमार, 12–18° युवा, 18–24° वृद्ध, 24–30° मृत; सम राशि में यह क्रम उलटा। राहु-केतु को चर कारक में नहीं गिना गया (सात-कारक पद्धति)।</p>'
+    return out+saral('आत्मकारक ग्रह आपकी सबसे गहरी इच्छा और जीवन की मुख्य सीख दिखाता है; दारकारक जीवनसाथी के स्वभाव का संकेत है। "युवा" अवस्था वाला ग्रह अपना फल पूरी तरह देता है, "मृत" या "वृद्ध" अवस्था वाला ग्रह कम।')
+def dasha_chain_table(c,T,now):
+    """Current Vimshottari chain to five levels; levels 4–5 split the pratyantar in proportion (accurate to minutes)."""
+    VY={'Ketu':7,'Venus':20,'Sun':6,'Moon':10,'Mars':7,'Rahu':18,'Jupiter':16,'Saturn':19,'Mercury':17}
+    keys=[k for k,(a,b) in T.items() if a<=now<b]
+    if not keys: return ''
+    chain=max(keys,key=len); rows=[]
+    NAMES=['महादशा','अंतर्दशा','प्रत्यंतर दशा','सूक्ष्म दशा','प्राण दशा']
+    for i in range(1,len(chain)+1):
+        k=chain[:i]; a,b=T[k]; rows.append([NAMES[i-1],PL_HI[k[-1]],d_hi(a),d_hi(b)])
+    a,b=T[chain]; lord=chain[-1]
+    for lvl in range(len(chain),5):
+        j=VIM.index(lord); span=(b-a); cur=a
+        for n in range(9):
+            q=VIM[(j+n)%9]; ln=span*VY[q]/120
+            if cur<=now<cur+ln: a,b,lord=cur,cur+ln,q; break
+            cur=cur+ln
+        rows.append([NAMES[lvl],PL_HI[lord],d_hi(a)+f' {a:%H:%M}',d_hi(b)+f' {b:%H:%M}'])
+    return '<div class="kvh">आज चल रही दशा (पाँच स्तर)</div>'+table(['स्तर','ग्रह','आरंभ','समाप्ति'],rows,'d')
+WEEKDAY={'Sun':'रविवार','Moon':'सोमवार','Mars':'मंगलवार','Mercury':'बुधवार','Jupiter':'गुरुवार','Venus':'शुक्रवार','Saturn':'शनिवार'}
+NUMBER={'Sun':1,'Moon':2,'Jupiter':3,'Mercury':5,'Venus':6,'Saturn':8,'Mars':9}
+COLOUR={'Sun':'नारंगी, सुनहरा','Moon':'सफ़ेद, चाँदी जैसा','Mars':'लाल','Mercury':'हरा','Jupiter':'पीला','Venus':'सफ़ेद, हल्का गुलाबी','Saturn':'नीला, काला'}
+METAL={'Sun':'ताँबा, सोना','Moon':'चाँदी','Mars':'ताँबा','Mercury':'काँसा','Jupiter':'सोना','Venus':'चाँदी','Saturn':'लोहा'}
+DEITY={'Sun':'सूर्य देव','Moon':'भगवान शिव','Mars':'हनुमान जी','Mercury':'भगवान विष्णु','Jupiter':'गुरु बृहस्पति, भगवान विष्णु','Venus':'माँ लक्ष्मी','Saturn':'शनि देव, हनुमान जी'}
+def favourable_block(c):
+    ll=LORD[c.lagna]; ml=LORD[c.sign('Moon')]
+    both=lambda f:f'<span>{f[ll]}</span>' if ll==ml else f'<span>{f[ll]}</span> · <span>{f[ml]}</span>'
+    r=[('लग्न स्वामी · राशि स्वामी',f'<span>{PL_HI[ll]}</span> (<span>दोनों</span>)' if ll==ml else f'{PL_HI[ll]} · {PL_HI[ml]}'),('अनुकूल वार',both(WEEKDAY)),('अनुकूल अंक',str(NUMBER[ll]) if ll==ml else f'{NUMBER[ll]}, {NUMBER[ml]}'),
+       ('अनुकूल रंग',both(COLOUR)),('धातु',both(METAL)),('आराध्य',both(DEITY))]
+    return kv(r,'अनुकूल बिंदु (पारंपरिक)')+'<p class="fn">ये लग्न स्वामी एवं चंद्र राशि स्वामी से जुड़े पारंपरिक संबंध हैं, केवल जानकारी के लिए; इनसे कुंडली का फल नहीं बदलता।</p>'
