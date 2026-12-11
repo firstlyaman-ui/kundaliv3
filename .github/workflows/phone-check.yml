@@ -32,3 +32,6 @@ jobs:
           name: phone-check
           path: phone_out
           retention-days: 7
+      - name: Print the readability report
+        if: always()
+        run: python -c "import json;d=json.load(open('phone_out/phone_report.json'));print(json.dumps(d,ensure_ascii=False,indent=0))"
