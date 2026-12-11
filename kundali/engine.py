@@ -4,7 +4,11 @@ MEAN nodes as house rule (true node also reported), FLG_SPEED for retrograde,
 exact root-finding for ingresses, true-sidereal-year Vimshottari (JH default).
 Usage: c = Chart(name, (Y,M,D,h,m,s), tz_hours, lat, lon, place)
 """
-import swisseph as swe, datetime as dt, math
+import swisseph as swe, datetime as dt, math, os
+# exact Swiss Ephemeris data files (1800-2399, from the JPL long ephemeris); without them the library falls back to a
+# shorter built-in model that can differ by about a second of arc
+EPHE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'vendor', 'jhora', 'data', 'ephe')
+swe.set_ephe_path(EPHE_DIR)
 swe.set_sid_mode(swe.SIDM_LAHIRI)
 FL = swe.FLG_SWIEPH | swe.FLG_SIDEREAL | swe.FLG_SPEED
 SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces']
