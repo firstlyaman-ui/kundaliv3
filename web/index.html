@@ -386,7 +386,9 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
     <div class="f w4 half"><label for="lat">Latitude (° N +)</label><input id="lat" inputmode="decimal" placeholder="26.7606"></div>
     <div class="f w4 half"><label for="lon">Longitude (° E +)</label><input id="lon" inputmode="decimal" placeholder="83.3732"></div>
     <div class="f w4"><label for="tz">Time zone</label><input id="tz" placeholder="Asia/Kolkata or +5.5" value="Asia/Kolkata"></div>
-    <div class="f w12"><label for="clock">Clock the birth time was written in</label><select id="clock"><option value="" selected>Standard time of the place (IST in India)</option><option value="bombay">Bombay Time, +4:51 (Mumbai area, up to 1955)</option><option value="calcutta">Calcutta Time, +5:53:20 (Kolkata area, up to 1948)</option></select></div></div></div>
+    </div></div>
+   <div class="f w8"><label for="clock">Clock the birth time was written in <span class="opt">(only for old births)</span></label><select id="clock"><option value="" selected>Standard time of the place (IST in India)</option><option value="bombay">Bombay Time, +4:51 (Mumbai area, up to 1955)</option><option value="calcutta">Calcutta Time, +5:53:20 (Kolkata area, up to 1948)</option></select></div>
+   <div class="f w4"><label for="called">Name you are called by <span class="opt">(optional, for numerology)</span></label><input id="called" maxlength="40" placeholder="e.g. Rohu" autocomplete="off"></div>
   </div>
   <div class="sw" style="margin-top:14px"><div><b>Add partner for guna milan</b><span>Ashtakoota matching (36 points) and a manglik check, added to the report.</span></div>
    <button type="button" class="tog" id="ptog" role="switch" aria-checked="false" aria-label="Add partner"></button></div>
@@ -775,7 +777,7 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTi
 function tzOf(s){s=String(s||'').trim();if(/^[+-]?\d+(\.\d+)?$/.test(s))return{tz:parseFloat(s)};const m=s.match(/^([+-])(\d{1,2}):(\d{2})$/);if(m)return{tz:(m[1]==='-'?-1:1)*(+m[2]+m[3]/60)};return{tz_name:s||'Asia/Kolkata'}}
 function person(pre){const g=k=>$(pre+k).value.trim();const name=g('name'),date=g('date'),time=g('time');if(!name)throw(pre?'Enter the partner\'s name.':'Enter a name.');
  if(!date)throw(pre?'Enter the partner\'s date of birth.':'Enter the date of birth.');if(!time)throw(pre?'Enter the partner\'s time of birth.':'Enter the time of birth.');
- const p={name,gender:st[pre+'gender'],date,time};if(!pre&&$('name_hi')&&$('name_hi').value.trim())p.name_hi=$('name_hi').value.trim().slice(0,80);if(!pre&&$('tsure')&&$('tsure').checked)p.time_sure=true;if(!pre&&$('clock')&&$('clock').value)p.clock=$('clock').value;const pl=st[pre+'place'];
+ const p={name,gender:st[pre+'gender'],date,time};if(!pre&&$('name_hi')&&$('name_hi').value.trim())p.name_hi=$('name_hi').value.trim().slice(0,80);if(!pre&&$('tsure')&&$('tsure').checked)p.time_sure=true;if(!pre&&$('clock')&&$('clock').value)p.clock=$('clock').value;if(!pre&&$('called')&&$('called').value.trim())p.called=$('called').value.trim().slice(0,40);const pl=st[pre+'place'];
  if(!pre&&!$('manual').hidden&&$('lat').value&&$('lon').value){const la=parseFloat($('lat').value),lo=parseFloat($('lon').value);if(!(Math.abs(la)<=90&&Math.abs(lo)<=180))throw'Latitude or longitude is out of range.';
   Object.assign(p,{lat:la,lon:lo,place:pl?pl.name:($('place').value.split(',')[0].trim()||'Birthplace'),country:pl?pl.country:''},tzOf($('tz').value));if(pl&&pl.place_hi)p.place_hi=pl.place_hi}
  else if(pl)Object.assign(p,{lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name,place:pl.name,country:pl.country,place_hi:pl.place_hi||undefined});

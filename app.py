@@ -132,10 +132,11 @@ class Person(BaseModel):
     tz_name: str | None = Field(default=None, max_length=64)       # IANA zone, e.g. Asia/Kolkata
     clock: Literal["bombay", "calcutta"] | None = None              # old local clocks: Bombay Time (+4:51, to 1955), Calcutta Time (+5:53:20, to 1948)
     country: str | None = Field(default=None, max_length=80)
+    called: str | None = Field(default=None, max_length=40)         # the name people call them by, for numerology (optional)
     name_hi: str | None = Field(default=None, max_length=80)
     place_hi: str | None = Field(default=None, max_length=160)
 
-    @field_validator("name", "place", "country", "name_hi", "place_hi", mode="before")
+    @field_validator("name", "place", "country", "called", "name_hi", "place_hi", mode="before")
     @classmethod
     def _clean_text(cls, v):
         """Free text goes into report pages and PDF headers: drop markup and quote characters and control characters, so nothing typed can become HTML."""
@@ -227,7 +228,8 @@ def _inp(p: Person):
     place = p.place.strip() or f"{p.lat:.4f}, {p.lon:.4f}"
     return dict(name_en=p.name.strip(), gender=g, Y=d.year, M=d.month, D=d.day, h=hh, mi=mm,
                 s=(ss[0] if ss else 0), tz=tz, lat=p.lat, lon=p.lon, place_en=place,
-                country_en=(p.country or "India"), name_hi=(p.name_hi or None), place_hi=(p.place_hi or None))
+                country_en=(p.country or "India"), name_hi=(p.name_hi or None), place_hi=(p.place_hi or None),
+                called_name=(p.called or None))
 
 def _build(r: ReportReq, pages=None):
     L = r.lang if r.lang in ("en", "hi", "bi", "hl") else "en"

@@ -6,7 +6,7 @@ One small birth chart, no tables of degrees, no jargon unless explained in the s
 import html as _h
 import json
 from . import texts as X
-from .numerology import numerology, NUM, PYEAR, rel_text, PLANET
+from .numerology import numerology, NUM, PYEAR, rel_text, PLANET, numerology_plus, personal_month, LOSHU_ROWS, PLANE_TXT, MISSING_TXT, PMONTH
 from .style import page
 from .reading import X_PL
 
@@ -200,6 +200,8 @@ def render(inp, L, now, E, F, R):
 
     # ---------------------------------------------------------------- 6. numbers
     nmr = numerology(birth, nm_en, F.LL, F, E['now'])
+    nmr.update(numerology_plus(birth, nm_en, inp.get('called_name')))
+    nmr['month_now'] = personal_month(birth.date() if hasattr(birth, 'date') else birth, E['now'].year, E['now'].month)
     s6 = S('numbers', 'आपके अंक (अंक-ज्योतिष)', 'Your numbers (numerology)', numbers_block(nmr, T, P, lg))
 
     # ---------------------------------------------------------------- 7. practices
@@ -263,13 +265,60 @@ def numbers_block(n, T, P, lg):
     if nn:
         r2 = rel_text(n['rel_mn'])
         out.append(f'<p>{P(f"नामांक {nn} आपके मूलांक से {r2[0]}।", f"Your name number {nn} and birth number {r2[1]}.")} '
-                   + (P('कुछ लोग नाम की वर्तनी बदलते हैं; इसका कोई प्रमाण नहीं है, और यह पुस्तक इसकी सलाह नहीं देती।', 'Some people change the spelling of their name for this; there is no proof it works, and this book does not advise it.') if n['rel_mn'] == 'enemy' else '') + '</p>')
+                   + (P('कुछ लोग इसके लिए नाम की वर्तनी बदलते हैं; इसका कोई प्रमाण नहीं है, और यह पुस्तक इसे ज़रूरी नहीं मानती।', 'Some people change the spelling of their name for this; there is no proof it works, and this book does not see it as needed.') if n['rel_mn'] == 'enemy' else '') + '</p>')
     rl = rel_text(n.get('rel_lagna', 'neutral'))
     out.append(f'<p>{P(f"मूलांक का ग्रह और आपकी कुंडली के लग्न का स्वामी {rl[0]}।", f"The planet of your birth number and the ruler of your rising sign {rl[1]}.")}</p>')
     out.append(f'<h3>{T("आने वाले वर्षों के अंक", "Your personal years ahead")}</h3><table class="t"><tbody>'
                + ''.join(f'<tr><td>{y}</td><td><b>{py}</b></td><td>{P(*PYEAR[py])}</td></tr>' for y, py in n['years'][:6]) + '</tbody></table>')
+    out.extend(numbers_extra(n, T, P))
     out.append(f'<p class="small">{P("अंक-ज्योतिष कुंडली से अलग एक परंपरा है; यहाँ यह केवल पूरक के रूप में है। जहाँ दोनों अलग बात कहें, वहाँ कुंडली को अधिक भार दें।", "Numerology is a separate tradition from the kundali; it is here only as a supplement. Where the two disagree, give the kundali more weight.")}</p>')
     return ''.join(out)
+
+
+
+def numbers_extra(n, T, P):
+    """Compound numbers, called name, Lo Shu grid, optional spellings, this month's number and the method note."""
+    out, cp = [], []
+    dc, nc = n.get('day_compound'), n.get('name_compound')
+    if dc:
+        cp.append('<li>' + P(f'जन्म-तिथि {dc}', f'Birth day {dc}') + ': ' + P(*n['day_compound_txt']) + '</li>')
+    if nc and n.get('name_compound_txt'):
+        cp.append('<li>' + P(f'नाम का कुल योग {nc}', f'Name total {nc}') + ': ' + P(*n['name_compound_txt']) + '</li>')
+    if cp:
+        out.append('<h3>' + T('दो अंकों वाले (संयुक्त) अंक', 'Compound numbers') + '</h3><p class="small">'
+                   + P('परंपरा में इन्हें ऐसे पढ़ा जाता है:', 'Traditionally these are read as follows:') + '</p><ul>' + ''.join(cp) + '</ul>')
+    c = n.get('called')
+    if c:
+        cn, cnum = c['name'], c['number']
+        m = n['mulank']
+        line = P(f'पुकार के नाम “{cn}” का अंक {cnum} है।', f'Your called name “{cn}” gives the number {cnum}.')
+        if c.get('rel_m'):
+            rc = rel_text(c['rel_m'])
+            line += ' ' + P(f'यह अंक और आपका मूलांक {m} {rc[0]}।', f'This number and your birth number {m} {rc[1]}.')
+        out.append('<p>' + line + '</p>')
+    ls = n.get('loshu')
+    if ls:
+        def cell(k): return '<td>' + ((str(k) * ls['count'][k]) or '·') + '</td>'
+        grid = '<table class="t loshu"><tbody>' + ''.join('<tr>' + ''.join(cell(k) for k in row) + '</tr>' for row in LOSHU_ROWS) + '</tbody></table>'
+        notes = [P(*PLANE_TXT[k]) for k in ls['full']] + [P(*MISSING_TXT[k]) for k in ls['missing']]
+        if ls['repeated']:
+            rp = ', '.join(map(str, ls['repeated']))
+            notes.append(P(f'जो अंक तीन या अधिक बार आए हैं ({rp}), उनका गुण बहुत तेज़ होता है; संतुलन रखें।',
+                           f'Numbers that appear three or more times ({rp}) are very strong; keep them in balance.'))
+        out.append('<h3>' + T('लो-शू ग्रिड', 'Lo Shu grid') + '</h3><p class="small">'
+                   + P('जन्म-तारीख के अंक, मूलांक और भाग्यांक से बना 3x3 वर्ग।', 'A 3 by 3 square built from the digits of your birth date plus your birth and life-path numbers.')
+                   + '</p>' + grid + '<ul>' + ''.join(f'<li>{x}</li>' for x in notes) + '</ul>')
+    if n.get('spellings'):
+        opts = ', '.join(f'{a} ({k})' for a, _t, k in n['spellings'])
+        good = ', '.join(map(str, n.get('good_numbers') or []))
+        out.append('<p class="small">' + P(f'यदि आप चाहें: आपके मूलांक के अनुकूल अंक {good} हैं। इन वर्तनियों से ऐसा अंक बनता है: {opts}। इसका कोई प्रमाण नहीं कि वर्तनी बदलने से कुछ बदलता है; यह केवल विकल्प है।',
+                                            f'Only if you want it: numbers that suit your birth number are {good}. These spellings give such a number: {opts}. There is no proof that a spelling change alters anything; this is an option, not advice.') + '</p>')
+    mn = n.get('month_now')
+    if mn:
+        out.append('<p>' + P(f'इस महीने का व्यक्तिगत अंक {mn} है।', f'Your personal month number now is {mn}.') + ' ' + P(*PMONTH[mn]) + '</p>')
+    out.append('<p class="small">' + P('यहाँ नाम के अंक कैल्डियन पद्धति से निकाले गए हैं। व्यक्तिगत वर्ष = जन्म-दिन + जन्म-महीना + उस वर्ष के अंकों का योग, एक अंक तक घटाकर।',
+                                        'Name numbers here use the Chaldean system. Personal year = birth day + birth month + the digits of that year, reduced to one digit.') + '</p>')
+    return out
 
 
 def _ticks(E, T, P):

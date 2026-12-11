@@ -142,3 +142,144 @@ def numerology(birth, name_en, lagna_lord, F=None, now=None, years=10):
 
 
 def rel_text(r): return _REL.get(r, _REL['neutral'])
+
+
+# ---------------------------------------------------------------- additions: compound numbers, Lo Shu grid, called name, spellings
+# Compound (double) numbers 10 to 52 in the Chaldean tradition; 33 to 52 repeat earlier meanings.
+_COMPOUND_BASE = {
+    10: ('उतार-चढ़ाव के साथ नाम और पहचान; योजनाएँ पूरी होती हैं।', 'Rise and fall, with a good name; plans tend to be carried out.'),
+    11: ('छिपी चुनौतियाँ और दूसरों से धोखे का डर; भरोसा सोच-समझकर करें।', 'Hidden trials and a risk of being let down by others; trust with care.'),
+    12: ('दूसरों के लिए त्याग; कभी-कभी दूसरों की योजनाओं का बोझ उठाना पड़ता है।', 'Sacrifice for others; at times you carry the weight of other people’s plans.'),
+    13: ('बदलाव और उथल-पुथल का अंक; यह अशुभ नहीं, पुराने को बदलने की शक्ति है।', 'A number of change and upheaval; not unlucky, rather the power to replace the old.'),
+    14: ('गति, यात्रा और व्यापार; जोखिम और सट्टे से सावधान।', 'Movement, travel and trade; be careful with risk and speculation.'),
+    15: ('आकर्षण और बोलने की कला; धन और सहायता मिलती है।', 'Charm and a gift with words; money and help tend to come.'),
+    16: ('अचानक झटके का संकेत; योजनाएँ पहले से पक्की रखें।', 'A sign of sudden setbacks; keep plans settled well in advance.'),
+    17: ('कठिनाइयों से ऊपर उठना; स्थायी नाम और सम्मान।', 'Rising above difficulty; a lasting name and respect.'),
+    18: ('टकराव और विवाद का अंक; झगड़ों और धोखे से बचें।', 'A number of conflict; avoid quarrels and deception.'),
+    19: ('सफलता, मान और प्रसन्नता का अंक।', 'A number of success, honour and happiness.'),
+    20: ('नई जागृति और नए उद्देश्य; देर से मिलने वाली सफलता।', 'A new awakening and new purpose; success that comes later.'),
+    21: ('संघर्ष के बाद सफलता और उन्नति।', 'Success and advancement after struggle.'),
+    22: ('भ्रम और गलत निर्णय का डर; दूसरों की सलाह परखकर लें।', 'A risk of illusion and wrong judgement; weigh other people’s advice.'),
+    23: ('बड़ों और अधिकारियों से सहायता; सफलता का अंक।', 'Help from seniors and people in authority; a number of success.'),
+    24: ('प्रेम, धन और प्रभावशाली लोगों से सहायता।', 'Love, money and help from influential people.'),
+    25: ('अनुभव से मिली शक्ति; परीक्षाओं के बाद सफलता।', 'Strength gained through experience; success after tests.'),
+    26: ('साझेदारी में सावधानी; दूसरों के कारण हानि का डर।', 'Care in partnerships; a risk of loss through others.'),
+    27: ('अधिकार और रचनात्मक काम का फल।', 'Authority, and reward for creative work.'),
+    28: ('विरोधाभास; दूसरों पर भरोसे से हानि और फिर से शुरुआत।', 'Contradictions; loss through trusting others, then a fresh start.'),
+    29: ('अनिश्चितता और रिश्तों में परीक्षा।', 'Uncertainty and tests in relationships.'),
+    30: ('गहरी सोच और मानसिक श्रेष्ठता; एकांतप्रियता।', 'Deep thought and a strong mind; a liking for solitude.'),
+    31: ('गहरी सोच, पर दूसरों से दूरी और अकेलापन।', 'Deep thought, with distance from others and loneliness.'),
+    32: ('लोगों को जोड़ने की शक्ति; अपने विवेक पर चलें तो सफलता।', 'A gift for bringing people together; success when you follow your own judgement.'),
+    37: ('अच्छी साझेदारी, मित्रता और प्रेम।', 'Good partnerships, friendship and love.'),
+    43: ('क्रांति और उथल-पुथल; व्यवस्था बदलने वाला अंक।', 'Revolution and upheaval; a number that changes systems.'),
+    51: ('योद्धा का अंक; अचानक उन्नति, पर विरोधियों से सावधान।', 'The warrior’s number; sudden advancement, with care about opponents.'),
+}
+_COMPOUND_SAME = {33: 24, 34: 25, 35: 26, 36: 27, 38: 29, 39: 30, 40: 31, 41: 32, 42: 24, 44: 26, 45: 27, 46: 37,
+                  47: 29, 48: 30, 49: 31, 50: 32, 52: 43}
+
+
+def compound_meaning(n):
+    """(hi, en) for a compound number 10..52, else None."""
+    n = int(n or 0)
+    if n > 52 or n < 10:
+        return None
+    return _COMPOUND_BASE.get(_COMPOUND_SAME.get(n, n))
+
+
+def lo_shu(d):
+    """Lo Shu grid counts from the birth date digits plus the birth and life-path numbers (common Indian practice)."""
+    digits = [int(x) for x in f'{d.day:02d}{d.month:02d}{d.year}' if x != '0'] + [mulank(d), bhagyank(d)]
+    count = {k: digits.count(k) for k in range(1, 10)}
+    planes = {
+        'mental': (4, 9, 2), 'emotional': (3, 5, 7), 'practical': (8, 1, 6),
+        'thought': (4, 3, 8), 'will': (9, 5, 1), 'action': (2, 7, 6),
+    }
+    full = [k for k, cells in planes.items() if all(count[c] for c in cells)]
+    empty = [k for k, cells in planes.items() if not any(count[c] for c in cells)]
+    return dict(count=count, missing=[k for k in range(1, 10) if not count[k]],
+                repeated=[k for k in range(1, 10) if count[k] >= 3], full=full, empty=empty)
+
+
+LOSHU_ROWS = ((4, 9, 2), (3, 5, 7), (8, 1, 6))
+PLANE_TXT = {
+    'mental': ('विचार-पंक्ति (4-9-2) पूरी: सोचने-समझने की अच्छी क्षमता।', 'Mental row (4-9-2) complete: a good thinking mind.'),
+    'emotional': ('भावना-पंक्ति (3-5-7) पूरी: भावनात्मक संतुलन।', 'Emotional row (3-5-7) complete: emotional balance.'),
+    'practical': ('व्यवहार-पंक्ति (8-1-6) पूरी: व्यावहारिक और ज़मीन से जुड़े।', 'Practical row (8-1-6) complete: practical and grounded.'),
+    'thought': ('योजना-स्तंभ (4-3-8) पूरा: योजना बनाने में कुशल।', 'Planning column (4-3-8) complete: good at planning.'),
+    'will': ('इच्छा-शक्ति स्तंभ (9-5-1) पूरा: दृढ़ निश्चय।', 'Will column (9-5-1) complete: firm determination.'),
+    'action': ('कर्म-स्तंभ (2-7-6) पूरा: विचार को काम में बदलने की क्षमता।', 'Action column (2-7-6) complete: turns ideas into action.'),
+}
+MISSING_TXT = {
+    1: ('1 नहीं: अपनी बात कहने में झिझक।', '1 missing: some hesitation in speaking up for yourself.'),
+    2: ('2 नहीं: धैर्य और संवेदनशीलता पर काम करें।', '2 missing: patience and sensitivity need work.'),
+    3: ('3 नहीं: कल्पना और आत्मविश्वास पर काम करें।', '3 missing: imagination and confidence need work.'),
+    4: ('4 नहीं: व्यवस्था और अनुशासन पर काम करें।', '4 missing: order and discipline need work.'),
+    5: ('5 नहीं: संतुलन और लचीलापन पर काम करें।', '5 missing: balance and flexibility need work.'),
+    6: ('6 नहीं: घर-परिवार की जिम्मेदारी पर ध्यान दें।', '6 missing: give attention to home and family duties.'),
+    7: ('7 नहीं: अनुभव से सीखने में समय लगता है।', '7 missing: learning from experience takes time.'),
+    8: ('8 नहीं: धन के मामलों में सावधानी और व्यवस्था रखें।', '8 missing: be careful and orderly with money.'),
+    9: ('9 नहीं: लक्ष्य और महत्वाकांक्षा पर ध्यान दें।', '9 missing: give attention to goals and ambition.'),
+}
+
+
+def personal_month(d, year, month): return root(personal_year(d, year) + month)
+def personal_day(d, day): return root(personal_month(d, day.year, day.month) + day.day)
+
+
+def spelling_options(name, targets, limit=3):
+    """Optional spellings (one letter doubled or a vowel added to one word) whose name number is in targets.
+    Offered only as an option for those who want it; numerology gives no proof that a spelling changes anything."""
+    words = (name or '').split()
+    if not words:
+        return []
+    seen, out = set(), []
+    for wi, w in enumerate(words):
+        cands = []
+        for i, ch in enumerate(w):
+            nxt = w[i + 1:i + 2].lower(); prv = w[i - 1:i].lower() if i else ''
+            if ch.isalpha() and ch.lower() not in (nxt, prv):
+                cands.append(w[:i + 1] + ch.lower() + w[i + 1:])          # double one letter
+        for v in ('a', 'h', 'e'):
+            cands.append(w + v)                                          # add a soft ending
+        for c in cands:
+            alt = ' '.join(words[:wi] + [c] + words[wi + 1:])
+            n = name_number(alt)
+            if alt.lower() not in seen and n in targets:
+                seen.add(alt.lower())
+                out.append((alt, name_total(alt), n))
+            if len(out) >= limit:
+                return out
+    return out
+
+
+def numerology_plus(birth, name_en, called_name=None):
+    """Extra facts for the numerology chapter: compound numbers, Lo Shu grid, called name, spellings, this month and today."""
+    d = birth.date() if isinstance(birth, dt.datetime) else birth
+    m, b = mulank(d), bhagyank(d)
+    tot = name_total(name_en)
+    out = dict(name_compound=tot if 10 <= tot <= 52 else None, name_compound_txt=compound_meaning(tot),
+               day_compound=d.day if d.day >= 10 else None, day_compound_txt=compound_meaning(d.day),
+               loshu=lo_shu(d))
+    if called_name and called_name.strip() and called_name.strip().lower() != (name_en or '').strip().lower():
+        cn = name_number(called_name)
+        out['called'] = dict(name=called_name.strip(), number=cn, total=name_total(called_name),
+                             rel_m=relation(m, cn) if cn else None)
+    good = sorted({k for k in range(1, 10) if relation(m, k) == 'friend' and relation(b, k) != 'enemy'})
+    nn = name_number(name_en)
+    if nn and nn not in good:
+        out['spellings'] = spelling_options(name_en, set(good))
+        out['good_numbers'] = good
+    return out
+
+
+PMONTH = {
+    1: ('नई शुरुआत के लिए अच्छा महीना।', 'A good month to start something new.'),
+    2: ('धैर्य, साझेदारी और बातचीत का महीना।', 'A month for patience, partnership and talking things through.'),
+    3: ('सीखने, लिखने-बोलने और मेलजोल का महीना।', 'A month for learning, expressing yourself and meeting people.'),
+    4: ('मेहनत, व्यवस्था और बकाया काम पूरा करने का महीना।', 'A month for hard work, order and finishing pending tasks.'),
+    5: ('बदलाव, यात्रा और नए अवसरों का महीना; जल्दबाज़ी से बचें।', 'A month of change, travel and new openings; avoid haste.'),
+    6: ('घर, परिवार और जिम्मेदारियों का महीना।', 'A month for home, family and duties.'),
+    7: ('आराम, आत्म-चिंतन और सेहत पर ध्यान का महीना।', 'A month for rest, reflection and health.'),
+    8: ('धन, काम और नतीजों पर ध्यान का महीना।', 'A month to focus on money, work and results.'),
+    9: ('पुराना निपटाने और समेटने का महीना।', 'A month to finish and clear old matters.'),
+}

@@ -59,7 +59,7 @@ def bind_hash(req) -> str:
         if not p: return None
         p = dict(p, name_hi=None)   # the Hindi spelling is display-only: correcting it never changes what was paid for
         return {k: (round(v, 5) if isinstance(v, float) else (v.strip() if isinstance(v, str) else v))
-                for k, v in sorted(p.items()) if k != "partner" and not (k == "clock" and not v)}   # an unset clock keeps old unlocks valid
+                for k, v in sorted(p.items()) if k != "partner" and not (k in ("clock", "called") and not v)}   # an unset clock keeps old unlocks valid
     # The life book ignores the partner (matching is optional after unlock); the complete report binds it.
     partner = None if getattr(req, "ver", None) in ("v7", "v8") else d.get("partner")
     c = {"a": canon(d), "p": canon(partner)}
