@@ -76,8 +76,13 @@ try:
     # the sheet has finished loading and shows the full report (no lock box)
     FULL = "() => { if (document.getElementById('load').classList.contains('on')) return false; const d=document.querySelector('#rep').contentDocument; return !!(d && d.body && !d.getElementById('kv3lock') && d.body.innerText.length > 3000); }"
     LOADED = "() => { if (document.getElementById('load').classList.contains('on')) return false; const d=document.querySelector('#rep').contentDocument; return !!(d && d.body && d.body.innerText.length > 200); }"
+    def mark(page):
+        """tag the report now in the sheet, so a wait can tell when a new one has replaced it"""
+        page.evaluate("() => { const d=document.querySelector('#rep').contentDocument; if (d && d.documentElement) d.documentElement.dataset.old='1'; }")
+    def fresh(cond):
+        return cond.replace("return !!(d && d.body", "return !!(d && d.documentElement && !d.documentElement.dataset.old && d.body")
     def sheet(page):
-        return page.evaluate("() => { const d=document.querySelector('#rep').contentDocument; return {lock: !!d.getElementById('kv3lock'), n: d.body.innerText.length, deva: /[\\u0900-\\u097F]/.test(d.body.innerText), latin: /[A-Za-z]{4}/.test(d.body.innerText)}; }")
+        return page.evaluate("() => { const d=document.querySelector('#rep').contentDocument; if (!d || !d.body) return {lock: true, n: 0, deva: false, latin: false}; return {lock: !!d.getElementById('kv3lock'), n: d.body.innerText.length, deva: /[\\u0900-\\u097F]/.test(d.body.innerText), latin: /[A-Za-z]{4}/.test(d.body.innerText)}; }")
     def unlock(page):
         unl=page.locator("#unlock")
         if unl.count():
@@ -106,18 +111,18 @@ try:
 
         # language buttons on the sheet reload the full book in that language
         for lang, label in (("hi", "HI"), ("hl", "HL"), ("bi", "Both"), ("en", "EN")):
+            mark(page)
             page.locator(f'[data-seg=lang2] button[data-v={lang}]').click()
-            page.wait_for_timeout(500)
-            page.wait_for_function(FULL, timeout=120000)
+            page.wait_for_function(fresh(FULL), timeout=120000)
             st = sheet(page)
             ok = not st["lock"] and (st["deva"] if lang in ("hi", "bi") else st["latin"])
             check(f"{label}: full book reloads in that language", ok, str(st))
 
         # the other versions still open in the sheet (as previews: the demo token is for the Life Book only)
         for ver, label in (("v6", "Complete Kundali"), ("v8", "Life Diary"), ("v7", "Life Book")):
+            mark(page)
             page.evaluate(f"document.querySelector('[data-seg=ver2] button[data-v={ver}]').click()")
-            page.wait_for_timeout(500)
-            page.wait_for_function(LOADED, timeout=120000)
+            page.wait_for_function(fresh(LOADED), timeout=120000)
             check(f"{label} tab loads a report in the sheet", sheet(page)["n"] > 200)
         check("Life Book is still unlocked after visiting the other tabs", not sheet(page)["lock"])
         SHOT.parent.mkdir(parents=True, exist_ok=True)

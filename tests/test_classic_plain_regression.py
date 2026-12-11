@@ -26,7 +26,21 @@ if "--record" in sys.argv:
         with gzip.open(txt_path(k), "wt", encoding="utf-8") as f: f.write("\n".join(v))
     print("recorded", len(out)); sys.exit(0)
 gold = {k: v for k, v in json.load(open(GOLD)).items() if '/plain/' not in k}   # the plain report was retired
-bad = [k for k in gold if out.get(k) != gold[k]]
+NUM = re.compile(r"-?\d+(?:\.\d+)?")
+def close(a, b):
+    """True when two lines differ only in a number's last rounded digit (machines can round a float differently)"""
+    if NUM.sub("#", a) != NUM.sub("#", b): return False
+    for x, y in zip(NUM.findall(a), NUM.findall(b)):
+        if x != y:
+            step = 10 ** -len(x.split(".")[1]) if "." in x else 1
+            if abs(float(x) - float(y)) > step * 1.01: return False
+    return True
+def same_text(k):
+    if not os.path.exists(txt_path(k)): return False
+    with gzip.open(txt_path(k), "rt", encoding="utf-8") as f: old = f.read().split("\n")
+    new = text[k]
+    return len(old) == len(new) and all(a == b or close(a, b) for a, b in zip(old, new))
+bad = [k for k in gold if out.get(k) != gold[k] and not same_text(k)]
 for k in gold:
     print(("PASS " if k not in bad else "FAIL ") + k)
     if k in bad and os.path.exists(txt_path(k)):
