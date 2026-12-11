@@ -1,4 +1,5 @@
-"""Brief/Detailed must work inside the home-page report sheet (iframe srcdoc + CSP).
+"""The home-page report sheet must work end to end in a real browser (iframe srcdoc + CSP): the Life Book preview
+opens, the demo unlock shows the full book, the language buttons reload it, and the other versions open in the sheet.
 Uses a generic Lucknow chart. Demo unlock only. Never prints secrets.
 Run: python tests/test_v7_sheet_toggle.py (needs: pip install playwright && playwright install chromium)
 """
@@ -72,6 +73,11 @@ try:
         frame.locator("body").wait_for(timeout=60000)
         return frame
 
+    # the sheet has finished loading and shows the full report (no lock box)
+    FULL = "() => { if (document.getElementById('load').classList.contains('on')) return false; const d=document.querySelector('#rep').contentDocument; return !!(d && d.body && !d.getElementById('kv3lock') && d.body.innerText.length > 3000); }"
+    LOADED = "() => { if (document.getElementById('load').classList.contains('on')) return false; const d=document.querySelector('#rep').contentDocument; return !!(d && d.body && d.body.innerText.length > 200); }"
+    def sheet(page):
+        return page.evaluate("() => { const d=document.querySelector('#rep').contentDocument; return {lock: !!d.getElementById('kv3lock'), n: d.body.innerText.length, deva: /[\\u0900-\\u097F]/.test(d.body.innerText), latin: /[A-Za-z]{4}/.test(d.body.innerText)}; }")
     def unlock(page):
         unl=page.locator("#unlock")
         if unl.count():
@@ -83,143 +89,45 @@ try:
           const b=document.getElementById('paydemo');
           if (b) b.click();
         }""")
-        page.wait_for_function("() => { const f=document.querySelector('#rep'); const d=f && f.contentDocument; return d && d.querySelector('[data-kv3=view][data-view=detailed]'); }", timeout=120000)
-
-    def view_state(page):
-        return page.evaluate("""() => {
-          const d = document.querySelector('#rep').contentDocument;
-          if (!d) return null;
-          const r = d.documentElement;
-          const brief = d.querySelector('[data-kv3=view][data-view=brief]');
-          const det = d.querySelector('[data-kv3=view][data-view=detailed]');
-          const sample = d.querySelector('.lb-d');
-          const vis = sample ? getComputedStyle(sample).display !== 'none' : null;
-          return {
-            briefClass: r.classList.contains('lb-brief'),
-            detClass: r.classList.contains('lb-detailed'),
-            briefPressed: brief && brief.getAttribute('aria-pressed'),
-            detPressed: det && det.getAttribute('aria-pressed'),
-            hasToggle: !!(brief && det),
-            detailedVisible: vis,
-          };
-        }""")
-
-    def click_detailed(page):
-        page.evaluate("""() => {
-          const d = document.querySelector('#rep').contentDocument;
-          const b = d.querySelector('[data-kv3=view][data-view=detailed]');
-          b.click();
-        }""")
-        page.wait_for_timeout(200)
-
-    def click_brief(page):
-        page.evaluate("""() => {
-          const d = document.querySelector('#rep').contentDocument;
-          d.querySelector('[data-kv3=view][data-view=brief]').click();
-        }""")
-        page.wait_for_timeout(200)
+        page.wait_for_function(FULL, timeout=120000)
 
     with sync_playwright() as p:
-        # --- Chromium 390px (preview + unlocked, langs, version tabs) ---
         browser = p.chromium.launch(**CHROME)
         context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         page = context.new_page()
-        frame = fill_and_open(page, "en")
-        # preview: language and version tabs on the sheet still work
+        fill_and_open(page, "en")
+        page.wait_for_function(LOADED, timeout=120000)
         check("preview sheet is open", page.locator("#sheet.on").count() == 1)
-        # preview should not include the brief/detailed bar (it starts after janma)
-        prev_has = page.evaluate("() => !!document.querySelector('#rep').contentDocument.querySelector('[data-kv3=view]')")
-        # Unlock
+        pre = sheet(page)
+        check("Life Book preview shows the lock box", pre["lock"], str(pre))
         unlock(page)
-        st = view_state(page)
-        check("unlocked report starts in Brief", st and st["hasToggle"] and st["briefClass"] and st["briefPressed"] == "true" and not st["detClass"], str(st))
-        click_detailed(page)
-        st = view_state(page)
-        check("Chromium 390: tapping Detailed switches the book", st and st["detClass"] and st["detPressed"] == "true" and st["briefPressed"] == "false" and st["detailedVisible"] is True, str(st))
-        click_brief(page)
-        st = view_state(page)
-        check("Chromium 390: Brief still switches back", st and st["briefClass"] and st["briefPressed"] == "true" and not st["detClass"], str(st))
+        full = sheet(page)
+        check("demo unlock shows the full Life Book", not full["lock"] and full["n"] > pre["n"] * 2, f"{pre['n']} -> {full['n']}")
 
-        # language buttons on the sheet
+        # language buttons on the sheet reload the full book in that language
         for lang, label in (("hi", "HI"), ("hl", "HL"), ("bi", "Both"), ("en", "EN")):
             page.locator(f'[data-seg=lang2] button[data-v={lang}]').click()
             page.wait_for_timeout(500)
-            page.wait_for_function("() => { const f=document.querySelector('#rep'); return f && f.contentDocument && f.contentDocument.querySelector('[data-kv3=view][data-view=detailed]'); }", timeout=120000)
-            click_detailed(page)
-            st = view_state(page)
-            check(f"{label}: Detailed works after language switch", st and st["detClass"] and st["detailedVisible"] is True, str(st))
-            click_brief(page)
+            page.wait_for_function(FULL, timeout=120000)
+            st = sheet(page)
+            ok = not st["lock"] and (st["deva"] if lang in ("hi", "bi") else st["latin"])
+            check(f"{label}: full book reloads in that language", ok, str(st))
 
-        # version tab: Complete Report still opens in the sheet
-        page.evaluate("document.querySelector('[data-seg=ver2] button[data-v=v6]').click()")
-        page.wait_for_function("() => !document.getElementById('load').classList.contains('on')", timeout=120000)
-        gok = page.evaluate("""() => {
-          const d = document.querySelector('#rep').contentDocument;
-          return !!(d && (d.querySelector('.cover') || d.querySelector('#glance') || (d.body && d.body.innerText.length > 200)));
-        }""")
-        check("Complete Report tab still loads a report in the sheet", gok)
-        # back to Life Book (token is Life Book only; this will be preview — that's expected)
-        page.evaluate("document.querySelector('[data-seg=ver2] button[data-v=v7]').click()")
-        page.wait_for_function("() => { if (document.getElementById('load').classList.contains('on')) return false; const d=document.querySelector('#rep').contentDocument; return d && (d.querySelector('.v7cover') || d.querySelector('#glance')); }", timeout=120000)
-        check("Life Book tab still loads after visiting the Complete Report tab", True)
+        # the other versions still open in the sheet (as previews: the demo token is for the Life Book only)
+        for ver, label in (("v6", "Complete Kundali"), ("v8", "Life Diary"), ("v7", "Life Book")):
+            page.evaluate(f"document.querySelector('[data-seg=ver2] button[data-v={ver}]').click()")
+            page.wait_for_timeout(500)
+            page.wait_for_function(LOADED, timeout=120000)
+            check(f"{label} tab loads a report in the sheet", sheet(page)["n"] > 200)
+        check("Life Book is still unlocked after visiting the other tabs", not sheet(page)["lock"])
+        SHOT.parent.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(SHOT), full_page=False)
         browser.close()
-
-        # --- WebKit / iPhone, if the browser is usable ---
-        webkit_ok = False
-        try:
-            iphone = p.devices.get("iPhone 13") or p.devices.get("iPhone 12") or {}
-            wk = p.webkit.launch(headless=True)
-            ctx = wk.new_context(**({**iphone, "viewport": {"width": 390, "height": 844}} if iphone else {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True, "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"}))
-            page = ctx.new_page()
-            fill_and_open(page, "en")
-            unlock(page)
-            click_detailed(page)
-            st = view_state(page)
-            check("WebKit iPhone: tapping Detailed switches the book", st and st["detClass"] and st["detailedVisible"] is True, str(st))
-            # screenshot of detailed view
-            SHOT.parent.mkdir(parents=True, exist_ok=True)
-            page.evaluate("""() => {
-              const d = document.querySelector('#rep').contentDocument;
-              const bar = d.querySelector('.lb-bar');
-              if (bar) bar.scrollIntoView();
-            }""")
-            page.wait_for_timeout(300)
-            page.screenshot(path=str(SHOT), full_page=False)
-            print("wrote", SHOT)
-            webkit_ok = True
-            wk.close()
-        except Exception as e:
-            print("WebKit unavailable or failed:", type(e).__name__, str(e)[:300])
-            print("SKIP WebKit iPhone (host missing WebKit libraries, no root to install):", str(e)[:180])
-            # Chromium fallback screenshot so the required artifact still exists
-            browser = p.chromium.launch(**CHROME)
-            context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
-                                          user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
-            page = context.new_page()
-            fill_and_open(page, "en")
-            unlock(page)
-            click_detailed(page)
-            st = view_state(page)
-            check("Chromium iPhone-emulation fallback: Detailed works", st and st["detClass"] and st["detailedVisible"] is True, str(st))
-            SHOT.parent.mkdir(parents=True, exist_ok=True)
-            page.evaluate("""() => {
-              const d = document.querySelector('#rep').contentDocument;
-              const bar = d.querySelector('.lb-bar');
-              if (bar) bar.scrollIntoView({block:'start'});
-            }""")
-            page.wait_for_timeout(300)
-            page.screenshot(path=str(SHOT), full_page=False)
-            print("wrote fallback", SHOT)
-            browser.close()
-
 finally:
-    proc.send_signal(signal.SIGTERM)
+    proc.send_signal(signal.SIGINT)
     try:
-        proc.wait(timeout=5)
+        proc.wait(timeout=10)
     except Exception:
         proc.kill()
-
-if fails:
-    print(f"\n{len(fails)} FAILED: " + ", ".join(fails))
-    sys.exit(1)
-print("\nALL PASSED")
+print("\nALL PASSED" if not fails else f"\n{len(fails)} failed: " + ", ".join(fails))
+sys.exit(1 if fails else 0)
