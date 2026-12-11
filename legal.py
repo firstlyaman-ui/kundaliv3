@@ -57,13 +57,14 @@ PRIVACY = f"""<p>The short version: we do not keep your birth details.</p>
 <h2>What we do with your details</h2>
 <ul><li><b>Birth details:</b> used in memory to build your report and discarded when it is sent back. We do not store them or the report.</li>
 <li><b>Saved profiles:</b> if you choose to save a profile, it stays in your own browser. Clear it from your browser at any time.</li>
-<li><b>Unlock:</b> after payment, a signed unlock token is kept in your browser so your report stays open.</li></ul>
+<li><b>Unlock:</b> after payment, a signed unlock token and the details of the report you unlocked are kept in your own browser, so the report opens again after a refresh or an update. Nothing of this is kept on our side; clear it from your browser at any time.</li></ul>
 <h2>Payments</h2>
 <ul><li><b>Razorpay:</b> card, UPI and netbanking are handled by Razorpay. We receive the payment id and status, not your card details.</li>
 <li><b>Manual UPI:</b> we keep the name you give, any contact detail you add, the UTR, the amount, the payment screenshot you upload and a code (hash) of the report details, so that we can check the payment and unlock your report. The screenshot is deleted 7 days after we decide, an undecided request after 14 days, and a decided request after 90 days.</li></ul>
 <h2>Other services your browser contacts</h2>
 <ul><li>Google Fonts (to show the fonts) and Open-Meteo (the place name you type is sent to find coordinates).</li>
 <li>Pollinations, a free AI service, only if you use “Ask your kundali” on the free tools page: your question and a short list of chart facts (signs, houses, planets and periods) go from your browser to that service. Your name, birth date, birth time and birthplace are not sent. We do not control how that service handles questions, so do not type personal details into the chat.</li>
+<li>Microsoft’s online voice service, only if you press the speaker button in an unlocked report: the passage being read goes through our server to that service and comes back as audio. Nothing else is sent, and we do not keep the text or the audio.</li>
 <li>Razorpay, when you choose to pay with it.</li></ul>
 <h2>What we do not do</h2>
 <p>No advertising, no tracking cookies, and we do not sell or share your data. The service is for adults; if you are under 18, please use it with a parent.</p>
@@ -87,17 +88,7 @@ def _lic_text():
     for base in (_Path(__file__).resolve().parent, _Path(__file__).resolve().parent.parent):
         f = base / "LICENSE"
         if f.exists(): return f.read_text()
-    return "GNU Affero General Public License classic.0: https://www.gnu.org/licenses/agpl-3.0.txt"
-def licence_body():
-    return (f"""<p>kundali.lifebook is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3, as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but without any warranty; without even the implied warranty of merchantability or fitness for a particular purpose. See the licence text below.</p>
-<p><b>Complete corresponding source code:</b> <a href="/api/source" rel="nofollow">download kundali-lifebook-source.zip</a> (includes the build script and all third-party licence files).</p>
-<h2>Copyright notices</h2><ul><li>kundali.lifebook software: Copyright © 2026 {BIZ}. Licensed under AGPL-3.0.</li>
-<li>PyJHora: Copyright © 2022 Sundar Sundaresan and Open Astro Technologies, USA. Licensed under AGPL-3.0.</li>
-<li>pyswisseph and the Swiss Ephemeris: Copyright © Stanislas Marquis and Astrodienst AG, Switzerland. Licensed under AGPL-3.0.</li>
-<li>Other Python packages are listed in <code>requirements.txt</code> in the source archive and remain under their own licences.</li></ul>
-<p>The report text and design and the kundali.lifebook name are not licensed under the AGPL: © kundali.lifebook. All rights reserved.</p>
-<h2>GNU Affero General Public License classic.0</h2><pre style="white-space:pre-wrap;font-size:12px;line-height:1.45;max-height:60vh;overflow:auto;background:rgba(0,0,0,.04);padding:12px;border-radius:12px">{_html.escape(_lic_text())}</pre>""")
-
+    return "GNU Affero General Public License v3.0: https://www.gnu.org/licenses/agpl-3.0.txt"
 def licence_body():
     return (f"""<p>{SERVICE} is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3, as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but without any warranty. See the licence text below.</p>
 <p><b>Complete corresponding source code:</b> <a href="/api/source" rel="nofollow">download kundali-lifebook-source.zip</a> (includes the build script and all third-party licence files).</p>
@@ -106,5 +97,5 @@ def licence_body():
 <li>pyswisseph and the Swiss Ephemeris: Copyright © Stanislas Marquis and Astrodienst AG, Switzerland. Licensed under AGPL-3.0.</li>
 <li>Other Python packages are listed in <code>requirements.txt</code> in the source archive and remain under their own licences.</li></ul>
 <p>The report text and design and the {SERVICE} name are not licensed under the AGPL: © {SERVICE}. All rights reserved.</p>
-<h2>GNU Affero General Public License classic.0</h2><pre style="white-space:pre-wrap;font-size:12px;line-height:1.45;max-height:60vh;overflow:auto;background:rgba(0,0,0,.04);padding:12px;border-radius:12px">{_html.escape(_lic_text())}</pre>""")
+<h2>GNU Affero General Public License v3.0</h2><pre style="white-space:pre-wrap;font-size:12px;line-height:1.45;max-height:60vh;overflow:auto;background:rgba(0,0,0,.04);padding:12px;border-radius:12px">{_html.escape(_lic_text())}</pre>""")
 PAGES = {"terms": ("Terms of use", TERMS), "privacy": ("Privacy", PRIVACY), "refund": ("Refunds", REFUND), "contact": ("Contact", CONTACT)}

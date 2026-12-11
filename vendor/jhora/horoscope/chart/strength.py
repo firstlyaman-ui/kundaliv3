@@ -493,7 +493,9 @@ def _paksha_bala(jd,place):
     planet_positions = drik.dhasavarga(jd, place,divisional_chart_factor=1)
     sun_long = planet_positions[const.SUN_ID][1][0]*30+planet_positions[const.SUN_ID][1][1]
     moon_long = planet_positions[const.MOON_ID][1][0]*30+planet_positions[const.MOON_ID][1][1]
-    pb = round(abs(sun_long - moon_long) / 3.0,2)
+    elong = (moon_long - sun_long) % 360.0
+    if elong > 180.0: elong = 360.0 - elong      # the Moon's distance from the Sun, folded to 0-180, so paksha bala stays 0-60
+    pb = round(elong / 3.0,2)
     pbp = [pb for _ in const.SUN_TO_SATURN]
     cht_benefics,cht_malefics = charts.benefics_and_malefics(jd, place,exclude_rahu_ketu=True)
     #print(cht_benefics,cht_malefics)
@@ -610,7 +612,10 @@ def _ayana_bala(jd,place):
     _declinations = drik.declination_of_planets(jd, place)
     ab = [0 for _ in const.SUN_TO_SATURN]
     for p in const.SUN_TO_SATURN:
-        ab[p] = round((24.0 + _declinations[p])*1.25,2)
+        d = _declinations[p]
+        if p == const.MERCURY_ID: d = abs(d)                       # Mercury gains from either side of the equator
+        elif p in (const.MOON_ID, const.SATURN_ID): d = -d         # the Moon and Saturn gain from south declination
+        ab[p] = round(min(60.0, max(0.0, (24.0 + d)*1.25)),2)   # the Moon can pass 24° of declination
         if p==0:
             ab[p] *= 2
     return ab
@@ -713,7 +718,8 @@ def _cheshta_bala(jd,place):
             mean_long = sun_mean_long
         true_long = pp[p_id][1][0]*30+pp[p_id][1][1]
         ave_long = 0.5*(true_long+mean_long)
-        reduced_chesta_kendra = abs(seegrocha - ave_long)
+        reduced_chesta_kendra = abs(seegrocha - ave_long) % 360.0
+        if reduced_chesta_kendra > 180.0: reduced_chesta_kendra = 360.0 - reduced_chesta_kendra   # keeps cheshta bala 0-60
         cb[p_id] = round(reduced_chesta_kendra/3,2)
         #print('planet',p_id,'mean longitude',mean_long, surya_sidhantha._planet_true_longitude(jd, place, p, mean_long))
     return cb
@@ -980,7 +986,10 @@ def shad_bala(jd,place):
     #print('_dig_bala',dgb)
     sb.append(dgb)
     cb = _cheshta_bala_new(jd, place,use_epoch_table=True)
-    #print('_cheshta_bala',cb)
+    # The Sun and the Moon have no retrograde motion: the Sun's cheshta bala is its ayana bala and the Moon's is its paksha bala
+    ayb = _ayana_bala(jd, place); pkb = _paksha_bala(jd, place)
+    cb[const.SUN_ID] = round(ayb[const.SUN_ID] / 2.0, 2)       # ayana bala before the Sun's doubling
+    cb[const.MOON_ID] = round(pkb[const.MOON_ID] / 2.0, 2)     # paksha bala before the Moon's doubling
     sb.append(cb)
     nb = _naisargika_bala(jd, place)
     #print('_naisargika_bala',nb)
@@ -1182,7 +1191,8 @@ def _cheshta_bala_new(jd,place,use_epoch_table=False):
             mean_long = sun_mean_long
         true_long = pp[p_id][1][0]*30+pp[p_id][1][1]
         ave_long = 0.5*(true_long+mean_long)
-        reduced_chesta_kendra = abs(seegrocha - ave_long)
+        reduced_chesta_kendra = abs(seegrocha - ave_long) % 360.0
+        if reduced_chesta_kendra > 180.0: reduced_chesta_kendra = 360.0 - reduced_chesta_kendra   # keeps cheshta bala 0-60
         cb[p_id] = round(reduced_chesta_kendra/3,2)
         #print('planet',p_id,'mean longitude',mean_long, surya_sidhantha._planet_true_longitude(jd, place, p, mean_long))
     return cb

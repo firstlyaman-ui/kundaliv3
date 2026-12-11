@@ -527,6 +527,22 @@ def health_windows(cc, D, C, birth, now):
     return wins, lagna_area, sixth_area
 
 
+def _no_wedding_month(m0, m1):
+    """True when most of the month is closed to weddings by the common rules: the Sun in Sagittarius or Pisces
+    (kharmas), or Jupiter or Venus too close to the Sun to be seen (combust). Checked on every fifth day."""
+    import swisseph as swe
+    days = max(1, (m1 - m0).days); bad = 0; n = 0
+    for k in range(2, days, 5):
+        t = m0 + dt.timedelta(days=k)
+        j = swe.julday(t.year, t.month, t.day, 6.5)
+        sun = body(j, 'Sun')[0]; n += 1
+        if int(sun // 30) in (8, 11):
+            bad += 1; continue
+        if any(min(abs(body(j, p)[0] - sun) % 360, 360 - abs(body(j, p)[0] - sun) % 360) < lim for p, lim in (('Jupiter', 11), ('Venus', 10))):
+            bad += 1
+    return bad * 2 > n
+
+
 def muhurta_months(cc, D, C, now, horizon=18):
     """Favourable months ahead for marriage, property and business. Not a full muhurta election."""
     from .report_v7 import transit_signs, functional
@@ -547,7 +563,10 @@ def muhurta_months(cc, D, C, now, horizon=18):
         mid = m0 + (m1 - m0) / 2
         md, ad, pd = D.at(mid)
         J, S = transit_signs(mid)
+        no_wedding = _no_wedding_month(m0, m1)
         for theme, houses in themes.items():
+            if theme == 'marriage' and no_wedding:
+                continue
             hs = [(cc.lagna + h - 1) % 12 for h in houses]
             lords = [LORD[s] for s in hs]
             dasha_hit = ad in lords or md in lords or pd in lords
@@ -625,8 +644,22 @@ def to_ics(windows, muhurta, name, now):
 
 # ------------------------------------------------------------------ feedback store (token-keyed, no birth details)
 def _fb_key(tok):
+    """Old key: the whole unlock header, which changed whenever a token was added. Read only, for ticks saved before."""
     import pay
     return 'kv3/v7fb/' + hmac.new(pay._secret(), b'v7fb|' + tok.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def _fb_key2(bh):
+    """Ticks belong to the chart, so they stay whatever other reports this browser unlocks later."""
+    import pay
+    return 'kv3/v7fb2/' + hmac.new(pay._secret(), b'v7fb2|' + str(bh).encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def _fb_read(st, tok, bh):
+    raw = st.get(_fb_key2(bh)) if bh else None
+    if not raw and tok:
+        raw = st.get(_fb_key(tok))
+    return raw
 
 
 def save_feedback(tok, bh, matches, failed=None):
@@ -635,16 +668,16 @@ def save_feedback(tok, bh, matches, failed=None):
     if not st:
         return False
     body = json.dumps({'h': bh, 'matches': (matches or [])[:20], 'failed': (failed or [])[:20], 'ts': int(time.time())}, ensure_ascii=False).encode()
-    st.put(_fb_key(tok), body, 'application/json', overwrite=True)
+    st.put(_fb_key2(bh), body, 'application/json', overwrite=True)
     return True
 
 
 def load_feedback(tok, bh):
     import upi
     st = upi.store()
-    if not st or not tok:
+    if not st or not (tok or bh):
         return []
-    raw = st.get(_fb_key(tok))
+    raw = _fb_read(st, tok, bh)
     if not raw:
         return []
     try:
@@ -660,9 +693,9 @@ def load_feedback(tok, bh):
 def load_failed(tok, bh):
     import upi
     st = upi.store()
-    if not st or not tok:
+    if not st or not (tok or bh):
         return []
-    raw = st.get(_fb_key(tok))
+    raw = _fb_read(st, tok, bh)
     if not raw:
         return []
     try:

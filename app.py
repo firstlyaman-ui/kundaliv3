@@ -276,7 +276,7 @@ def _tokens(req: Request):
     return [t for t in raw[:4000].replace(" ", "").split(",") if t and len(t) <= 600][:8]
 def _grants(req: Request, r=None):
     """Set of report versions this browser holds for this chart (empty if none)."""
-    bh = pay.bind_hash(r) if r is not None else None
+    bh = pay.bind_keys(r) if r is not None else None
     return pay.granted_versions(_tokens(req), bh)
 def _serve_ver(asked, grants=None):
     """Version to serve: exactly the one asked for. Paying for one version never opens another."""
@@ -343,8 +343,9 @@ def _v7_feedback(inp, r, request):
         from kundali.v7.extra import load_feedback, load_failed
         tok = request.headers.get("X-Unlock-Token") or ""
         bh = pay.bind_hash(r)
-        stored = load_feedback(tok, bh) if tok else []
-        stored_failed = load_failed(tok, bh) if tok else []
+        ok = _unlocked(request, r)   # ticks are read back only for a browser that holds this chart's unlock
+        stored = load_feedback(tok, bh) if ok else []
+        stored_failed = load_failed(tok, bh) if ok else []
     except Exception:
         logging.getLogger("kv3").warning("saved life-event ticks could not be read; using the request only", exc_info=True)
         stored, stored_failed = [], []

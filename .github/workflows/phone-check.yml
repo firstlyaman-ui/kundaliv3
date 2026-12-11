@@ -3,7 +3,7 @@ name: phone check
 on:
   workflow_dispatch:
   push:
-    branches: [phone-check]
+    branches: [phone-check, ten-of-ten]
 permissions:
   contents: read
 jobs:

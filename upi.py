@@ -4,7 +4,7 @@ What is stored (Vercel Blob, private store; local folder when developing):
   kv3/req/<id>/r.json    {id, ts, h (keyed hash of the birth input, not reversible), name, utr, contact, amount}
   kv3/req/<id>/shot.<ext> payment screenshot (deleted 7 days after the decision)
   kv3/req/<id>/d.json    owner decision, written once
-  kv3/utr/<utr>/<id>     duplicate-UTR index
+  kv3/utr/<key>/<id>     duplicate-UTR index (key = keyed hash of the UTR; older entries used the UTR itself)
   kv3/fail/<ip-hash>/<ts> failed admin logins (throttling, kept 1 day)
   kv3/rl/<ip-hash>/<ts>   UPI submissions per IP (rate limit, kept 1 day)
   kv3/sess/<id>          live admin sessions (deleted on sign-out; expire after 2 hours)
@@ -24,7 +24,8 @@ def list_paise(product): return pay.PRICES[product]
 def amt(p):
     """Paise -> rupee string for UPI/display: 25100 -> '251', 22590 -> '225.90'."""
     p = int(p); return str(p // 100) if p % 100 == 0 else f"{p // 100}.{p % 100:02d}"
-SHOT_TTL, PENDING_TTL, DECIDED_TTL, REISSUE_TTL = 7 * 86400, 14 * 86400, 90 * 86400, 30 * 86400
+SHOT_TTL, PENDING_TTL, DECIDED_TTL = 7 * 86400, 14 * 86400, 90 * 86400
+REISSUE_TTL = DECIDED_TTL   # an approved payment can bring the unlock back to its browser for as long as the record is kept
 MAX_SHOT = 3 * 1024 * 1024
 IST = ZoneInfo("Asia/Kolkata")
 UTR_RE = re.compile(r"^\d{12}$")
@@ -211,7 +212,7 @@ def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=No
            "product": product, "grants": pay.canon(product)}
     st.put(f"kv3/req/{rid}/shot.{kind[0]}", shot, kind[1])
     st.put(f"kv3/req/{rid}/r.json", json.dumps(rec).encode(), "application/json")
-    st.put(f"kv3/utr/{utr}/{rid}", b"1", "text/plain")
+    st.put(f"kv3/utr/{_uk(utr)}/{rid}", b"1", "text/plain")
     return rid
 
 def _decision(st, rid, items=None):
@@ -222,13 +223,23 @@ def _decision(st, rid, items=None):
     return json.loads(st.get(f"kv3/req/{rid}/r.json")), (json.loads(d) if d else None), names
 
 class UtrTaken(Exception): pass
-def _uk(utr): return hmac.new(_akey(), b"utr|" + utr.encode(), hashlib.sha256).hexdigest()[:32]   # no raw UTR in key names
+def _uk(utr):
+    """Key for one UTR, with no raw UTR in key names. It uses the unlock secret only, so changing the admin password
+    never forgets which UTRs were already used."""
+    return hmac.new(pay._secret(), b"utr2|" + utr.encode(), hashlib.sha256).hexdigest()[:32]
+def _uk_old(utr): return hmac.new(_akey(), b"utr|" + utr.encode(), hashlib.sha256).hexdigest()[:32]   # read only: keys made before
+def _used(st, utr): return any(st.get(f"kv3/utrused/{k}") for k in (_uk(utr), _uk_old(utr)))
+def _claim_owner(st, utr):
+    for k in (_uk(utr), _uk_old(utr)):
+        o = (st.get(f"kv3/utrclaim/{k}") or b"").decode()
+        if o: return o
+    return ""
 def claim_utr(st, utr, rid):
     """Atomic: one live request per UTR. A UTR whose request was rejected (or deleted) can be submitted again."""
     k = f"kv3/utrclaim/{_uk(utr)}"
-    if st.get(f"kv3/utrused/{_uk(utr)}"): return False          # already approved once, never again
+    if _used(st, utr): return False                             # already approved once, never again
     if st.put(k, rid.encode(), "text/plain"): return True       # create-only write: the first submitter wins any race
-    owner = (st.get(k) or b"").decode()
+    owner = _claim_owner(st, utr)
     if owner and owner != rid and st.get(f"kv3/req/{owner}/r.json"):
         d = st.get(f"kv3/req/{owner}/d.json")
         if not d or json.loads(d)["decision"] != "rejected": return False
@@ -267,13 +278,16 @@ def decide(rid, decision):
     if d: return "already", None
     cref = None
     if decision == "approved":
-        owner = (st.get(f"kv3/utrclaim/{_uk(rec['utr'])}") or b"").decode()
+        owner = _claim_owner(st, rec["utr"])
         if owner and owner != rid: return "duplicate", None
         if not owner and len(dup_ids(st, rec["utr"])) > 1: return "duplicate", None     # requests made before the claim existed
         if rec.get("coupon"):
             res = _take_coupon_use(st, rec["coupon"]["code"], "upi_" + rid)
             if res is not True: return "limit", res
             cref = (norm_code(rec["coupon"]["code"]), "upi_" + rid)
+        old = (st.get(f"kv3/utrused/{_uk_old(rec['utr'])}") or b"").decode()
+        if old and old != rid:                # used under the key from before the change
+            _drop_use(st, cref); return "duplicate", None
         uk = f"kv3/utrused/{_uk(rec['utr'])}"
         if not st.put(uk, rid.encode(), "text/plain") and (st.get(uk) or b"").decode() != rid:
             _drop_use(st, cref); return "duplicate", None
@@ -324,7 +338,8 @@ def limit_msg(info, rec_paise=None, list_p=PRICE_P):
     return (f"Not approved: coupon {info['code']} has reached its use limit ({info['uses']}/{info['max']}). "
             f"Ask the customer to pay {diff}, or reject this request.")
 
-def dup_ids(st, utr): return [b["pathname"].rsplit("/", 1)[-1] for b in st.list(f"kv3/utr/{utr}/")]
+def dup_ids(st, utr):
+    return list(dict.fromkeys(b["pathname"].rsplit("/", 1)[-1] for k in (_uk(utr), utr) for b in st.list(f"kv3/utr/{k}/")))
 
 def all_requests(st):
     blobs = st.list("kv3/req/")
@@ -345,7 +360,7 @@ def all_requests(st):
         except Exception:
             logging.getLogger("kv3.upi").warning("payment request %s could not be read", rid, exc_info=True)
             return None
-        rec["decision"] = d; rec["files"] = n; rec["dups"] = [x for x in utr.get(rec["utr"], []) if x != rid]
+        rec["decision"] = d; rec["files"] = n; rec["dups"] = [x for x in dict.fromkeys(utr.get(_uk(rec["utr"]), []) + utr.get(rec["utr"], [])) if x != rid]
         return rec
     with ThreadPoolExecutor(8) as ex: recs = [r for r in ex.map(load, list(by)) if r]
     st_by_id = {r["id"]: r for r in recs}
@@ -362,8 +377,8 @@ def cleanup(st=None):
     for r in recs:
         n, d = r["files"], r["decision"]
         if d is None and now - r["ts"] > PENDING_TTL or d and now - d["ts"] > DECIDED_TTL:
-            gone += list(n.values()) + [b for b in st.list(f"kv3/utr/{r['utr']}/{r['id']}")]
-            if d is None or d["decision"] == "rejected": gone += st.list(f"kv3/utrclaim/{_uk(r['utr'])}")
+            gone += list(n.values()) + [b for k in (_uk(r['utr']), r['utr']) for b in st.list(f"kv3/utr/{k}/{r['id']}")]
+            if d is None or d["decision"] == "rejected": gone += [b for k in (_uk(r['utr']), _uk_old(r['utr'])) for b in st.list(f"kv3/utrclaim/{k}")]
         elif d and now - d["ts"] > SHOT_TTL:
             gone += [b for k, b in n.items() if k.startswith("shot.")]
     for rid, n in by.items():   # half-written requests (no r.json) older than a day

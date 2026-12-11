@@ -43,6 +43,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 html,body{margin:0;min-height:100%;font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+@supports (overflow:clip){html,body{overflow-x:clip}}
 body{min-height:100dvh;overflow-x:hidden;
   background-image:radial-gradient(1200px 500px at 85% -10%,color-mix(in oklab,var(--acc) 12%,transparent),transparent 60%)}
 .hi,[lang=hi]{font-family:var(--deva)}
@@ -159,6 +160,11 @@ footer b{color:var(--ink)} footer a{color:var(--ink2);font-weight:600}
 .stool .btn.ic{width:40px;padding:0}
 .stool .btn.primary{background:var(--acc);color:#fff}
 .stool .seg button{padding:8px 12px;font-size:13px}
+.findbar{position:absolute;top:74px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:6px;align-items:center;padding:6px 6px 6px 14px;border-radius:999px;width:min(520px,calc(100% - 24px))}
+.findbar[hidden]{display:none}
+.findbar input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);outline:0;min-height:40px}
+.findbar #findn{font-size:13px;color:var(--ink2,var(--ink));white-space:nowrap;min-width:3.5em;text-align:right}
+.findbar .btn{min-height:40px;height:40px;width:40px;padding:0;background:transparent;border-color:transparent}
 .frame{flex:1;position:relative;margin-top:6px;overflow:hidden;border-radius:calc(var(--r-sheet) - 8px) calc(var(--r-sheet) - 8px) 0 0}
 .frame::before{content:"";position:absolute;left:0;right:0;top:0;height:90px;z-index:2;pointer-events:none;
  background:linear-gradient(var(--paper),transparent);opacity:.75;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
@@ -369,7 +375,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
    <div class="unlocksbox" id="unlocksbox" hidden>
     <span class="lbl">Unlocked reports on this device <span lang="hi">· इस डिवाइस पर खुली पत्रिकाएँ</span></span>
     <ul id="unlockslist"></ul>
-    <p class="hint">To reopen one, load the same birth details and create the report. The unlock stays in this browser. <span lang="hi">फिर से खोलने के लिए वही जन्म विवरण भरें और रिपोर्ट बनाएँ। अनलॉक इसी ब्राउज़र में रहता है।</span></p>
+    <p class="hint">Tap Open to read one again. An unlock stays in this browser for good, also after a refresh or a site update. <span lang="hi">दोबारा पढ़ने के लिए Open दबाएँ। अनलॉक इस ब्राउज़र में हमेशा रहता है, पेज रीफ़्रेश या साइट अपडेट के बाद भी।</span></p>
    </div>
   </div>
   <div class="grid">
@@ -486,8 +492,16 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <div class="seg vseg" role="radiogroup" aria-label="Report version" data-seg="ver2"><span class="thumb"></span>
    <button type="button" role="radio" aria-checked="true" data-v="v6" aria-label="Complete Kundali Report">Complete Report</button><button type="button" role="radio" aria-checked="false" data-v="v7" aria-label="Life Book">Life Book</button><button type="button" role="radio" aria-checked="false" data-v="v8" aria-label="Life Diary">Diary</button></div>
   <button type="button" class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹599"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹599</span></button>
+  <button type="button" class="btn ic" id="findbtn" aria-label="Search the report" title="Search the report" aria-expanded="false" aria-controls="findbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   <button type="button" class="btn ic" id="listen" aria-label="Listen to summary" title="Listen to summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button type="button" class="btn primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="lbl-t">Download PDF</span></button>
+ </div>
+ <div class="findbar glass" id="findbar" hidden role="search">
+  <input type="search" id="findq" placeholder="Search the report · रिपोर्ट में खोजें" aria-label="Search the report" autocomplete="off" enterkeyhint="search">
+  <span id="findn" aria-live="polite"></span>
+  <button type="button" class="btn ic" id="findprev" aria-label="Previous match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></button>
+  <button type="button" class="btn ic" id="findnext" aria-label="Next match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button type="button" class="btn ic" id="findx" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  </div>
  <div class="frame"><iframe id="rep" title="Kundali report"></iframe></div>
 </section>
@@ -525,7 +539,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <button type="button" class="btn demo" id="paydemo" hidden>Demo payment (test mode, no money charged)</button>
   <button type="button" class="btn ghost" id="paycancel">Not now</button></div>
  <p class="fine hi" id="payhi" lang="hi">यह रिपोर्ट केवल मनोरंजन एवं मार्गदर्शन हेतु है; किसी परिणाम की गारंटी नहीं। रिपोर्ट खुलने के बाद कोई रिफ़ंड नहीं (पुराने अपग्रेड सहित)। यदि धन हमारे खाते में पहुँच गया और रिपोर्ट नहीं खुली, या आपने दो बार भुगतान किया, तो 7 दिनों में UTR या भुगतान आईडी के साथ लिखें — हम रिपोर्ट खोलेंगे या बेमेल राशि लौटाएँगे। ख़रीद आपके अपने जोखिम पर। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं। महत्वपूर्ण निर्णयों के लिए किसी योग्य ज्योतिषी से परामर्श लें।</p>
- <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock lasts 24 hours on this device. Payment is final once the report opens; if you were charged and it did not open, write within 7 days with the payment id or UTR. For entertainment only: see the <a href="/terms">Terms</a>.</p>
+ <p class="fine" id="payfine">Secure checkout by Razorpay. Your birth details are not sent to Razorpay. The unlock stays on this device for good. Payment is final once the report opens; if you were charged and it did not open, write within 7 days with the payment id or UTR. For entertainment only: see the <a href="/terms">Terms</a>.</p>
 </section>
 <div class="toast glass" id="toast" role="status"></div>
 <audio id="aud" hidden></audio>
@@ -802,7 +816,9 @@ function snapAll(){const rec=snapPerson('');if(st.partner)rec.partner=snapPerson
 function fillProfile(pr){if(!pr)return;$('name').value=pr.name||'';if($('name_hi')){$('name_hi').value=pr.name_hi||'';$('name_hi').dataset.own=pr.name_hi?'1':'';$('name_hi').dataset.for=(pr.name||'').trim()}if(segs.gender)segs.gender._set(pr.gender==='F'?'F':'M');$('date').value=pr.date||'';$('time').value=pr.time||'';if($('tsure'))$('tsure').checked=!!pr.time_sure;if(places.place)places.place.restore(pr.place||null);if(pr.manual){$('manual').hidden=false;if(pr.place){$('lat').value=pr.place.lat;$('lon').value=pr.place.lon;$('tz').value=pr.place.tz_name||(pr.place.tz!=null?String(pr.place.tz):'Asia/Kolkata')}}else{$('manual').hidden=true}if(pr.partner){setPartnerOpen(true);$('p_name').value=pr.partner.name||'';if(segs.p_gender)segs.p_gender._set(pr.partner.gender==='F'?'F':'M');$('p_date').value=pr.partner.date||'';$('p_time').value=pr.partner.time||'';if(places.p_place)places.p_place.restore(pr.partner.place||null)}else{setPartnerOpen(false);clearPartnerFields()}if($('savelocal'))$('savelocal').checked=true;err('')}
 function hideRename(){$('savedrenbox').hidden=true}
 function selectedId(){return $('savedpick').value||''}
-function renderSaved(){const list=Saved.list();const uns=(window.KV3Saved?Saved.listUnlocks():(typeof toks==='function'?toks().map(x=>({t:x.t,exp:x.exp,label:x.label||''})):[]));const pick=$('savedpick'),uid=pick.value;pick.textContent='';list.forEach(pr=>{const o=document.createElement('option');o.value=pr.id;o.textContent=pr.label+(pr.date?' · '+pr.date:'');pick.appendChild(o)});if(uid&&list.some(p=>p.id===uid))pick.value=uid;else if(list[0])pick.value=list[0].id;$('savedui').hidden=!list.length;$('savedwrap').hidden=!list.length&&!uns.length;const box=$('unlocksbox'),ul=$('unlockslist');box.hidden=!uns.length;ul.textContent='';uns.forEach(u=>{const li=document.createElement('li');const when=(()=>{try{return new Date(u.exp*1000).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}})();li.textContent=(u.label||'Unlock')+(when?' · until '+when:'');ul.appendChild(li)});hideRename()}
+function renderSaved(){const list=Saved.list();const uns=(window.KV3Saved?Saved.listUnlocks():(typeof toks==='function'?toks().map(x=>({t:x.t,exp:x.exp,label:x.label||''})):[]));const pick=$('savedpick'),uid=pick.value;pick.textContent='';list.forEach(pr=>{const o=document.createElement('option');o.value=pr.id;o.textContent=pr.label+(pr.date?' · '+pr.date:'');pick.appendChild(o)});if(uid&&list.some(p=>p.id===uid))pick.value=uid;else if(list[0])pick.value=list[0].id;$('savedui').hidden=!list.length;$('savedwrap').hidden=!list.length&&!uns.length;const box=$('unlocksbox'),ul=$('unlockslist');box.hidden=!uns.length;ul.textContent='';const pd=typeof paidList==='function'?paidList():[];box.hidden=!uns.length&&!pd.length;if(pd.length)$('savedwrap').hidden=false;
+ pd.forEach(x=>{const li=document.createElement('li');li.textContent=(x.label||'Report')+' · '+(VN[x.ver]||'Report')+' ';const b=document.createElement('button');b.type='button';b.className='link';b.textContent='Open · खोलें';b.onclick=()=>openPaid(x);li.appendChild(b);ul.appendChild(li)});
+ const seen=new Set(pd.map(x=>x.label));uns.forEach(u=>{if(seen.has(u.label))return;const li=document.createElement('li');li.textContent=(u.label||'Unlock')+' · unlocked';ul.appendChild(li)});hideRename()}
 $('saveduse').onclick=()=>{const pr=Saved.get(selectedId());if(!pr){toast('Choose a saved profile.');return}fillProfile(pr);toast('Loaded '+pr.label+'. Create the report to see it.')};
 $('savedren').onclick=()=>{const pr=Saved.get(selectedId());if(!pr)return;$('savedrenbox').hidden=false;$('savedreninp').value=pr.label;$('savedreninp').focus();$('savedreninp').select()};
 $('savedrencancel').onclick=hideRename;
@@ -886,7 +902,7 @@ async function generate(regen){if(st.busy){st.genq=true;return}let body;try{err(
   {const r=await fetch('/api/report',{method:'POST',headers:H(),body:JSON.stringify(body)});
   if(!r.ok){let m='Could not create the report. Please check the details and try again.';try{const j=await r.json();if(j.detail&&typeof j.detail==='string')m=j.detail;else if(Array.isArray(j.detail))m='Please check: '+j.detail.map(d=>d.loc.slice(-1)[0]).join(', ')}catch(e){}throw m}
   st.access=r.headers.get('X-KV3-Access')||'preview';st.have=r.headers.get('X-KV3-Have')||'none';st.html=await r.text();
-  st.last=body;openSheet();setLock()}
+  st.last=body;openSheet();setLock();if(st.access==='full')rememberPaid();else forgetOpen(body)}
  }catch(m){err(typeof m==='string'?m:'Network error. Please try again.')}
  finally{clearInterval(iv);st.busy=false;$('go').classList.remove('busy');$('load').classList.remove('on');if(st.genq){st.genq=false;generate(true)}}}
 $('form').addEventListener('submit',e=>{e.preventDefault();maybeSaveLocal();generate(false)});
@@ -938,8 +954,8 @@ function hookV7(d){if(!d)return;
   try{const r=await fetch('/api/v7/feedback',{method:'POST',headers:H(),body:JSON.stringify({report:st.last,matches,failed})});
    const j=await r.json().catch(()=>({}));if(!r.ok)throw 0;toast(j.stored===false?'Matches applied for this rebuild only (not saved on the server).':'Matches saved. Rebuilding the report…');generate(true)}
   catch(e){toast('Could not save the matches. Please try again.')}})}
-function openSheet(){const f=$('rep');f.onload=()=>{fit();try{const d=f.contentDocument;const b=d.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay);hookV7(d);}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
-function closeSheet(){$('sheet').classList.remove('on');$('sbg').classList.remove('on');document.body.style.overflow='';stopAudio();setTimeout(()=>{if($('sheet').classList.contains('on'))return;$('rep').srcdoc='';st.html=null},RM.matches?0:650);lastFocus&&lastFocus.focus()}
+function openSheet(){const f=$('rep');F.hits=[];F.i=-1;f.onload=()=>{fit();try{const d=f.contentDocument;const b=d.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay);hookV7(d);d.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();findOpen()}});if(!$('findbar').hidden&&$('findq').value)findRun()}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
+function closeSheet(){findClose();try{localStorage.removeItem(OPENK)}catch(e){}$('sheet').classList.remove('on');$('sbg').classList.remove('on');document.body.style.overflow='';stopAudio();setTimeout(()=>{if($('sheet').classList.contains('on'))return;$('rep').srcdoc='';st.html=null},RM.matches?0:650);lastFocus&&lastFocus.focus()}
 $('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 /* swipe down on the grabber to dismiss */
 (()=>{const g=document.querySelector('.grab'),s=$('sheet');let y0=null;g.style.touchAction='none';g.style.padding='6px 0';
@@ -964,6 +980,36 @@ $('listen').onclick=async()=>{if(speaking){stopAudio();return}const text=summary
  try{const r=await fetch('/api/tts',{method:'POST',headers:H(),body:JSON.stringify({text,lang})});
   if(r.ok){const u=URL.createObjectURL(await r.blob());const a=$('aud');a.src=u;a.onended=stopAudio;await a.play();return}}catch(e){}
  if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(text);u.lang=lang==='hi'?'hi-IN':'en-IN';u.onend=stopAudio;speechSynthesis.speak(u)}else{stopAudio();toast('Audio is not available here')}};
+/* ---- search inside the report: marks every match in the open report and steps through them ---- */
+const F={hits:[],i:-1,t:0};
+function findDoc(){try{return $('rep').contentDocument}catch(e){return null}}
+function findClear(){const d=findDoc();F.hits=[];F.i=-1;if(!d)return;d.querySelectorAll('mark.kv3f').forEach(m=>{const t=d.createTextNode(m.textContent);m.replaceWith(t)});try{d.body&&d.body.normalize()}catch(e){}}
+function findRun(){findClear();const q=$('findq').value.trim().toLowerCase(),d=findDoc();$('findn').textContent='';if(!q||q.length<2||!d||!d.body)return;
+ if(!d.getElementById('kv3fcss')){const c=d.createElement('style');c.id='kv3fcss';c.textContent='mark.kv3f{background:#ffe066;color:#111;border-radius:2px;padding:0 1px}mark.kv3f.cur{background:#ff9f1c;outline:2px solid #ff9f1c}@media print{mark.kv3f{background:none;color:inherit;outline:0}}';(d.head||d.body).appendChild(c)}
+ const w=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(p.tagName))return NodeFilter.FILTER_REJECT;return n.nodeValue.toLowerCase().includes(q)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
+ const nodes=[];while(w.nextNode()&&nodes.length<2000)nodes.push(w.currentNode);
+ for(const n of nodes){let v=n.nodeValue,low=v.toLowerCase(),at=low.indexOf(q),node=n;while(at>-1&&F.hits.length<1000){const m=node.splitText(at);node=m.splitText(q.length);const mk=d.createElement('mark');mk.className='kv3f';m.replaceWith(mk);mk.appendChild(m);F.hits.push(mk);v=node.nodeValue;low=v.toLowerCase();at=low.indexOf(q)}}
+ if(F.hits.length)findGo(0);else $('findn').textContent='0'}
+function findGo(i){if(!F.hits.length)return;if(F.i>-1&&F.hits[F.i])F.hits[F.i].classList.remove('cur');F.i=(i+F.hits.length)%F.hits.length;const m=F.hits[F.i];m.classList.add('cur');
+ let el=m.parentElement;while(el&&el!==m.ownerDocument.body){if(el.tagName==='DETAILS'&&!el.open)el.open=true;el=el.parentElement}
+ m.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});$('findn').textContent=(F.i+1)+'/'+F.hits.length+(F.hits.length>=1000?'+':'')}
+function findOpen(){const b=$('findbar');b.hidden=false;$('findbtn').setAttribute('aria-expanded','true');const q=$('findq');q.focus();q.select();if(q.value)findRun()}
+function findClose(){findClear();$('findbar').hidden=true;$('findn').textContent='';$('findbtn').setAttribute('aria-expanded','false')}
+$('findbtn').onclick=()=>$('findbar').hidden?findOpen():findClose();$('findx').onclick=findClose;
+$('findq').oninput=()=>{clearTimeout(F.t);F.t=setTimeout(findRun,250)};
+$('findq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!F.hits.length)findRun();else findGo(F.i+(e.shiftKey?-1:1))}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();findClose()}};
+$('findnext').onclick=()=>findGo(F.i+1);$('findprev').onclick=()=>findGo(F.i-1);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'&&$('sheet').classList.contains('on')){e.preventDefault();findOpen()}});
+/* ---- paid reports stay open: the birth details of a report this browser has unlocked are kept here (never on the server),
+   so a refresh or a new site version reopens it, and "Your unlocked reports" can open it again ---- */
+const PAIDK='kv3_paid',OPENK='kv3_open';
+function paidKey(b,ver){return JSON.stringify([b.date,b.time,+(+b.lat).toFixed(4),+(+b.lon).toFixed(4),b.gender,ver])}
+function paidList(){try{const a=JSON.parse(localStorage.getItem(PAIDK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.b&&x.k&&x.ver):[]}catch(e){return[]}}
+function rememberPaid(){if(!st.last)return;try{const b={...st.last};delete b.lang;delete b.ver;const k=paidKey(b,st.ver);
+ const a=paidList().filter(x=>x.k!==k);a.unshift({k,b,ver:st.ver,lang:st.lang,label:String(b.name||'').slice(0,80),ts:Date.now()});
+ localStorage.setItem(PAIDK,JSON.stringify(a.slice(0,12)));localStorage.setItem(OPENK,k);if(typeof renderSaved==='function')renderSaved()}catch(e){}}
+function forgetOpen(b){try{if(localStorage.getItem(OPENK)===paidKey(b,st.ver))localStorage.removeItem(OPENK)}catch(e){}}
+function openPaid(x){if(!x||!x.b)return;setVer(x.ver);if(x.lang){st.lang=x.lang;segs.lang._set(x.lang);segs.lang2._set(x.lang)}st.last={...x.b};generate(true)}
 /* ---- paywall: tokens live only in this browser; they hold no birth data ---- */
 const TK='kv3_unlocks';
 function toks(){try{const n=Date.now()/1000;return JSON.parse(localStorage.getItem(TK)||'[]').filter(x=>x&&x.t&&x.exp>n+60)}catch(e){return[]}}
@@ -1017,7 +1063,7 @@ function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'
  $('paydemo').hidden=!demo||free;
  $('payfine').innerHTML=(demo?'Test mode: '+(m.upi&&!ok?'the UPI ID is not set yet, so ':'')+'the demo button charges nothing. ':'')+
   (m.upi&&st.ptab==='upi'?'UPI payments are verified by hand before the report unlocks. Your birth details are never shared. ':'Secure checkout by Razorpay. Your birth details are not sent to Razorpay. ')+
-  'The unlock lasts 24 hours on this device. Payment is final once the report opens; if you were charged and it did not open, write within 7 days with the payment id or UTR. For entertainment only: see the <a href="/terms">Terms</a>.';
+  'The unlock stays on this device for good. Payment is final once the report opens; if you were charged and it did not open, write within 7 days with the payment id or UTR. For entertainment only: see the <a href="/terms">Terms</a>.';
  agreeUI()}
 const agreed=()=>$('agree').checked;
 function agreeUI(){const a=agreed();$('upibox').classList.toggle('na',!a);$('upiopen').tabIndex=a?0:-1;if(a)$('consentl').classList.remove('need')}
@@ -1054,7 +1100,7 @@ $('upif').onsubmit=async e=>{e.preventDefault();const er=$('uerr'),b=$('upisend'
  catch(x){er.textContent='Network problem. Please try again.'}finally{busy(b,false)}};
 $('uwnew').onclick=()=>{usave(ureqs().filter(x=>x.s!=='pending'&&x.s!=='rejected'));payUI()};
 let upiT=null;
-async function upiPoll(){clearTimeout(upiT);const a=ureqs(),p=a.filter(x=>x.s==='pending');if(!p.length)return;
+async function upiPoll(){clearTimeout(upiT);const a=ureqs();if(!toks().length)a.forEach(x=>{if(x.s==='done')x.s='pending'});const p=a.filter(x=>x.s==='pending');if(!p.length)return;
  if(!document.hidden){for(const x of p){try{const j=await(await fetch('/api/upi/status?id='+encodeURIComponent(x.id),{cache:'no-store'})).json();
   if(j.status==='approved'&&j.token){x.s='done';usave(a);saveTok(j.token,j.exp);if(typeof renderSaved==='function')renderSaved();closePay();toast('Payment approved. Full report unlocked.');if(st.last)await generate(true)}
   else if(j.status==='rejected'){x.s='rejected';usave(a);payUI();toast('We could not verify your UPI payment.')}
@@ -1073,6 +1119,9 @@ const _pdf=$('pdf').onclick,_listen=$('listen').onclick;
 $('pdf').onclick=e=>{if(st.ver==='v6'){if(locked()){openPay();return}try{const w=$('rep').contentWindow;if(w){w.focus();w.print()}}catch(err){toast('Could not print the report.')}return}locked()?openPay():_pdf(e)};
 $('listen').onclick=e=>{if(st.ver==='v6')return;locked()&&!speaking?openPay():_listen(e)};
 async function unlocked(tok,exp,msg,ver){saveTok(tok,exp);if(typeof renderSaved==='function')renderSaved();closePay();toast(msg);await generate(true)}
+/* a report that was open and unlocked before a refresh or a site update opens again by itself */
+(()=>{try{const k=localStorage.getItem(OPENK);const x=k&&paidList().find(p=>p.k===k);if(x&&toks().length)setTimeout(()=>openPaid(x),0)}catch(e){}})();
+renderSaved();
 function busy(b,on){b.classList.toggle('busy',on);b.disabled=on}
 $('paydemo').onclick=async()=>{if(needAgree())return;const b=$('paydemo');busy(b,true);
  try{const r=await fetch('/api/pay/demo?product='+(st.q?st.q.product:wantProd(st.paysel)),{method:'POST',headers:H(),body:JSON.stringify({...st.last,ver:st.paysel})});const j=await r.json();if(!r.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Unlocked (demo, no money charged)',j.ver)}

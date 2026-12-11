@@ -36,14 +36,14 @@ MEASURE = r"""(vw) => {
     const r = el.getBoundingClientRect();
     if (r.right > vw + 2 && !seenWide.has(el.parentElement)) {
       let clipped = false; for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') { clipped = true; break; } }
-      if (!clipped && out.wide.length < 8) out.wide.push(name(el) + ' ' + Math.round(r.right) + 'px'); seenWide.add(el);
+      if (out.wide.length < 12) out.wide.push(name(el) + ' ' + Math.round(r.left) + '-' + Math.round(r.right) + 'px' + (clipped ? ' (clipped)' : '') + ' pos=' + getComputedStyle(el).position); seenWide.add(el);
     }
     const own = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim().length > 1).map(n => n.textContent.trim()).join(' ');
     if (own) {
       const s = getComputedStyle(el); const fs = parseFloat(s.fontSize);
       out.words += own.split(/\s+/).length;
-      out.minFont = Math.min(out.minFont, fs);
-      if (fs < 12 && out.small.length < 10) out.small.push(name(el) + ' ' + fs + 'px "' + own.slice(0, 40) + '"');
+      if (fs > 0) out.minFont = Math.min(out.minFont, fs);
+      if (fs > 0 && fs < 12 && out.small.length < 10) out.small.push(name(el) + ' ' + fs + 'px "' + own.slice(0, 40) + '"');
       const b = bg(el); if (b) { const f = rgb(s.color); const a = lum(f), c = lum(b); const ratio = (Math.max(a,c)+.05)/(Math.min(a,c)+.05);
         const big = fs >= 24 || (fs >= 18.66 && parseInt(s.fontWeight) >= 700);
         if (ratio < (big ? 3 : 4.5) && out.lowContrast.length < 10) out.lowContrast.push(name(el) + ' ' + ratio.toFixed(2) + ' "' + own.slice(0, 30) + '"'); }
@@ -75,6 +75,13 @@ try:
 
     LOADED = "() => { if (document.getElementById('load').classList.contains('on')) return false; const d=document.querySelector('#rep').contentDocument; return !!(d && d.documentElement && !d.documentElement.dataset.old && d.body && d.body.innerText.length > 200); }"
     FULL = LOADED.replace("innerText.length > 200", "innerText.length > 3000 && !d.getElementById('kv3lock')")
+
+    # for each button the run taps: where it is, and which element sits on top of its centre
+    BLOCKED = """() => ['#go', '#unlock', '#paydemo'].map(sel => { const el = document.querySelector(sel); if (!el) return sel + ' missing';
+      const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const top = document.elementFromPoint(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1));
+      const nm = e => e ? e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/)[0] : '') : 'none';
+      return sel + ' at ' + [r.left, r.top, r.width, r.height].map(Math.round).join(',') + ' hidden=' + el.hidden + ' disabled=' + !!el.disabled + ' top=' + nm(top) + ' viewport=' + innerWidth + 'x' + innerHeight; })"""
 
     def shot(page, tag, full=False):
         page.screenshot(path=str(OUT / f"{tag}.png"), full_page=full)
@@ -134,6 +141,17 @@ try:
             dev = dict(p.devices[phone]); kind = dev.pop("default_browser_type")
             browser = getattr(p, kind).launch(headless=True)
             ctx = browser.new_context(**dev)
+            def plain_http(route):
+                try:
+                    resp = route.fetch()
+                except Exception:
+                    return route.continue_()
+                h = {k: v for k, v in resp.headers.items() if k.lower() != "strict-transport-security"}
+                for k in list(h):
+                    if k.lower() == "content-security-policy":
+                        h[k] = "; ".join(x for x in h[k].split(";") if x.strip() != "upgrade-insecure-requests")
+                route.fulfill(response=resp, headers=h)
+            ctx.route(base + "/**", plain_http)
             page = ctx.new_page()
             slug = phone.replace(" ", "_").replace("(", "").replace(")", "")
             res = report[phone] = {"engine": kind, "width": dev["viewport"]["width"]}
@@ -148,6 +166,9 @@ try:
                 try:
                     res["toast"] = page.evaluate("() => (document.querySelector('.toast,#toast')||{}).textContent || ''")
                     res["invalid"] = page.evaluate("() => [...document.querySelectorAll('input,select')].filter(e => !e.checkValidity()).map(e => e.id + ': ' + e.validationMessage)")
+                except Exception: pass
+                try:
+                    res["blocked"] = page.evaluate(BLOCKED)
                 except Exception: pass
                 shot(page, f"{slug}__FAILED", full=True)
             browser.close()

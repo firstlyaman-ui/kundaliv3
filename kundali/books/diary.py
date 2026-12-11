@@ -213,11 +213,17 @@ def render(inp, L, now, E, F, R=None):
         return ''.join(out)
 
     HP = {}
+    SHARED = {'mind': 'mind', 'education': 'education', 'career': 'career', 'money': 'money', 'marriage': 'marriage',
+              'children': 'children', 'health': 'health', 'home': 'property', 'conflict': 'conflict', 'foreign': 'foreign', 'faith': 'spirit'}
+    TIER_OF = {'very strong': 0, 'strong': 0, 'mixed': 1, 'weak': 2, 'hard': 2}
 
     def essay(key, extra=None, core=None, why=None):
         q, hs, kar, A = D.AREAS[key]
         sc = area_lean(key)
         tier = 0 if sc >= 1.6 else 2 if sc <= -0.6 else 1
+        shared = SHARED.get(key)
+        if R is not None and shared:   # the same part of life reads the same way in every report
+            tier = TIER_OF.get(R.area(shared)['level'], tier)
         hp = hard_points(key)
         if tier == 2 and not hp:
             hp = [('कुल मिलाकर इस हिस्से को सामान्य से कम सहारा है: इस पर असर डालने वाले ग्रह इसके पक्ष से अधिक इसके विरोध में हैं।', 'Overall this part of the chart gets less support than usual: the planets that rule it and look at it work more against it than for it.')]

@@ -14,7 +14,7 @@ def canon(v):
     token from before the two-product lineup) means the complete report, so people who already paid keep access."""
     v = (v or "").strip().lower()
     return v if v in PRICES else SALE_VER
-TOKEN_TTL = 24 * 3600
+TOKEN_TTL = 3650 * 24 * 3600   # a paid unlock lasts for good (ten years): refreshes, new site versions and new days never lock it again
 ORDER_TTL = 2 * 3600
 log = logging.getLogger("kv3.pay")
 
@@ -25,6 +25,14 @@ def demo_mode(): return not (key_id() and key_secret())
 def mode():
     if demo_mode(): return "demo"
     return "test" if key_id().startswith("rzp_test_") else "live"
+
+def _secrets():
+    """The signing secret first, then UNLOCK_TOKEN_SECRET_OLD if set, so the secret can be changed without locking anyone out:
+    put the old value in UNLOCK_TOKEN_SECRET_OLD, the new one in UNLOCK_TOKEN_SECRET."""
+    out = [_secret()]
+    old = _env("UNLOCK_TOKEN_SECRET_OLD")
+    if old and old.encode() not in out: out.append(old.encode())
+    return out
 
 def _secret():
     s = _env("UNLOCK_TOKEN_SECRET")
@@ -45,15 +53,48 @@ def _sign(payload: dict, purpose: str):
 def _open(tok: str, purpose: str):
     try:
         body, mac = (tok or "").strip().split(".")
-        want = hmac.new(_secret(), (purpose + "." + body).encode(), hashlib.sha256).digest()
-        if not hmac.compare_digest(want, _unb64(mac)): return None
+        got = _unb64(mac)
+        if not any(hmac.compare_digest(hmac.new(k, (purpose + "." + body).encode(), hashlib.sha256).digest(), got) for k in _secrets()):
+            return None
         p = json.loads(_unb64(body))
         return p if p.get("exp", 0) > time.time() else None
     except (ValueError, TypeError, KeyError, AttributeError):   # malformed or tampered token
         return None
 
+def _chart(p):
+    """Only what decides the chart, written one fixed way: date, clock time to the second, place to about 10 m, time zone,
+    old local clock and gender. The name, place text, Hindi spellings, country and capital letters can be corrected
+    after paying without locking the report, and new optional fields in a later site version never change it."""
+    if not p: return None
+    g = lambda k: p.get(k) if isinstance(p, dict) else getattr(p, k, None)
+    hh, mm, *ss = [int(x) for x in str(g("time") or "0:0").split(":")]
+    tzn = (g("tz_name") or "").strip()
+    tz = g("tz")
+    return {"d": str(g("date")), "t": "%02d:%02d:%02d" % (hh, mm, ss[0] if ss else 0),
+            "la": "%.4f" % float(g("lat")), "lo": "%.4f" % float(g("lon")),
+            "z": tzn or ("%.2f" % float(tz) if tz is not None else ""), "c": g("clock") or "",
+            "g": (str(g("gender") or "M").strip()[:1] or "M").upper()}
+
+def chart_hash(req, key: bytes | None = None) -> str:
+    """Version 2 of the unlock's chart key (see _chart). The complete report also binds the partner; the books do not."""
+    partner = None if getattr(req, "ver", None) in ("v7", "v8") else getattr(req, "partner", None)
+    c = {"a": _chart(req), "p": _chart(partner)}
+    return "2" + _b64(hmac.new(key or _secret(), b"bind2|" + json.dumps(c, sort_keys=True).encode(), hashlib.sha256).digest()[:18])
+
+def bind_keys(req) -> tuple:
+    """Every chart key a valid token for this chart may carry: version 2 under each accepted secret, then the old
+    version-1 key (tokens and UPI records made before the change)."""
+    out = [chart_hash(req, k) for k in _secrets()]
+    try: out.append(bind_hash_v1(req))
+    except (ValueError, TypeError, AttributeError): pass
+    return tuple(dict.fromkeys(out))
+
 def bind_hash(req) -> str:
-    """Keyed hash of the birth input (all languages share it). Not reversible without the server secret."""
+    """The chart key that new unlocks carry."""
+    return chart_hash(req)
+
+def bind_hash_v1(req) -> str:
+    """Old keyed hash of the whole birth input, kept only so unlocks made before version 2 still open."""
     d = req.model_dump(exclude={"lang", "ver", "time_sure", "events", "life", "feedback", "failed", "v7_calc"})
     def canon(p):
         if not p: return None
@@ -74,7 +115,10 @@ def token_ver(tok: str, bh: str | None = None) -> str | None:
     """The product this token opens ("v6", "v7" or "v8"), or None if invalid, expired, missing a valid product, or for another chart."""
     p = _open(tok, "unlock")
     if not p: return None
-    if bh is not None and not hmac.compare_digest(str(p.get("h", "")), bh): return None
+    if bh is not None:
+        keys = (bh,) if isinstance(bh, str) else tuple(bh)
+        h = str(p.get("h", ""))
+        if not any(hmac.compare_digest(h, k) for k in keys): return None
     v = p.get("v")
     return v if v in PRICES else None
 
