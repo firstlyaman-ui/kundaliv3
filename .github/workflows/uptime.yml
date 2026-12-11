@@ -1,0 +1,38 @@
+name: site check
+# Every 6 hours GitHub opens the live site's main pages. If one fails, this run fails and
+# GitHub emails the repository owner. Change SITE if the site moves to its own domain.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SITE: https://kundaliv3.vercel.app
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Health
+        run: |
+          body=$(curl -fsS --retry 3 --retry-delay 20 --max-time 30 "$SITE/api/health")
+          echo "$body"
+          echo "$body" | grep -q '"ok":true'
+      - name: Pages open
+        run: |
+          for p in / /tools /terms /privacy /refund /contact; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 --max-time 30 "$SITE$p")
+            echo "$p $code"; [ "$code" = 200 ] || exit 1
+          done
+      - name: Today's Panchang works
+        run: |
+          d=$(TZ=Asia/Kolkata date +%F)
+          curl -fsS --retry 3 --retry-delay 20 --max-time 60 -X POST "$SITE/api/panchang" \
+            -H 'Content-Type: application/json' \
+            -d "{\"date\":\"$d\",\"place\":\"Delhi\",\"lat\":28.6139,\"lon\":77.209,\"tz_name\":\"Asia/Kolkata\"}" | grep -q '"sunrise"'
+      - name: A chart can be read
+        run: |
+          curl -fsS --retry 3 --retry-delay 20 --max-time 60 -X POST "$SITE/api/facts" \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"Site Check","gender":"M","date":"1990-05-17","time":"10:30","place":"Lucknow","lat":26.85,"lon":80.95,"tz_name":"Asia/Kolkata"}' | grep -q '"lagna"'
