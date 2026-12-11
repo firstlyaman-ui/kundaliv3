@@ -11,6 +11,7 @@ Design rules (tested in tests/test_hard_times.py):
 - It says plainly that it is a companion, not treatment or medical, legal or financial advice.
 """
 from __future__ import annotations
+from ..log import skipped as _skipped
 
 # (key, title_hi, title_en, this_week[(hi, en)], this_month[(hi, en)], gently[(hi, en)], script(hi, en) | None)
 SITUATIONS = [
@@ -166,6 +167,7 @@ def _change_dates(lg, D, tech, now):
             lines.append(P(f"{lg.pl(md)} का बड़ा अध्याय {lg.ym(md_end)} तक चलता है।",
                            f"The longer {lg.pl(md)} period runs until {lg.ym(md_end)}."))
     except Exception:
+        _skipped()
         pass
     try:
         tr = (tech or {}).get("transits") or {}
@@ -178,6 +180,7 @@ def _change_dates(lg, D, tech, now):
                                f"{en} lasts until {lg.ym(row['end'])}. People often feel it as heaviness more than as events."))
                 break
     except Exception:
+        _skipped()
         pass
     if not lines:
         return ""

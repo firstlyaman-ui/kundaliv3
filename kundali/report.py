@@ -1,5 +1,6 @@
 """kundali.lifebook web report: birth input -> full classic report HTML in hi | en | bi.
 Everything is computed per request in memory and discarded (no storage of birth data)."""
+from .log import skipped as _skipped
 import re, datetime as dt
 from .compute import make_chart, pyjhora_data, transits
 from .analysis import Facts, fyear
@@ -397,6 +398,7 @@ def chart_mismatch(c,pj):
                 if sg!=c.lagna: bad.append('Asc')
             elif int(p)<7 and sg!=c.sign(names[int(p)]): bad.append(names[int(p)])   # nodes do not enter ashtakavarga or shadbala
         except Exception:
+            _skipped()
             continue
     return bad
 def compute(inp,now=None):

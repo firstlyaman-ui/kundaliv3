@@ -3,8 +3,8 @@ Hindi-only janam patri tables (खंड 1), technical appendix (खंड 3), g
 All values come from engine.Chart (identical to book-plus); this module only formats them."""
 import datetime as dt, re, math, json
 import swisseph as swe
-from .engine import *
-from .render_pdf import *
+from ..engine import *
+from ..render_pdf import *
 SH=SIGNS_HI
 MON_HI=['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर']
 DIG_HI={'exalted':'उच्च','debilitated':'नीच','moolatrikona':'मूलत्रिकोण','own':'स्वराशि','great friend':'अतिमित्र','friend':'मित्र','neutral':'सम','enemy':'शत्रु','great enemy':'अतिशत्रु'}
@@ -44,18 +44,7 @@ def ymd_t(a,b,short=True):
 def age_t(birth,d):
     if d<=birth: return '0'
     y,m,_=ymd(birth,d); return f'{y} व {m} मा' if m else f'{y} व'
-def lunar_month(c):
-    el=lambda x:(body(x,'Moon')[0]-body(x,'Sun')[0])%360
-    j=c.jd-el(c.jd)/12.19
-    for _ in range(20):
-        e=(el(j)+180)%360-180; j-=e/12.19
-        if abs(e)<1e-7: break
-    s=int(body(j,'Sun')[0]//30)
-    M=['चैत्र','वैशाख','ज्येष्ठ','आषाढ़','श्रावण','भाद्रपद','आश्विन','कार्तिक','मार्गशीर्ष','पौष','माघ','फाल्गुन']
-    mi=(s+1)%12; krishna=el(c.jd)>=180; pi=(mi+1)%12 if krishna else mi
-    y=c.local.year; vs=y+57 if not (c.local.month<=4 and mi>=8) else y+56
-    kart=vs-1 if mi<7 else vs
-    return M[mi],M[pi],vs,vs-135,kart
+from ..heads import lunar_month   # shared: it also names an adhik (extra) month correctly
 # ------------------------------------------------------------------ lint
 BANNED_SUB=['भयंकर','विनाश','मृत्यु','अरिष्ट','उन्मादी','आयु क्षय','आयु भाव','अल्पायु','दीर्घायु','चाण्डाल','चांडाल','राजदण्ड','राजदंड','सर्प-भय','निश्चित ही','अवश्य हानि','लाल किताब','टोटका','घोड़े की नाल','सवा लाख','अशुभ मास','बालारिष्ट','आयु प्रेडिक्शन','परस्त्रीगामी','मारकेश','विष-भय','जड़ी']
 BANNED_TOK=['विष','वध','यंत्र','यंत्रों','मारक','नैधन']
@@ -353,11 +342,7 @@ def shadbala_table(c,pj,pl_ratio=None):
     B=pj['bhavabala']
     t2=table(['भाव']+[str(i) for i in range(1,13)],[['रूप']+[f'{v:.2f}' for v in B['rupa']],['अनुपात']+[f'{v:.2f}' for v in B['ratio']]],'d')
     return table(hd,rows,'d')+'<div class="kvh">भाव बल</div>'+t2+_sb_note(S['ratio'],pl_ratio)
-def ashtaka_table(c,pj):
-    names=PL[:7]+['Asc']; hd=['ग्रह']+[f'{SH[s]}<br><span class="small">भाव {(s-c.lagna)%12+1}</span>' for s in range(12)]+['कुल']
-    rows=[[f'<b style="color:{PCOL[n]}">{PL_HI[n]}</b>']+[str(v) for v in pj['bav'][i]]+[f'<b>{sum(pj["bav"][i])}</b>'] for i,n in enumerate(names)]
-    rows.append(['<b>सर्वाष्टक</b>']+[f'<b>{v}</b>' for v in pj['sav']]+[f'<b>{sum(pj["sav"])}</b>'])
-    return table(hd,rows,'d')+'<p class="fn">पंक्तियाँ: हर ग्रह एवं लग्न का भिन्नाष्टक; सर्वाष्टक का कुल सदा 337 होता है (जाँच सफल)। 28 से अधिक अंक वाले भाव गोचर में सहज माने जाते हैं।</p>'
+from ..heads import ashtaka_table   # shared: it says so when the 337 check fails instead of always reporting success
 def vargas_tables(c):
     hd=['वर्ग']+[f'<span style="color:{PCOL[p]}">{AB_HI[p]}</span>' for p in ['Asc']+PL]
     rows=[[f'<b>D{n}</b> {VNAME[n]}']+[SH[c.varga(p,n)] for p in ['Asc']+PL] for n in VARGAS]

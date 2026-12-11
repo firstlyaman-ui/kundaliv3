@@ -7,6 +7,7 @@ tables. Certainty, when needed, is a phrase such as "strongly indicated"
 or "a weaker indication". Year quality is stated plainly as favourable, mixed, or difficult.
 """
 from __future__ import annotations
+from ..log import skipped as _skipped
 from ..disclaimer import DISC_EN, DISC_HI, CONSULT
 import datetime as dt
 import html as _h
@@ -1241,5 +1242,6 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         if infer_life(life, events).get("marital") == "married":
             html = html.replace(KIND_EN["marriage"], "your marriage or partner").replace(KIND_HI["marriage"], "आपका वैवाहिक जीवन या जीवनसाथी")
     except Exception:
+        _skipped()
         pass
     return hi_to_hinglish(html) if _is_hl else html

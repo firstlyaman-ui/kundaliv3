@@ -7,11 +7,12 @@ The way it reads follows how leading astrologers write a life reading: each chap
 connected paragraphs (the answer first, then what it gives you, then the hard side said plainly, then when, then what
 helps), and the chart reasons stand apart in a short note for anyone who wants to check them. No scores, no
 strong/weak labels, no charts or tables."""
+from ..log import skipped as _skipped
 import html as _h
 import datetime as dt
 from . import diary_text as D
 from .style import page
-from ..classic.engine import LORD
+from ..engine import LORD
 
 KENDRA, TRIKONA, DUSTHANA, UPACHAYA = (1, 4, 7, 10), (1, 5, 9), (6, 8, 12), (3, 6, 10, 11)
 SEVEN = ('Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn')
@@ -42,6 +43,12 @@ def render(inp, L, now, E, F, R=None):
     from ..disclaimer import DISC_EN, DISC_HI, CONSULT
     is_hl = L == 'hl'
     lg = Lang('hi' if is_hl else L); T, P = lg.t, lg.p
+    _uses = {}
+    def turn(entry, key):
+        """Wordings used in turn: a list of (hindi, english) pairs gives the next one each time `key` comes up."""
+        if not isinstance(entry, list): return entry
+        _uses[key] = _uses.get(key, -1) + 1
+        return entry[_uses[key] % len(entry)]
     HI, EN = Lang('hi'), Lang('en')
     birth = E['birth']; NOW = E['now']
     nm_en = inp['name_en']; nm_hi = inp.get('name_hi') or nm_en
@@ -98,7 +105,7 @@ def render(inp, L, now, E, F, R=None):
         h = F.P[p]['house']; dg = F.P[p]['dig']
         bits = [cap(fmt(('{p} आपकी कुंडली के उस हिस्से में बैठा है जो {h} का है।', '{p} sits in the part of your chart that deals with {h}.'), p=pn(p), h=D.HOUSE[h]))]
         if p not in ('Rahu', 'Ketu'):
-            bits.append(D.DIG.get(dg, D.DIG['neutral']))
+            bits.append(turn(D.DIG.get(dg, D.DIG['neutral']), ('dig', dg)))
             if dg == 'debilitated' and F.nb(p): bits.append(D.NB)
             if F.P[p].get('combust'): bits.append(D.COMBUST)
             if F.P[p].get('retro') and p not in ('Sun', 'Moon'): bits.append(D.RETRO)
@@ -182,7 +189,7 @@ def render(inp, L, now, E, F, R=None):
         out = []
         past = wins(kinds, True, 3)
         if past:
-            out.append(para(('बीते समय में कुंडली ने ये समय चिह्नित किए; अगर इनमें से कुछ सच में हुआ था, तो आगे की तारीख़ों पर भरोसा बढ़ता है:', 'Looking back, the chart marked these times; if some of them really happened, you can trust the dates ahead more:'))
+            out.append(para(turn(D.LOOK_BACK, 'look_back'))
                        + li([fmt(('{r} (उम्र {a}): {k}', '{r} (age {a}): {k}'), r=rng(w['start'], w['end']), a=num(age(w['mid'])), k=D.KIND[k]) for k, w in past]))
         fut = wins(kinds, False, 9, conf=('high', 'medium', 'low'))
         near = [(k, w) for k, w in fut if w['start'] <= NOW + dt.timedelta(days=365 * 15)]
@@ -239,7 +246,7 @@ def render(inp, L, now, E, F, R=None):
     def finish(key, body, tier, h0, Lh, sgn, occ, asp, kar, why_over=None):
         hp = HP[key]
         body.append(f'<h3>{T("कठिन पक्ष, सीधे शब्दों में", "The hard side, plainly")}</h3>'
-                    + para(J(*hp) if hp else ('इस हिस्से में कोई गहरी गाँठ नहीं है। जो कठिनाई आती है, वह समय के दौर से आती है, कुंडली की बनावट से नहीं।', 'There is no deep knot in this part of your chart. Whatever difficulty comes, comes from the timing of periods, not from how the chart is built.')))
+                    + para(J(*hp) if hp else turn(D.NO_KNOT, 'no_knot')))
         tm = timing(key)
         if tm: body.append(f'<h3>{T("कब", "When")}</h3>' + tm)
         body.append(f'<div class="help"><b>{T("क्या मदद करता है", "What helps")}</b><br>{P(*D.HELP[key])}</div>')
@@ -365,7 +372,7 @@ def render(inp, L, now, E, F, R=None):
     cur_line = ('', '')
     if curmd:
         p, a, b = curmd[0]
-        cur_line = J(fmt(('अभी आपके जीवन में {p} का बड़ा अध्याय चल रहा है, {a} से {b} तक।', 'Right now the {p} chapter of your life is running, from {a} to {b}.'), p=pn(p), a=num(a.year), b=num(b.year)), D.PERIOD_TONE[tone(p)[0]])
+        cur_line = J(fmt(('अभी आपके जीवन में {p} का बड़ा अध्याय चल रहा है, {a} से {b} तक।', 'Right now the {p} chapter of your life is running, from {a} to {b}.'), p=pn(p), a=num(a.year), b=num(b.year)), turn(D.PERIOD_TONE[tone(p)[0]], ('ptone', tone(p)[0])))
     sh = houses_of(strongest)
     lt = [para((f'प्रिय {first_hi},', f'Dear {first_en},')),
           para(J(fmt(('आपकी कुंडली में सबसे बड़ा सहारा {p} है, जो {h} की देखभाल करता है।', 'The biggest support in your chart is {p}, which looks after {h}.'), p=pn(strongest),
@@ -390,7 +397,7 @@ def render(inp, L, now, E, F, R=None):
         txt = [cap(fmt(('{p} का स्वभाव है: {r}।', '{p} stands for {r}.'), p=pn(p), r=D.PLANET_ROLE[p]))]
         if own: txt.append(fmt(('आपकी कुंडली में यह {h} का स्वामी है और {a} वाले हिस्से में बैठा है; इसलिए इन वर्षों में यही बातें आगे आती हैं।', 'In your chart it rules {h}, and sits in the part for {a}; so these are the matters that come forward in these years.'), h=semis([D.HOUSE_SHORT[h] for h in own]), a=D.HOUSE_SHORT[at]))
         else: txt.append(fmt(('आपकी कुंडली में यह {a} वाले हिस्से में बैठा है, इसलिए इन वर्षों में यही बातें आगे आती हैं।', 'In your chart it sits in the part for {a}, so these are the matters that come forward in these years.'), a=D.HOUSE_SHORT[at]))
-        txt += [D.PERIOD_TONE[t], stage]
+        txt += [turn(D.PERIOD_TONE[t], ('ptone', t)), stage]
         evs = [(k, w) for k, w in WIN if a0 <= w['mid'] < b and w.get('conf') in ('high', 'medium') and k != 'health'][:5]
         if evs:
             txt.append(J(('इस अध्याय में कुंडली ये मोड़ चिह्नित करती है:', 'The chart marks these turns in this chapter:'),
@@ -419,17 +426,15 @@ def render(inp, L, now, E, F, R=None):
     yb = [para(('हर वर्ष एक जन्मदिन से अगले जन्मदिन तक गिना गया है।', 'Each year runs from one birthday to the next.'))]
     for y in [y for y in (E.get('years') or []) if y['end'] > NOW][:10]:
         grade = (y.get('g') or {}).get('grade', 'average')
-        feel = {'strong': ('यह आगे के वर्षों में आसान वर्षों में से है: जो काम टल रहे थे उन्हें इसी वर्ष आगे बढ़ाइए।', 'This is one of the easier years ahead: move forward with what you have been putting off.'),
-                'average': ('यह सामान्य वर्ष है: न बहुत भारी, न बहुत हल्का; नतीजा आपकी तैयारी पर टिकेगा।', 'This is an ordinary year: neither heavy nor light; the result will depend on your preparation.'),
-                'weak': ('यह भारी वर्ष है: बड़े जोखिम, नया कर्ज़ और जल्दबाज़ी के फ़ैसले टालिए, और शरीर-मन की देखभाल बढ़ाइए।', 'This is a heavier year: put off big risks, new debt and hasty decisions, and take more care of body and mind.')}[grade]
         subs = [(k[-1], max(s_, y['start']), min(e_, y['end'])) for k, s_, e_ in SUB if e_ > y['start'] and s_ < y['end']]
         sp = [fmt(('{n}, जिसमें ध्यान {h} पर रहता है', '{n}, when attention goes to {h}'), n=subname(q, rng(s_, e_)),
                   h=semis([D.HOUSE_SHORT[h] for h in (houses_of(q) or [F.P[q]['house']])][:2])) for q, s_, e_ in subs]
-        bits = [feel, J(('इस वर्ष चलने वाले दौर:', 'The stretches running this year:'), J(semis(sp) if len(sp) < 2 else (' और '.join(x[0] for x in sp), '; and '.join(x[1] for x in sp)), ('।', '.'), sep=''), sep=' ')]
+        bits = [turn(D.YEAR_FEEL.get(grade, D.YEAR_FEEL['average']), ('year', grade)), J(('इस वर्ष चलने वाले दौर:', 'The stretches running this year:'), J(semis(sp) if len(sp) < 2 else (' और '.join(x[0] for x in sp), '; and '.join(x[1] for x in sp)), ('।', '.'), sep=''), sep=' ')]
         try:
             d_ = (F.sign_at('Saturn', y['mid']) - F.ms) % 12
             if d_ in D.SATURN_PHASE: bits.append(cap(fmt(('इस वर्ष {x}', 'This year {x}.'), x=D.SATURN_PHASE[d_])))
         except Exception:
+            _skipped()
             pass
         ev = [(k, w) for k, w in WIN if y['start'] <= w['mid'] < y['end'] and w.get('conf') in ('high', 'medium')][:4]
         if ev: bits.append(J(('कुंडली इस वर्ष चिह्नित करती है:', 'The chart marks this year:'), J(andlist([fmt(('{k} ({r})', '{k} ({r})'), k=D.KIND[k], r=rng(w['start'], w['end'])) for k, w in ev]), ('।', '.'), sep=''), sep=' '))

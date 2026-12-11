@@ -1,0 +1,5 @@
+# Only for running the tests (not shipped to Vercel)
+httpx==0.29.0
+uvicorn==0.56.0
+playwright==1.66.0
+skyfield==1.55

@@ -2,6 +2,7 @@
 (kundali/detail/kb_detail.json, sources stripped). Where the rule base has no rule, the classic reading is reused in plain words.
 Rule wording follows the confidence of each rule: two-source rules are stated, single-source and soften rules are
 said softly, disagreeing rules show both views in one line. Never-print rules are never printed."""
+from ..log import skipped as _skipped
 import json, os, re, datetime as dt
 from ..report import Lg, compute, norm_input, make_P, WebReport, _fix_caution, PILL
 from ..interp.gen import build_X
@@ -148,7 +149,8 @@ class plain:
     def lord(s, h): return s.F.lord(h)
     def d9(s, p):
         try: return s.c.varga_dignity(p, 9)
-        except Exception: return ''
+        except Exception:
+            _skipped(); return ''
     def well(s, p): return s.hh(p) in GOOD_H and s.dig(p) != 'debilitated'          # documented reading of "well placed"
     def hard(s, p): return s.hh(p) in HARD_H or s.dig(p) == 'debilitated' or s.F.P[p]['combust']   # reading of "afflicted"
     def conj(s, p, q): return p != q and s.sg(p) == s.sg(q)

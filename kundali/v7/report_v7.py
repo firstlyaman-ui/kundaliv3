@@ -13,6 +13,7 @@ true-sidereal-year Vimshottari. On top of that:
  a downloadable calendar, and a feedback loop (ticks stored against the unlock token only).
  Reader-facing text has no confidence percentages or jargon-heavy tables.
 Everything except those optional ticks is rule-based and computed at request time."""
+from ..log import skipped as _skipped
 import datetime as dt, html as _h, math, bisect
 from ..engine import (Chart, PL, SIGNS_HI, PL_HI, LORD, NAK, NAK_HI, YOGINI, yogini, varga_sign, body, asc_of, to_local)
 from ..lex import SIGN_EN, MON_EN
@@ -82,6 +83,7 @@ def event_fit(cc, D, C, events, gender):
             rs = [score_at(cc, D, sig, k, d_, C) for d_ in _fit_dates(e)]
             out.append(dict(kind=k, year=e['year'], month=e.get('month'), ok=any(_fit_pass(r) for r in rs), base=base_cache[k]))
         except Exception:
+            _skipped()
             continue
     return out
 
@@ -208,6 +210,7 @@ def _fit_at(inp, loc, evs, gender):
     try:
         kp = kp_promise(cc)
     except Exception:
+        _skipped()
         kp = None
     tot = wsum = 0.0
     for e in evs:
@@ -282,6 +285,7 @@ def sav_of(cc):
         for i, p in enumerate(PL): put(cc.sign(p), str(i))
         return list(ashtakavarga.get_ashtaka_varga(h2p)[1])
     except Exception:
+        _skipped()
         return None
 
 def functional(cc, p):
@@ -437,6 +441,7 @@ def engine(inp, L, now, computed, opts):
     try:
         kp = kp_promise(cc)
     except Exception:
+        _skipped()
         kp = None
     birth = cc.local
     nm_en = inp['name_en']; nm_hi = inp.get('name_hi') or nm_en
@@ -524,15 +529,18 @@ def engine(inp, L, now, computed, opts):
             it_ = {h: [(_tr_lab(lab), col, dg) for (lab, col, dg) in lst] for h, lst in it_.items()}
         chart_svg = north_chart_std(b_, it_, 300, 300, fs=16, numfs=12)
     except Exception:
+        _skipped()
         chart_svg = ''
     from .lifebook import render as render_book
     try: fit = event_fit(cc, D, C, events, gender)
-    except Exception: fit = None
+    except Exception:
+        _skipped(); fit = None
     from . import tech as _tech
     age_now = max(0, int((now - birth).days / 365.25))
     try:
         ylord_full, pvb_scores, ylord_method = _tech.varsheshwara(cc, age_now, ythis['vp']) if ythis else (None, {}, '')
     except Exception:
+        _skipped()
         ylord_full, pvb_scores, ylord_method = (ythis['ylord'] if ythis else None), {}, ''
     if ythis and ylord_full:
         ythis = dict(ythis)
@@ -546,6 +554,7 @@ def engine(inp, L, now, computed, opts):
             from .tech import html_table
             return varga_readings(cc_, lg_.t, sure_, g_, html_table, lg_.p)
         except Exception:
+            _skipped()
             return ''
     tech = dict(
         calc=opts,

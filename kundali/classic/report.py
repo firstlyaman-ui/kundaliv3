@@ -2,16 +2,16 @@
 Everything is computed per request in memory and discarded (no storage of birth data)."""
 import re, datetime as dt
 from kundali.compute import make_chart, pyjhora_data, transits
-from .analysis import Facts, fyear
-from .interp.gen import build_X, CAUTION_EN
+from ..analysis import Facts, fyear
+from ..interp.gen import build_X, CAUTION_EN
 from .build_common import Report as _Base
-from .render_pdf import *
+from ..render_pdf import *
 from .heads import *
-from .engine import YOGINI, VIM, LORD, PL, NAK_HI, PL_HI, AB_HI, SIGNS_HI
+from ..engine import YOGINI, VIM, LORD, PL, NAK_HI, PL_HI, AB_HI, SIGNS_HI
 from kundali.lex import PL_EN, SIGN_EN, NAK_EN, MON_EN, ORD_EN, sign as _sign
 from kundali.translit import name_hi as _name_hi, d2l
 from . import i18n
-from . import guna as _guna
+from .. import guna as _guna
 from .i18n_dict import _syl
 
 WD_HI=['सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार','रविवार']

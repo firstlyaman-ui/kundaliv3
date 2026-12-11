@@ -1,5 +1,6 @@
 """The Complete Kundali (v6): the classic patrika written once, with the detailed 10-year timing windows.
 Reuses the existing builders and the same computed chart (Lahiri, Swiss Ephemeris); nothing is recomputed differently."""
+from ..log import skipped as _skipped
 import re
 
 
@@ -235,6 +236,7 @@ def _add_settings(out, inp, L, now, computed):
             from ..report import compute, norm_input
             c = compute(norm_input(inp), now)[0]
     except Exception:
+        _skipped()
         return out
     if L == 'en':
         T = P = lambda a, b: b

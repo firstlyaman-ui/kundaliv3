@@ -21,12 +21,8 @@ from typing import Literal
 import logging
 logging.basicConfig(level=logging.INFO)
 from kundali.report import compute, norm_input
-from kundali.combined.merge import build_html_v6_all   # the complete kundali report
-from kundali.v7.report_v7 import build_html_v7
-from kundali.books.build import build_lifebook, build_diary   # the Life Book (v7) and the Life Diary (v8), built on the shared reading
+from kundali.builder import BUILD, BOOKS, make_report, html_to_hinglish as _html_to_hinglish   # every paid report is built here
 # Three products are sold: "v6" (complete report), "v7" (life book) and "v8" (life diary). Any other name, or an old token, means the complete report (pay.canon).
-BUILD = {'v6': build_html_v6_all, 'v7': build_lifebook, 'v8': build_diary}
-BOOKS = {'v7', 'v8'}   # built on kundali.books: they take the life questions and write Hinglish themselves
 
 app = FastAPI(title="kundali.lifebook", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
@@ -211,7 +207,7 @@ def _inp(p: Person):
     try:
         d = dt.date.fromisoformat(p.date)
         hh, mm, *ss = [int(x) for x in p.time.split(":")]
-    except Exception:
+    except (ValueError, TypeError):
         raise HTTPException(422, "Invalid date or time")
     if not (0 <= hh < 24 and 0 <= mm < 60 and all(0 <= x < 60 for x in ss)):
         raise HTTPException(422, "Invalid date or time")
@@ -228,7 +224,7 @@ def _inp(p: Person):
             z = ZoneInfo(p.tz_name or "Asia/Kolkata")
             off = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=z).utcoffset()
             tz = off.total_seconds() / 3600
-        except Exception:
+        except (ValueError, KeyError, OSError):   # ZoneInfoNotFoundError is a KeyError
             raise HTTPException(422, "Unknown time zone")
     if p.clock == "bombay" and d.year <= 1955:
         tz = 4 + 51 / 60
@@ -259,17 +255,6 @@ def _build(r: ReportReq, pages=None):
         raise HTTPException(422, "This birth date is too far back: the dasha periods for this chart ended before today")
     return inp, L, now, comp
 
-
-def _html_to_hinglish(html: str) -> str:
-    """Convert visible Devanagari text nodes in an HTML report to conversational Hinglish
-    while preserving HTML tags, attributes, <style>, <script>, and <svg> structure."""
-    from kundali.v7.authentic import hi_to_hinglish
-    parts = re.split(r'(<style\b[^>]*>.*?</style>|<script\b[^>]*>.*?</script>|<[^>]+>)', html, flags=re.S | re.I)
-    for i in range(0, len(parts), 2):
-        if parts[i] and re.search(r'[\u0900-\u097F]', parts[i]):
-            parts[i] = hi_to_hinglish(parts[i])
-    out = ''.join(parts)
-    return re.sub(r'<html\s+lang="hi"', '<html lang="en"', out, count=1)
 
 PRINT_FIX = """<style>@media screen{html{background:#e9e4dc}body{box-sizing:content-box;width:178mm;margin:24px auto 64px;padding:0 16mm 16mm;background:#FFFDF6;box-shadow:0 12px 40px -8px rgba(60,40,20,.25);border-radius:4px}body>.cover{margin:0 -16mm 12mm}}@media screen and (max-width:640px){html{background:#FFFDF6}body{width:auto;margin:0;padding:0 clamp(12px,4vw,24px) 24px;box-shadow:none;border-radius:0;font-size:clamp(14px,3.9vw,15.5px);line-height:1.6;overflow-x:hidden}body>.cover{margin:0 calc(-1*clamp(12px,4vw,24px)) 8mm}h1.khand{font-size:clamp(21px,6.2vw,28px)}h2.h{font-size:clamp(16.5px,4.8vw,19.5px)}h3.s,h3.dl{font-size:clamp(15px,4.3vw,16.5px)}.formal,.saral,.sujhav,.phase p,.qa .a,.vt .card,.versus .box{font-size:clamp(14px,3.9vw,15.5px)}table.d,table.g,.kvt.wide{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}table.d.wide{table-layout:auto;font-size:12px}table.d.wide td,table.d.wide th{overflow-wrap:normal;white-space:nowrap}.kv,.versus,.glance,.toc .cols{grid-template-columns:1fr!important}.charts.c3,.charts.c4,.grid5,.gk{grid-template-columns:1fr 1fr!important}.grid3{grid-template-columns:1fr 1fr!important}.gl{columns:1}.shloka-box{width:auto}.cv-saujanya{width:auto}.kvt td.k{white-space:normal}.orn{margin-left:8mm;margin-right:8mm}.lifebar{font-size:11px}.legend span{white-space:normal}.lifebar div{font-size:6.4pt;overflow-wrap:anywhere;padding:0 1px}}@media print{@page{@bottom-center{content:counter(page);font-size:9pt;color:#6b5a48}}@page :first{@bottom-center{content:none}}h1,h2,h3{break-after:avoid;page-break-after:avoid}svg,.charts,.card,.box,.note,.warn,tr{break-inside:avoid;page-break-inside:avoid}}</style>"""
 
@@ -361,6 +346,7 @@ def _v7_feedback(inp, r, request):
         stored = load_feedback(tok, bh) if tok else []
         stored_failed = load_failed(tok, bh) if tok else []
     except Exception:
+        logging.getLogger("kv3").warning("saved life-event ticks could not be read; using the request only", exc_info=True)
         stored, stored_failed = [], []
     extra = list(inp.get("feedback") or [])
     seen, merged = set(), []
@@ -383,10 +369,7 @@ def report(r: ReportReq, request: Request):
     inp, L, now, comp = _build(r)
     if sv == "v7" and full:
         inp = _v7_feedback(inp, r, request)
-    build_L = "hi" if (L == "hl" and sv not in BOOKS) else L
-    html, _ = BUILD[sv](inp, build_L, now, comp)
-    if L == "hl" and sv not in BOOKS:
-        html = _html_to_hinglish(html)
+    html, _ = make_report(sv, inp, L, now, comp)
     del inp, comp
     if not full: html = _preview(html, L, sv)
     have = ",".join(sorted(grants)) if grants else "none"
@@ -414,9 +397,7 @@ def pdf(r: ReportReq, request: Request):
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "r.pdf")
         def _pdf_builder(i_, l_, n_, c_, pg=None):
-            bl = "hi" if (l_ == "hl" and sv not in BOOKS) else l_
-            h_, r_ = BUILD[sv](i_, bl, n_, c_, pg) if pg is not None else BUILD[sv](i_, bl, n_, c_)
-            if l_ == "hl" and sv not in BOOKS: h_ = _html_to_hinglish(h_)
+            h_, r_ = make_report(sv, i_, l_, n_, c_, pg)
             return h_, r_
         build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK, builder=_pdf_builder)
         data = open(out, "rb").read()
@@ -446,6 +427,7 @@ def v7_feedback(body: V7FeedbackReq, request: Request):
     try:
         stored = bool(save_feedback(tok, pay.bind_hash(r), matches, failed=failed))
     except Exception:
+        logging.getLogger("kv3").warning("life-event ticks not saved", exc_info=True)
         stored = False
     return JSONResponse({"ok": True, "stored": stored, "n": len(matches), "n_failed": len(failed)}, headers=NOSTORE)
 
@@ -459,7 +441,7 @@ def v7_calendar(r: ReportReq, request: Request):
     inp, L, now, comp = _build(r)
     sv = pay.canon(r.ver)
     if sv == "v7": inp = _v7_feedback(inp, r, request)
-    html, R = BUILD[sv](inp, L, now, comp)
+    html, R = make_report(sv, inp, L, now, comp)
     del html, inp, comp
     ics = getattr(R, "ics", None) or "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
     fn = re.sub(r"[^A-Za-z0-9]+", "_", r.name.strip())[:40] + "_kundali.lifebook.ics"
@@ -476,7 +458,7 @@ async def tts(t: TTSReq, request: Request):
         return JSONResponse({"error": "locked", "detail": "Unlock the full report to listen."}, 402, headers=NOSTORE)
     try:
         import edge_tts
-    except Exception:
+    except ImportError:
         return JSONResponse({"error": "tts_unavailable"}, 501)
     voice = "hi-IN-SwaraNeural" if t.lang == "hi" else "en-IN-NeerjaNeural"
     buf = io.BytesIO()
@@ -484,6 +466,7 @@ async def tts(t: TTSReq, request: Request):
         async for ch in edge_tts.Communicate(t.text, voice).stream():
             if ch["type"] == "audio": buf.write(ch["data"])
     except Exception:
+        logging.getLogger("kv3").warning("read-aloud service failed", exc_info=True)
         return JSONResponse({"error": "tts_failed"}, 502)
     return Response(buf.getvalue(), media_type="audio/mpeg", headers=NOSTORE)
 
@@ -633,8 +616,8 @@ async def pay_webhook(request: Request):
         import json as _j
         ev = _j.loads(raw); pid = (((ev.get("payload") or {}).get("payment") or {}).get("entity") or {}).get("id")
         logging.getLogger("kv3.pay").info("webhook payment %s", pid)  # payment id only
-    except Exception:
-        pass
+    except (ValueError, AttributeError):
+        logging.getLogger("kv3.pay").warning("signed webhook with an unreadable body")
     return {"ok": True}
 
 # ---- manual UPI payments, coupons and the owner admin (see upi.py) ----
@@ -761,7 +744,7 @@ def upi_request(u: UpiReq, request: Request):
     if c and not (re.fullmatch(r"\+?[\d\s-]{8,16}", c) or re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,100}\.[A-Za-z]{2,}", c)):
         return JSONResponse({"error": "bad_contact", "detail": "Enter a phone number or an email address, or leave it blank."}, 422, headers=NOSTORE)
     try: img = _b64.b64decode(u.shot.split(",", 1)[-1], validate=True)
-    except Exception: return JSONResponse({"error": "bad_image"}, 422, headers=NOSTORE)
+    except ValueError: return JSONResponse({"error": "bad_image"}, 422, headers=NOSTORE)
     img = upi.strip_meta(img) if len(img) <= upi.MAX_SHOT else None   # magic bytes + structure check; EXIF/GPS removed
     if not img:
         return JSONResponse({"error": "bad_image", "detail": "Upload a JPG, PNG or WebP screenshot under 3 MB."}, 422, headers=NOSTORE)
@@ -784,141 +767,8 @@ def upi_status(request: Request, id: str = Query("", max_length=40)):
     if upi.status_throttled(_ip(request)): return JSONResponse({"status": "slow_down"}, 429, headers={**NOSTORE, "Retry-After": "60"})
     return JSONResponse(upi.status(id), headers=NOSTORE)
 
-@app.get("/api/cron/cleanup")
-def cron_cleanup(request: Request):
-    sec = pay._env("CRON_SECRET")
-    if not sec or request.headers.get("authorization") != f"Bearer {sec}": raise HTTPException(401)
-    return JSONResponse(upi.cleanup(), headers=NOSTORE)
-
-ADM = {**NOSTORE, "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin"}
-def _sid(req: Request): return upi.session_id(req.cookies.get(upi.COOKIE))
-def _is_admin(req: Request): return _sid(req) is not None
-def _admin_ip_ok(req: Request) -> bool:
-    allow = [x.strip() for x in (os.environ.get("ADMIN_ALLOWED_IPS") or "").split(",") if x.strip()]
-    return (not allow) or (_ip(req) in allow)
-
-def _origin_ok(req: Request):
-    """Admin POSTs must come from this site: Origin (or, failing that, Referer) has to match the Host."""
-    o = req.headers.get("origin") or req.headers.get("referer")
-    return bool(o) and _up.urlparse(o).netloc == req.headers.get("host")
-async def _form(req: Request):
-    return {k: v[-1] for k, v in _up.parse_qs((await req.body()).decode("utf-8", "replace")[:5000]).items()}
-async def _admin_post(req: Request):
-    """Signed-in + same origin + valid CSRF token, or 403. Returns the parsed form."""
-    sid = _sid(req)
-    if not _admin_ip_ok(req) or not sid or not _origin_ok(req): raise HTTPException(403)
-    f = await _form(req)
-    if not _hm.compare_digest(f.get("csrf", ""), upi.csrf_token(sid)): raise HTTPException(403)
-    return f
-def _adm_html(req: Request, page, status=200):
-    sid = _sid(req)
-    page = upi.add_csrf(page, upi.csrf_token(sid) if sid else upi.login_csrf())
-    return HTMLResponse(page, status, headers=ADM)
-def _redir(to): return Response(status_code=303, headers={**ADM, "Location": to})
-
-@app.get("/admin", response_class=HTMLResponse)
-def admin_home(request: Request, f: str = "pending", m: str = ""):
-    if not _admin_ip_ok(request): raise HTTPException(403)
-    if not _is_admin(request): return _adm_html(request, upi.login_page())
-    st = upi.store()
-    if not st: return _adm_html(request, upi._page("Admin", '<div class="glass" style="padding:24px">Storage is not connected (BLOB_READ_WRITE_TOKEN missing).</div>'))
-    try: upi.cleanup(st)
-    except Exception: logging.getLogger("kv3.upi").warning("cleanup failed")
-    recs, _ = upi.all_requests(st)
-    return _adm_html(request, upi.list_page(recs, f if f in ("pending", "approved", "rejected", "all") else "pending", m[:300], upi.coupon_limits(st, recs)))
-
-@app.post("/admin/login")
-async def admin_login(request: Request):
-    if not _admin_ip_ok(request) or not _origin_ok(request): raise HTTPException(403)
-    ip = _ip(request)
-    if upi.throttled(ip):
-        return _adm_html(request, upi.login_page("Too many wrong attempts. Try again later."), 429)
-    f = await _form(request)
-    if not upi.check_login_csrf(f.get("csrf", "")):
-        return _adm_html(request, upi.login_page("This sign-in form expired. Please try again."), 403)
-    if not upi.check_password(f.get("password", "")):
-        upi.record_fail(ip); upi.audit("login", "", ip, "fail"); await asyncio.sleep(1.5)
-        return _adm_html(request, upi.login_page("Wrong password."), 401)
-    upi.audit("login", "", ip, "ok")
-    r = _redir("/admin")
-    r.set_cookie(upi.COOKIE, upi.make_session(), max_age=upi.SESSION_TTL, httponly=True, samesite="strict", path="/admin",
-                 secure=bool(os.environ.get("VERCEL")) or request.url.scheme == "https")
-    return r
-
-@app.post("/admin/logout")
-async def admin_logout(request: Request):
-    if _sid(request): await _admin_post(request)        # a live session needs the CSRF token to sign out
-    upi.end_session(request.cookies.get(upi.COOKIE))     # server-side: the old cookie stops working everywhere
-    r = _redir("/admin"); r.delete_cookie(upi.COOKIE, path="/admin"); return r
-
-@app.post("/admin/decide")
-async def admin_decide(request: Request):
-    f = await _admin_post(request); rid = f.get("id", "")
-    if not upi.ID_RE.match(rid): raise HTTPException(400)
-    act = {"approve": "approved", "reject": "rejected"}.get(f.get("action"))
-    if not act: raise HTTPException(400)
-    res, info = upi.decide(rid, act)
-    upi.audit("approve" if act == "approved" else "reject", rid, _ip(request), res)
-    if res == "limit":
-        rec = upi.store().get(f"kv3/req/{rid}/r.json")
-        rj = _json.loads(rec) if rec else {}
-        msg = upi.limit_msg(info, rj.get("paise"), int(rj.get("list_price", upi.PRICE)) * 100)
-    else:
-        msg = {"ok": f"Request {rid[:8]}… {act}.", "already": "That request was already decided.", "missing": "Request not found.",
-               "duplicate": "Not approved: this UTR is already used by another request. One UTR can unlock only one report."}[res]
-    return _redir("/admin?" + _up.urlencode({"f": f.get("f", "pending"), "m": msg}))
-
-@app.get("/admin/shot/{rid}")
-def admin_shot(rid: str, request: Request):
-    if not _admin_ip_ok(request) or not _is_admin(request): raise HTTPException(403)
-    st = upi.store()
-    if not upi.ID_RE.match(rid) or not st: raise HTTPException(404)
-    for b in st.list(f"kv3/req/{rid}/shot."):
-        ext = b["pathname"].rsplit(".", 1)[-1]
-        data = st.get(b["pathname"])
-        if data: return Response(data, media_type={"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}.get(ext, "application/octet-stream"),
-                                 headers={**ADM, "Content-Security-Policy": "default-src 'none'; img-src 'self'; sandbox",
-                                          "Content-Disposition": f'inline; filename="screenshot.{ext}"'})
-    raise HTTPException(404)
-
-@app.get("/admin/audit", response_class=HTMLResponse)
-def admin_audit(request: Request):
-    if not _admin_ip_ok(request): raise HTTPException(403)
-    if not _is_admin(request): return _adm_html(request, upi.login_page())
-    st = upi.store()
-    if not st: return _redir("/admin")
-    return _adm_html(request, upi.audit_page(upi.audit_rows(st)))
-
-@app.get("/admin/coupons", response_class=HTMLResponse)
-def admin_coupons(request: Request, m: str = ""):
-    if not _admin_ip_ok(request): raise HTTPException(403)
-    if not _is_admin(request): return _adm_html(request, upi.login_page())
-    if not upi.store(): return _redir("/admin")
-    return _adm_html(request, upi.coupons_page(upi.all_coupons(), m[:200]))
-
-@app.post("/admin/coupons/new")
-async def admin_coupon_new(request: Request):
-    f = await _admin_post(request)
-    if not upi.store(): return _redir("/admin")
-    res = upi.save_coupon(f.get("code", ""), f.get("type", ""), f.get("value", ""), f.get("expires") or None, f.get("max_uses"), f.get("note", ""))
-    upi.audit("coupon_new", upi.norm_code(f.get("code")), _ip(request), res)
-    msg = {"ok": f"Coupon {upi.norm_code(f.get('code'))} created.", "exists": "A coupon with that code already exists.",
-           "bad_code": "Code must be 3–24 letters, digits, - or _.", "bad_type": "Pick percent or flat.",
-           "bad_value": "Value must be 1–100 for percent, or at least ₹1 for flat.", "bad_expiry": "Invalid expiry date.",
-           "bad_max": "Max uses must be 1 or more (or blank)."}[res]
-    return _redir("/admin/coupons?" + _up.urlencode({"m": msg}))
-
-@app.post("/admin/coupons/act")
-async def admin_coupon_act(request: Request):
-    f = await _admin_post(request); code = upi.norm_code(f.get("code"))
-    if not upi.CODE_RE.match(code): raise HTTPException(400)
-    a = f.get("action")
-    if a == "delete": upi.delete_coupon(code); msg = f"Coupon {code} deleted."
-    elif a in ("enable", "disable"):
-        res = upi.set_enabled(code, a == "enable"); msg = f"Coupon {code} {a}d." if res == "ok" else "Coupon not found."
-    else: raise HTTPException(400)
-    upi.audit("coupon_" + a, code, _ip(request), "ok")
-    return _redir("/admin/coupons?" + _up.urlencode({"m": msg}))
+from routes.admin import router as _admin_router   # admin routes live in routes/admin.py
+app.include_router(_admin_router)
 
 @app.get("/robots.txt")
 def robots():
@@ -960,82 +810,8 @@ def app_icon(name: str):
     if name not in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"): raise HTTPException(404)
     return Response((ROOT / "web" / "icons" / name).read_bytes(), media_type="image/png", headers={"Cache-Control": "public, max-age=604800"})
 
-# ---------------- free tools: daily Panchang, chart facts for the chat, career finder, share card ----------------
-class PanchangReq(BaseModel):
-    date: str = Field(max_length=10, pattern=r"^\d{4}-\d{2}-\d{2}$")
-    place: str = Field(default="", max_length=160)
-    lat: float = Field(ge=-66.5, le=66.5)
-    lon: float = Field(ge=-180, le=180)
-    tz: float | None = Field(default=None, ge=-14, le=14)
-    tz_name: str | None = Field(default=None, max_length=64)
-    @field_validator("place", mode="before")
-    @classmethod
-    def _clean_place(cls, v): return Person._clean_text(v)
-    @field_validator("tz_name", mode="before")
-    @classmethod
-    def _clean_tzn(cls, v): return Person._clean_tz(v)
-
-@app.post("/api/panchang")
-def api_panchang(r: PanchangReq):
-    from kundali.tools import day_panchang
-    try: d = dt.date.fromisoformat(r.date)
-    except ValueError: raise HTTPException(422, "Not a real calendar date.")
-    if not (1900 <= d.year <= 2100): raise HTTPException(422, "Pick a date between 1900 and 2100.")
-    tz = r.tz
-    if tz is None:
-        try: tz = dt.datetime(d.year, d.month, d.day, 12, tzinfo=ZoneInfo(r.tz_name or "Asia/Kolkata")).utcoffset().total_seconds() / 3600
-        except Exception: raise HTTPException(422, "Unknown time zone")
-    return JSONResponse(day_panchang(d, r.lat, r.lon, tz, r.place.strip() or f"{r.lat:.2f}, {r.lon:.2f}"), headers={"Cache-Control": "no-store"})
-
-def _facts(p: Person):
-    from kundali.tools import chart_facts, numbers_for, fallback_answers, chat_prompt
-    inp = norm_input(_inp(p))
-    now = dt.datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
-    comp = compute(inp, now)
-    if comp[3].cur_md is None:
-        raise HTTPException(422, "This birth date is too far back: the dasha periods for this chart ended before today")
-    f = chart_facts(comp[3], numbers_for(dt.date(inp["Y"], inp["M"], inp["D"]), inp["name_en"], now))
-    del inp, comp
-    return f, fallback_answers(f), chat_prompt(f)
-
-@app.post("/api/facts")
-def api_facts(p: Person):
-    """What the chart says, without the birth data: for the chat, the career finder and the share card. Nothing is stored."""
-    f, A, prompt = _facts(p)
-    return JSONResponse({"facts": f, "answers": A, "prompt": prompt, "server_ai": _ai_on()}, headers=NOSTORE)
-
-def _ai_on():
-    return bool(os.environ.get("KV3_AI_KEY") and os.environ.get("KV3_AI_URL") and os.environ.get("KV3_AI_MODEL"))
-
-class AskReq(Person):
-    question: str = Field(min_length=1, max_length=500)
-    history: list[str] | None = Field(default=None, max_length=6)
-
-@app.post("/api/ask")
-def api_ask(r: AskReq):
-    """Optional: answers through a paid or keyed chat service set in the server's settings (off unless all three
-    KV3_AI_URL, KV3_AI_KEY and KV3_AI_MODEL are set). Without them the tools page uses the free service from the browser."""
-    if not _ai_on(): raise HTTPException(404, "Not available")
-    import json as _json, urllib.request as _ur
-    f, A, prompt = _facts(r)
-    msgs = [{"role": "system", "content": prompt}]
-    for i, h in enumerate((r.history or [])[-6:]):
-        msgs.append({"role": "user" if i % 2 == 0 else "assistant", "content": str(h)[:1500]})
-    msgs.append({"role": "user", "content": r.question})
-    body = _json.dumps({"model": os.environ["KV3_AI_MODEL"], "messages": msgs, "max_tokens": 600, "temperature": 0.4}).encode()
-    req = _ur.Request(os.environ["KV3_AI_URL"].rstrip("/") + "/chat/completions", data=body, method="POST",
-                      headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["KV3_AI_KEY"]})
-    try:
-        with _ur.urlopen(req, timeout=25) as resp:
-            out = _json.loads(resp.read().decode())
-        text = out["choices"][0]["message"]["content"].strip()
-    except Exception:
-        return JSONResponse({"busy": True}, 503, headers=NOSTORE)
-    return JSONResponse({"answer": text[:4000]}, headers=NOSTORE)
-
-@app.get("/tools", response_class=HTMLResponse)
-def tools_page():
-    return HTMLResponse(TOOLS_HTML, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_TOOLS})
+from routes.tools import router as _tools_router   # tools routes live in routes/tools.py
+app.include_router(_tools_router)
 
 @app.get("/{slug}", response_class=HTMLResponse)
 def legal_page(slug: str):

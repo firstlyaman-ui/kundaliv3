@@ -3,6 +3,7 @@
 Order of the book: what is happening now and why → when it eases → each problem answered plainly → the next
 12 months → who you are → your numbers → simple practices → your check of past years.
 One small birth chart, no tables of degrees, no jargon unless explained in the same line."""
+from ..log import skipped as _skipped
 import html as _h
 import json
 from . import texts as X
@@ -174,19 +175,22 @@ def render(inp, L, now, E, F, R):
         from ..v7.authentic import partner_match_block
         if (E.get('tech') or {}).get('match'): qa.append(partner_match_block(E['tech']['match'], P, T))
     except Exception:
+        _skipped()
         pass
     s3 = S('answers', 'आपके प्रश्न, सीधे उत्तर', 'Your questions, plain answers', ''.join(qa))
 
     # ---------------------------------------------------------------- 4. next 12 months
     ms = R.months(12)
     cells = []
+    tip_n = {}
     for m in ms:
         g = m.get('grade', 'average')
+        tip_n[g] = tip_n.get(g, -1) + 1
         lord = m.get('lord')
         th = X.MONTH_LORD.get(lord)
         cells.append(f'<div class="m"><b>{ym(m["start"])}</b><span class="pill m-{g}">{T(*X.MONTH_GRADE.get(g, X.MONTH_GRADE["average"]))}</span>'
                      + (f'<p class="small"><b>{T(*X_PL(lord))}:</b> {P(*th)}</p>' if th else '')
-                     + f'<p class="small">{P(*X.MONTH_TIP.get(g, X.MONTH_TIP["average"]))}</p></div>')
+                     + f'<p class="small">{P(*X.pick(X.MONTH_TIP.get(g, X.MONTH_TIP["average"]), tip_n[g]))}</p></div>')
     muh = E.get('muh') or {}
     s4 = S('months', 'अगले 12 महीने', 'The next 12 months',
            f'<p>{P("हर महीना आपके जन्मदिन-वर्ष के हिसाब से है (महीना जन्म-तिथि से शुरू होता है)।", "Each month is counted from your birthday-year (a month starts on your birth date).")}</p>'
@@ -228,6 +232,7 @@ def render(inp, L, now, E, F, R):
         from ..v7.appendix import render_verify
         s9 = S('verify', 'बीते वर्षों की जाँच', 'A check of past years', render_verify(lg, E['allw'], (E.get('tech') or {}).get('failed') or [], E['now']))
     except Exception:
+        _skipped()
         s9 = ''
 
     meth = (f'<p>{P("यह पुस्तक नियमों से बनती है, किसी एआई से नहीं: एक ही जन्म-विवरण से हर बार वही पुस्तक। ग्रह-स्थिति स्विस एफेमेरिस से (लाहिरी अयनांश, पूर्ण-राशि भाव) निकाली गई है; दशा विंशोत्तरी है।", "This book is made by rules, not by an AI: the same birth details always give the same book. Planet positions come from the Swiss Ephemeris (Lahiri ayanamsa, whole-sign houses); periods are Vimshottari.")}</p>'

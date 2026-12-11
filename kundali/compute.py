@@ -1,5 +1,6 @@
 """Per-request computation: PyJHora strengths/ashtakavarga + exact transit ingress lists.
 Nothing is stored; every value is computed in memory for the request and discarded."""
+from .log import skipped as _skipped
 import datetime as dt, os, sys, types, io, contextlib
 _HERE=os.path.dirname(os.path.abspath(__file__))
 _VENDOR=os.path.join(os.path.dirname(_HERE),'vendor')
@@ -8,6 +9,7 @@ if os.path.isdir(_VENDOR) and _VENDOR not in sys.path: sys.path.insert(0,_VENDOR
 for _m in ('geocoder','timezonefinder','geopy','geopy.geocoders'):
     try: __import__(_m)
     except Exception:
+        _skipped()
         mod=types.ModuleType(_m)
         if _m=='timezonefinder':
             class TimezoneFinder:  # noqa
@@ -47,8 +49,8 @@ def pyjhora_data(Y,M,D,h,mi,s,tz,lat,lon):
     def plain(x):
         if isinstance(x,dict): return {k:plain(v) for k,v in x.items()}
         if isinstance(x,(list,tuple)): return [plain(v) for v in x]
-        try: return x.item()
-        except Exception: return x
+        item = getattr(x, "item", None)   # numpy numbers become plain Python numbers; everything else stays
+        return item() if callable(item) else x
     return plain(R)
 TR_END=dt.datetime(2084,6,30)
 def transits(c,now):

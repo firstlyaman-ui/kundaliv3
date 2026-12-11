@@ -3,6 +3,7 @@ Facts (positions, panchang, vargas, periods, transits, ashtakavarga) come from t
 against a second calculation where one exists. Interpretive sentences print only when the rule passes the
 2-independent-works gate (kb_gate.json, same gate as detail); anything else is labelled Unverified or left out.
 No book, author or engine names are printed. Birth data is used in memory only."""
+from ..log import skipped as _skipped
 import re, datetime as dt, html as _h
 from ..report import Lg, compute, norm_input
 from ..engine import PL, LORD, NAK_HI, SIGNS_HI, VY, VIM, YOGINI, yogini as _yogini, asc_of, to_local, dms, varga_sign
@@ -108,6 +109,7 @@ def _unv_hi(x):
     try:
         from ..engine import PL_HI as _P
     except Exception:
+        _skipped()
         _P = {}
     def pl(t):
         for e, h in _P.items(): t = re.sub(r"\b" + e + r"\b", h, t)
@@ -285,6 +287,7 @@ def build_full(inp, L='en', now=None, computed=None, pages=None):
             if v: diffs.append(abs(((v[0] * 30 + v[1]) - c.pos[p] + 180) % 360 - 180) * 60)
         if len(diffs) == 7: CHECKS.append(T(f'ग्रह-स्थिति दूसरी अलग गणना से मिलाई: अधिकतम अंतर {max(diffs):.2f} कला।', f'Planet longitudes compared with a second, separate calculation: largest difference {max(diffs):.2f} arc-minutes.'))
     except Exception:
+        _skipped()
         pass
     CHECKS.append(T('हर ग्रह की स्थिति (उच्च/नीच/मूलत्रिकोण/स्वराशि/मित्रता) मानक तालिकाओं से दोबारा निकाली गई।', 'Each planet’s dignity (exalted / debilitated / moolatrikona / own / friendship) was re-derived from the standard tables.'))
     b3 += D.planets()

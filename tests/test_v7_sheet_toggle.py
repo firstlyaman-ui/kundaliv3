@@ -1,13 +1,13 @@
 """Brief/Detailed must work inside the home-page report sheet (iframe srcdoc + CSP).
 Uses a generic Lucknow chart. Demo unlock only. Never prints secrets.
-Run: PAYMENT_MODE=demo /workspace/pwvenv/bin/python tests/test_v7_sheet_toggle.py
+Run: python tests/test_v7_sheet_toggle.py (needs: pip install playwright && playwright install chromium)
 """
 import os, sys, time, tempfile, secrets, socket, subprocess, signal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-SHOT = Path("/workspace/kv3-final-shots/kv3-v7-detailed-fixed-390.png")
+SHOT = Path(os.environ.get("KV3_SHOT_DIR", tempfile.gettempdir())) / "kv3-v7-detailed-390.png"
 fails = []
 
 def check(name, cond, extra=""):
@@ -30,7 +30,7 @@ port = free_port()
 env = os.environ.copy()
 env["PYTHONPATH"] = str(ROOT)
 proc = subprocess.Popen(
-    [sys.executable if "kundali-venv" in sys.executable else "/workspace/kundali-venv/bin/python",
+    [sys.executable,
      "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
     cwd=str(ROOT), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
 )
@@ -47,6 +47,9 @@ try:
         raise SystemExit("server did not start")
 
     from playwright.sync_api import sync_playwright
+    # Google Chrome where installed, otherwise the Chromium that Playwright downloads
+    CHROME = dict(headless=True)
+    if os.environ.get("KV3_USE_CHROME"): CHROME.update(channel="chrome", args=["--headless=new"])
 
     def fill_and_open(page, lang="en"):
         page.goto(base + "/", wait_until="domcontentloaded")
@@ -118,7 +121,7 @@ try:
 
     with sync_playwright() as p:
         # --- Chromium 390px (preview + unlocked, langs, version tabs) ---
-        browser = p.chromium.launch(channel="chrome", headless=True, args=["--headless=new"])
+        browser = p.chromium.launch(**CHROME)
         context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         page = context.new_page()
         frame = fill_and_open(page, "en")
@@ -189,7 +192,7 @@ try:
             print("WebKit unavailable or failed:", type(e).__name__, str(e)[:300])
             print("SKIP WebKit iPhone (host missing WebKit libraries, no root to install):", str(e)[:180])
             # Chromium fallback screenshot so the required artifact still exists
-            browser = p.chromium.launch(channel="chrome", headless=True, args=["--headless=new"])
+            browser = p.chromium.launch(**CHROME)
             context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
                                           user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
             page = context.new_page()

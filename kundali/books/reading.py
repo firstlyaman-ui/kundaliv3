@@ -3,6 +3,7 @@
 Input: analysis.Facts for the (possibly corrected) birth time, plus the Life Book timing engine's windows.
 Output: plain verdicts per life area, the current period and how hard it is, and month / year timing.
 No HTML here."""
+from ..log import skipped as _skipped
 import datetime as dt
 from ..engine import LORD, PL
 from . import texts as X
@@ -34,7 +35,8 @@ class Reading:
     # ---------------------------------------------------------------- planets and periods
     def strong(s, p):
         try: return s.F.strong(p)
-        except Exception: return 0.0
+        except Exception:
+            _skipped(); return 0.0
 
     def ptone(s, p):
         """How a planet's period tends to feel for this chart: ('good'|'mixed'|'hard', score)."""
@@ -73,7 +75,8 @@ class Reading:
     # ---------------------------------------------------------------- Saturn
     def saturn(s):
         try: st = s.F.saturn_status()
-        except Exception: return None
+        except Exception:
+            _skipped(); return None
         k = st.get('kind')
         if not k: return dict(on=False, next=st.get('next'), last=st.get('last'))
         kind, phase = k
@@ -185,7 +188,8 @@ class Reading:
             lines.append(X.PLANET_AREA.get((key, p)) or X.PLANET_IN[p])
         # 3. planets looking at the area
         for p in ('Jupiter', 'Saturn', 'Mars'):
-            if p not in F.occ(h) and h in F.aspects(p): lines.append(X.ASPECT_ON[p])
+            if p not in F.occ(h) and h in F.aspects(p):
+                lines.append(X.pick(X.ASPECT_ON[p], X.AREA_N[key]))   # wording turns with the area, so it differs area to area
         # 4. the natural planet of the area
         for k in kar:
             if k in ('Rahu', 'Ketu') or k == L: continue
@@ -205,7 +209,7 @@ class Reading:
             ruled = p not in ('Rahu', 'Ketu') and any(hh in F.owns(p) for hh in hs)
             if ruled or F.h_of(p) in hs or p in kar: sup.append((p, a, b, tone))
         out = dict(key=key, title=A['t'], level=level, score=round(sc, 2), lines=lines,
-                   verdict=X.VERDICT[level], advice=X.ADVICE.get(key),
+                   verdict=X.pick(X.VERDICT[level], X.AREA_N[key]), advice=X.ADVICE.get(key),
                    next=s.windows(A['win']) if A['win'] else [], past=s.windows(A['win'], future=False) if A['win'] else [], periods=sup)
         if key == 'health':
             weak = sorted(range(1, 13), key=lambda hh: F.house_score(hh))[:3]
@@ -221,7 +225,8 @@ def _special(s, key):
     F = s.F; L = []; adj = 0.0; cap = None
     if key == 'marriage':
         try: m = F.manglik()
-        except Exception: m = None
+        except Exception:
+            _skipped(); m = None
         if m and m.get('present') and m.get('strength') != 'cancelled':
             if m.get('canc'):
                 L.append(('मंगल की स्थिति विवाह में गर्माहट की ओर इशारा करती है ("मांगलिक"), पर कुंडली में इसका संतुलन भी है; इसलिए इसे डर की बात न मानें, केवल स्वभाव-मिलान पर ध्यान दें।',

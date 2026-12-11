@@ -59,9 +59,15 @@ DIG = {'exalted': ('वहाँ वह अपनी सबसे अच्छ�
        'moolatrikona': ('वहाँ वह अपने सबसे सहज स्थान पर है, इसलिए भरोसेमंद ढंग से काम करता है।', 'There it is in its most natural seat, so it works reliably.'),
        'own': ('वहाँ वह अपने ही घर में है, इसलिए आराम से और भरोसे से काम करता है।', 'There it is in its own home, so it works comfortably and reliably.'),
        'great friend': ('वहाँ वह बहुत मित्र स्थान पर है, इसलिए अच्छा काम करता है।', 'There it is among close friends, so it works well.'),
-       'friend': ('वहाँ वह मित्र स्थान पर है, इसलिए ठीक से काम करता है।', 'There it is in friendly ground, so it works well enough.'),
-       'neutral': ('वहाँ वह न अच्छे न बुरे स्थान पर है; फल आपके प्रयास पर अधिक टिकता है।', 'There it is on neutral ground; the result depends more on your own effort.'),
-       'enemy': ('वहाँ वह असहज स्थान पर है, इसलिए खिंचाव के साथ काम करता है और पूरा फल देर से देता है।', 'There it is in uncomfortable ground, so it works against friction and gives its result late or only in part.'),
+       'friend': [('वहाँ वह मित्र स्थान पर है, इसलिए ठीक से काम करता है।', 'There it is in friendly ground, so it works well enough.'),
+                  ('वहाँ उसे मित्र का सहारा मिलता है, इसलिए वह अपना काम ठीक-ठाक कर लेता है।', 'There it has a friend to lean on, so it does its work fairly well.'),
+                  ('वहाँ का माहौल उसके अनुकूल है, इसलिए उसका फल सामान्यतः समय पर आता है।', 'The setting there suits it, so its result usually arrives on time.')],
+       'neutral': [('वहाँ वह न अच्छे न बुरे स्थान पर है; फल आपके प्रयास पर अधिक टिकता है।', 'There it is on neutral ground; the result depends more on your own effort.'),
+                   ('वहाँ उसे न मदद मिलती है न रुकावट; जितना आप करेंगे, उतना वह देगा।', 'There it gets neither help nor hindrance; it gives back about as much as you put in.'),
+                   ('वहाँ वह तटस्थ है, इसलिए इसका फल बाकी कुंडली और आपके चुनावों से तय होता है।', 'There it is impartial, so its result is shaped by the rest of the chart and by your choices.')],
+       'enemy': [('वहाँ वह असहज स्थान पर है, इसलिए खिंचाव के साथ काम करता है और पूरा फल देर से देता है।', 'There it is in uncomfortable ground, so it works against friction and gives its result late or only in part.'),
+                 ('वहाँ वह शत्रु के घर में है, इसलिए इसका फल पाने के लिए अधिक मेहनत लगती है।', 'There it sits in an unfriendly house, so its result takes more effort to draw out.'),
+                 ('वहाँ उसे सहयोग कम मिलता है; फल आता है, पर देर से और कुछ कम।', 'There it finds little support; the result comes, but late and somewhat reduced.')],
        'great enemy': ('वहाँ वह बहुत असहज स्थान पर है, इसलिए इसके फल में बार-बार अड़चन आती है।', 'There it is in hostile ground, so its results keep meeting obstacles.'),
        'debilitated': ('वहाँ वह अपनी सबसे कमज़ोर अवस्था में है, इसलिए इसका फल अपने-आप नहीं मिलता।', 'There it is at its weakest, so its results do not come on their own.')}
 NB = ('पर कुंडली में एक दूसरा ग्रह इस कमज़ोरी को संभाल लेता है: शुरुआत कठिन रहती है, और बाद में यही कमज़ोरी ताक़त बन जाती है।',
@@ -192,12 +198,24 @@ PLANET_ROLE = {'Sun': ('आत्मविश्वास, पद, पिता,
                'Ketu': ('अलगाव, खोज, आध्यात्म, अचानक अंत और भीतर की ओर मुड़ना', 'detachment, research, the spiritual, sudden endings and turning inward')}
 
 PERIOD_TONE = {
-    'good': ('ये वर्ष आपके पक्ष में चलते हैं: प्रयास का फल मिलता है, और इस दौर में बनाई चीज़ें आगे काम आती हैं।',
-             'These years run in your favour: effort is rewarded, and what you build in this stretch keeps serving you later.'),
-    'mixed': ('ये वर्ष मिले-जुले हैं: एक तरफ़ कुछ बनता है, दूसरी तरफ़ कुछ खिसकता है। फल इस पर टिकता है कि आप किस बात पर ध्यान देते हैं।',
-              'These years are mixed: something gets built on one side while something slips on another. The result depends on what you give your attention to.'),
-    'hard': ('ये वर्ष भारी हैं: दबाव, देरी या नुक़सान के दौर आते हैं, और आसान रास्ता अक्सर ग़लत निकलता है। यही वर्ष सबसे गहरा सबक़ भी देते हैं।',
-             'These years are heavy: phases of pressure, delay or loss come, and the easy way out often turns out to be the wrong one. These are also the years that teach the most.')}
+    'good': [('ये वर्ष आपके पक्ष में चलते हैं: प्रयास का फल मिलता है, और इस दौर में बनाई चीज़ें आगे काम आती हैं।',
+              'These years run in your favour: effort is rewarded, and what you build in this stretch keeps serving you later.'),
+             ('यह दौर साथ देता है: मेहनत जल्दी दिखती है, और लोग आपकी बात सुनते हैं।',
+              'This stretch works with you: hard work shows sooner, and people listen to what you say.'),
+             ('यह अनुकूल समय है: जो नींव अभी डालेंगे, वह लंबे समय तक टिकेगी।',
+              'This is a supportive time: a foundation laid now tends to last a long while.')],
+    'mixed': [('ये वर्ष मिले-जुले हैं: एक तरफ़ कुछ बनता है, दूसरी तरफ़ कुछ खिसकता है। फल इस पर टिकता है कि आप किस बात पर ध्यान देते हैं।',
+               'These years are mixed: something gets built on one side while something slips on another. The result depends on what you give your attention to.'),
+              ('इस दौर में अच्छे और कठिन दोनों पल आते हैं; एक-एक कदम सोचकर उठाना यहाँ सबसे काम आता है।',
+               'This stretch brings both good and hard moments; taking one considered step at a time helps most here.'),
+              ('यह दौर बीच का है: कुछ काम आसानी से बनते हैं, कुछ में धैर्य चाहिए।',
+               'This stretch sits in the middle: some things come easily, others need patience.')],
+    'hard': [('ये वर्ष भारी हैं: दबाव, देरी या नुक़सान के दौर आते हैं, और आसान रास्ता अक्सर ग़लत निकलता है। यही वर्ष सबसे गहरा सबक़ भी देते हैं।',
+              'These years are heavy: phases of pressure, delay or loss come, and the easy way out often turns out to be the wrong one. These are also the years that teach the most.'),
+             ('यह दौर कसौटी का है: काम धीरे बनते हैं, इसलिए बड़े दाँव से बचें और जो है उसे संभालें।',
+              'This stretch tests you: things move slowly, so avoid big gambles and look after what you already have.'),
+             ('इस समय बोझ अधिक रहता है; नियमित दिनचर्या और भरोसेमंद लोग इसे हल्का करते हैं।',
+              'The load is heavier at this time; a steady routine and people you trust make it lighter.')]}
 
 STAGE = [(0, 12, ('बचपन में इसका असर घर, माता-पिता और स्वास्थ्य के रास्ते महसूस होता है।', 'In childhood this is felt through home, parents and health.')),
          (12, 22, ('इस उम्र में इसका असर पढ़ाई, दोस्तों और आत्मविश्वास पर सबसे अधिक दिखता है।', 'At this age it shows most in studies, friendships and self-confidence.')),
@@ -370,3 +388,27 @@ MOON_WITH = {'Sun': ('सूर्य आपके चंद्रमा के 
              'Saturn': ('शनि आपके चंद्रमा के साथ है: मन गंभीर और ज़िम्मेदार है, पर इस पर उदासी, डर और अकेलेपन की परत चढ़ सकती है।', 'Saturn sits with your Moon: the mind is serious and responsible, but a layer of sadness, fear and loneliness can settle on it.'),
              'Rahu': ('राहु आपके चंद्रमा के साथ है: मन बेचैन, कल्पनाओं से भरा और कभी-कभी भ्रम या बेवजह डर में फँसने वाला है।', 'Rahu sits with your Moon: the mind is restless, full of imagination, and at times caught in confusion or fear without cause.'),
              'Ketu': ('केतु आपके चंद्रमा के साथ है: मन भीतर की ओर मुड़ा है; अचानक उदासीनता या खालीपन आ सकता है, पर गहरी अंतर्दृष्टि भी।', 'Ketu sits with your Moon: the mind turns inward; sudden detachment or emptiness can come, along with deep insight.')}
+
+
+# Wordings used in turn wherever the same line would otherwise repeat in one diary.
+LOOK_BACK = [('बीते समय में कुंडली ने ये समय चिह्नित किए; अगर इनमें से कुछ सच में हुआ था, तो आगे की तारीख़ों पर भरोसा बढ़ता है:',
+              'Looking back, the chart marked these times; if some of them really happened, you can trust the dates ahead more:'),
+             ('पिछले वर्षों में ये समय इसी विषय से जुड़े थे; इन्हें अपनी याद से मिलाकर देखिए:',
+              'In past years these times were tied to this subject; check them against what you remember:'),
+             ('पीछे मुड़कर देखें तो ये दौर इस विषय के लिए अहम थे; जो मेल खाएँ, वे आगे की तारीख़ों को पक्का करते हैं:',
+              'Looking back, these stretches mattered for this subject; the ones that match your memory make the dates ahead firmer:')]
+NO_KNOT = [('इस हिस्से में कोई गहरी गाँठ नहीं है। जो कठिनाई आती है, वह समय के दौर से आती है, कुंडली की बनावट से नहीं।',
+            'There is no deep knot in this part of your chart. Whatever difficulty comes, comes from the timing of periods, not from how the chart is built.'),
+           ('यहाँ कुंडली में कोई स्थायी रुकावट नहीं दिखती; जो अड़चन आए, वह किसी दौर के साथ आती और जाती है।',
+            'The chart shows no lasting block here; any hurdle that comes arrives and leaves with a particular period.'),
+           ('इस विषय की बनावट साफ़ है; परेशानी आए तो वह समय की होती है और समय के साथ हटती है।',
+            'The make-up for this subject is clear; if trouble comes, it belongs to the timing and passes with it.')]
+YEAR_FEEL = {'strong': [('यह आगे के वर्षों में आसान वर्षों में से है: जो काम टल रहे थे उन्हें इसी वर्ष आगे बढ़ाइए।', 'This is one of the easier years ahead: move forward with what you have been putting off.'),
+                        ('यह वर्ष साथ देता है: नई शुरुआत और बड़े फ़ैसलों के लिए अच्छा समय है।', 'This year is on your side: a good time for fresh starts and bigger decisions.'),
+                        ('यह खुला वर्ष है: रुके काम चल पड़ते हैं, इसलिए योजनाओं को अमल में लाइए।', 'This is an open year: stalled work starts moving, so put plans into action.')],
+             'average': [('यह सामान्य वर्ष है: न बहुत भारी, न बहुत हल्का; नतीजा आपकी तैयारी पर टिकेगा।', 'This is an ordinary year: neither heavy nor light; the result will depend on your preparation.'),
+                         ('यह संतुलित वर्ष है: स्थिर कदम और नियमित मेहनत यहाँ अच्छा फल देते हैं।', 'This is a balanced year: steady steps and regular effort pay off well here.'),
+                         ('यह बीच का वर्ष है: बड़ा उतार-चढ़ाव नहीं, इसलिए धीरे-धीरे आगे बढ़ने का समय है।', 'This is a middling year: no big swings, so it is a time to move ahead gradually.')],
+             'weak': [('यह भारी वर्ष है: बड़े जोखिम, नया कर्ज़ और जल्दबाज़ी के फ़ैसले टालिए, और शरीर-मन की देखभाल बढ़ाइए।', 'This is a heavier year: put off big risks, new debt and hasty decisions, and take more care of body and mind.'),
+                      ('यह कसा हुआ वर्ष है: खर्च पर नज़र रखिए और बड़े बदलाव अगले अच्छे दौर तक रोकिए।', 'This is a tight year: watch spending and hold big changes until the next good stretch.'),
+                      ('यह धीमा वर्ष है: धैर्य रखिए, सेहत को पहले रखिए, और नए बोझ कम लीजिए।', 'This is a slow year: be patient, put health first, and take on fewer new burdens.')]}

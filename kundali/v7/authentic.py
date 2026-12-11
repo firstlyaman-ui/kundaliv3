@@ -6,7 +6,15 @@ houses, Dashamsa career leanings, and past Mahadasha turning points) without
 exposing Sanskrit jargon or astrological tables.
 """
 
+from ..log import skipped as _skipped
 import re
+import datetime as dt
+from ..lex import MON_HI
+
+
+def _date(x, T):
+    """a date with the month named in the report's language"""
+    return T(f"{x.day} {MON_HI[x.month - 1]} {x.year}", x.strftime('%d %b %Y'))
 from ..translit import d2l
 
 # 27 Moon birth-star temperaments (0=Ashwini .. 26=Revati) in plain words
@@ -324,6 +332,7 @@ def past_turning_points(D, birth, now, P, T):
                 pts.append((a, prev, k[0]))
             prev = k[0]
     except Exception:
+        _skipped()
         return ""
     if not pts:
         return ""
@@ -679,12 +688,27 @@ def strength_and_avastha_card(tech, lg, P, T):
     )
 
 
+# the planet whose period brings each named yoga forward (by the yoga's id, so it works in every language)
+_YOGA_LORD = (("ruchaka", "Mars"), ("bhadra", "Mercury"), ("hamsa", "Jupiter"), ("malavya", "Venus"), ("sasa", "Saturn"),
+              ("gaja_kesari", "Jupiter"), ("budha_aaditya", "Mercury"), ("chandra_mangala", "Moon"))
+
+
 def yoga_activation_block(tech, D, birth, now, lg, P, T):
     yogas = (tech or {}).get("yogas") or []
     if not yogas:
         return ""
     # Map planet names appearing in yoga titles/descriptions to upcoming/current Mahadasha or Antardasha
     spans = []
+    lv = getattr(D, "lv", None)
+    if isinstance(lv, dict) and lv.get(1) is not None:
+        # the report's Dasha object: level 1 holds (start, end, (maha,)), level 2 holds (start, end, (maha, antar))
+        for s_, e_, k in lv.get(1) or []:
+            if e_ >= now:
+                spans.append((k[0], s_, e_, "Mahadasha", "महादशा"))
+        for s_, e_, k in lv.get(2) or []:
+            if e_ >= now and s_ <= now + dt.timedelta(days=365 * 14):
+                spans.append((k[1], s_, e_, "Antardasha", "अंतर्दशा"))
+        D = None
     try:
         for md in (D or []):
             if not isinstance(md, (list, tuple)) or len(md) < 4: continue
@@ -697,6 +721,7 @@ def yoga_activation_block(tech, D, birth, now, lg, P, T):
                 if ad_e >= now and ad_s <= now + dt.timedelta(days=365 * 14):
                     spans.append((ad_l, ad_s, ad_e, "Antardasha", "अंतर्दशा"))
     except Exception:
+        _skipped()
         spans = []
 
     rows = []
@@ -706,8 +731,10 @@ def yoga_activation_block(tech, D, birth, now, lg, P, T):
         if len(desc) > 130:
             desc = desc[:127].rsplit(" ", 1)[0] + "..."
         win_txt = T("प्रमुख जीवन-चरणों में सक्रिय", "Active across key Dasha windows")
-        for pln in ("Jupiter", "Venus", "Mercury", "Sun", "Moon", "Mars", "Saturn", "Rahu", "Ketu"):
-            if pln.lower() in (name + " " + desc).lower():
+        yid = str(y.get("id") or "").lower()
+        lord = next((p for k_, p in _YOGA_LORD if k_ in yid), None)
+        for pln in ((lord,) if lord else ("Jupiter", "Venus", "Mercury", "Sun", "Moon", "Mars", "Saturn", "Rahu", "Ketu")):
+            if lord or pln.lower() in (name + " " + desc).lower():
                 hit = next((s for s in spans if s[0] == pln), None)
                 if hit:
                     win_txt = f"{lg.pl(pln)} {T(hit[4], hit[3])} ({hit[1].year}–{hit[2].year})"
@@ -744,7 +771,7 @@ def goal_windows_block(allw, cur_age, P, T):
         if not ws:
             continue
         best = sorted(ws, key=lambda x: x.get("score", 0), reverse=True)[:2]
-        from .report_v7 import MON_HI, MON_EN
+        from .report_v7 import MON_EN
         _m = lambda d: T(f"{MON_HI[d.month - 1]} {d.year}", f"{MON_EN[d.month - 1][:3]} {d.year}")
         w_str = ", ".join(f"{_m(w['start'])}–{_m(w['end'])}" for w in best)
         rows.append(f"<tr><td><b>{T(hi_lbl, en_lbl)}</b></td><td>{w_str}</td></tr>")
@@ -768,7 +795,7 @@ def pratyantar_and_sky_block(tech, lg, P, T):
         for x in pr[:8]:
             prows.append(
                 f"<tr><td>{lg.pl(x['md'])} – {lg.pl(x['ad'])} – <b>{lg.pl(x['pd'])}</b></td>"
-                f"<td>{x['start'].strftime('%d %b %Y')} – {x['end'].strftime('%d %b %Y')}</td></tr>"
+                f"<td>{_date(x['start'], T)} – {_date(x['end'], T)}</td></tr>"
             )
         bits.append(
             f'<h4>{T("अगले 12–14 महीनों की सूक्ष्म दशा (प्रत्यंतर)", "Next 12–14 Months Sub-Periods (Pratyantar Dasha)")}</h4>'

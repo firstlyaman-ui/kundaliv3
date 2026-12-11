@@ -49,7 +49,7 @@ def _open(tok: str, purpose: str):
         if not hmac.compare_digest(want, _unb64(mac)): return None
         p = json.loads(_unb64(body))
         return p if p.get("exp", 0) > time.time() else None
-    except Exception:
+    except (ValueError, TypeError, KeyError, AttributeError):   # malformed or tampered token
         return None
 
 def bind_hash(req) -> str:

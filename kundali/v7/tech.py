@@ -5,6 +5,7 @@ Swiss Ephemeris is the source of longitudes; PyJHora is used for yogas, Ashtakav
 and, when available, Panchavargeeya bala / Varsheshwara.
 """
 from __future__ import annotations
+from ..log import skipped as _skipped
 
 import contextlib
 import datetime as dt
@@ -166,6 +167,7 @@ def calc_context(opts):
             from jhora.panchanga import drik
             drik.set_ayanamsa_mode(AYANAMSA_JH[opts["ayanamsa"]])
         except Exception:
+            _skipped()
             pass
         yield opts
     finally:
@@ -174,6 +176,7 @@ def calc_context(opts):
             from jhora.panchanga import drik
             drik.set_ayanamsa_mode("LAHIRI")
         except Exception:
+            _skipped()
             pass
 
 
@@ -311,6 +314,7 @@ def _periods_in_houses(cc, name, houses_from_ref, ref_sign, start, end):
     try:
         ing = cc.ingresses(name, start - dt.timedelta(days=400), end + dt.timedelta(days=400), step=4.0)
     except Exception:
+        _skipped()
         ing = []
     # Build occupancy from natal-time sign plus ingresses
     t0 = start
@@ -340,6 +344,7 @@ def saturn_and_jupiter_timeline(cc, birth, now, until_age=84):
     try:
         ing = cc.ingresses("Saturn", birth + dt.timedelta(days=365.25 * 8), end, step=5.0)
     except Exception:
+        _skipped()
         ing = []
     for w, s0, s1 in ing:
         if s1 == natal_sa and s0 != natal_sa and (w - birth).days > 365.25 * 20:
@@ -355,6 +360,7 @@ def saturn_and_jupiter_timeline(cc, birth, now, until_age=84):
             prev, cur = w, s1
         jup.append(dict(start=prev, end=end, sign=cur))
     except Exception:
+        _skipped()
         pass
     def mark(rows):
         for r in rows:
@@ -464,6 +470,7 @@ def house_blurb(h, row, lg=None):
     try:
         from ..engine import PL_HI as _PLH
     except Exception:
+        _skipped()
         _PLH = {}
     _h = lambda x: _PLH.get(x, x)
     occ_hi = ", ".join(_h(x) for x in row["occupants"]) if row["occupants"] else "none"
@@ -569,6 +576,7 @@ def plain_yoga_meaning(y, language="en"):
             from ..engine import PL_HI
             plh = PL_HI.get(pl, pl)
         except Exception:
+            _skipped()
             plh = pl
         return (f"{plh} की कमज़ोरी कुंडली के अन्य सहारों से कट जाती है। परंपरा में इसे ऐसी कठिन शुरुआत से जोड़ा जाता है जो समय के साथ बल बनती है।" if hi else
                 f"The weakness of {pl} is cancelled by other support in the chart. Traditionally read as a hard start that tends to turn into strength with time.")
@@ -594,6 +602,7 @@ def yogas_present(cc, language="en"):
             try:
                 hit = func(cc.jd, place, 1)
             except Exception:
+                _skipped()
                 hit = False
             if hit:
                 details = msgs.get(fn) or [fn, "", ""]
@@ -603,6 +612,7 @@ def yogas_present(cc, language="en"):
                 desc = desc.replace("Aquariius", "Aquarius")      # typo in the language pack
                 out.append(dict(id=fn, name=name, desc=desc, source="pyjhora"))
     except Exception:
+        _skipped()
         pass
     # Raja / Neecha Bhanga via raja_yoga module, plus a local Neecha Bhanga check
     try:
@@ -618,8 +628,10 @@ def yogas_present(cc, language="en"):
                 desc = details[2] if isinstance(details, list) and len(details) > 2 else ""
                 out.append(dict(id=k, name=name, desc=desc, source="pyjhora"))
         except Exception:
+            _skipped()
             pass
     except Exception:
+        _skipped()
         pass
     # Local Neecha Bhanga if PyJHora did not already add one
     if not any("neecha" in (y["id"] or "") or "Neecha" in (y.get("name") or "") for y in out):
@@ -748,6 +760,7 @@ def varsheshwara(cc, age, vp):
         elif lord_i in names.values():
             jh = lord_i
     except Exception:
+        _skipped()
         jh = None
     if jh:
         return jh, scores, "panchavargeeya_or_officers"
@@ -943,8 +956,15 @@ def pratyantar_12m(D, now, months=14):
     if not D:
         return out
     cutoff = now + dt.timedelta(days=int(months * 30.5))
+    lv3 = getattr(D, "lv", {}).get(3)
+    if lv3 is not None:
+        # the report's Dasha object: level 3 holds (start, end, (maha, antar, pratyantar)) in time order
+        for s_, e_, k in lv3:
+            if e_ >= now and s_ <= cutoff and len(k) == 3:
+                out.append({"md": k[0], "ad": k[1], "pd": k[2], "start": s_, "end": e_})
+        return out[:14]
     try:
-        # D is either list of (md_lord, md_s, md_e, [(ad_lord, ad_s, ad_e, [(pd_lord, pd_s, pd_e), ...]), ...])
+        # or a nested list of (md_lord, md_s, md_e, [(ad_lord, ad_s, ad_e, [(pd_lord, pd_s, pd_e), ...]), ...])
         for md in D:
             if not isinstance(md, (list, tuple)) or len(md) < 4:
                 continue
@@ -964,6 +984,7 @@ def pratyantar_12m(D, now, months=14):
                     if pd_e >= now and pd_s <= cutoff:
                         out.append({"md": md_l, "ad": ad_l, "pd": pd_l, "start": pd_s, "end": pd_e})
     except Exception:
+        _skipped()
         return []
     return out[:14]
 
@@ -989,6 +1010,7 @@ def todays_sky(cc, now):
                 "house_moon": ((sg - moon_sg) % 12) + 1,
             })
     except Exception:
+        _skipped()
         return []
     return out
 
@@ -1001,7 +1023,8 @@ def sade_sati_table(cc, birth, now, until_age=84):
         end = birth + dt.timedelta(days=int(until_age * 365.25))
         # Use _periods_in_houses for 12th, 1st, 2nd, 4th, 8th from Moon
         spans = _periods_in_houses(cc, "Saturn", (12, 1, 2, 4, 8), moon_sg, birth, end)
-        for s_dt, e_dt, sg, h in spans:
+        for sp in spans:
+            s_dt, e_dt, sg, h = sp["start"], sp["end"], sp["sign"], sp["house"]
             if h == 12:
                 kind_en, kind_hi = "Sade Sati · Rising", "साढ़ेसाती · प्रथम चरण"
             elif h == 1:
@@ -1016,6 +1039,7 @@ def sade_sati_table(cc, birth, now, until_age=84):
                 "active": (s_dt <= now <= e_dt),
             })
     except Exception:
+        _skipped()
         return []
     return rows
 
@@ -1040,6 +1064,7 @@ def shadbala_summary(comp):
             for h in range(12):
                 out["houses"].append({"house": h + 1, "rupa": round(float(h_rupas[h]), 2)})
     except Exception:
+        _skipped()
         return {"planets": [], "houses": []}
     return out
 
@@ -1070,6 +1095,7 @@ def kp_sublord_rows(cc):
         swe.set_sid_mode(swe.SIDM_KRISHNAMURTI)
         kp_ayan = swe.get_ayanamsa_ex_ut(cc.jd, swe.FLG_SWIEPH)[1]
     except Exception:
+        _skipped()
         return []
     finally:
         swe.set_sid_mode(swe.SIDM_LAHIRI)
@@ -1088,6 +1114,7 @@ def kp_sublord_rows(cc):
             sl = sub_lords(kl, 3)
             out.append({"body": f"Cusp {i}", "star": sl[0], "sub": sl[1], "sub2": sl[2], "lon": kl, "cusp": i})
     except Exception:
+        _skipped()
         return out
     return out
 
@@ -1105,6 +1132,7 @@ def jaimini_summary(cc):
             out["karakamsha"] = cc.varga(ak, 9)
         out["arudha_lagna"] = _arudha(cc, 1)[0]
     except Exception:
+        _skipped()
         return {}
     return out
 
@@ -1117,6 +1145,7 @@ def nakshatra_tara_info(cc):
         n, p = nak_of(mlon)
         return {"nak": n, "pada": p}
     except Exception:
+        _skipped()
         return {}
 
 

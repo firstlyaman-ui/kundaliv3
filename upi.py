@@ -193,7 +193,7 @@ def strip_meta(b):
     k = sniff(b or b"")
     if not k: return None
     try: c = {"png": _png_clean, "jpg": _jpg_clean, "webp": _webp_clean}[k[0]](b)
-    except Exception: return None
+    except (ValueError, KeyError, IndexError, struct.error, zlib.error, OverflowError): return None   # not a well-formed image
     return c if c and sniff(c) == k else None
 
 def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=None, product="v6"):
@@ -299,6 +299,7 @@ def _take_coupon_use(st, code, ref):
     try: st.put(mine, b"1", "text/plain")
     except Exception:
         if mu is not None: raise
+        logging.getLogger("kv3.upi").warning("coupon use not recorded for an unlimited coupon")
         return True
     if mu is not None:
         n = coupon_uses(code, st)
@@ -316,7 +317,7 @@ def coupon_limits(st, recs):
                 n = coupon_uses(code, st)
                 if n >= int(c["max_uses"]): out[code] = (n, int(c["max_uses"]))
         except Exception:
-            pass
+            logging.getLogger("kv3.upi").warning("coupon limit check failed", exc_info=True)
     return out
 def limit_msg(info, rec_paise=None, list_p=PRICE_P):
     diff = f"the remaining ₹{amt(list_p - int(rec_paise))} (full price ₹{amt(list_p)})" if rec_paise is not None else f"the full price ₹{amt(list_p)}"
@@ -342,6 +343,7 @@ def all_requests(st):
             rec = json.loads(st.get(n["r.json"]["pathname"]))
             d = json.loads(st.get(n["d.json"]["pathname"])) if "d.json" in n else None
         except Exception:
+            logging.getLogger("kv3.upi").warning("payment request %s could not be read", rid, exc_info=True)
             return None
         rec["decision"] = d; rec["files"] = n; rec["dups"] = [x for x in utr.get(rec["utr"], []) if x != rid]
         return rec
@@ -394,7 +396,10 @@ def session_id(c):
         st = store()
         if st is None: return None
         return sid if st.get(f"kv3/sess/{sid}") is not None else None
+    except (ValueError, TypeError):   # malformed cookie
+        return None
     except Exception:
+        logging.getLogger("kv3.upi").warning("session check failed", exc_info=True)
         return None
 def check_session(c): return session_id(c) is not None
 def end_session(c):
@@ -402,8 +407,10 @@ def end_session(c):
         exp, sid, mac = (c or "").split(".")
         if _SID_RE.match(sid) and hmac.compare_digest(_mac(f"{exp}.{sid}"), mac):
             st = store(); st and st.delete(st.list(f"kv3/sess/{sid}"))
-    except Exception:
+    except (ValueError, TypeError):   # malformed cookie: nothing to end
         pass
+    except Exception:
+        logging.getLogger("kv3.upi").warning("sign-out could not remove the session", exc_info=True)
 def csrf_token(sid): return _mac("csrf|" + sid, 40)
 def login_csrf():
     t = str(int(_now())); return t + "." + _mac("login|" + t, 40)
@@ -411,7 +418,7 @@ def check_login_csrf(v):
     try:
         t, m = (v or "").split(".")
         return hmac.compare_digest(_mac("login|" + t, 40), m) and 0 <= _now() - int(t) < 3600
-    except Exception:
+    except (ValueError, TypeError):
         return False
 _FORM_RE = re.compile(r'(<form\b[^>]*method="post"[^>]*>)')
 def add_csrf(page, token):
@@ -436,6 +443,7 @@ def throttled(ip):
             if len(fails) >= FAIL_GLOBAL: return True
             if sum(1 for b in allf if b["pathname"].split("/")[2] == h and now - b["ts"] < 86400) >= FAIL_DAY: return True
         except Exception:
+            logging.getLogger("kv3.upi").warning("shared sign-in failure count unavailable; using this instance only", exc_info=True)
             mine = len(mine)
     else:
         mine = len(mine)
@@ -445,7 +453,7 @@ def record_fail(ip):
     st = store()
     if st:
         try: st.put(f"kv3/fail/{h}/{int(_now()*1000)}-{secrets.token_hex(3)}", b"1", "text/plain")
-        except Exception: pass
+        except Exception: logging.getLogger("kv3.upi").warning("failed sign-in not recorded", exc_info=True)
 
 # ---------------- admin pages ----------------
 E = html.escape
@@ -556,7 +564,7 @@ def discount_of(c, base=PRICE_P):
 def _expired(c):
     if not c.get("expires"): return False
     try: end = dt.datetime.combine(dt.date.fromisoformat(c["expires"]), dt.time(23, 59, 59), IST)
-    except Exception: return True
+    except (ValueError, TypeError): return True   # unreadable date: treat the coupon as expired
     return _now() > end.timestamp()
 def price(code, product="v6"):
     """Server-side price of a product from pay.PRICES. Returns (paise, coupon_terms|None, error|None).
@@ -577,7 +585,7 @@ def record_use(code, ref):
     st = store()
     if st:
         try: st.put(f"kv3/cuse/{norm_code(code)}/{ref}", b"1", "text/plain")
-        except Exception: pass
+        except Exception: logging.getLogger("kv3.upi").warning("coupon use not recorded", exc_info=True)
 def claim_free(code, ref):
     """100%-off coupons: count the use first, then re-check the limit (best effort against races)."""
     st = store(); code = norm_code(code)
@@ -592,13 +600,13 @@ def save_coupon(code, ctype, value, expires=None, max_uses=None, note="", enable
     if not CODE_RE.match(code): return "bad_code"
     if ctype not in ("percent", "flat"): return "bad_type"
     try: value = int(value)
-    except Exception: return "bad_value"
+    except (ValueError, TypeError): return "bad_value"
     if value < 1 or (ctype == "percent" and value > 100) or (ctype == "flat" and value > 100000): return "bad_value"
     if expires:
         try: dt.date.fromisoformat(expires)
-        except Exception: return "bad_expiry"
+        except (ValueError, TypeError): return "bad_expiry"
     try: mu = int(max_uses) if str(max_uses or "").strip() else None
-    except Exception: return "bad_max"
+    except (ValueError, TypeError): return "bad_max"
     if mu is not None and mu < 1: return "bad_max"
     rec = {"code": code, "type": ctype, "value": value, "expires": expires or None, "max_uses": mu,
            "note": (note or "")[:200], "enabled": bool(enabled), "created": created or int(_now())}
@@ -620,7 +628,8 @@ def all_coupons():
         if len(p) == 4: uses[p[2]] = uses.get(p[2], 0) + 1
     def load(n):
         try: return json.loads(st.get(n))
-        except Exception: return None
+        except Exception:
+            logging.getLogger("kv3.upi").warning("coupon %s could not be read", n, exc_info=True); return None
     with ThreadPoolExecutor(8) as ex: cs = [c for c in ex.map(load, names) if c]
     for c in cs: c["uses"] = uses.get(c["code"], 0)
     return sorted(cs, key=lambda c: -c.get("created", 0))
@@ -634,7 +643,7 @@ def upi_rate_limited(ip):
         if sum(1 for b in st.list(f"kv3/rl/{h}/") if _now() - b["ts"] < UPI_RL_WINDOW) >= UPI_RL_MAX: return True
         st.put(f"kv3/rl/{h}/{int(_now()*1000)}-{secrets.token_hex(3)}", b"1", "text/plain")
     except Exception:
-        pass
+        logging.getLogger("kv3.upi").warning("UPI rate limit store unavailable; request allowed", exc_info=True)
     return False
 
 _mem = {}

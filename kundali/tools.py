@@ -1,6 +1,7 @@
 """Free tools: the day's Panchang for any place, and a short fact sheet of a birth chart.
 The fact sheet feeds the 'Ask your kundali' chat, the career finder and the share card.
 It never holds the name, birth date, birth time or birthplace, only what the chart says."""
+from .log import skipped as _skipped
 import datetime as dt
 from .engine import Chart, PL, PL_HI, LORD, SIGNS, SIGNS_HI, NAK, NAK_HI, to_local, swe
 from .heads import lunar_month
@@ -122,6 +123,7 @@ def chart_facts(F, numbers=None):
     try:
         from .interp.lib_c import YOGA
     except Exception:
+        _skipped()
         YOGA = {}
     yog = []
     for key, d in F.yogas():
@@ -143,6 +145,7 @@ def chart_facts(F, numbers=None):
             sade = ('No sade sati now' + (f"; the next one starts around {_ym(nx[0])}" if nx else ''),
                     'अभी साढ़े साती नहीं है' + (f"; अगली लगभग {_ym_hi(_ym(nx[0]))} से" if nx else ''))
     except Exception:
+        _skipped()
         sade = None
     car = _career.find(c, (numbers or {}).get('mulank'))
     car_list = [dict(planet=t['planet'], planet_hi=PL_HI[t['planet']], fields=t['fields'][1], fields_hi=t['fields'][0],
@@ -203,6 +206,7 @@ def numbers_for(birth: dt.date, name_en, now: dt.datetime):
         nn = name_number(name_en)
         if nn: out['name'] = nn
     except Exception:
+        _skipped()
         pass
     return out
 

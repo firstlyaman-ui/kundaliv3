@@ -1,5 +1,6 @@
 """English rendering of the fixed classic template text (labels, table heads, library notes).
 Order: exact phrase table D -> structural regex rules -> token substitution (W) -> transliteration of any leftover word."""
+from .log import skipped as _skipped
 import re, os
 from .engine import SIGNS_HI, NAK_HI, PL_HI, AB_HI, AB, NAK
 from .lex import SIGN_EN, MON_EN, MON_HI, ORD_HI, ORD_EN
@@ -55,7 +56,8 @@ for _k,(_t,_d) in GL.items():
     D.setdefault(_k,_t)
     try:
         from .heads import GLOSSARY as _G
-    except Exception: _G=[]
+    except Exception:
+        _skipped(); _G=[]
     for _a,_b in _G:
         if _a==_k: D[_b]=_d
 

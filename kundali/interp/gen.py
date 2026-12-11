@@ -1,5 +1,6 @@
 """Rule-based interpretation engine: Facts -> X (khand 2 + ek nazar content) in one language (hi | en).
 Both languages are built by the same code path so the structures are identical (needed for the bilingual zip)."""
+from ..log import skipped as _skipped
 import datetime as dt
 from ..engine import LORD, PL
 from ..lex import sign, pl, nak, ordh, lordn, area, short, dig, dlong, dmy, my, house_word, join
@@ -27,7 +28,8 @@ BHAGYA_AGE={'Sun':22,'Moon':24,'Mars':28,'Mercury':32,'Jupiter':16,'Venus':25,'S
 NAMAK=None
 def _f(d,**k):
     try: return d.format(**k)
-    except Exception: return d
+    except Exception:
+        _skipped(); return d
 # child-appropriate transit phrasing, index = house from Moon - 1
 _J=[("नई रुचियाँ एवं आत्मविश्वास; खान-पान में संयम","new interests and confidence; moderation in food"),
 ("वाणी एवं पढ़ाई में निखार; परिवार का साथ","speech and studies improve; family support"),
@@ -248,7 +250,7 @@ class Gen:
                 a,b=F.T[k]; out.append((k,a,b))
         return out[:2]
     def topics(s):
-        F=s.F; out=[]
+        F=s.F; out=[]; cued={}
         src=CHILD if s.child else TOPIC
         for key,T in src.items():
             if key=='vivah':
@@ -270,8 +272,14 @@ class Gen:
                 fr.append(s.t("मांगलिक विचार के लिए 'दोष विचार' शीर्षक देखें; विवाह से पूर्व दोनों कुंडलियों का संपूर्ण मिलान करें।","For the manglik question see the dosha head; before marriage, match both charts in full."))
             act=s.activation(T['h'],T['k'])
             if act:
-                k,a,b=act[0]
-                fr.append(s.t(f"दशा संकेत: {s.dasha_name(k)} अंतर्दशा ({dmy(a)} से {dmy(b)}) इन विषयों को सक्रिय करती है।",f"Dasha cue: the {s.dasha_name(k)} antardasha ({dmy(a)} to {dmy(b)}) activates these matters."))
+                # name a period not already named under another topic when one fits, so the same line is not repeated
+                k,a,b=next((x for x in act if x[0] not in cued),act[0])
+                n=cued.get(k,0); cued[k]=n+1
+                CUE=[("दशा संकेत: {d} अंतर्दशा ({a} से {b}) इन विषयों को सक्रिय करती है।","Dasha cue: the {d} antardasha ({a} to {b}) activates these matters."),
+                     ("समय: {a} से {b} तक चलने वाली {d} अंतर्दशा में ये बातें आगे आती हैं।","Timing: these matters come forward in the {d} antardasha, running {a} to {b}."),
+                     ("{d} अंतर्दशा ({a}–{b}) इस विषय को भी छूती है।","The {d} antardasha ({a} to {b}) touches this subject as well.")]
+                hi,en=CUE[n%len(CUE)]
+                fr.append(s.t(hi.format(d=s.dasha_name(k),a=dmy(a),b=dmy(b)),en.format(d=s.dasha_name(k),a=dmy(a),b=dmy(b))))
             h=dict(key=key,title=s.t(T['t']),formal=fr,saral=s.t(txt[1],txt[3]),sujhav=s.t(T['s']))
             if T.get('caution'): h['caution']=s.cau(T['caution'])
             out.append(h)

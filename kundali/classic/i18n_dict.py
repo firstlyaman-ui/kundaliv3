@@ -1,7 +1,7 @@
 """English rendering of the fixed classic template text (labels, table heads, library notes).
 Order: exact phrase table D -> structural regex rules -> token substitution (W) -> transliteration of any leftover word."""
 import re, os
-from .engine import SIGNS_HI, NAK_HI, PL_HI, AB_HI, AB, NAK
+from ..engine import SIGNS_HI, NAK_HI, PL_HI, AB_HI, AB, NAK
 from kundali.lex import SIGN_EN, MON_EN, MON_HI, ORD_HI, ORD_EN
 from kundali.translit import d2l
 DEVC='\u0900-\u097F'

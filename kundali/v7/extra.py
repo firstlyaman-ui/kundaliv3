@@ -1,6 +1,7 @@
 """V7 additions: Chara dasha, fuller Varshphal, KP cusps, family/money/health/muhurta, ICS.
 All of this is rule-based and computed at request time. See report_v7 for the limits we state."""
 from __future__ import annotations
+from ..log import skipped as _skipped
 import datetime as dt, bisect, hashlib, hmac, json, time
 from ..engine import Chart, PL, LORD, NAK, body, asc_of, varga_sign, to_local
 from ..lex import SIGN_EN, MON_EN
@@ -230,6 +231,7 @@ def kp_promise(cc):
     try:
         cusps = kp_cusps(cc)
     except Exception:
+        _skipped()
         return None
     # planet houses from whole-sign would mix systems; for KP we use Placidus bhava of each planet
     def bhava(lon):
@@ -312,6 +314,7 @@ def _night(cc, jd):
         _, _, app_alt = swe.azalt(jd, swe.ECL2HOR, (cc.lon, cc.lat, 0.0), 1013.25, 15.0, (tlon, tlat, tdist))
         return app_alt < -0.833
     except Exception:
+        _skipped()
         alag = int(asc_of(jd, cc.lat, cc.lon)[0] // 30)
         sun = int(body(jd, 'Sun')[0] // 30)
         return (sun - alag) % 12 + 1 <= 6
@@ -350,6 +353,7 @@ def year_lord(cc, age, vp):
         sc = panchavargeeya_scores(cc, jd, alag)
         return max(pool, key=lambda p: (sc.get(p, 0), -uniq.index(p)))
     except Exception:
+        _skipped()
         def score(p):
             sg = int(body(jd, p)[0] // 30)
             h = (sg - alag) % 12 + 1
@@ -646,6 +650,7 @@ def load_feedback(tok, bh):
     try:
         j = json.loads(raw.decode() if isinstance(raw, bytes) else raw)
     except Exception:
+        _skipped()
         return []
     if j.get('h') and bh and not hmac.compare_digest(str(j.get('h')), str(bh)):
         return []
@@ -663,6 +668,7 @@ def load_failed(tok, bh):
     try:
         j = json.loads(raw.decode() if isinstance(raw, bytes) else raw)
     except Exception:
+        _skipped()
         return []
     if j.get('h') and bh and not hmac.compare_digest(str(j.get('h')), str(bh)):
         return []

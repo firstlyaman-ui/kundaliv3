@@ -23,6 +23,7 @@ AREAS = [
     dict(key='spirit', t=('धर्म, आस्था और भीतर की शांति', 'Faith, purpose and inner peace'), h=9, oh=(12,), kar=('Jupiter', 'Ketu'), win=None),
 ]
 AREA = {a['key']: a for a in AREAS}
+AREA_N = {a['key']: i for i, a in enumerate(AREAS)}   # fixed position of each area, used to turn wordings
 
 # short names used inside sentences
 ANAME = {
@@ -145,10 +146,18 @@ PLANET_AREA = {
 }
 
 # aspects on the main house of an area
+# Each entry has three wordings of the same reading. A report uses them in turn, so a planet that looks at several
+# areas is not described in the same sentence each time (see pick()).
 ASPECT_ON = {
-    'Jupiter': ('गुरु की दृष्टि इस पक्ष पर है: बड़ी गड़बड़ी को संभालने वाली रक्षा।', 'Jupiter looks at this area: a protection that repairs big damage.'),
-    'Saturn': ('शनि की दृष्टि इस पक्ष पर है: देरी और बोझ, पर समय के साथ परिपक्वता।', 'Saturn looks at this area: delay and burden, but maturity with time.'),
-    'Mars': ('मंगल की दृष्टि इस पक्ष पर है: तनाव, बहस या जल्दबाज़ी की प्रवृत्ति।', 'Mars looks at this area: a tendency to tension, arguments or haste.'),
+    'Jupiter': [('गुरु की दृष्टि इस पक्ष पर है: बड़ी गड़बड़ी को संभालने वाली रक्षा।', 'Jupiter looks at this area: a protection that repairs big damage.'),
+                ('यहाँ गुरु की नज़र भी है, इसलिए बात बिगड़ने लगे तो कोई सहारा या सही सलाह समय पर मिल जाती है।', 'Jupiter also watches over this area, so when things start to go wrong, help or good advice tends to arrive in time.'),
+                ('गुरु की दृष्टि यहाँ बचाव का काम करती है: नुकसान होता भी है तो पूरा नहीं होता।', 'Jupiter’s gaze here acts as a safeguard: even when there is a loss, it is rarely a complete one.')],
+    'Saturn': [('शनि की दृष्टि इस पक्ष पर है: देरी और बोझ, पर समय के साथ परिपक्वता।', 'Saturn looks at this area: delay and burden, but maturity with time.'),
+               ('शनि भी यहाँ देखता है: परिणाम धीरे आता है, पर जो बनता है वह टिकता है।', 'Saturn watches this area too: results come slowly, but what gets built here lasts.'),
+               ('इस पक्ष पर शनि की नज़र ज़िम्मेदारी बढ़ाती है; जल्दी की उम्मीद न रखें, लगातार काम करें।', 'Saturn’s gaze adds responsibility here; do not expect quick results, keep working steadily.')],
+    'Mars': [('मंगल की दृष्टि इस पक्ष पर है: तनाव, बहस या जल्दबाज़ी की प्रवृत्ति।', 'Mars looks at this area: a tendency to tension, arguments or haste.'),
+             ('मंगल की नज़र यहाँ गर्मी लाती है: फैसले जल्दी में न लें और कड़वी बात से बचें।', 'Mars’s gaze brings heat here: avoid deciding in a hurry and avoid harsh words.'),
+             ('यहाँ मंगल भी देखता है: ऊर्जा बहुत है, पर गुस्से या झगड़े में वह बेकार जा सकती है।', 'Mars watches this area too: there is plenty of energy, but it can be wasted in anger or quarrels.')],
 }
 
 KARAKA = {
@@ -164,8 +173,12 @@ LEVEL = {
 }
 VERDICT = {
     'very strong': ('यह आपकी कुंडली के सबसे अच्छे पक्षों में से है। यहाँ के अवसर पकड़ें; यही आपको आगे ले जाएगा।', 'This is one of the best parts of your chart. Take the chances here; this is what will carry you forward.'),
-    'strong': ('यह पक्ष अच्छा है। रुकावटें आएँगी, पर कुल मिलाकर परिणाम आपके पक्ष में है।', 'This area is good. There will be hurdles, but overall the result goes your way.'),
-    'mixed': ('यह पक्ष मिला-जुला है: कुछ बातें साथ देती हैं, कुछ रोकती हैं। परिणाम आपके फैसलों और समय पर अधिक निर्भर है।', 'This area is mixed: some things help, some hold you back. The result depends more on your choices and timing.'),
+    'strong': [('यह पक्ष अच्छा है। रुकावटें आएँगी, पर कुल मिलाकर परिणाम आपके पक्ष में है।', 'This area is good. There will be hurdles, but overall the result goes your way.'),
+               ('यहाँ कुंडली साथ देती है। छोटी अड़चनें आती हैं, पर अंत में बात बन जाती है।', 'The chart supports you here. Small hitches come up, but in the end things work out.'),
+               ('यह आपका मज़बूत पक्ष है: मेहनत का फल यहाँ दूसरे पक्षों से जल्दी मिलता है।', 'This is one of your stronger areas: effort pays off here sooner than elsewhere.')],
+    'mixed': [('यह पक्ष मिला-जुला है: कुछ बातें साथ देती हैं, कुछ रोकती हैं। परिणाम आपके फैसलों और समय पर अधिक निर्भर है।', 'This area is mixed: some things help, some hold you back. The result depends more on your choices and timing.'),
+              ('यहाँ अच्छे और कठिन, दोनों संकेत हैं। सही समय चुनें तो परिणाम अच्छा रहता है।', 'There are both good and difficult signs here. Pick the right timing and the result is good.'),
+              ('यह पक्ष न बहुत आसान है, न बहुत कठिन: आप कैसे और कब कदम उठाते हैं, उसी से फ़र्क पड़ता है।', 'This area is neither easy nor very hard: how and when you act is what makes the difference.')],
     'weak': ('यह पक्ष कमज़ोर है। यहाँ देरी, निराशा या बार-बार की रुकावटें कुंडली में साफ़ दिखती हैं। यह असंभव नहीं, पर दूसरों से अधिक मेहनत और धैर्य माँगता है।', 'This area is weak. Delay, disappointment or repeated obstacles are clearly shown here. It is not impossible, but it asks more effort and patience than it does of most people.'),
     'hard': ('यह आपकी कुंडली के सबसे कठिन पक्षों में से है। यहाँ जो संघर्ष आप महसूस करते हैं, वह कल्पना नहीं है। इसे हल्के में न लें: सही समय, सही सलाह और लगातार प्रयास के बिना यह पक्ष आपको बहुत पीछे कर सकता है।', 'This is one of the hardest parts of your chart. The struggle you feel here is not imagined. Do not take it lightly: without good timing, proper advice and steady effort, this area can set you back badly.'),
 }
@@ -235,9 +248,16 @@ MONTH_GRADE = {
     'strong': ('अच्छा', 'Good'), 'average': ('सामान्य', 'Average'), 'weak': ('सावधानी', 'Careful'),
 }
 MONTH_TIP = {
-    'strong': ('आवेदन, मुलाकात, नई शुरुआत और ज़रूरी बातचीत के लिए अच्छा महीना।', 'Good month for applications, meetings, new starts and important conversations.'),
-    'average': ('नियमित काम जारी रखें; बड़े फैसले तैयारी के साथ।', 'Keep up the regular work; big decisions only with preparation.'),
-    'weak': ('बड़े पैसे, नई साझेदारी और विवाद से बचें; स्वास्थ्य और नींद पर ध्यान।', 'Avoid big money moves, new partnerships and disputes; look after health and sleep.'),
+    'strong': [('आवेदन, मुलाकात, नई शुरुआत और ज़रूरी बातचीत के लिए अच्छा महीना।', 'Good month for applications, meetings, new starts and important conversations.'),
+               ('जो काम टाल रहे थे, उसे इस महीने शुरू करें; लोग आपकी बात सुनेंगे।', 'Start what you have been putting off this month; people will listen to you.'),
+               ('आगे बढ़ने का महीना: प्रस्ताव भेजें, ज़रूरी लोगों से मिलें।', 'A month to move forward: send the proposal, meet the people who matter.')],
+    'average': [('नियमित काम जारी रखें; बड़े फैसले तैयारी के साथ।', 'Keep up the regular work; big decisions only with preparation.'),
+                ('सामान्य महीना: रोज़ के काम पर ध्यान दें, नई बड़ी ज़िम्मेदारी सोच-समझकर लें।', 'An ordinary month: focus on daily work and take on anything big only after thinking it through.'),
+                ('इस महीने अधूरे काम पूरे करें; नई शुरुआत अगले अच्छे महीने तक रोक सकते हैं।', 'Use this month to finish pending work; new starts can wait for the next good month.'),
+                ('स्थिर महीना: खर्च और समय की योजना बनाएँ, जल्दबाज़ी के फैसलों से बचें।', 'A steady month: plan your spending and time, and avoid rushed decisions.')],
+    'weak': [('बड़े पैसे, नई साझेदारी और विवाद से बचें; स्वास्थ्य और नींद पर ध्यान।', 'Avoid big money moves, new partnerships and disputes; look after health and sleep.'),
+             ('सावधानी का महीना: कागज़ ध्यान से पढ़ें, उधार न दें, आराम पूरा लें।', 'A month for care: read papers carefully, do not lend money, and get enough rest.'),
+             ('इस महीने बहस और बड़े खर्च टालें; शरीर की छोटी शिकायतों को नज़रअंदाज़ न करें।', 'Put off arguments and big expenses this month; do not ignore small health complaints.')],
 }
 
 REMEDY = {
@@ -323,3 +343,8 @@ PHASE_TONE = {
     'mixed': ('यह मिला-जुला अध्याय है: कुछ दरवाज़े खुलते हैं, कुछ बंद होते हैं।', 'This is a mixed chapter: some doors open, others close.'),
     'hard': ('यह कठिन अध्याय है: दबाव, देरी या नुकसान के दौर; पर यही वर्ष सबसे अधिक सिखाते हैं।', 'This is a hard chapter: phases of pressure, delay or loss; but these years also teach the most.'),
 }
+
+
+def pick(entry, n=0):
+    """One wording from a table entry: a (hindi, english) pair, or a list of such pairs used in turn (n counts uses)."""
+    return entry[n % len(entry)] if isinstance(entry, list) else entry

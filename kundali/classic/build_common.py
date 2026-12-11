@@ -4,8 +4,8 @@ Calculations come only from engine.Chart / pyjhora.json / transits.json (identic
 import sys, json, re, datetime as dt
 sys.dont_write_bytecode=True
 from pathlib import Path
-from .engine import *
-from .render_pdf import *
+from ..engine import *
+from ..render_pdf import *
 from .heads import *
 class Report:
     def __init__(s,c,pj,tr,P,now=dt.datetime(2026,10,18,12,0),prepared=dt.date(2026,10,18)):

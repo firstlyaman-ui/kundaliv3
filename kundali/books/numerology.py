@@ -2,6 +2,7 @@
 
 Plain facts only: every number below is a fixed calculation, so the same input always gives the same result.
 Text is honest: each number has a real weakness as well as a strength."""
+from ..log import skipped as _skipped
 import datetime as dt
 from ..engine import NF
 
@@ -137,7 +138,8 @@ def numerology(birth, name_en, lagna_lord, F=None, now=None, years=10):
         out['rel_lagna'] = 'friend' if lp in NF[ll][0] else 'enemy' if lp in NF[ll][1] else 'neutral'
     if F is not None:
         try: out['strength_m'] = F.strong(PLANET[m]) if PLANET[m] in F.P and PLANET[m] not in ('Rahu', 'Ketu') else None
-        except Exception: out['strength_m'] = None
+        except Exception:
+            _skipped(); out['strength_m'] = None
     return out
 
 
