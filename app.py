@@ -46,6 +46,13 @@ CSP_APP = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in
            f"img-src 'self' data: blob: {_RZP}; media-src 'self' blob:; connect-src 'self' https://geocoding-api.open-meteo.com {_RZP}; "
            f"frame-src 'self' {_RZP}; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' {_RZP}; "
            "frame-ancestors 'none'; upgrade-insecure-requests")
+TOOLS_HTML = (ROOT / "web" / "tools.html").read_text()
+# the tools page talks to the free, keyless chat service straight from the visitor's browser (each visitor's own daily quota)
+AI_FREE = "https://text.pollinations.ai"
+CSP_TOOLS = ("default-src 'self'; script-src 'self' " + " ".join(_h256(x) for x in re.findall(r"<script>(.*?)</script>", TOOLS_HTML, re.S))
+             + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; "
+             f"img-src 'self' data: blob:; connect-src 'self' https://geocoding-api.open-meteo.com {AI_FREE}; "
+             "frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests")
 CSP_DEFAULT = ("default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; "
                "img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 SEC = {"Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
@@ -59,7 +66,8 @@ BODY_CAP = {"/api/upi/request": 4_400_000}   # Vercel rejects bodies over ~4.5 M
 BODY_DEFAULT = 64_000
 # per-IP limits per instance: (requests, seconds)
 RATE = {"/api/report": (30, 60), "/api/pdf": (10, 60), "/api/tts": (20, 60), "/api/v7/": (20, 60), "/api/upi/request": (6, 600),
-        "/api/upi/status": (60, 60), "/api/upi/quote": (30, 60), "/api/birthtime/": (20, 60),"/api/name_hi": (60, 60),"/api/coupon/": (20, 60), "/api/pay/": (30, 60), "/admin/login": (10, 60)}
+        "/api/upi/status": (60, 60), "/api/upi/quote": (30, 60), "/api/birthtime/": (20, 60),"/api/name_hi": (60, 60),"/api/coupon/": (20, 60), "/api/pay/": (30, 60), "/admin/login": (10, 60),
+        "/api/panchang": (30, 60), "/api/facts": (20, 60), "/api/ask": (10, 60)}
 _hits, _hlock = {}, _th.Lock()
 def _rate_key(path):
     for k in RATE:
@@ -101,6 +109,8 @@ def _secure(resp, path):
     for k, v in SEC.items(): resp.headers.setdefault(k, v)
     if path in APP_PAGES:
         csp = CSP_APP
+    elif path == "/tools":
+        csp = CSP_TOOLS
     elif path.startswith("/admin"):
         csp = ("default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; script-src " + upi.ADMIN_JS_HASH +
                "; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
@@ -949,6 +959,83 @@ def manifest():
 def app_icon(name: str):
     if name not in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"): raise HTTPException(404)
     return Response((ROOT / "web" / "icons" / name).read_bytes(), media_type="image/png", headers={"Cache-Control": "public, max-age=604800"})
+
+# ---------------- free tools: daily Panchang, chart facts for the chat, career finder, share card ----------------
+class PanchangReq(BaseModel):
+    date: str = Field(max_length=10, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    place: str = Field(default="", max_length=160)
+    lat: float = Field(ge=-66.5, le=66.5)
+    lon: float = Field(ge=-180, le=180)
+    tz: float | None = Field(default=None, ge=-14, le=14)
+    tz_name: str | None = Field(default=None, max_length=64)
+    @field_validator("place", mode="before")
+    @classmethod
+    def _clean_place(cls, v): return Person._clean_text(v)
+    @field_validator("tz_name", mode="before")
+    @classmethod
+    def _clean_tzn(cls, v): return Person._clean_tz(v)
+
+@app.post("/api/panchang")
+def api_panchang(r: PanchangReq):
+    from kundali.tools import day_panchang
+    try: d = dt.date.fromisoformat(r.date)
+    except ValueError: raise HTTPException(422, "Not a real calendar date.")
+    if not (1900 <= d.year <= 2100): raise HTTPException(422, "Pick a date between 1900 and 2100.")
+    tz = r.tz
+    if tz is None:
+        try: tz = dt.datetime(d.year, d.month, d.day, 12, tzinfo=ZoneInfo(r.tz_name or "Asia/Kolkata")).utcoffset().total_seconds() / 3600
+        except Exception: raise HTTPException(422, "Unknown time zone")
+    return JSONResponse(day_panchang(d, r.lat, r.lon, tz, r.place.strip() or f"{r.lat:.2f}, {r.lon:.2f}"), headers={"Cache-Control": "no-store"})
+
+def _facts(p: Person):
+    from kundali.tools import chart_facts, numbers_for, fallback_answers, chat_prompt
+    inp = norm_input(_inp(p))
+    now = dt.datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
+    comp = compute(inp, now)
+    if comp[3].cur_md is None:
+        raise HTTPException(422, "This birth date is too far back: the dasha periods for this chart ended before today")
+    f = chart_facts(comp[3], numbers_for(dt.date(inp["Y"], inp["M"], inp["D"]), inp["name_en"], now))
+    del inp, comp
+    return f, fallback_answers(f), chat_prompt(f)
+
+@app.post("/api/facts")
+def api_facts(p: Person):
+    """What the chart says, without the birth data: for the chat, the career finder and the share card. Nothing is stored."""
+    f, A, prompt = _facts(p)
+    return JSONResponse({"facts": f, "answers": A, "prompt": prompt, "server_ai": _ai_on()}, headers=NOSTORE)
+
+def _ai_on():
+    return bool(os.environ.get("KV3_AI_KEY") and os.environ.get("KV3_AI_URL") and os.environ.get("KV3_AI_MODEL"))
+
+class AskReq(Person):
+    question: str = Field(min_length=1, max_length=500)
+    history: list[str] | None = Field(default=None, max_length=6)
+
+@app.post("/api/ask")
+def api_ask(r: AskReq):
+    """Optional: answers through a paid or keyed chat service set in the server's settings (off unless all three
+    KV3_AI_URL, KV3_AI_KEY and KV3_AI_MODEL are set). Without them the tools page uses the free service from the browser."""
+    if not _ai_on(): raise HTTPException(404, "Not available")
+    import json as _json, urllib.request as _ur
+    f, A, prompt = _facts(r)
+    msgs = [{"role": "system", "content": prompt}]
+    for i, h in enumerate((r.history or [])[-6:]):
+        msgs.append({"role": "user" if i % 2 == 0 else "assistant", "content": str(h)[:1500]})
+    msgs.append({"role": "user", "content": r.question})
+    body = _json.dumps({"model": os.environ["KV3_AI_MODEL"], "messages": msgs, "max_tokens": 600, "temperature": 0.4}).encode()
+    req = _ur.Request(os.environ["KV3_AI_URL"].rstrip("/") + "/chat/completions", data=body, method="POST",
+                      headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["KV3_AI_KEY"]})
+    try:
+        with _ur.urlopen(req, timeout=25) as resp:
+            out = _json.loads(resp.read().decode())
+        text = out["choices"][0]["message"]["content"].strip()
+    except Exception:
+        return JSONResponse({"busy": True}, 503, headers=NOSTORE)
+    return JSONResponse({"answer": text[:4000]}, headers=NOSTORE)
+
+@app.get("/tools", response_class=HTMLResponse)
+def tools_page():
+    return HTMLResponse(TOOLS_HTML, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_TOOLS})
 
 @app.get("/{slug}", response_class=HTMLResponse)
 def legal_page(slug: str):

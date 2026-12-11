@@ -63,6 +63,7 @@ PRIVACY = f"""<p>The short version: we do not keep your birth details.</p>
 <li><b>Manual UPI:</b> we keep the name you give, any contact detail you add, the UTR, the amount, the payment screenshot you upload and a code (hash) of the report details, so that we can check the payment and unlock your report. The screenshot is deleted 7 days after we decide, an undecided request after 14 days, and a decided request after 90 days.</li></ul>
 <h2>Other services your browser contacts</h2>
 <ul><li>Google Fonts (to show the fonts) and Open-Meteo (the place name you type is sent to find coordinates).</li>
+<li>Pollinations, a free AI service, only if you use “Ask your kundali” on the free tools page: your question and a short list of chart facts (signs, houses, planets and periods) go from your browser to that service. Your name, birth date, birth time and birthplace are not sent. We do not control how that service handles questions, so do not type personal details into the chat.</li>
 <li>Razorpay, when you choose to pay with it.</li></ul>
 <h2>What we do not do</h2>
 <p>No advertising, no tracking cookies, and we do not sell or share your data. The service is for adults; if you are under 18, please use it with a parent.</p>

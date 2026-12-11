@@ -10,6 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..600&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
+.toolstrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font:600 14px/1.2 var(--sans);color:var(--muted)}
+.toolstrip a{color:var(--ink);text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:8px 12px;background:var(--card)}
+.toolstrip a:hover{border-color:var(--acc);color:var(--acc)}
 :root{
   --paper:#FBF8F2;--paper2:#F1EAE0;--card:#FFFFFF;--ink:#1B1917;--ink2:#3A362F;--muted:#665E54;
   --line:rgba(27,25,23,.10);--line2:rgba(27,25,23,.18);
@@ -342,6 +345,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <p>Charts, dashas, yogas and simple remedies, in English, Hindi or both.</p>
   <p>Every chart is calculated precisely from your birth date, time and place, so the same details always give the same report, never a random AI answer. No fear-based predictions, no paid question packs; remedies are simple suggestions, not guarantees.</p>
   <p lang="hi" class="hero-hi">हर कुंडली आपकी जन्म-तिथि, समय और स्थान से सटीक गणना करके बनती है, इसलिए एक ही विवरण से हर बार वही रिपोर्ट मिलती है, कोई अंदाज़ा नहीं। डराने वाली भविष्यवाणी नहीं, अलग से पैसे वाले प्रश्न नहीं; उपाय सीधे सुझाव हैं, गारंटी नहीं।</p>
+   <nav class="toolstrip" aria-label="Free tools"><span>Free tools · <span lang="hi">मुफ़्त</span>:</span><a href="/tools#pan">Today’s Panchang</a><a href="/tools#ask">Ask your kundali</a><a href="/tools#car">Career finder</a><a href="/tools#card">Share card</a></nav>
  </section>
  <form class="card mat" id="form" novalidate autocomplete="off">
   <h2 class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Birth details</h2>

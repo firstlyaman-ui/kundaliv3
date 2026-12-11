@@ -1,0 +1,284 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#FBF8F2">
+<title>Free tools · kundali.lifebook</title>
+<meta name="description" content="Today's Panchang for your town, ask questions about your own kundali, find work that suits your chart, and make a card to share. Free, and your birth details are not stored.">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{--paper:#FBF8F2;--paper2:#F1EAE0;--card:#FFFFFF;--ink:#1B1917;--ink2:#3A362F;--muted:#665E54;--line:rgba(27,25,23,.10);--line2:rgba(27,25,23,.18);
+ --acc:#6E1428;--gold:#B57B2E;--good:#155C53;--good-bg:#CFE5DF;--bad:#A8321F;--bad-bg:#F6D9CF;--ok:#8A5A0E;--ok-bg:#F6E3BE;
+ --shadow:0 1px 0 rgba(28,26,22,.06),0 10px 30px -12px rgba(60,40,10,.22);--r:20px;
+ --serif:"Fraunces",Georgia,serif;--sans:"Bricolage Grotesque",system-ui,sans-serif;--deva:"Noto Sans Devanagari","Mangal",sans-serif;color-scheme:light}
+[data-theme=dark]{--paper:#121011;--paper2:#1B1719;--card:#231E20;--ink:#F5EFE4;--ink2:#DDD4C6;--muted:#A69B8E;--line:rgba(245,239,228,.11);--line2:rgba(245,239,228,.22);
+ --acc:#E06D53;--gold:#D99B43;--good:#8CD3C5;--good-bg:#17302C;--bad:#F4A08A;--bad-bg:#3A211B;--ok:#EBC47A;--ok-bg:#372B17;--shadow:0 1px 0 rgba(0,0,0,.3),0 14px 34px -14px rgba(0,0,0,.7);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans)}
+:lang(hi),.hi{font-family:var(--deva)}
+a{color:var(--acc)}
+.wrap{max-width:860px;margin:0 auto;padding:16px 18px 80px}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:6px 0 18px}
+.brand{font:700 20px/1 var(--serif);color:var(--ink);text-decoration:none}.brand span{color:var(--acc)}
+.hd-r{display:flex;gap:8px;align-items:center}
+h1{font:700 clamp(28px,5vw,40px)/1.1 var(--serif);margin:6px 0 8px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 20px;max-width:60ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);margin:0 0 20px;scrollbar-width:none}
+.tabs button{flex:1 0 auto;border:0;background:none;font:600 14px/1 var(--sans);color:var(--ink2);padding:11px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin:0 0 16px}
+.card h2{font:700 20px/1.2 var(--serif);margin:0 0 12px}
+.card h3{font:600 15px/1.3 var(--sans);margin:14px 0 6px;color:var(--ink2)}
+label{display:block;font:600 13px/1.3 var(--sans);color:var(--ink2);margin:0 0 6px}
+input,select,textarea{font:500 16px/1.25 var(--sans);color:var(--ink);background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);cursor:pointer;font:600 15px/1 var(--sans);color:var(--ink);background:var(--card);padding:13px 18px;border-radius:999px}
+.btn:hover{border-color:var(--ink)}.btn:disabled{opacity:.55;cursor:default}
+.btn.primary{background:var(--acc);color:#fff;border-color:transparent}
+[data-theme=dark] .btn.primary{color:#121011}
+.btn.sm{padding:8px 12px;font-size:13.5px}
+.link{border:0;background:none;color:var(--acc);font:600 14px var(--sans);cursor:pointer;padding:0;text-decoration:underline}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+.place{position:relative}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--card);border:1px solid var(--line2);border-radius:14px;margin-top:4px;padding:4px;box-shadow:var(--shadow)}
+.sug button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:500 15px/1.3 var(--sans);padding:10px 12px;border-radius:10px;cursor:pointer}
+.sug button:hover,.sug button:focus{background:var(--paper2)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.tile{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--paper)}
+.tile .k{font:600 12px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tile .v{font:700 19px/1.25 var(--serif);margin:4px 0 2px}
+.tile .s{font-size:13.5px;color:var(--muted)}
+.tile.bad{background:var(--bad-bg);border-color:transparent}.tile.good{background:var(--good-bg);border-color:transparent}
+table.ch{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14.5px}
+table.ch td{padding:8px 10px;background:var(--paper)}table.ch td:first-child{border-radius:10px 0 0 10px}table.ch td:last-child{border-radius:0 10px 10px 0}
+.pill{display:inline-block;font:600 12.5px/1 var(--sans);padding:5px 9px;border-radius:999px}
+.pill.good{background:var(--good-bg);color:var(--good)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line2);border-radius:999px;padding:7px 12px;font-size:14px;background:var(--paper)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{border:1px solid var(--line2);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 12px;font:500 14px var(--sans);cursor:pointer}
+.msgs{display:flex;flex-direction:column;gap:10px;margin:8px 0 12px;max-height:60vh;overflow:auto}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.5}
+.msg.me{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:6px}
+[data-theme=dark] .msg.me{color:#121011}
+.msg.ai{align-self:flex-start;background:var(--paper2);border-bottom-left-radius:6px}
+.msg.note{align-self:center;background:none;color:var(--muted);font-size:13.5px;text-align:center}
+.ask{display:flex;gap:8px}.ask textarea{resize:none;height:52px}
+ol.car{padding-left:20px;margin:0}ol.car li{margin:0 0 14px}ol.car b{font-family:var(--serif);font-size:18px}
+canvas{width:100%;max-width:420px;height:auto;border-radius:18px;box-shadow:var(--shadow);display:block;margin:10px auto}
+.err{color:var(--bad);font-weight:600;margin:8px 0 0}
+.foot{color:var(--muted);font-size:13px;margin-top:28px;text-align:center}
+@media (max-width:560px){.wrap{padding:12px 14px 70px}.card{padding:16px}}
+</style></head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="/">kundali<span>.</span>lifebook</a>
+ <div class="hd-r"><button class="btn sm" id="lang" type="button">हिंदी</button><button class="btn sm" id="theme" type="button" aria-label="Dark or light">◐</button></div></header>
+<h1 data-t="Free tools|मुफ़्त सुविधाएँ"></h1>
+<p class="lead" data-t="Today's Panchang for your town, questions about your own kundali, work that suits your chart, and a card to share. Nothing you type here is stored on our server.|आपके शहर का आज का पंचांग, अपनी कुंडली से सवाल, कुंडली के अनुसार काम, और साझा करने के लिए कार्ड। यहाँ लिखी कोई जानकारी हमारे सर्वर पर नहीं रखी जाती।"></p>
+<div class="tabs" role="tablist">
+ <button role="tab" id="t-pan" aria-selected="true" data-t="Today's Panchang|आज का पंचांग"></button>
+ <button role="tab" id="t-ask" aria-selected="false" data-t="Ask your kundali|कुंडली से पूछें"></button>
+ <button role="tab" id="t-car" aria-selected="false" data-t="Career finder|करियर"></button>
+ <button role="tab" id="t-card" aria-selected="false" data-t="Share card|शेयर कार्ड"></button>
+</div>
+
+<section id="p-pan">
+ <div class="card">
+  <div class="row"><div><label for="pdate" data-t="Date|तारीख़"></label><input type="date" id="pdate"></div>
+  <div class="place"><label for="pplace" data-t="Town or city|शहर"></label><input id="pplace" autocomplete="off" placeholder="Delhi"><div class="sug" id="psug" hidden></div></div></div>
+  <button class="btn primary" id="pgo" type="button" data-t="Show Panchang|पंचांग देखें"></button><p class="err" id="perr" hidden></p>
+ </div>
+ <div id="pout"></div>
+</section>
+
+<section id="p-who" hidden>
+ <div class="card">
+  <h2 data-t="Whose chart?|किसकी कुंडली?"></h2>
+  <div id="savedbox" hidden><label for="saved" data-t="Saved on this device|इस डिवाइस पर सहेजी गई"></label>
+   <div class="row" style="grid-template-columns:1fr auto"><select id="saved"></select><button class="btn" id="usesaved" type="button" data-t="Use|चुनें"></button></div>
+   <p class="small muted" data-t="Or enter the birth details below.|या नीचे जन्म विवरण भरें।"></p></div>
+  <div class="row"><div><label for="nm" data-t="Name|नाम"></label><input id="nm" maxlength="80" autocomplete="name"></div>
+   <div><label for="gd" data-t="Gender|लिंग"></label><select id="gd"><option value="M" data-t="Male|पुरुष"></option><option value="F" data-t="Female|स्त्री"></option></select></div></div>
+  <div class="row"><div><label for="bd" data-t="Date of birth|जन्म तिथि"></label><input type="date" id="bd"></div>
+   <div><label for="bt" data-t="Time of birth|जन्म समय"></label><input type="time" id="bt" step="60"></div></div>
+  <div class="place" style="margin:0 0 12px"><label for="bp" data-t="Birthplace|जन्म स्थान"></label><input id="bp" autocomplete="off"><div class="sug" id="bsug" hidden></div></div>
+  <button class="btn primary" id="read" type="button" data-t="Read the chart|कुंडली पढ़ें"></button>
+  <p class="err" id="werr" hidden></p>
+  <div class="who" id="whoout" hidden></div>
+ </div>
+</section>
+
+<section id="p-ask" hidden>
+ <div class="card">
+  <h2 data-t="Ask your kundali|अपनी कुंडली से पूछें"></h2>
+  <p class="small muted" id="asknote"></p>
+  <div class="chips" id="asksug"></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="ask"><textarea id="q" maxlength="500"></textarea><button class="btn primary" id="send" type="button" data-t="Ask|पूछें"></button></div>
+  <p class="small muted" id="left"></p>
+ </div>
+</section>
+
+<section id="p-car" hidden><div class="card"><h2 data-t="Work that suits this chart|कुंडली के अनुसार उपयुक्त काम"></h2><div id="carout"></div></div></section>
+
+<section id="p-card" hidden>
+ <div class="card"><h2 data-t="A card to share|साझा करने के लिए कार्ड"></h2>
+  <p class="small muted" data-t="The card shows only chart facts: no birth date, time or place.|कार्ड पर केवल कुंडली की बातें हैं: जन्म तिथि, समय या स्थान नहीं।"></p>
+  <label class="small"><input type="checkbox" id="showname" style="width:auto;margin-right:6px"><span data-t="Show the first name on the card|कार्ड पर पहला नाम दिखाएँ"></span></label>
+  <canvas id="cv" width="1080" height="1350"></canvas>
+  <div class="chips" style="justify-content:center"><button class="btn" id="dl" type="button" data-t="Download|डाउनलोड"></button><button class="btn primary" id="share" type="button" data-t="Share|शेयर करें"></button></div>
+ </div>
+</section>
+<p class="foot"><a href="/" data-t="Make your full kundali report|अपनी पूरी कुंडली रिपोर्ट बनाएँ"></a> · <span data-t="Astrology shows tendencies, not certainties.|ज्योतिष संभावनाएँ बताता है, निश्चितता नहीं।"></span></p>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let L=LS.get('kv3-tools-lang','en')==='hi'?'hi':'en';
+const T=(en,hi)=>L==='hi'?hi:en;
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+/* theme, shared with the main page */
+const root=document.documentElement;let th;try{th=localStorage.getItem('kv3-theme')}catch(e){}
+if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';root.dataset.theme=th;
+$('theme').onclick=()=>{th=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=th;try{localStorage.setItem('kv3-theme',th)}catch(e){}};
+function paint(){document.querySelectorAll('[data-t]').forEach(n=>{const [en,hi]=n.dataset.t.split('|');n.textContent=L==='hi'?hi:en});
+ root.lang=L;$('lang').textContent=L==='hi'?'English':'हिंदी';$('q').placeholder=T('Type a question about this chart','इस कुंडली के बारे में सवाल लिखें');
+ askNote();sugg();if(PAN)showPan(PAN);if(FACTS){showWho();showCareer();drawCard()}}
+$('lang').onclick=()=>{L=L==='hi'?'en':'hi';LS.set('kv3-tools-lang',L);paint()};
+/* tabs */
+const TABS={'t-pan':'p-pan','t-ask':'p-ask','t-car':'p-car','t-card':'p-card'};
+function tab(id){for(const t in TABS){$(t).setAttribute('aria-selected',t===id);$(TABS[t]).hidden=t!==id}$('p-who').hidden=id==='t-pan';
+ if(id==='t-card'&&FACTS)drawCard();try{history.replaceState(null,'','#'+id.slice(2))}catch(e){}}
+for(const t in TABS)$(t).onclick=()=>tab(t);
+/* place search (Open-Meteo geocoding, same as the main page) */
+function placeBox(inp,box,onPick){let tm,ctl;inp.addEventListener('input',()=>{clearTimeout(tm);inp._pl=null;const q=inp.value.trim();if(q.length<2){box.hidden=true;return}
+ tm=setTimeout(async()=>{ctl&&ctl.abort();ctl=new AbortController();try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q.split(',')[0])+'&count=8&language=en&format=json',{signal:ctl.signal});
+ const j=await r.json();box.textContent='';(j.results||[]).forEach(x=>{const b=el('button',null,[x.name,x.admin1,x.country].filter(Boolean).join(', '));b.type='button';
+ b.onclick=()=>{inp.value=b.textContent;inp._pl={name:x.name,lat:x.latitude,lon:x.longitude,tz_name:x.timezone,country:x.country||''};box.hidden=true;onPick&&onPick(inp._pl)};box.appendChild(b)});
+ box.hidden=!box.children.length}catch(e){}},250)});inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,200))}
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const d=j&&j.detail;throw(typeof d==='string'?d:(Array.isArray(d)&&d[0]&&d[0].msg)||(j&&j.message)||T('Something went wrong. Please try again.','कुछ गड़बड़ हुई। फिर कोशिश करें।'))}return j}
+function err(id,m){$(id).textContent=m||'';$(id).hidden=!m}
+/* ---------- Panchang ---------- */
+let PAN=null;
+const today=new Date();$('pdate').value=new Date(today.getTime()-today.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const lastPl=LS.get('kv3_pan_place',null);if(lastPl&&lastPl.name){$('pplace').value=lastPl.name;$('pplace')._pl=lastPl}
+placeBox($('pplace'),$('psug'),pl=>LS.set('kv3_pan_place',pl));
+$('pgo').onclick=async()=>{const pl=$('pplace')._pl||{name:'Delhi',lat:28.6139,lon:77.209,tz_name:'Asia/Kolkata'};err('perr');$('pgo').disabled=true;
+ try{PAN=await post('/api/panchang',{date:$('pdate').value,place:pl.name,lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name});showPan(PAN)}catch(e){err('perr',String(e))}finally{$('pgo').disabled=false}};
+function tile(k,v,s,cls){const t=el('div','tile'+(cls?' '+cls:''));t.appendChild(el('div','k',k));t.appendChild(el('div','v',v));if(s)t.appendChild(el('div','s',s));return t}
+const N=x=>Array.isArray(x)?(L==='hi'?x[0]:x[1]):x;
+function showPan(p){const o=$('pout');o.textContent='';const c=el('div','card');
+ c.appendChild(el('h2',null,N(p.weekday)+' · '+p.date.split('-').reverse().join('-')+' · '+p.place));
+ const g=el('div','grid');
+ g.appendChild(tile(T('Tithi','तिथि'),N(p.tithi.paksha)+' '+N(p.tithi.name),T('until ','तक: ')+p.tithi.ends));
+ g.appendChild(tile(T('Nakshatra','नक्षत्र'),N(p.nakshatra.name),T('until ','तक: ')+p.nakshatra.ends));
+ g.appendChild(tile(T('Yoga','योग'),N(p.yoga.name),T('until ','तक: ')+p.yoga.ends));
+ g.appendChild(tile(T('Karana','करण'),N(p.karana.name),T('until ','तक: ')+p.karana.ends));
+ g.appendChild(tile(T('Sunrise · Sunset','सूर्योदय · सूर्यास्त'),p.sunrise+' · '+p.sunset));
+ g.appendChild(tile(T('Moon sign','चंद्र राशि'),N(p.moon_sign),T('Sun in ','सूर्य: ')+N(p.sun_sign)));
+ g.appendChild(tile(T('Month','मास'),N(p.month.amanta),T('Full-moon calendar: ','पूर्णिमांत: ')+N(p.month.purnimanta)+' · '+T('Vikram ','विक्रम ')+p.month.vikram));
+ g.appendChild(tile(T('Season','ऋतु'),N(p.ritu),N(p.ayana)));
+ c.appendChild(g);
+ c.appendChild(el('h3',null,T('Times to avoid for new work','नए काम के लिए टालें')));const g2=el('div','grid');
+ g2.appendChild(tile(T('Rahu kaal','राहु काल'),p.rahu_kaal.start+' – '+p.rahu_kaal.end,null,'bad'));
+ g2.appendChild(tile(T('Yamaganda','यमगंड'),p.yamaganda.start+' – '+p.yamaganda.end,null,'bad'));
+ g2.appendChild(tile(T('Gulika','गुलिक'),p.gulika.start+' – '+p.gulika.end,null,'bad'));c.appendChild(g2);
+ c.appendChild(el('h3',null,T('Good times','शुभ समय')));const g3=el('div','grid');
+ if(p.abhijit)g3.appendChild(tile(T('Abhijit muhurta','अभिजित मुहूर्त'),p.abhijit.start+' – '+p.abhijit.end,null,'good'));
+ else g3.appendChild(tile(T('Abhijit muhurta','अभिजित मुहूर्त'),T('Not used on Wednesday','बुधवार को नहीं लिया जाता')));
+ g3.appendChild(tile(T('Brahma muhurta','ब्रह्म मुहूर्त'),p.brahma.start+' – '+p.brahma.end,T('before the next sunrise','अगले सूर्योदय से पहले'),'good'));c.appendChild(g3);
+ c.appendChild(el('h3',null,T('Choghadiya','चौघड़िया')));const tb=el('table','ch');
+ p.choghadiya.forEach(x=>{const tr=el('tr');tr.appendChild(el('td',null,(x.night?T('Night ','रात '):T('Day ','दिन '))));tr.appendChild(el('td',null,x.start+' – '+x.end));
+  const td=el('td');td.appendChild(el('span','pill '+x.kind,N(x.name)));tr.appendChild(td);
+  tr.appendChild(el('td','small muted',x.kind==='good'?T('good','शुभ'):x.kind==='bad'?T('avoid','टालें'):T('fine for travel','यात्रा के लिए ठीक')));tb.appendChild(tr)});
+ c.appendChild(tb);c.appendChild(el('p','small muted',L==='hi'?p.note_hi:p.note));o.appendChild(c)}
+/* ---------- the chart ---------- */
+let FACTS=null,ANS=null,PROMPT='',SERVER_AI=false,PERSON=null,KEY='';
+const saved=LS.get('kv3_saved_profiles',[]);const sv=Array.isArray(saved)?saved.filter(x=>x&&x.name&&x.date&&x.time&&x.place):[];
+if(sv.length){$('savedbox').hidden=false;sv.forEach(x=>{const o=el('option',null,x.label||x.name);o.value=x.id;$('saved').appendChild(o)})}
+$('usesaved').onclick=()=>{const x=sv.find(y=>y.id===$('saved').value);if(!x)return;$('nm').value=x.name;$('gd').value=x.gender==='F'?'F':'M';$('bd').value=x.date;$('bt').value=x.time.slice(0,5);
+ const pl=x.place;$('bp').value=pl.name||'';$('bp')._pl={name:pl.name,lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name,tz:pl.tz,country:pl.country||''};readChart()};
+placeBox($('bp'),$('bsug'));
+function person(){const name=$('nm').value.trim(),date=$('bd').value,time=$('bt').value,pl=$('bp')._pl;
+ if(!name)throw T('Enter a name.','नाम लिखें।');if(!date)throw T('Enter the date of birth.','जन्म तिथि भरें।');if(!time)throw T('Enter the time of birth.','जन्म समय भरें।');
+ if(!pl)throw T('Pick the birthplace from the list.','सूची से जन्म स्थान चुनें।');
+ const p={name,gender:$('gd').value,date,time,place:pl.name,lat:pl.lat,lon:pl.lon,country:pl.country||''};if(pl.tz!=null&&pl.tz!=='')p.tz=Number(pl.tz);else p.tz_name=pl.tz_name||'Asia/Kolkata';return p}
+async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('read').onclick=readChart;
+async function readChart(){err('werr');let p;try{p=person()}catch(e){err('werr',String(e));return}$('read').disabled=true;
+ try{const j=await post('/api/facts',p);FACTS=j.facts;ANS=j.answers;PROMPT=j.prompt;SERVER_AI=!!j.server_ai;PERSON=p;KEY=await hash(PROMPT);
+  $('msgs').textContent='';HIST=[];showWho();showCareer();drawCard();askNote()}catch(e){err('werr',String(e))}finally{$('read').disabled=false}}
+function showWho(){const w=$('whoout');w.textContent='';w.hidden=false;const f=FACTS;
+ [T('Lagna ','लग्न ')+N([f.lagna.hi,f.lagna.en]),T('Moon in ','चंद्र ')+N([f.moon.hi,f.moon.en]),N([f.nakshatra.hi,f.nakshatra.en])+' '+f.nakshatra.pada,
+  f.dasha?T('Period: ','दशा: ')+f.dasha.md+(f.dasha.ad?' – '+f.dasha.ad:''):''].filter(Boolean).forEach(s=>w.appendChild(el('span','chip',s)))}
+/* ---------- career ---------- */
+function showCareer(){const o=$('carout');o.textContent='';if(!FACTS){o.appendChild(el('p','muted',T('Read a chart above first.','पहले ऊपर कुंडली पढ़ें।')));return}
+ const ol=el('ol','car');FACTS.career.forEach(c=>{const li=el('li');li.appendChild(el('b',null,N([c.planet_hi,c.planet])));li.appendChild(el('div',null,(L==='hi'?c.fields_hi:c.fields).join('; ')));
+  li.appendChild(el('div','small muted',T('Why: ','क्यों: ')+(L==='hi'?c.why_hi:c.why).join('; ')));ol.appendChild(li)});o.appendChild(ol);
+ o.appendChild(el('p','small muted',T('This shows direction, not a verdict. Skills, training and chance matter as much as the chart.','यह दिशा दिखाता है, फ़ैसला नहीं। हुनर, पढ़ाई और मौक़े भी उतने ही मायने रखते हैं।')))}
+showCareer();
+/* ---------- ask your kundali ---------- */
+const FREE='https://text.pollinations.ai/openai/chat/completions',CAP=10,GAP=45;let HIST=[],busy=false;
+function quota(){const d=new Date().toISOString().slice(0,10);let q=LS.get('kv3_ask',{});if(q.d!==d)q={d,n:{}};return q}
+function usedToday(){return (quota().n[KEY]||0)}
+function askNote(){$('asknote').textContent=SERVER_AI?T('Answers come from an AI that reads only the chart facts, never the birth details.','जवाब एक AI देता है जो केवल कुंडली की बातें पढ़ता है, जन्म विवरण नहीं।')
+ :T('Answers come from a free AI service that reads only the chart facts, never the name or birth details. It is free, so it is limited: one question every 45 seconds and 10 questions per chart each day, and it can be busy. When it is busy you get a short answer straight from the chart.',
+   'जवाब एक मुफ़्त AI सेवा देती है जो केवल कुंडली की बातें पढ़ती है, नाम या जन्म विवरण नहीं। मुफ़्त होने से इसकी सीमा है: 45 सेकंड में एक सवाल और हर कुंडली के लिए दिन में 10 सवाल, और कभी यह व्यस्त भी रहती है। तब आपको कुंडली से सीधा छोटा जवाब मिलेगा।');
+ $('left').textContent=FACTS?T((CAP-usedToday())+' of '+CAP+' questions left today for this chart.','आज इस कुंडली के लिए '+CAP+' में से '+(CAP-usedToday())+' सवाल बचे हैं।'):T('Read a chart above to start.','शुरू करने के लिए ऊपर कुंडली पढ़ें।')}
+function sugg(){const s=$('asksug');s.textContent='';(L==='hi'?['मेरे लिए कौन सा काम सही है?','मेरी अभी की दशा का क्या मतलब है?','शादी के बारे में कुंडली क्या कहती है?','पैसे के लिए कौन से ग्रह अहम हैं?']
+ :['What work suits me?','What does my current period mean?','What does the chart say about marriage?','Which planets matter most for money?']).forEach(t=>{const b=el('button',null,t);b.type='button';b.onclick=()=>{$('q').value=t;ask()};s.appendChild(b)})}
+function say(cls,t){const m=el('div','msg '+cls,t);$('msgs').appendChild(m);$('msgs').scrollTop=1e9;return m}
+function topic(q){q=q.toLowerCase();const W={career:['career','job','work','business','profession','naukri','kaam','नौकरी','काम','व्यापार','करियर'],marriage:['marriage','marry','spouse','wife','husband','partner','love','relationship','shaadi','shadi','vivah','शादी','विवाह','प्रेम'],
+ money:['money','wealth','finance','income','paisa','dhan','धन','पैसा','आय','property'],health:['health','disease','illness','sick','स्वास्थ्य','बीमारी','sehat'],education:['study','education','exam','college','padhai','पढ़ाई','शिक्षा','परीक्षा'],
+ saturn:['sade','sati','saturn','shani','शनि','साढ़े','dhaiya','ढैया'],manglik:['manglik','mangal','मांगलिक'],numbers:['number','numerology','mulank','bhagyank','lucky','अंक','मूलांक','भाग्यांक'],
+ timing:['dasha','period','when','year','future','kab','कब','दशा','समय'],nature:['nature','personality','swabhav','स्वभाव','character']};
+ for(const k in W)if(W[k].some(w=>q.includes(w))&&ANS[k])return k;return 'nature'}
+function local(q){const a=ANS[topic(q)];return (L==='hi'||/[ऀ-ॿ]/.test(q))?a[1]:a[0]}
+$('send').onclick=ask;$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+async function ask(){const q=$('q').value.trim();if(!q||busy)return;if(!FACTS){$('nm').focus();askNote();return}
+ if(usedToday()>=CAP){say('note',T('You have used today’s 10 questions for this chart. Here is a short answer from the chart:','आज इस कुंडली के 10 सवाल पूरे हो गए। कुंडली से छोटा जवाब:'));say('ai',local(q));$('q').value='';return}
+ const last=LS.get('kv3_ask_last',0),wait=Math.ceil(GAP-(Date.now()-last)/1000);
+ if(!SERVER_AI&&wait>0){say('note',T('The free service takes one question every 45 seconds. Please ask again in '+wait+' seconds.','मुफ़्त सेवा 45 सेकंड में एक सवाल लेती है। '+wait+' सेकंड बाद फिर पूछें।'));return}
+ busy=true;$('send').disabled=true;say('me',q);$('q').value='';const m=say('ai',T('Reading the chart…','कुंडली पढ़ रहे हैं…'));let ans=null;
+ try{if(SERVER_AI){const j=await post('/api/ask',Object.assign({},PERSON,{question:q,history:HIST.slice(-6)}));ans=j.answer}
+  else{LS.set('kv3_ask_last',Date.now());const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),40000);
+   const msgs=[{role:'system',content:PROMPT}];HIST.slice(-6).forEach((h,i)=>msgs.push({role:i%2?'assistant':'user',content:h}));msgs.push({role:'user',content:q});
+   const r=await fetch(FREE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai-fast',messages:msgs}),signal:ctl.signal,referrerPolicy:'no-referrer',credentials:'omit'});clearTimeout(tm);
+   if(r.ok){const t=await r.text();try{const j=JSON.parse(t);ans=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content}catch(e){ans=t}}}
+ }catch(e){ans=null}
+ ans=(ans||'').trim();
+ if(ans){m.textContent=ans.slice(0,4000);HIST.push(q,ans.slice(0,1500));const qq=quota();qq.n[KEY]=(qq.n[KEY]||0)+1;LS.set('kv3_ask',qq)}
+ else{m.textContent=local(q);say('note',T('The free AI service is busy right now, so this short answer comes straight from the chart. You can try the question again in a minute.','मुफ़्त AI सेवा अभी व्यस्त है, इसलिए यह छोटा जवाब सीधे कुंडली से है। एक मिनट बाद फिर पूछ सकते हैं।'))}
+ busy=false;$('send').disabled=false;askNote()}
+/* ---------- share card ---------- */
+function drawCard(){const cv=$('cv'),x=cv.getContext('2d'),W=1080,H=1350;if(!FACTS)return;const f=FACTS,hi=L==='hi';
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#6E1428');g.addColorStop(1,'#2B0A12');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(217,155,67,.55)';x.lineWidth=3;x.strokeRect(48,48,W-96,H-96);
+ x.save();x.translate(W/2,380);x.strokeStyle='rgba(217,155,67,.35)';x.lineWidth=2;for(let i=0;i<12;i++){x.rotate(Math.PI/6);x.beginPath();x.moveTo(0,120);x.lineTo(0,190);x.stroke()}
+ x.beginPath();x.arc(0,0,190,0,7);x.stroke();x.beginPath();x.arc(0,0,120,0,7);x.stroke();x.restore();
+ const ser=hi?'"Noto Sans Devanagari", sans-serif':'Fraunces, Georgia, serif',san=hi?'"Noto Sans Devanagari", sans-serif':'"Bricolage Grotesque", system-ui, sans-serif';
+ x.textAlign='center';x.fillStyle='#F6E3BE';x.font='600 34px '+san;x.fillText(hi?'मेरी कुंडली':'MY KUNDALI',W/2,150);
+ if($('showname').checked&&PERSON){x.font='700 54px '+ser;x.fillStyle='#fff';x.fillText(PERSON.name.split(' ')[0].slice(0,20),W/2,230)}
+ x.fillStyle='#fff';x.font='700 64px '+ser;x.fillText(hi?f.moon.hi:f.moon.en,W/2,400);x.font='500 30px '+san;x.fillStyle='#F6E3BE';x.fillText(hi?'चंद्र राशि':'Moon sign',W/2,445);
+ const rows=[[hi?'लग्न':'Ascendant',hi?f.lagna.hi:f.lagna.en],[hi?'नक्षत्र':'Birth star',(hi?f.nakshatra.hi:f.nakshatra.en)+' · '+(hi?'चरण ':'pada ')+f.nakshatra.pada],
+  [hi?'सूर्य राशि':'Sun sign',hi?f.sun.hi:f.sun.en],f.dasha?[hi?'चल रही दशा':'Running period',f.dasha.md+(f.dasha.ad?' – '+f.dasha.ad:'')]:null,
+  f.numbers&&f.numbers.mulank?[hi?'मूलांक · भाग्यांक':'Birth · destiny number',f.numbers.mulank+' · '+f.numbers.bhagyank]:null,
+  f.career&&f.career[0]?[hi?'काम में ताक़त':'Work strength',(hi?f.career[0].fields_hi[0]:f.career[0].fields[0])]:null].filter(Boolean);
+ let y=640;rows.forEach(r=>{x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.roundRect?x.roundRect(120,y-58,W-240,92,22):x.rect(120,y-58,W-240,92);x.fill();
+  x.textAlign='left';x.fillStyle='#F6E3BE';x.font='500 28px '+san;x.fillText(r[0],160,y);x.textAlign='right';x.fillStyle='#fff';x.font='700 32px '+ser;
+  let v=r[1];while(x.measureText(v).width>W-560&&v.length>4)v=v.slice(0,-2);if(v!==r[1])v+='…';x.fillText(v,W-160,y);y+=110});
+ x.textAlign='center';x.fillStyle='#F6E3BE';x.font='600 30px '+san;x.fillText('kundali.lifebook',W/2,H-110)}
+$('showname').onchange=drawCard;
+$('dl').onclick=()=>{if(!FACTS)return;const a=document.createElement('a');a.href=$('cv').toDataURL('image/png');a.download='my-kundali-card.png';a.click()};
+$('share').onclick=async()=>{if(!FACTS)return;try{const b=await new Promise(r=>$('cv').toBlob(r,'image/png'));const file=new File([b],'my-kundali-card.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'My kundali'});else $('dl').click()}catch(e){}};
+/* start */
+sugg();paint();const h=(location.hash||'').slice(1);tab(TABS['t-'+h]?'t-'+h:'t-pan');if(!PAN)$('pgo').click();
+})();
+</script>
+</body></html>
