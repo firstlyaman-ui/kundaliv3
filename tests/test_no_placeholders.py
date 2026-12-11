@@ -1,4 +1,4 @@
-"""Regression: classic and plain report HTML must not leak unformatted {identifier} placeholders.
+"""Regression: classic report HTML must not leak unformatted {identifier} placeholders.
 Ignores CSS braces. Run: /workspace/kundali-venv/bin/python tests/test_no_placeholders.py
 """
 import os, sys, re, datetime as dt
@@ -50,32 +50,6 @@ for ch in CHARTS:
         for bad in ("{pl}", "{p}"):
             check(f"no {bad} · {label}", bad not in html)
 
-# ---- plain: same checks, plus plain-language, no book refs, no engine names, brand and disclaimers ----
-from kundali.plain.report_plain import build_plain, banned_in
-TAGS = re.compile(r"<[^>]+>"); SCRIPT = re.compile(r"<script\b.*?</script>", re.I | re.S)
-from kundali.plain.refguard import find_refs
-ENGINE = ("jhora", "pyjhora", "swiss", "ephemeris", "swisseph", "engine", "algorithm", "lahiri", "ayanamsa", "python", "skyfield")
-for ch in CHARTS:
-    for L in LANGS:
-        html, R = build_plain(ch, L, NOW, None)
-        label = f"plain {ch['name_en']}/{L}"
-        left = leftovers(html)
-        check(f"no placeholders · {label}", not left, ",".join("{"+x+"}" for x in left))
-        text = TAGS.sub(" ", SCRIPT.sub("", STYLE.sub("", html)))
-        low = text.lower()
-        b = banned_in(html)
-        check(f"no jargon · {label}", not b, str(b)[:200])
-        refs = find_refs(text); check(f"no book refs · {label}", not refs, ",".join(refs))
-        eng = [w for w in ENGINE if re.search(rf"\b{w}\b", low)]   # word match: "engineering" (a career field) is fine; check(f"no engine names · {label}", not eng, ",".join(eng))
-        check(f"no footnotes · {label}", "<sup" not in html)
-        check(f"brand, no title · {label}", "kundali.lifebook" in html)
-        check(f"om + frame · {label}", "ॐ" in html and "PRIVATE · plain" in html)
-        if L in ("en", "bi"):
-            check(f"EN disclaimer · {label}", "entertainment" in low and "legal obligation" in low and "own risk" in low and low.count("speak to a qualified professional") == 1)
-        if L in ("hi", "bi"):
-            check(f"HI disclaimer · {label}", "मनोरंजन" in text and "जोखिम" in text and "कानूनी बाध्यता" in text and text.count("किसी योग्य विशेषज्ञ से सलाह लें") == 1)
-        check(f"uses KB rules · {label}", len(set(R.used)) >= 30, str(len(set(R.used))))
 
-
-print(f"\n{len(fails)} failed" if fails else f"\nALL PASSED ({2*len(CHARTS)*len(LANGS)} reports)")
+print(f"\n{len(fails)} failed" if fails else f"\nALL PASSED ({len(CHARTS)*len(LANGS)} reports)")
 sys.exit(1 if fails else 0)

@@ -6,7 +6,7 @@ Run: /workspace/kundali-venv/bin/python tests/test_shipped_no_refs.py"""
 import os, sys, io, zipfile, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
 os.environ.setdefault("UNLOCK_TOKEN_SECRET", "t" * 32)
-from kundali.plain.refguard import find_refs
+from kundali.detail.refguard import find_refs
 
 EXEMPT_PREFIX = ("vendor/",)                         # third-party AGPL library, kept unmodified
 EXEMPT_FILES = {"LICENSE", "LICENSE-NOTES.md"}       # licence / attribution text required by the AGPL
@@ -42,7 +42,7 @@ check(f"/api/source bundle clean ({n} text files scanned)", not bad, str(bad)[:6
 check("/api/source has no git data", not any(nm == ".git" or nm.startswith(".git/") or "/.git/" in nm for nm in names))
 check("/api/source has no tests, samples, screens or secrets",
       not any(nm.split("/")[0] in ("tests", "samples", "screens", ".vercel", ".env") or "secret" in nm.lower() for nm in names))
-check("/api/source has the plain rule data", "kundali/plain/kb_plain.json" in names)
+check("/api/source has the rule data", "kundali/detail/kb_detail.json" in names)
 
 # 3) the guard itself works (synthetic strings built at runtime, so no names are stored in this file)
 check("guard catches a chapter/verse cite", bool(find_refs("see ch" + ". 12, " + "sl" + "oka 4")))

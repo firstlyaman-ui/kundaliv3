@@ -4,10 +4,10 @@ import datetime as dt
 from ..engine import LORD, PL
 from kundali.lex import sign, pl, nak, ordh, lordn, area, short, dig, dlong, dmy, my, house_word, join
 from ..analysis import fyear, KENDRA, TRIKONA, DUSTHANA
-from .lib_a import LAGNA, RASHI, NAK
-from .lib_b import KARAKA, PH, DIG_MOD, RETRO, COMB, REMEDY, GEM, DAY, COLOR, TR
+from ...interp.lib_a import LAGNA, RASHI, NAK
+from ...interp.lib_b import KARAKA, PH, DIG_MOD, RETRO, COMB, REMEDY, GEM, DAY, COLOR, TR
 from .lib_c import YOGA, HOW, VIP, PARI, OTHER, KEMA_CANC, KEMA_ON, SADE_PH, DHAIYA, FN
-from .topics import TOPIC, CHILD, CAREER_BY
+from ...interp.topics import TOPIC, CHILD, CAREER_BY
 from ..heads import CAUTION
 from kundali.translit import d2l
 from ..i18n_dict import _syl
