@@ -773,9 +773,23 @@ def upi_status(request: Request, id: str = Query("", max_length=40)):
 from routes.admin import router as _admin_router   # admin routes live in routes/admin.py
 app.include_router(_admin_router)
 
+def _site(request: Request):
+    """This site's own address: SITE_URL when set, else the address the request came to."""
+    return ((os.environ.get("SITE_URL") or "").strip() or str(request.base_url)).rstrip("/")
+
 @app.get("/robots.txt")
-def robots():
-    return Response("User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /licence\nDisallow: /license\n", media_type="text/plain", headers={"Cache-Control": "public, max-age=3600"})
+def robots(request: Request):
+    return Response("User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /licence\nDisallow: /license\n"
+                    f"Sitemap: {_site(request)}/sitemap.xml\n", media_type="text/plain", headers={"Cache-Control": "public, max-age=3600"})
+
+SITEMAP_PATHS = ("/", "/lifebook", "/diary", "/report", "/tools", "/terms", "/privacy", "/refund", "/contact")
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def sitemap(request: Request):
+    base = _site(request)
+    urls = "".join(f"<url><loc>{base}{'' if p == '/' else p}</loc></url>" for p in SITEMAP_PATHS if p in ("/", "/lifebook", "/diary", "/report", "/tools") or p.strip("/") in legal.PAGES)
+    return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>",
+                    media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
 
 
 @app.get("/v6", response_class=HTMLResponse)
@@ -786,6 +800,9 @@ def robots():
 @app.get("/lifebook", response_class=HTMLResponse)
 def _serve_app_html(request: Request):
     h = INDEX_HTML
+    base = _site(request)   # share previews need full addresses for the picture and the page
+    h = h.replace('content="/icons/share.png"', f'content="{base}/icons/share.png"', 1)
+    h = h.replace('<meta property="og:site_name"', f'<meta property="og:url" content="{base}{"" if request.url.path == "/" else request.url.path}"><meta property="og:site_name"', 1)
     site_url = (os.environ.get("SITE_URL") or "").strip().rstrip("/")
     if site_url:
         rp = request.url.path if request.url.path in ("/", "/report", "/lifebook", "/diary", "/v6", "/v7", "/v8") else "/"
@@ -810,7 +827,7 @@ def manifest():
 
 @app.get("/icons/{name}", include_in_schema=False)
 def app_icon(name: str):
-    if name not in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"): raise HTTPException(404)
+    if name not in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "share.png"): raise HTTPException(404)
     return Response((ROOT / "web" / "icons" / name).read_bytes(), media_type="image/png", headers={"Cache-Control": "public, max-age=604800"})
 
 from routes.tools import router as _tools_router   # tools routes live in routes/tools.py
