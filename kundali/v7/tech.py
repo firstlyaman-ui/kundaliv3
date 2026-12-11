@@ -993,7 +993,6 @@ def todays_sky(cc, now):
     """Current 9-planet sidereal positions relative to natal Lagna & Moon sign."""
     out = []
     try:
-        import swisseph as _swe
         from ..engine import jd_ut, body
         jd = jd_ut(now.year, now.month, now.day, 12, 0, 0, 5.5)
         lag = int(getattr(cc, "lagna", 0)) % 12

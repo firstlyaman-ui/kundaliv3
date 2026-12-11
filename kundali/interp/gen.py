@@ -118,7 +118,7 @@ class Gen:
         F=s.F; P=F.P[p]; h=P['house']
         parts=[f"{s.pl(p)} {s.t('का','is in')} {s.hw(h)}" if not s.hi else f"{s.pl(p)} {s.hw(h)} में {s.sg(P['sign'])} राशि में है",]
         if not s.hi: parts=[f"{s.pl(p)} is in the {s.hw(h)} in {s.sg(P['sign'])}"]
-        txt=parts[0]+(': ' if True else '')+s.t(PH[p][h-1])
+        txt=parts[0]+': '+s.t(PH[p][h-1])
         if p not in('Rahu','Ketu'): txt+='; '+s.t(DIG_MOD[P['dig']])
         if P['dig']=='debilitated' and F.nb(p):
             txt+=s.t(f" (नीचभंग: {s.pl(F.nb(p))} की स्थिति से यह कमज़ोरी काफ़ी सीमा तक दूर होती है)",f" (neechabhanga: the placement of {s.pl(F.nb(p))} largely cancels this weakness)")

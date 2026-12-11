@@ -436,7 +436,7 @@ def engine(inp, L, now, computed, opts):
     cc = computed[0] if use_pre else mkchart(inp, used, node=opts['node'])
     from .extra import (Chara, year_lord, tajik_yogas, mudda_year, month_grades, theme_windows,
                         FAMILY, job_vs_business, health_windows, muhurta_months, remedies, kp_promise,
-                        to_ics, MONEY_KIND, KP_Q)
+                        to_ics, KP_Q)
     D = Dasha(cc, year_mode=ymode); C = Chara(cc); sav = sav_of(cc)
     try:
         kp = kp_promise(cc)

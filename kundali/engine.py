@@ -211,7 +211,6 @@ class Chart:
         elong=lambda j:(body(j,'Moon')[0]-body(j,'Sun')[0])%360
         tithi_end=find_end(elong,(t+1)*12%360)
         nak_end=find_end(lambda j:body(j,'Moon')[0],((int(mo//(40/3))+1)*(40/3))%360)
-        nak_start=find_end(lambda j:(body(j,'Moon')[0]+0)%360,0) if False else None
         yoga_end=find_end(lambda j:(body(j,'Moon')[0]+body(j,'Sun')[0])%360,((yg+1)*(40/3))%360)
         kar_end=find_end(elong,((kr+1)*6)%360)
         # sunrise/sunset (Hindu: centre of disc, no refraction AND upper limb with refraction both available)

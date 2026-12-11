@@ -15,13 +15,13 @@ sys.path.insert(0, str(LIB / "vendor")); sys.path.insert(0, str(LIB))
 from fastapi import FastAPI, HTTPException, Request, Query
 sys.path.insert(0, str(ROOT))
 import pay, legal
-from fastapi.responses import HTMLResponse, Response, JSONResponse, StreamingResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, Response, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, field_validator
 from typing import Literal
 import logging
 logging.basicConfig(level=logging.INFO)
 from kundali.report import compute, norm_input
-from kundali.builder import BUILD, BOOKS, make_report, html_to_hinglish as _html_to_hinglish   # every paid report is built here
+from kundali.builder import BUILD, BOOKS, make_report   # every paid report is built here
 # Three products are sold: "v6" (complete report), "v7" (life book) and "v8" (life diary). Any other name, or an old token, means the complete report (pay.canon).
 
 app = FastAPI(title="kundali.lifebook", docs_url=None, redoc_url=None, openapi_url=None)
@@ -30,7 +30,6 @@ NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
 # ---------------- security: headers, CSP, body caps, rate limits, no stack traces ----------------
 import hashlib as _hl, base64 as _b64m, time as _t, threading as _th
 from fastapi.exceptions import RequestValidationError
-from starlette.exceptions import HTTPException as _StarHTTP
 INDEX_HTML = (ROOT / "web" / "index.html").read_text()
 APP_PAGES = {"/", "/v6", "/v7", "/v8", "/report", "/lifebook", "/diary"}
 def _h256(s): return "'sha256-" + _b64m.b64encode(_hl.sha256(s.encode()).digest()).decode() + "'"
@@ -538,238 +537,15 @@ def licence():
     return HTMLResponse(legal.page("licence", "Open-source licence", legal.licence_body(), noindex=True),
                         headers={"Cache-Control": "public, max-age=300", "X-Robots-Tag": "noindex, nofollow"})
 
-# ---- payments (Razorpay; DEMO mode until keys are set) ----
-@app.get("/api/pay/config")
-def pay_config():
-    m = pay.mode(); meth = upi.methods(); demo = upi.demo_allowed()
-    return JSONResponse({"mode": m if meth["razorpay"] else ("demo" if demo else "upi"),
-                         "test": demo or (meth["razorpay"] and m == "test"),
-                         "key_id": pay.key_id() if meth["razorpay"] else None,
-                         "payment_mode": upi.payment_mode(), "methods": meth, "demo": demo,
-                         "upi": {"configured": upi.upi_ready(), "ready": upi.status_info() == "ok", "id": upi.upi_id() or None,
-                                 "name": upi.payee() or None, "uri": upi.upi_uri()},
-                         "coupons": upi.store() is not None,
-                         "amount": pay.PRICE_PAISE, "currency": "INR", "label": _BTN[pay.SALE_VER], "per_version": True,
-                         "prices": {k: upi.amt(v) for k, v in pay.PRICES.items()}}, headers=NOSTORE)
-
-# ---- product (all on the server) ----
-PRODUCTS = tuple(pay.PRICES)          # on sale: the complete report and the life book
-def _effective(product, r, request, proof_ids=()):
-    """(product, error). Each version is its own product with its own price. Someone who already holds this
-    version for this chart has nothing to buy; holding another version changes nothing."""
-    product = pay.canon(product)
-    if product not in PRODUCTS: return None, "bad_product"
-    if r is not None and product in _grants(request, r): return None, "already_" + product
-    return product, None
-
-@app.post("/api/pay/order")
-def pay_order(r: ReportReq, request: Request, coupon: str = Query("", max_length=40), product: str = Query("v6", max_length=8),
-              proof: str = Query("", max_length=200)):
-    if pay.demo_mode():
-        return JSONResponse({"error": "demo_mode"}, 409, headers=NOSTORE)
-    if not upi.methods()["razorpay"]:
-        return JSONResponse({"error": "razorpay_disabled"}, 409, headers=NOSTORE)
-    prod, perr = _effective(product, r, request, proof.split(","))
-    if perr: return JSONResponse({"error": perr}, 400, headers=NOSTORE)
-    p, terms, err = upi.price(coupon, prod) if coupon.strip() else (pay.PRICES[prod], None, None)   # amount always from the server
-    if err: return JSONResponse({"error": "coupon_" + err}, 400, headers=NOSTORE)
-    if p == 0: return JSONResponse({"error": "free"}, 400, headers=NOSTORE)
-    o = pay.create_order(pay.bind_hash(r), p, terms["code"] if terms else "", prod)
-    if not o: return JSONResponse({"error": "order_failed"}, 502, headers=NOSTORE)
-    return JSONResponse(o, headers=NOSTORE)
-
-class VerifyReq(BaseModel):
-    razorpay_order_id: str = Field(max_length=64)
-    razorpay_payment_id: str = Field(max_length=64)
-    razorpay_signature: str = Field(max_length=128)
-    order_token: str = Field(max_length=600)
-    report: ReportReq
-
-@app.post("/api/pay/verify")
-def pay_verify(v: VerifyReq):
-    if pay.demo_mode():
-        return JSONResponse({"error": "demo_mode"}, 409, headers=NOSTORE)
-    bh = pay.bind_hash(v.report)
-    if not pay.verify_payment(v.razorpay_order_id, v.razorpay_payment_id, v.razorpay_signature, v.order_token, bh):
-        return JSONResponse({"error": "bad_signature"}, 400, headers=NOSTORE)
-    ver = pay.order_product(v.order_token)
-    tok, exp = pay.issue_unlock(bh, v.razorpay_payment_id, ver)
-    cp = pay.order_coupon(v.order_token)
-    if cp: upi.record_use(cp, "rzp_" + re.sub(r"[^A-Za-z0-9_]", "", v.razorpay_payment_id))
-    return JSONResponse({"token": tok, "exp": exp, "ver": ver}, headers=NOSTORE)
-
-@app.post("/api/pay/demo")
-def pay_demo(r: ReportReq, product: str = Query("v6", max_length=8)):
-    """DEMO only (no Razorpay keys configured): no money is charged. Disabled once keys exist."""
-    if not upi.demo_allowed():
-        return JSONResponse({"error": "not_demo"}, 403, headers=NOSTORE)
-    product = pay.canon(product)
-    if product not in PRODUCTS: return JSONResponse({"error": "bad_product"}, 400, headers=NOSTORE)
-    ver = pay.canon(product)
-    tok, exp = pay.issue_unlock(pay.bind_hash(r), "demo_" + os.urandom(6).hex(), ver)
-    return JSONResponse({"token": tok, "exp": exp, "demo": True, "ver": ver}, headers=NOSTORE)
-
-@app.post("/api/pay/webhook")
-async def pay_webhook(request: Request):
-    raw = await request.body()
-    ok = pay.verify_webhook(raw, request.headers.get("x-razorpay-signature", ""))
-    if ok is None: return JSONResponse({"error": "webhook_not_configured"}, 501)
-    if not ok: return JSONResponse({"error": "bad_signature"}, 400)
-    try:
-        import json as _j
-        ev = _j.loads(raw); pid = (((ev.get("payload") or {}).get("payment") or {}).get("entity") or {}).get("id")
-        logging.getLogger("kv3.pay").info("webhook payment %s", pid)  # payment id only
-    except (ValueError, AttributeError):
-        logging.getLogger("kv3.pay").warning("signed webhook with an unreadable body")
-    return {"ok": True}
-
-# ---- manual UPI payments, coupons and the owner admin (see upi.py) ----
-import upi, asyncio, hmac as _hm, base64 as _b64, json as _json, time as _time, urllib.parse as _up
+# ---- payments, coupons and manual UPI live in routes/payments.py; the owner admin in routes/admin.py ----
+import upi, asyncio, hmac as _hm, base64 as _b64, json as _json, urllib.parse as _up
 
 def _ip(req: Request):
     return (req.headers.get("x-real-ip") or (req.headers.get("x-forwarded-for") or "").split(",")[0].strip()
             or (req.client.host if req.client else "?"))
-def _priced(code, product="v6"):
-    p, terms, err = upi.price(code, product)
-    return p, terms, err
-CP_MSG = {"unknown": "This coupon code is not valid.", "expired": "This coupon has expired.",
-          "exhausted": "This coupon has been fully used.", "disabled": "This coupon is not active right now."}
 
-class CouponReq(BaseModel):
-    code: str = Field(max_length=40)
-    product: str = Field(default="v6", max_length=8)
-    report: ReportReq | None = None
-    proof_ids: list[str] = Field(default_factory=list, max_length=5)
-@app.post("/api/coupon/check")
-def coupon_check(c: CouponReq, request: Request):
-    if upi.coupon_throttled(_ip(request)):
-        return JSONResponse({"ok": False, "reason": "slow_down", "message": "Too many tries. Please wait a minute."}, 429, headers=NOSTORE)
-    prod, perr = _effective(c.product, c.report, request, c.proof_ids)
-    if perr: return JSONResponse({"ok": False, "reason": perr, "message": PROD_MSG.get(perr)}, 400, headers=NOSTORE)
-    lp = pay.PRICES[prod]
-    p, terms, err = _priced(c.code, prod)
-    if err or not terms:
-        if err == "unknown": upi.coupon_failed(_ip(request))
-        return JSONResponse({"ok": False, "reason": err or "unknown", "message": CP_MSG.get(err or "unknown"), "product": prod,
-                             "list": upi.amt(lp), "final": upi.amt(lp)}, headers=NOSTORE)
-    return JSONResponse({"ok": True, "code": terms["code"], "product": prod, "list": upi.amt(lp), "final": upi.amt(p), "paise": p,
-                         "free": p == 0, "label": (f'{terms["value"]}% off' if terms["type"] == "percent" else f'₹{terms["value"]} off'),
-                         "expires": terms.get("expires"),
-                         "upi_uri": upi.upi_uri(p, prod) if p else None}, headers=NOSTORE)
-PROD_MSG = {"bad_product": "This product is not on sale.", **{"already_" + k: "This report is already unlocked for this chart." for k in pay.PRICES}}
-
-class QuoteReq(BaseModel):
-    report: ReportReq
-    product: str = Field(default="v6", max_length=8)
-    coupon: str = Field(default="", max_length=40)
-    proof_ids: list[str] = Field(default_factory=list, max_length=5)
-@app.post("/api/upi/quote")
-def upi_quote(qr: QuoteReq, request: Request):
-    """Server price for the pay sheet: product, coupon, amount, upi:// link and a signed
-    quote for the QR image. Nothing here is trusted later: /api/upi/request recomputes everything."""
-    prod, perr = _effective(qr.product, qr.report, request, qr.proof_ids)
-    if perr: return JSONResponse({"error": perr, "message": PROD_MSG.get(perr)}, 400, headers=NOSTORE)
-    lp = pay.PRICES[prod]; p, terms, err = lp, None, None
-    if qr.coupon.strip():
-        if upi.coupon_throttled(_ip(request)):
-            return JSONResponse({"error": "slow_down", "message": "Too many tries. Please wait a minute."}, 429, headers=NOSTORE)
-        p, terms, err = _priced(qr.coupon, prod)
-        if err == "unknown": upi.coupon_failed(_ip(request))
-        if err: p, terms = lp, None
-    bh = pay.bind_hash(qr.report)
-    out = {"product": prod, "asked": qr.product, "grants": pay.canon(prod), "list": upi.amt(lp), "final": upi.amt(p), "paise": p,
-           "free": p == 0, "coupon": terms["code"] if terms else None, "expires": terms.get("expires") if terms else None,
-           "coupon_error": err, "coupon_message": CP_MSG.get(err) if err else None,
-           "label": (f'{terms["value"]}% off' if terms["type"] == "percent" else f'₹{terms["value"]} off') if terms else None,
-           "upi_uri": upi.upi_uri(p, prod) if p else None, "q": pay.sign_quote(prod, p, bh, terms["code"] if terms else "") if p else None}
-    return JSONResponse(out, headers=NOSTORE)
-
-class FreeReq(BaseModel):
-    report: ReportReq
-    coupon: str = Field(max_length=40)
-    product: str = Field(default="v6", max_length=8)
-    proof_ids: list[str] = Field(default_factory=list, max_length=5)
-@app.post("/api/coupon/free")
-def coupon_free(f: FreeReq, request: Request):
-    """100%-off coupon: unlock with a signed token and no payment."""
-    if upi.coupon_throttled(_ip(request)):
-        return JSONResponse({"error": "slow_down"}, 429, headers=NOSTORE)
-    if not upi.secret_ready() or upi.store() is None:
-        return JSONResponse({"error": "not_configured"}, 503, headers=NOSTORE)
-    prod, perr = _effective(f.product, f.report, request, f.proof_ids)
-    if perr: return JSONResponse({"error": perr, "message": PROD_MSG.get(perr)}, 400, headers=NOSTORE)
-    p, terms, err = _priced(f.coupon, prod)
-    if err == "unknown": upi.coupon_failed(_ip(request))
-    if err or not terms: return JSONResponse({"error": err or "unknown", "message": CP_MSG.get(err or "unknown")}, 400, headers=NOSTORE)
-    if p != 0: return JSONResponse({"error": "not_free", "final": upi.amt(p)}, 400, headers=NOSTORE)
-    ref = "free_" + os.urandom(6).hex()
-    if not upi.claim_free(terms["code"], ref): return JSONResponse({"error": "exhausted", "message": CP_MSG["exhausted"]}, 400, headers=NOSTORE)
-    ver = pay.canon(prod)
-    tok, exp = pay.issue_unlock(pay.bind_hash(f.report), ref, ver)
-    return JSONResponse({"token": tok, "exp": exp, "coupon": terms["code"], "ver": ver, "product": prod}, headers=NOSTORE)
-
-@app.get("/api/upi/qr.svg")
-def upi_qr(coupon: str = Query("", max_length=40), q: str = Query("", max_length=600), product: str = Query("", max_length=8)):
-    """?q=<signed quote> (any product; the amount inside was computed and signed by the server) or, without q,
-    the selected product from ?product= (default: the Complete Kundali Report), optionally with ?coupon=."""
-    prod = pay.canon(product) if product else pay.SALE_VER
-    if q:
-        qt = pay.open_quote(q)
-        if not qt: return JSONResponse({"error": "bad_quote"}, 400, headers=NOSTORE)
-        p, prod = qt["a"], qt["pr"]
-    else:
-        p, terms, err = _priced(coupon, prod) if coupon else (pay.PRICES[prod], None, None)
-        if err: p = pay.PRICES[prod]
-    if p == 0: return Response(status_code=204, headers=NOSTORE)
-    svg = upi.qr_svg(p, prod)
-    if not svg: return JSONResponse({"error": "upi_not_configured"}, 404, headers=NOSTORE)
-    return Response(svg, media_type="image/svg+xml", headers={**NOSTORE, "X-UPI-Amount": upi.amt(p), "X-UPI-Product": prod})
-
-class UpiReq(BaseModel):
-    report: ReportReq
-    utr: str = Field(max_length=40)
-    contact: str = Field(default="", max_length=120)
-    coupon: str = Field(default="", max_length=40)
-    shot: str = Field(max_length=4_500_000)     # base64 image, <= 3 MB decoded
-    consent: bool = False                       # "I agree to the Terms, Privacy and Refund policy" box
-    product: str = Field(default="v6", max_length=8)
-    proof_ids: list[str] = Field(default_factory=list, max_length=5)
-@app.post("/api/upi/request")
-def upi_request(u: UpiReq, request: Request):
-    if not u.consent:
-        return JSONResponse({"error": "consent", "detail": "Please tick the box to agree to the Terms, Privacy and Refund policy."}, 400, headers=NOSTORE)
-    why = upi.status_info()
-    if why != "ok" or not upi.methods()["upi"]:
-        return JSONResponse({"error": "upi_unavailable", "detail": "UPI payments are not set up yet."}, 503, headers=NOSTORE)
-    utr = re.sub(r"\s", "", u.utr)
-    if not upi.UTR_RE.match(utr): return JSONResponse({"error": "bad_utr", "detail": "The UTR must be exactly 12 digits."}, 422, headers=NOSTORE)
-    c = u.contact.strip()
-    if c and not (re.fullmatch(r"\+?[\d\s-]{8,16}", c) or re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,100}\.[A-Za-z]{2,}", c)):
-        return JSONResponse({"error": "bad_contact", "detail": "Enter a phone number or an email address, or leave it blank."}, 422, headers=NOSTORE)
-    try: img = _b64.b64decode(u.shot.split(",", 1)[-1], validate=True)
-    except ValueError: return JSONResponse({"error": "bad_image"}, 422, headers=NOSTORE)
-    img = upi.strip_meta(img) if len(img) <= upi.MAX_SHOT else None   # magic bytes + structure check; EXIF/GPS removed
-    if not img:
-        return JSONResponse({"error": "bad_image", "detail": "Upload a JPG, PNG or WebP screenshot under 3 MB."}, 422, headers=NOSTORE)
-    if upi.submit_throttled(_ip(request)) or upi.upi_rate_limited(_ip(request)):
-        return JSONResponse({"error": "slow_down", "detail": "Too many payment submissions from this network. Please try again in an hour."}, 429, headers=NOSTORE)
-    prod, perr = _effective(u.product, u.report, request, u.proof_ids)
-    if perr: return JSONResponse({"error": perr, "detail": PROD_MSG.get(perr)}, 400, headers=NOSTORE)
-    p, terms, err = _priced(u.coupon, prod) if u.coupon.strip() else (pay.PRICES[prod], None, None)
-    if err:
-        if err == "unknown": upi.coupon_failed(_ip(request))
-        return JSONResponse({"error": "coupon_" + err, "detail": CP_MSG.get(err)}, 400, headers=NOSTORE)
-    if p == 0: return JSONResponse({"error": "free", "detail": "This coupon unlocks without payment."}, 400, headers=NOSTORE)
-    try: rid = upi.create_request(pay.bind_hash(u.report), u.report.name.strip(), utr, c, img, p, terms, prod)
-    except upi.UtrTaken:
-        return JSONResponse({"error": "utr_used", "detail": "This UTR has already been submitted. Each payment can unlock one report. If this is your payment, please wait for that request to be checked."}, 409, headers=NOSTORE)
-    return JSONResponse({"id": rid, "status": "pending", "amount": upi.amt(p), "product": prod, "grants": pay.canon(prod)}, headers=NOSTORE)
-
-@app.get("/api/upi/status")
-def upi_status(request: Request, id: str = Query("", max_length=40)):
-    if upi.status_throttled(_ip(request)): return JSONResponse({"status": "slow_down"}, 429, headers={**NOSTORE, "Retry-After": "60"})
-    return JSONResponse(upi.status(id), headers=NOSTORE)
-
+from routes.payments import router as _pay_router
+app.include_router(_pay_router)
 from routes.admin import router as _admin_router   # admin routes live in routes/admin.py
 app.include_router(_admin_router)
 
