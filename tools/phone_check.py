@@ -82,7 +82,6 @@ try:
     def report_doc(page, phone, tag):
         """measure the report inside the sheet, then open the same HTML alone to picture its first screens and a table"""
         fr = page.frame(name="rep") or page.frames[-1]
-        el = page.locator("#rep")
         vw = page.evaluate("() => document.querySelector('#rep').clientWidth")
         m = fr.evaluate(MEASURE, vw)
         shot(page, f"{phone}__{tag}__sheet")
@@ -97,6 +96,39 @@ try:
         p2.close()
         return m
 
+    def run_phone(page, dev, slug, res):
+        for path, tag in (("/", "home"), ("/tools", "tools"), ("/privacy", "privacy")):
+            page.goto(base + path, wait_until="networkidle")
+            res[tag] = page.evaluate(MEASURE, dev["viewport"]["width"])
+            shot(page, f"{slug}__{tag}", full=True)
+        # make a Life Book: preview, then demo unlock, then Hindi, then the other two reports
+        page.goto(base + "/", wait_until="domcontentloaded")
+        page.fill("#name", "Test Person"); page.fill("#date", "1990-05-17"); page.fill("#time", "10:30")
+        if page.locator("#man0").count(): page.locator("#man0").click()
+        page.locator("#manual").evaluate("el => el.hidden = false")
+        page.fill("#lat", "26.8467"); page.fill("#lon", "80.9462"); page.fill("#tz", "Asia/Kolkata"); page.fill("#place", "Lucknow")
+        page.locator('[data-seg=ver] button[data-v=v7]').click()
+        page.locator("#go").click()
+        page.wait_for_selector("#sheet.on", timeout=120000); page.wait_for_function(LOADED, timeout=180000)
+        res["lifebook_preview"] = report_doc(page, slug, "lifebook_preview")
+        if page.locator("#unlock").count(): page.locator("#unlock").click()
+        page.wait_for_selector("#paydemo", state="visible", timeout=20000)
+        shot(page, f"{slug}__pay")
+        res["pay"] = page.evaluate(MEASURE, dev["viewport"]["width"])
+        page.evaluate("() => { const a=document.getElementById('agree'); if (a) { a.checked = true; a.dispatchEvent(new Event('change', {bubbles:true})); } document.getElementById('paydemo').click(); }")
+        page.wait_for_function(FULL, timeout=180000)
+        res["lifebook_en"] = report_doc(page, slug, "lifebook_en")
+        for lang in ("hi",):
+            page.evaluate("() => document.querySelector('#rep').contentDocument.documentElement.dataset.old='1'")
+            page.locator(f'[data-seg=lang2] button[data-v={lang}]').click()
+            page.wait_for_function(FULL.replace("!d.documentElement.dataset.old", "!d.documentElement.dataset.old"), timeout=180000)
+            res[f"lifebook_{lang}"] = report_doc(page, slug, f"lifebook_{lang}")
+        for ver, tag in (("v6", "kundali_preview"), ("v8", "diary_preview")):
+            page.evaluate("() => document.querySelector('#rep').contentDocument.documentElement.dataset.old='1'")
+            page.evaluate(f"document.querySelector('[data-seg=ver2] button[data-v={ver}]').click()")
+            page.wait_for_function(LOADED, timeout=180000)
+            res[tag] = report_doc(page, slug, tag)
+
     with sync_playwright() as p:
         for phone in PHONES:
             dev = dict(p.devices[phone]); kind = dev.pop("default_browser_type")
@@ -105,39 +137,22 @@ try:
             page = ctx.new_page()
             slug = phone.replace(" ", "_").replace("(", "").replace(")", "")
             res = report[phone] = {"engine": kind, "width": dev["viewport"]["width"]}
-            for path, tag in (("/", "home"), ("/tools", "tools"), ("/privacy", "privacy")):
-                page.goto(base + path, wait_until="networkidle")
-                res[tag] = page.evaluate(MEASURE, dev["viewport"]["width"])
-                shot(page, f"{slug}__{tag}", full=True)
-            # make a Life Book: preview, then demo unlock, then Hindi, then the other two reports
-            page.goto(base + "/", wait_until="domcontentloaded")
-            page.fill("#name", "Test Person"); page.fill("#date", "1990-05-17"); page.fill("#time", "10:30")
-            if page.locator("#man0").count(): page.locator("#man0").click()
-            page.locator("#manual").evaluate("el => el.hidden = false")
-            page.fill("#lat", "26.8467"); page.fill("#lon", "80.9462"); page.fill("#tz", "Asia/Kolkata"); page.fill("#place", "Lucknow")
-            page.locator('[data-seg=ver] button[data-v=v7]').click()
-            page.locator("#go").click()
-            page.wait_for_selector("#sheet.on", timeout=120000); page.wait_for_function(LOADED, timeout=180000)
-            res["lifebook_preview"] = report_doc(page, slug, "lifebook_preview")
-            if page.locator("#unlock").count(): page.locator("#unlock").click()
-            page.wait_for_selector("#paydemo", state="visible", timeout=20000)
-            shot(page, f"{slug}__pay")
-            res["pay"] = page.evaluate(MEASURE, dev["viewport"]["width"])
-            page.evaluate("() => { const a=document.getElementById('agree'); if (a) { a.checked = true; a.dispatchEvent(new Event('change', {bubbles:true})); } document.getElementById('paydemo').click(); }")
-            page.wait_for_function(FULL, timeout=180000)
-            res["lifebook_en"] = report_doc(page, slug, "lifebook_en")
-            for lang in ("hi",):
-                page.evaluate("() => document.querySelector('#rep').contentDocument.documentElement.dataset.old='1'")
-                page.locator(f'[data-seg=lang2] button[data-v={lang}]').click()
-                page.wait_for_function(FULL.replace("!d.documentElement.dataset.old", "!d.documentElement.dataset.old"), timeout=180000)
-                res[f"lifebook_{lang}"] = report_doc(page, slug, f"lifebook_{lang}")
-            for ver, tag in (("v6", "kundali_preview"), ("v8", "diary_preview")):
-                page.evaluate("() => document.querySelector('#rep').contentDocument.documentElement.dataset.old='1'")
-                page.evaluate(f"document.querySelector('[data-seg=ver2] button[data-v={ver}]').click()")
-                page.wait_for_function(LOADED, timeout=180000)
-                res[tag] = report_doc(page, slug, tag)
+            logs = []
+            page.on("console", lambda m: logs.append(m.type + ": " + m.text[:200]))
+            page.on("pageerror", lambda e: logs.append("pageerror: " + str(e)[:200]))
+            try:
+                run_phone(page, dev, slug, res)
+            except Exception as e:
+                res["error"] = str(e).splitlines()[0][:300]
+                res["logs"] = logs[-15:]
+                try:
+                    res["toast"] = page.evaluate("() => (document.querySelector('.toast,#toast')||{}).textContent || ''")
+                    res["invalid"] = page.evaluate("() => [...document.querySelectorAll('input,select')].filter(e => !e.checkValidity()).map(e => e.id + ': ' + e.validationMessage)")
+                except Exception: pass
+                shot(page, f"{slug}__FAILED", full=True)
             browser.close()
-            print(phone, "done", flush=True)
+            print(phone, "error" if "error" in res else "done", flush=True)
+
 finally:
     proc.send_signal(signal.SIGINT)
     try: proc.wait(timeout=10)
