@@ -977,7 +977,7 @@ function summaryText(){try{const d=$('rep').contentDocument;const ps=[...d.query
  const want=st.lang==='hi'?/[\u0900-\u097F]/:/[A-Za-z]{3}/;let out='';for(const t of ps){if(!want.test(t))continue;if(out.length+t.length>1800)break;out+=t+' '}return out.trim()}catch(e){return''}}
 $('listen').onclick=async()=>{if(speaking){stopAudio();return}const text=summaryText();if(!text){toast('Nothing to read yet');return}
  speaking=true;$('listen').setAttribute('aria-pressed','true');const lang=st.lang==='hi'?'hi':'en';
- try{const r=await fetch('/api/tts',{method:'POST',headers:H(),body:JSON.stringify({text,lang})});
+ try{const r=await fetch('/api/tts',{method:'POST',headers:H(),body:JSON.stringify({text,lang,report:st.last})});
   if(r.ok){const u=URL.createObjectURL(await r.blob());const a=$('aud');a.src=u;a.onended=stopAudio;await a.play();return}}catch(e){}
  if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(text);u.lang=lang==='hi'?'hi-IN':'en-IN';u.onend=stopAudio;speechSynthesis.speak(u)}else{stopAudio();toast('Audio is not available here')}};
 /* ---- search inside the report: marks every match in the open report and steps through them ---- */

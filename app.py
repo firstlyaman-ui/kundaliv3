@@ -61,7 +61,7 @@ SEC = {"Strict-Transport-Security": "max-age=63072000; includeSubDomains; preloa
 BODY_CAP = {"/api/upi/request": 4_400_000}   # Vercel rejects bodies over ~4.5 MB anyway
 BODY_DEFAULT = 64_000
 # per-IP limits per instance: (requests, seconds)
-RATE = {"/api/report": (30, 60), "/api/pdf": (10, 60), "/api/tts": (20, 60), "/api/v7/": (20, 60), "/api/upi/request": (6, 600),
+RATE = {"/api/report": (30, 60), "/api/pdf": (10, 60), "/api/tts": (8, 60), "/api/v7/": (20, 60), "/api/upi/request": (6, 600),
         "/api/upi/status": (60, 60), "/api/upi/quote": (30, 60), "/api/birthtime/": (20, 60),"/api/name_hi": (60, 60),"/api/coupon/": (20, 60), "/api/pay/": (30, 60), "/admin/login": (10, 60),
         "/api/panchang": (30, 60), "/api/facts": (20, 60), "/api/ask": (10, 60)}
 _hits, _hlock = {}, _th.Lock()
@@ -450,12 +450,14 @@ def v7_calendar(r: ReportReq, request: Request):
                     headers={**NOSTORE, "Content-Disposition": f'attachment; filename="{fn}"'})
 
 class TTSReq(BaseModel):
-    text: str = Field(min_length=1, max_length=4000)
+    text: str = Field(min_length=1, max_length=2000)
     lang: str = Field(default="en", max_length=3)
+    report: ReportReq | None = None
 
 @app.post("/api/tts")
 async def tts(t: TTSReq, request: Request):
-    if not _unlocked(request):
+    """Read a short summary aloud. Only for the report this browser has unlocked, so a token for one chart can't be reused as a free voice service."""
+    if t.report is None or not _unlocked(request, t.report):
         return JSONResponse({"error": "locked", "detail": "Unlock the full report to listen."}, 402, headers=NOSTORE)
     try:
         import edge_tts
