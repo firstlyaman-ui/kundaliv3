@@ -172,37 +172,53 @@ def _orb(a, b):
 def _close_pairings(cc):
     """Detect tight planetary pairings (<= 10 deg) and translate into plain traits."""
     pos = getattr(cc, "pos", {}) or {}
+    # Each pairing gives the gift and the matching difficulty, so the reading stays balanced.
     pairs = [
         ("Saturn", "Ketu",
-         "You carry a quietly serious, selective streak—preferring depth and real reliability over surface charm, and stepping back quickly when people feel insincere.",
-         "आपमें एक शांत, गंभीर और चुनिंदा स्वभाव है — ऊपरी चमक-दमक से ज़्यादा आप सच्चे भरोसे और गहराई को महत्व देते हैं।"),
+         "You carry a serious, selective streak and value depth and real reliability over surface charm. The other side is a tendency to withdraw or feel unrewarded; keep a few close people in the loop.",
+         "आपमें गंभीर और चुनिंदा स्वभाव है; आप ऊपरी चमक से ज़्यादा सच्चे भरोसे और गहराई को महत्व देते हैं। दूसरा पक्ष है अलग-थलग हो जाने या मेहनत का फल न मिलने का भाव; कुछ करीबी लोगों से जुड़े रहें।"),
         ("Sun", "Rahu",
-         "You have strong ambition and an independent voice; learning to manage pride and impatience around authority figures pays lifelong dividends.",
-         "आपमें बड़ी महत्वाकांक्षा और स्वतंत्र सोच है; अधिकार वाले लोगों के साथ स्वाभिमान व धैर्य का संतुलन जीवन भर लाभ देता है।"),
+         "You have strong ambition and an independent voice. The same pairing can bring clashes with authority, a restless need for recognition, or friction with the father; steady work earns more than shortcuts.",
+         "आपमें बड़ी महत्वाकांक्षा और स्वतंत्र सोच है। यही योग अधिकारियों से टकराव, पहचान की बेचैनी या पिता से मतभेद भी दे सकता है; शॉर्टकट से ज़्यादा लगातार मेहनत फल देती है।"),
         ("Moon", "Mars",
-         "Your feelings and drive run hot and fast—giving strong earning energy and courage, while asking you to pause before speaking bluntly when frustrated.",
-         "आपकी भावनाएँ और ऊर्जा बहुत तेज़ चलती हैं — यह साहस और कमाने की लगन देती है, बस गुस्से में सीधे शब्द बोलने से पहले रुकना ज़रूरी है।"),
+         "Your feelings and drive run hot and fast, giving courage and earning energy. The difficulty is a quick temper and blunt words when frustrated; pause before you speak.",
+         "आपकी भावनाएँ और ऊर्जा तेज़ चलती हैं, जिससे साहस और कमाने की लगन मिलती है। कठिनाई है जल्दी गुस्सा और खीज में सीधे शब्द; बोलने से पहले रुकें।"),
         ("Sun", "Mercury",
-         "Your mind and willpower work closely together, giving sharp analytical recall and clear and convincing speech when you avoid over-criticizing.",
-         "आपकी बुद्धि और इच्छाशक्ति साथ मिलकर काम करती हैं, जिससे तेज़ विश्लेषण और प्रभावशाली बातचीत की क्षमता मिलती है।"),
+         "Your mind and willpower work closely together, giving sharp analysis and convincing speech. Watch for over-criticising others or getting fixed on your own view.",
+         "आपकी बुद्धि और इच्छाशक्ति साथ काम करती हैं, जिससे तेज़ विश्लेषण और प्रभावशाली बातचीत मिलती है। दूसरों की ज़्यादा आलोचना या अपनी ही राय पर अड़ जाने से बचें।"),
         ("Moon", "Jupiter",
-         "You have a warm, protective instinct and natural capacity to advise, comfort, or guide others during tough stretches.",
-         "आपमें स्नेही और मार्गदर्शक स्वभाव है, जिससे कठिन समय में दूसरों को संभालने की क्षमता आती है।"),
+         "You have a warm, protective instinct and a natural capacity to advise and comfort others. The risk is taking on too much for others or being over-generous.",
+         "आपमें स्नेही और मार्गदर्शक स्वभाव है, जिससे आप दूसरों को सँभाल पाते हैं। जोखिम है दूसरों का बोझ ज़्यादा उठा लेना या ज़रूरत से ज़्यादा उदारता।"),
         ("Venus", "Saturn",
-         "In relationships and comfort, you value loyalty, maturity, and staying power far more than short-lived excitement.",
-         "रिश्तों और सुख-सुविधा में आप क्षणिक उत्साह से अधिक वफादारी, परिपक्वता और स्थायित्व को महत्व देते हैं।"),
+         "In relationships you value loyalty, maturity and staying power over short-lived excitement. It can also mean delays in marriage or a reserved way of showing affection.",
+         "रिश्तों में आप क्षणिक उत्साह से अधिक वफादारी, परिपक्वता और स्थायित्व को महत्व देते हैं। इसका अर्थ विवाह में देरी या प्रेम जताने में संकोच भी हो सकता है।"),
         ("Saturn", "Rahu",
-         "You are willing to push past conventional limits through sheer persistence, though pacing your nervous energy prevents burnout.",
-         "आप निरंतर प्रयास से पारंपरिक सीमाओं को पार करने की क्षमता रखते हैं, बस थकान से बचने के लिए गति संतुलित रखें।"),
+         "You can push past conventional limits through persistence. The same pairing brings periods of pressure, anxiety or obstacles from systems and officials; pace yourself and keep paperwork clean.",
+         "आप लगातार प्रयास से पारंपरिक सीमाएँ पार कर सकते हैं। यही योग दबाव, चिंता या व्यवस्था और अधिकारियों से रुकावट के दौर भी लाता है; गति संतुलित रखें और कागज़ी काम साफ़ रखें।"),
         ("Jupiter", "Rahu",
-         "You question inherited rules instead of accepting them blindly—which fuels originality when paired with grounded mentors.",
-         "आप पुरानी बातों को आँख मूँदकर मानने के बजाय तर्क से परखते हैं — सही मार्गदर्शन मिलने पर यह मौलिक सोच बहुत आगे ले जाती है।"),
+         "You question inherited rules instead of accepting them blindly, which fuels original thinking. The other side is doubt about teachers and tradition, or being drawn to unusual advice; test guidance before you follow it.",
+         "आप पुरानी बातों को आँख मूँदकर नहीं मानते, जिससे मौलिक सोच आती है। दूसरा पक्ष है गुरु और परंपरा पर संदेह, या अजीब सलाह की ओर खिंचाव; किसी मार्गदर्शन को मानने से पहले परखें।"),
+        ("Moon", "Rahu",
+         "Your imagination is strong and you sense what others want. The difficulty is a restless, easily worried mind; routines and enough sleep keep it steady.",
+         "आपकी कल्पना तेज़ है और आप दूसरों की चाह भाँप लेते हैं। कठिनाई है बेचैन और जल्दी चिंतित मन; नियमित दिनचर्या और पूरी नींद इसे स्थिर रखती है।"),
+        ("Moon", "Saturn",
+         "You are emotionally steady under pressure and take responsibility seriously. The other side is low moods and holding feelings in; talk things through with someone you trust.",
+         "दबाव में भी आप भावनात्मक रूप से स्थिर रहते हैं और जिम्मेदारी गंभीरता से लेते हैं। दूसरा पक्ष है उदासी और भावनाएँ भीतर रखना; किसी भरोसेमंद से बात करें।"),
+        ("Moon", "Ketu",
+         "You have strong intuition and a detached calm in a crisis. The difficulty is feeling unsettled or cut off at times; grounding habits help.",
+         "आपमें गहरी अंतर्ज्ञान शक्ति और संकट में शांत रहने की क्षमता है। कठिनाई है कभी-कभी बेचैनी या अकेलेपन का भाव; ज़मीन से जुड़ी आदतें मदद करती हैं।"),
+        ("Mars", "Saturn",
+         "You can work long and hard at difficult tasks. The same pairing brings frustration when effort is blocked, and a need for care with machines, vehicles and injuries.",
+         "आप कठिन काम में लंबी मेहनत कर सकते हैं। यही योग मेहनत रुकने पर खीज, और मशीन, वाहन व चोट के मामले में सावधानी की ज़रूरत भी देता है।"),
+        ("Mars", "Rahu",
+         "You have bold energy and act fast. The difficulty is impulsiveness and risk-taking; think twice before sudden moves.",
+         "आपमें साहसी ऊर्जा है और आप तेज़ी से कदम उठाते हैं। कठिनाई है जल्दबाज़ी और जोखिम उठाना; अचानक कदम से पहले दो बार सोचें।"),
     ]
-    out = []
+    found = []
     for p1, p2, en, hi in pairs:
         if p1 in pos and p2 in pos and _orb(pos[p1], pos[p2]) <= 10.5:
-            out.append((en, hi))
-    return out[:2]
+            found.append((_orb(pos[p1], pos[p2]), en, hi))
+    return [(en, hi) for _o, en, hi in sorted(found, key=lambda x: x[0])][:2]
 
 
 def who_you_are_extras(cc, cur_age, P, T):

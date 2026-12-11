@@ -93,7 +93,7 @@ def render(inp, L, now, E, F, R):
     janma = S('janma', 'जन्म विवरण', 'Birth details',
               f'<div class="grid2"><div><p>{T("नाम", "Name")}: <b>{name}</b></p><p>{T("जन्म", "Born")}: {lg.d(birth)}, {birth.hour:02d}:{birth.minute:02d}, {_x(T(place_hi, place))}</p>'
               f'<p>{T("लग्न (जन्म के समय उदय राशि)", "Rising sign (ascendant)")}: <b>{lg.sg(lag)}</b><br>{T("चंद्र राशि", "Moon sign")}: <b>{lg.sg(F.ms)}</b></p>'
-              f'<p class="small">{bt}</p></div><div class="chart">{E.get("chart_svg") or ""}</div></div>')
+              f'<p class="small">{bt}</p>{_sens_line(F, P)}</div><div class="chart">{E.get("chart_svg") or ""}</div></div>')
 
     # ---------------------------------------------------------------- 1. now and why
     now_b = []
@@ -196,6 +196,9 @@ def render(inp, L, now, E, F, R):
     self_a = areas['self']
     you = [f'<p>{P(LAGNA_HI.get(lag, ""), LAGNA_EN.get(lag, ""))}</p>', f'<p class="verdict">{pill(self_a["level"])} {P(*self_a["verdict"])}</p>', ul(self_a['lines'], 'why')]
     you.append(f'<p>{P("याद रखें: कुंडली प्रवृत्ति बताती है। आपके फैसले, मेहनत और आदतें उसी प्रवृत्ति को आकार देते हैं।", "Remember: the chart shows tendencies. Your decisions, effort and habits shape them.")}</p>')
+    from ..career import find as _career, render as _career_html
+    from .numerology import mulank as _mul
+    you.append(f'<h3>{T("आपके लिए उपयुक्त काम", "Work that suits you")}</h3>' + _career_html(_career(F.c, _mul(birth.date() if hasattr(birth, "date") else birth)), T, P))
     s5 = S('you', 'आप कौन हैं', 'Who you are', ''.join(you))
 
     # ---------------------------------------------------------------- 6. numbers
@@ -230,6 +233,10 @@ def render(inp, L, now, E, F, R):
     meth = (f'<p>{P("यह पुस्तक नियमों से बनती है, किसी एआई से नहीं: एक ही जन्म-विवरण से हर बार वही पुस्तक। ग्रह-स्थिति स्विस एफेमेरिस से (लाहिरी अयनांश, पूर्ण-राशि भाव) निकाली गई है; दशा विंशोत्तरी है।", "This book is made by rules, not by an AI: the same birth details always give the same book. Planet positions come from the Swiss Ephemeris (Lahiri ayanamsa, whole-sign houses); periods are Vimshottari.")}</p>'
             f'<p>{P("हर पक्ष का स्तर आपकी कुंडली की तुलना हज़ारों कुंडलियों के सामान्य स्तर से करके तय होता है, इसलिए \"मज़बूत\" और \"कठिन\" सचमुच अलग-अलग कुंडलियों में अलग आते हैं।", "Each area’s level compares your chart with the usual range across many charts, so \"strong\" and \"hard\" genuinely differ from person to person.")}</p>'
             f'<p>{P(CONSULT[0], CONSULT[1])}</p><p class="small">{P(DISC_HI, DISC_EN)}</p><p class="small">© kundali.lifebook</p>')
+    from ..trust import settings_html, sensitivity, sensitivity_text
+    sens = sensitivity_text(sensitivity(F.c))
+    meth = (f'<h3>{T("गणना की सेटिंग", "Calculation settings")}</h3>' + settings_html(F.c, T, P, E.get('opts'))
+            + (f'<p class="small">{P(*sens)}</p>' if sens else '') + meth)
     s10 = S('method', 'यह पुस्तक कैसे बनी', 'How this book was made', meth)
 
     toc_items = [('now', ('अभी क्या चल रहा है', 'What is happening now')), ('ahead', ('कब बेहतर होगा', 'When it gets better')),
@@ -247,6 +254,13 @@ def render(inp, L, now, E, F, R):
         from ..v7.authentic import hi_to_hinglish
         html = hi_to_hinglish(html)
     return html
+
+
+
+def _sens_line(F, P):
+    from ..trust import sensitivity, sensitivity_text
+    t = sensitivity_text(sensitivity(F.c))
+    return f'<p class="small">{P(*t)}</p>' if t else ''
 
 
 def numbers_block(n, T, P, lg):

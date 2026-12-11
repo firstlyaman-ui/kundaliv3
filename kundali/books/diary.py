@@ -253,11 +253,8 @@ def render(inp, L, now, E, F, R=None):
 
     # ---------------------------------------------------------------- special passages for some chapters
     def career_extra():
-        c = list(dict.fromkeys([F.lord(10)] + F.occ(10)))
-        cand = [p for p in SEVEN if any(h in (1, 10, 11) for h in houses_of(p))]
-        if cand:
-            best = max(cand, key=strength)
-            if best not in c: c.append(best)
+        from ..career import find as _career
+        c = [t['planet'] for t in _career(F.c)['top'] if t['planet'] in D.FIELDS] or list(dict.fromkeys([F.lord(10)] + F.occ(10)))
         side = (E.get('jvb') or {}).get('side')
         jb = {'business': ('कुंडली नौकरी से अधिक अपने काम या व्यापार की ओर झुकती है; पर शुरुआत अनुभव लेकर ही करें।', 'The chart leans towards your own work or business rather than a job; but start only after gaining experience.'),
               'job': ('कुंडली अपने व्यापार से अधिक नौकरी या किसी संस्था में काम की ओर झुकती है; वहाँ आप ऊँचे पद तक जा सकते हैं।', 'The chart leans towards a job or working within an organisation rather than your own business; there you can rise to a senior position.')}.get(side,
@@ -457,7 +454,12 @@ def render(inp, L, now, E, F, R=None):
           else ('जन्म-समय पक्का नहीं है; समय पर टिकी तारीख़ें कुछ सप्ताह आगे-पीछे हो सकती हैं।', 'The birth time is not confirmed; dates that depend on it can shift by a few weeks.'))
     meth = [para(('यह डायरी नियमों से लिखी जाती है, किसी एआई से नहीं: एक ही जन्म-विवरण से हर बार वही डायरी बनती है। ग्रहों की स्थिति स्विस एफ़ेमेरिस से (लाहिरी अयनांश, पूरी राशि को एक भाव मानकर), और जीवन के अध्याय विंशोत्तरी दशा से गिने गए हैं। तारीख़ें वहाँ चुनी गई हैं जहाँ दशा, गोचर और एक दूसरी समय-प्रणाली (योगिनी दशा) एक साथ इशारा करते हैं।',
                   'This diary is written by rules, not by an AI: the same birth details always give the same diary. Planet positions come from the Swiss Ephemeris (Lahiri ayanamsa, whole-sign houses), and the chapters of life are counted by Vimshottari dasha. Dates are chosen where the periods, the transits and a second timing system (Yogini dasha) point the same way.')),
-            para(bt), f'<p class="small">{P(DISC_HI, DISC_EN)}</p><p class="small">© kundali.lifebook</p>']
+            para(bt)]
+    from ..trust import settings_html, sensitivity, sensitivity_text
+    _sn = sensitivity_text(sensitivity(F.c))
+    if _sn: meth.append(para(_sn))
+    meth += [f'<h3>{T("गणना की सेटिंग", "Calculation settings")}</h3>', settings_html(F.c, T, P, E.get('opts')),
+             f'<p class="small">{P(DISC_HI, DISC_EN)}</p><p class="small">© kundali.lifebook</p>']
     sec_meth = ('method', ('यह डायरी कैसे लिखी गई', 'How this diary was written'), ''.join(meth))
 
     # ---------------------------------------------------------------- assemble

@@ -221,7 +221,32 @@ def build_html_v6_all(inp, L='en', now=None, computed=None, pages=None):
     for c_old, c_new in V6_COLOURS: out = re.sub(c_old, c_new, out, flags=re.I)
     out = out.replace('</head>', f'<style>{V6_PRINT_CSS}{V6_TYPE_CSS}</style></head>', 1)
     out = customer_words(out)
+    out = _add_settings(out, inp, L, now, computed)
     return out, R5
+
+
+def _add_settings(out, inp, L, now, computed):
+    """A short box at the end: the calculation settings and how much the chart rests on the birth time."""
+    from ..trust import settings_html, sensitivity, sensitivity_text
+    try:
+        if computed:
+            c = computed[0]
+        else:
+            from ..report import compute, norm_input
+            c = compute(norm_input(inp), now)[0]
+    except Exception:
+        return out
+    if L == 'en':
+        T = P = lambda a, b: b
+    elif L == 'hi':
+        T = P = lambda a, b: a
+    else:
+        T = P = lambda a, b: f'{a} <span class="bien">/ {b}</span>'
+    sn = sensitivity_text(sensitivity(c))
+    box = (f'<div class="sec settings-box"><h3 class="s">{T("गणना की सेटिंग", "Calculation settings")}</h3>' + settings_html(c, T, P)
+           + (f'<p class="small">{P(*sn)}</p>' if sn else '') + '</div>')
+    i = out.rfind('</body>')
+    return out[:i] + box + out[i:] if i >= 0 else out + box
 
 
 # Colours that read too faintly on the cream page (contrast under 4.5:1) are deepened to the same hue.
