@@ -28,6 +28,36 @@ ORDER = ['money', 'career', 'marriage', 'health', 'mind', 'conflict', 'children'
 CONF = {'high': ('स्पष्ट', 'clear'), 'medium': ('संभावित', 'likely'), 'low': ('संभव', 'possible')}
 
 
+def _ord_en(n): return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def _pair_line(R, md, ad):
+    """One plain sentence on how the running sub-period planet works with its main-period planet."""
+    if md == ad:
+        return ('यह मुख्य दशा के ग्रह की अपनी उप-दशा है, इसलिए उस ग्रह का असर इन महीनों में सबसे साफ़ दिखता है।',
+                'This is the main-period planet’s own sub-period, so its effects show most clearly in these months.')
+    d, f = R.link(md, ad)
+    if d in (1, 4, 5, 7, 9, 10, 11):
+        hi = f'दोनों ग्रहों का तालमेल अच्छा है: {X_PL(ad)[0]}, {X_PL(md)[0]} से गिनकर {d}वें स्थान पर है, जो साथ देने वाला स्थान है'
+        en = f'The two planets work well together: {ad} sits in the {_ord_en(d)} place counted from {md}, a supportive position'
+    elif d in (6, 8, 12):
+        hi = f'दोनों ग्रह अलग-अलग दिशा में खींचते हैं: {X_PL(ad)[0]}, {X_PL(md)[0]} से गिनकर {d}वें स्थान पर है, इसलिए इस दौर में अधिक धीरज चाहिए'
+        en = f'The two planets pull in different directions: {ad} sits in the {_ord_en(d)} place counted from {md}, so this stretch asks for more patience'
+    else:
+        hi = f'{X_PL(ad)[0]}, {X_PL(md)[0]} से गिनकर {d}वें स्थान पर है, जो न बहुत सहायक है न कठिन'
+        en = f'{ad} sits in the {_ord_en(d)} place counted from {md}, neither especially helpful nor hard'
+    bad = d in (6, 8, 12)
+    if f == 1:
+        tail = ('; पर दोनों स्वाभाविक मित्र हैं, इससे कठिनाई कुछ कम होती है।', ', though the two are natural friends, which softens it.') if bad \
+            else ('; और दोनों स्वाभाविक मित्र हैं।', ', and the two are natural friends.')
+    elif f == -1:
+        tail = ('; और दोनों स्वाभाविक रूप से मित्र नहीं हैं।', ', and the two are not natural friends.') if bad \
+            else ('; पर दोनों स्वाभाविक रूप से मित्र नहीं हैं।', ', though the two are not natural friends.')
+    else:
+        tail = ('।', '.')
+    return hi + tail[0], en + tail[1]
+
+
 def _x(s): return _h.escape(str(s), quote=False)
 
 
@@ -104,6 +134,7 @@ def render(inp, L, now, E, F, R):
         if ar: now_b.append(f'<p>{P("यह दशा जीवन के इन हिस्सों को सक्रिय करती है: " + ", ".join(a[0] for a in ar) + "।", "This period switches on these parts of life: " + ", ".join(a[1] for a in ar) + ".")}</p>')
     if ad:
         now_b.append(f'<p>{P(f"उसके भीतर अभी {X_PL(ad[0])[0]} की उप-दशा चल रही है ({rng(ad[1], ad[2])}): {X.PERIOD_THEME[ad[0]][0]}", f"Inside it, the sub-period of {ad[0]} is running ({rng(ad[1], ad[2])}): {X.PERIOD_THEME[ad[0]][1]}")} {tpill(ad[3])}</p>')
+        if md: now_b.append(f'<p>{P(*_pair_line(R, md[0], ad[0]))}</p>')
     if hard['reasons']:
         now_b.append(f'<h3>{T("दबाव क्यों है", "Why the pressure")}</h3>' + ul(hard['reasons']))
     else:
@@ -116,9 +147,10 @@ def render(inp, L, now, E, F, R):
 
     # ---------------------------------------------------------------- 2. when it gets better
     rows = []
-    for p, a, b, tone, sc in R.periods_ahead(10):
+    for p, a, b, tone, sc, m in R.periods_ahead(10, with_main=True):
         isnow = a <= E['now'] < b
-        rows.append(f'<tr class="{"now" if isnow else ""}"><td>{rng(a, b)}</td><td>{T(*X_PL(p))}</td><td>{tpill(tone)}</td><td>{P(*X.PERIOD_THEME[p])}</td></tr>')
+        who = T(f'{X_PL(m)[0]} – {X_PL(p)[0]}', f'{m} – {p}') if m != p else T(*X_PL(p))
+        rows.append(f'<tr class="{"now" if isnow else ""}"><td>{rng(a, b)}</td><td>{who}</td><td>{tpill(tone)}</td><td>{P(*X.PERIOD_THEME[p])}</td></tr>')
     tl = (f'<table class="t"><thead><tr><th>{T("कब", "When")}</th><th>{T("ग्रह", "Planet")}</th><th>{T("कैसा", "How it feels")}</th><th>{T("क्या आगे आता है", "What comes forward")}</th></tr></thead>'
           f'<tbody>{"".join(rows)}</tbody></table>')
     yrs = [y for y in (E.get('years') or []) if y['end'] > E['now']][:6]
@@ -130,7 +162,7 @@ def render(inp, L, now, E, F, R):
                 + '</tbody></table>')
     ics = f'<p><a class="icsbtn" href="#" data-kv3="ics">{T("मुख्य तिथियाँ कैलेंडर में डाउनलोड करें", "Download a calendar of the key dates")}</a></p>'
     s2 = S('ahead', 'कब बेहतर होगा: अगले दस वर्ष', 'When it gets better: the next ten years',
-           f'<p>{P("नीचे हर उप-दशा है: वह किस ग्रह की है, आपकी कुंडली के लिए कैसी है, और उसमें क्या आगे आता है। हरा = अनुकूल, पीला = मिला-जुला, लाल = कठिन।", "Below is every sub-period: whose it is, how it tends to feel for your chart, and what it brings forward. Green = favourable, yellow = mixed, red = difficult.")}</p>'
+           f'<p>{P("नीचे हर उप-दशा है: मुख्य दशा और उप-दशा के ग्रह, आपकी कुंडली के लिए वह कैसी है, और उसमें क्या आगे आता है। कैसी है, यह दोनों ग्रहों को साथ पढ़कर तय होता है: उप-दशा का ग्रह मुख्य दशा के ग्रह से किस स्थान पर है, और दोनों मित्र हैं या नहीं। हरा = अनुकूल, पीला = मिला-जुला, लाल = कठिन।", "Below is every sub-period: the main-period and sub-period planets, how it tends to feel for your chart, and what it brings forward. How it feels comes from reading the two planets together: where the sub-period planet sits counted from the main-period planet, and whether the two are friends. Green = favourable, yellow = mixed, red = difficult.")}</p>'
            + tl + ytab + ics)
 
     # ---------------------------------------------------------------- 3. your questions answered

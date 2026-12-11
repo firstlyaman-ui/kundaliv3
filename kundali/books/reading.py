@@ -5,7 +5,7 @@ Output: plain verdicts per life area, the current period and how hard it is, and
 No HTML here."""
 from ..log import skipped as _skipped
 import datetime as dt
-from ..engine import LORD, PL
+from ..engine import LORD, PL, NF
 from . import texts as X
 
 KENDRA, TRIKONA, DUSTHANA = (1, 4, 7, 10), (1, 5, 9), (6, 8, 12)
@@ -53,6 +53,26 @@ class Reading:
             if 8 in F.owns(p) and 1 not in F.owns(p): sc -= 0.5
         return ('good' if sc >= 0.8 else 'hard' if sc <= -0.6 else 'mixed'), round(sc, 2)
 
+    def link(s, md, ad):
+        """How a sub-period planet stands with its main-period planet: the place it sits counted from it (1-12),
+        and natural friendship of the main-period planet towards it (+1 friend, -1 enemy, 0 neutral or a node)."""
+        if md == ad: return 1, 0
+        F = s.F
+        d = (F.P[ad]['sign'] - F.P[md]['sign']) % 12 + 1
+        fr, en = NF.get(md, ((), ()))
+        return d, (1 if ad in fr else -1 if ad in en else 0)
+
+    def subtone(s, md, ad):
+        """Tone of a sub-period read with its main period: the sub-period planet's own tone for this chart, raised when it
+        sits in a good place from the main-period planet (1, 4, 5, 7, 9, 10, 11) and lowered in 6, 8 or 12, then nudged
+        by their friendship. A planet's own sub-period inside its main period keeps its own tone."""
+        t, sc = s.ptone(ad)
+        if md == ad: return t, sc
+        d, f = s.link(md, ad)
+        sc += 0.6 if d in (1, 4, 5, 7, 9, 10, 11) else -0.8 if d in DUSTHANA else 0
+        sc = round(sc + 0.3 * f, 2)
+        return ('good' if sc >= 0.8 else 'hard' if sc <= -0.6 else 'mixed'), sc
+
     def areas_of(s, p):
         """Life areas a planet's period switches on: the houses it rules and the house it sits in."""
         F = s.F
@@ -69,7 +89,7 @@ class Reading:
         F = s.F; cur = []
         for lvl in (1, 2, 3):
             k = F.cur(lvl)
-            if k: cur.append((k[-1], F.T[k][0], F.T[k][1]) + s.ptone(k[-1]))
+            if k: cur.append((k[-1], F.T[k][0], F.T[k][1]) + (s.ptone(k[-1]) if lvl == 1 else s.subtone(k[-2], k[-1])))
         return cur   # [(lord, start, end, tone, score)]
 
     # ---------------------------------------------------------------- Saturn
@@ -137,8 +157,9 @@ class Reading:
                 if m['end'] > s.now: out.append(m)
         return out[:n]
 
-    def periods_ahead(s, years=10):
-        return [(k[-1], a, b) + s.ptone(k[-1]) for k, a, b in s.spans(2, s.now, s.now + dt.timedelta(days=365 * years))]
+    def periods_ahead(s, years=10, with_main=False):
+        out = [((k[-1], a, b) + s.subtone(k[0], k[-1]), k[0]) for k, a, b in s.spans(2, s.now, s.now + dt.timedelta(days=365 * years))]
+        return [x + (m,) for x, m in out] if with_main else [x for x, m in out]
 
     def life_phases(s):
         return [(k[0], a, b) + s.ptone(k[0]) for k, a, b in s.spans(1, s.F.c.local, s.F.c.local + dt.timedelta(days=365.25 * 100))]
