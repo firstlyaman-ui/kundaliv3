@@ -109,7 +109,8 @@ def render(inp, L, now, E, F, R):
     nxt = next((p for p in R.periods_ahead(10) if p[1] > E['now'] and p[3] == 'good'), None)
     nxt_line = (P(f'अगला अच्छा दौर: {X_PL(nxt[0])[0]} की उप-दशा, {rng(nxt[1], nxt[2])}।', f'Next favourable stretch: the {nxt[0]} sub-period, {rng(nxt[1], nxt[2])}.')
                 if nxt else P('अगले दस वर्ष में कोई बहुत अनुकूल उप-दशा नहीं दिखती; प्रगति धीमी पर लगातार मेहनत से होगी।', 'No strongly favourable sub-period shows in the next ten years; progress will come slowly, through steady effort.'))
-    glance = S('glance', 'एक पृष्ठ में: अभी आपका जीवन', 'On one page: your life right now', hc + tops + f'<p class="note">{nxt_line}</p>')
+    # strengths first: the first thing a reader sees is what the chart gives them, then the present pressure
+    glance = S('glance', 'एक पृष्ठ में: अभी आपका जीवन', 'On one page: your life right now', tops + hc + f'<p class="note">{nxt_line}</p>')
 
     # ---------------------------------------------------------------- birth details (free)
     rect = E.get('rect') or {}

@@ -7,7 +7,7 @@
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236E1428' transform='rotate(-4 32 32)'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff'%3E%E0%A5%90%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..600&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500..800;1,500&family=Bricolage+Grotesque:wght@400..700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 .toolstrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font:600 14px/1.2 var(--sans);color:var(--muted)}
@@ -21,7 +21,7 @@
   --t-red:#F6D9CF;--t-rose:#F3D8DF;--t-amber:#F6E3BE;--t-olive:#E3E6C4;--t-teal:#CFE5DF;--t-indigo:#D8DBF0;
   --k-red:#A8321F;--k-rose:#9C3456;--k-amber:#8A5A0E;--k-olive:#4F5A17;--k-teal:#155C53;--k-indigo:#2D3A8C;
   --r:20px;--r-card:20px;--r-sheet:24px;--pad:22px;--r-in:14px;
-  --serif:"Fraunces",Georgia,serif;--sans:"Bricolage Grotesque",system-ui,sans-serif;--deva:"Noto Sans Devanagari","Tiro Devanagari Hindi","Kohinoor Devanagari","Mangal",sans-serif;
+  --serif:"Fraunces",Georgia,serif;--sans:"Bricolage Grotesque",system-ui,sans-serif;--deva:"Noto Sans Devanagari","Kohinoor Devanagari","Mangal",sans-serif;
   --font:var(--sans);
   --bg0:var(--paper);--mat:var(--card);--mat-b:var(--line);--glass:color-mix(in oklab,var(--paper) 80%,transparent);--glass-b:var(--line);
   --hair:var(--line);--field:var(--paper2);--spec:rgba(255,255,255,.5);
@@ -136,7 +136,7 @@ input::placeholder{color:var(--muted)}
 .err{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--t-red);color:var(--k-red);font-size:14px;border:1px solid transparent}
 .err.on{display:block;animation:pop .4s var(--spring)}
 footer{width:min(980px,calc(100% - 40px));margin:26px auto 40px;font-size:12.5px;line-height:1.55;color:var(--muted);padding:20px 4px;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
-footer .share{display:block;margin-top:8px} footer b{color:var(--ink)} footer a{color:var(--ink2);font-weight:600}
+details.more{margin-top:2px}details.more>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink2);padding:8px 0;min-height:32px}details.more>.grid{margin-top:8px} footer .share{display:block;margin-top:8px} footer b{color:var(--ink)} footer a{color:var(--ink2);font-weight:600}
 /* loading */
 .load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(20,16,10,.35);opacity:0;pointer-events:none;transition:opacity .35s}
 .load.on{opacity:1;pointer-events:auto}
@@ -397,8 +397,11 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
     <div class="f w4 half"><label for="lon">Longitude (° E +)</label><input id="lon" inputmode="decimal" placeholder="83.3732"></div>
     <div class="f w4"><label for="tz">Time zone</label><input id="tz" placeholder="Asia/Kolkata or +5.5" value="Asia/Kolkata"></div>
     </div></div>
-   <div class="f w8"><label for="clock">Clock the birth time was written in <span class="opt">(only for old births)</span></label><select id="clock"><option value="" selected>Standard time of the place (IST in India)</option><option value="bombay">Bombay Time, +4:51 (Mumbai area, up to 1955)</option><option value="calcutta">Calcutta Time, +5:53:20 (Kolkata area, up to 1948)</option></select></div>
-   <div class="f w4"><label for="called">Name you are called by <span class="opt">(optional, for numerology)</span></label><input id="called" maxlength="40" placeholder="e.g. Rohu" autocomplete="off"></div>
+   <details class="more" id="moreopts" style="grid-column:1/-1"><summary>More options <span class="opt">(optional: old births, name you are called by)</span> <span lang="hi">· अन्य विकल्प</span></summary>
+    <div class="grid">
+     <div class="f w8"><label for="clock">Clock the birth time was written in <span class="opt">(only for old births)</span></label><select id="clock"><option value="" selected>Standard time of the place (IST in India)</option><option value="bombay">Bombay Time, +4:51 (Mumbai area, up to 1955)</option><option value="calcutta">Calcutta Time, +5:53:20 (Kolkata area, up to 1948)</option></select></div>
+     <div class="f w4"><label for="called">Name you are called by <span class="opt">(optional, for numerology)</span></label><input id="called" maxlength="40" placeholder="e.g. Rohu" autocomplete="off"></div>
+    </div></details>
   </div>
   <div class="sw" style="margin-top:14px"><div><b>Add partner for guna milan</b><span>Ashtakoota matching (36 points) and a manglik check, added to the report.</span></div>
    <button type="button" class="tog" id="ptog" role="switch" aria-checked="false" aria-label="Add partner"></button></div>
