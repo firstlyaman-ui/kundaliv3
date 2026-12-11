@@ -244,8 +244,14 @@ def render_appendix(lg, tech, now, birth, ythis, L='en'):
     kps = tech.get("kp_subs") or []
     if kps:
         bits.append(f'<h3 class="s" id="kpsub">{T("केपी नक्षत्र-स्वामी और उप-स्वामी (Sub-Lord)", "KP Star-Lord &amp; Sub-Lord Table")}</h3>')
-        krows = [[_pl(lg, r["body"]), _pl(lg, r["star"]), _pl(lg, r["sub"]), _pl(lg, r["sub2"])] for r in kps]
-        bits.append(html_table([T("लग्न/ग्रह", "Body"), T("नक्षत्र स्वामी", "Star Lord"), T("उप-स्वामी", "Sub Lord"), T("उप-उप स्वामी", "Sub-Sub")], krows))
+        def _kb(r):
+            return T(f"भाव {r['cusp']} (कस्प)", f"Cusp {r['cusp']}") if r.get("cusp") else _pl(lg, r["body"])
+        def _kl(r):
+            v = r.get("lon")
+            return f"{_sg(lg, int(v // 30))} {int(v % 30)}°{int(v * 60 % 60):02d}′" if v is not None else ""
+        krows = [[_kb(r), _kl(r), _pl(lg, r["star"]), _pl(lg, r["sub"]), _pl(lg, r["sub2"])] for r in kps]
+        bits.append(html_table([T("लग्न/ग्रह", "Body"), T("स्थिति (केपी)", "Position (KP)"), T("नक्षत्र स्वामी", "Star Lord"), T("उप-स्वामी", "Sub Lord"), T("उप-उप स्वामी", "Sub-Sub")], krows))
+        bits.append(f'<p class="fn">{T("केपी तालिका कृष्णमूर्ति अयनांश एवं प्लेसिडस भाव-संधियों से बनी है; बाकी रिपोर्ट लाहिरी अयनांश पर है।", "The KP table uses the Krishnamurti ayanamsa and Placidus cusps, as KP requires; the rest of the report uses Lahiri.")}</p>')
 
     # Full 16 Divisional Charts (Shodashvarga D1..D60)
     sv = tech.get("shodashvarga") or []

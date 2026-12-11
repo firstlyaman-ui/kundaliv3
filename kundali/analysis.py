@@ -47,13 +47,14 @@ class Facts:
     def nb(s,p):
         P=s.P
         if P[p]['dig']!='debilitated': return None
-        ds=P[p]['sign']; cands=[LORD[ds]]+[q for q in PL[:7] if EXALT[q]==ds]
-        ok=[q for q in cands if q!=p and (s.h_of(q) in KENDRA or ((P[q]['sign']-s.ms)%12+1) in KENDRA)]
-        return ok[0] if ok else None
+        from .neecha import assess
+        why=assess(s.c).get(p)
+        return why[0][1] if why else None
     def functional(s,p):
         o=s.owns(p); tri=any(h in(5,9) for h in o); ken=any(h in(4,7,10) for h in o)
         if tri and ken: return 'yogakaraka'
         if 1 in o or tri: return 'benefic'
+        if p in('Sun','Moon') and o==[8]: return 'neutral'   # classical rule: the Sun or Moon owning the 8th is not a malefic for that
         if any(h in(6,8,12) for h in o) or (any(h in(3,11) for h in o) and not ken): return 'malefic'
         return 'neutral'
     def house_score(s,h):
@@ -87,7 +88,7 @@ class Facts:
     def yogas(s):
         Y=[]; c=s.c; P=s.P
         jm=(P['Jupiter']['sign']-s.ms)%12+1
-        if jm in KENDRA: Y.append(('gajakesari',dict(strong=P['Jupiter']['dig'] not in('debilitated',) and not P['Jupiter']['combust'],h=jm)))
+        if jm in KENDRA: Y.append(('gajakesari',dict(strong=P['Jupiter']['dig'] not in('debilitated','enemy','great enemy') and not P['Jupiter']['combust'],h=jm)))
         if s.conj('Sun','Mercury'): Y.append(('budhaditya',dict(combust=P['Mercury']['combust'],h=s.h_of('Sun'))))
         for p,k in (('Mars','ruchaka'),('Mercury','bhadra'),('Jupiter','hamsa'),('Venus','malavya'),('Saturn','shasha')):
             if P[p]['house'] in KENDRA and (P[p]['sign']==EXALT[p] or P[p]['sign'] in OWN[p]): Y.append((k,dict(p=p,h=P[p]['house'])))
@@ -114,10 +115,8 @@ class Facts:
             if s.h_of(L) in DUSTHANA and not (1 in s.owns(L)): Y.append(('viparita',dict(kind=k,p=L,h=h,at=s.h_of(L))))
         for p in PL[:7]:
             if P[p]['dig']=='debilitated':
-                ds=P[p]['sign']; L1=LORD[ds]; L2=[q for q in PL[:7] if EXALT[q]==ds]
-                cands=[L1]+L2
-                ok=[q for q in cands if q!=p and (s.h_of(q) in KENDRA or ((P[q]['sign']-s.ms)%12+1) in KENDRA)]
-                if ok: Y.append(('neechabhanga',dict(p=p,by=ok[0])))
+                by=s.nb(p)
+                if by: Y.append(('neechabhanga',dict(p=p,by=by)))
         done=set()
         for p in PL[:7]:
             for q in PL[:7]:

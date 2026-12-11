@@ -51,8 +51,18 @@ def lunar_month(c):
         e=(el(j)+180)%360-180; j-=e/12.19
         if abs(e)<1e-7: break
     s=int(body(j,'Sun')[0]//30)
+    # next new moon: if the Sun has not changed sign between the two new moons, this lunar month is adhik (intercalary)
+    j2=j+29.53
+    for _ in range(20):
+        e=(el(j2)+180)%360-180; j2-=e/12.19
+        if abs(e)<1e-7: break
+    adhik=int(body(j2,'Sun')[0]//30)==s
     M=['चैत्र','वैशाख','ज्येष्ठ','आषाढ़','श्रावण','भाद्रपद','आश्विन','कार्तिक','मार्गशीर्ष','पौष','माघ','फाल्गुन']
     mi=(s+1)%12; krishna=el(c.jd)>=180; pi=(mi+1)%12 if krishna else mi
+    if adhik:
+        y=c.local.year; vs=y+57 if not (c.local.month<=4 and mi>=8) else y+56
+        kart=vs-1 if mi<7 else vs
+        return 'अधिक '+M[mi],(M[pi] if krishna else 'अधिक '+M[pi]),vs,vs-135,kart
     y=c.local.year; vs=y+57 if not (c.local.month<=4 and mi>=8) else y+56
     kart=vs-1 if mi<7 else vs
     return M[mi],M[pi],vs,vs-135,kart
@@ -291,7 +301,7 @@ def yogini_table(c,Y,now,n=12):
 def saturn_segments(c,tr):
     """[(sign,start,end,retro_entry)] from birth using the exact ingress list (same data as book-plus)."""
     ing=[(dt.datetime.fromisoformat(w),s0,s1) for w,s0,s1 in tr['Saturn']]
-    segs=[]; cur=c.sign('Saturn'); start=c.local; retro=False  # birth segment: Saturn had entered Sagittarius direct (2017)
+    segs=[]; cur=c.sign('Saturn'); start=c.local; retro=False  # birth segment starts at birth; earlier ingress is not needed here
     for w,s0,s1 in ing:
         segs.append((cur,start,w,retro)); cur=s1; start=w; retro=((s1-s0)%12==11)
     return segs
@@ -357,7 +367,11 @@ def ashtaka_table(c,pj):
     names=PL[:7]+['Asc']; hd=['ग्रह']+[f'{SH[s]}<br><span class="small">भाव {(s-c.lagna)%12+1}</span>' for s in range(12)]+['कुल']
     rows=[[f'<b style="color:{PCOL[n]}">{PL_HI[n]}</b>']+[str(v) for v in pj['bav'][i]]+[f'<b>{sum(pj["bav"][i])}</b>'] for i,n in enumerate(names)]
     rows.append(['<b>सर्वाष्टक</b>']+[f'<b>{v}</b>' for v in pj['sav']]+[f'<b>{sum(pj["sav"])}</b>'])
-    return table(hd,rows,'d')+'<p class="fn">पंक्तियाँ: हर ग्रह एवं लग्न का भिन्नाष्टक; सर्वाष्टक का कुल सदा 337 होता है (जाँच सफल)। 28 से अधिक अंक वाले भाव गोचर में सहज माने जाते हैं।</p>'
+    ok=sum(pj['sav'])==337
+    fn=('पंक्तियाँ: हर ग्रह एवं लग्न का भिन्नाष्टक; सर्वाष्टक का कुल सदा 337 होता है (जाँच सफल)। 28 से अधिक अंक वाले भाव गोचर में सहज माने जाते हैं।' if ok else
+        'पंक्तियाँ: हर ग्रह एवं लग्न का भिन्नाष्टक; सर्वाष्टक का कुल 337 होना चाहिए, यहाँ नहीं है (जाँच असफल); अंकों को सावधानी से पढ़ें।')
+    warn='<p class="fn">दो गणनाओं में किसी ग्रह की राशि सीमा पर अलग आई है; इस तालिका के अंक दूसरी गणना पर आधारित हैं, अतः इन्हें सावधानी से पढ़ें।</p>' if pj.get('mismatch') else ''
+    return table(hd,rows,'d')+f'<p class="fn">{fn}</p>'+warn
 def vargas_tables(c):
     hd=['वर्ग']+[f'<span style="color:{PCOL[p]}">{AB_HI[p]}</span>' for p in ['Asc']+PL]
     rows=[[f'<b>D{n}</b> {VNAME[n]}']+[SH[c.varga(p,n)] for p in ['Asc']+PL] for n in VARGAS]

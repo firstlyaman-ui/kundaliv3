@@ -337,6 +337,8 @@ D60 · षष्ट्यंश	D60 · Shashtyamsha
 कुल	Total
 सर्वाष्टक	Sarvashtaka
 पंक्तियाँ: हर ग्रह एवं लग्न का भिन्नाष्टक; सर्वाष्टक का कुल सदा 337 होता है (जाँच सफल)। 28 से अधिक अंक वाले भाव गोचर में सहज माने जाते हैं।	Rows: the bhinnashtaka of each planet and the ascendant; the sarvashtaka total is always 337 (check passed). Houses with more than 28 points are considered easier for transits.
+पंक्तियाँ: हर ग्रह एवं लग्न का भिन्नाष्टक; सर्वाष्टक का कुल 337 होना चाहिए, यहाँ नहीं है (जाँच असफल); अंकों को सावधानी से पढ़ें।	Rows: the bhinnashtaka of each planet and the ascendant; the sarvashtaka total should be 337 and here it is not (check failed), so read the points with care.
+दो गणनाओं में किसी ग्रह की राशि सीमा पर अलग आई है; इस तालिका के अंक दूसरी गणना पर आधारित हैं, अतः इन्हें सावधानी से पढ़ें।	The two calculations place a planet in different signs at a sign boundary; this table's points come from the second calculation, so read them with care.
 षोडशवर्ग सारणी	Shodashavarga table
 षोडशवर्ग में शुभाशुभ (ग्रह-स्थिति)	Dignity in the Shodashavarga (planet status)
 उच्च · नीच · मूल. = मूलत्रिकोण · स्व = स्वराशि · अ.मि./मि./सम/श./अ.श. = अतिमित्र/मित्र/सम/शत्रु/अतिशत्रु (उसी वर्ग की स्थिति से पंचधा मैत्री)।	Exalt = exalted · Debil = debilitated · MT = moolatrikona · Own = own sign · GF/F/neutral/E/GE = great friend/friend/neutral/enemy/great enemy (five-fold friendship from the placement in that varga).

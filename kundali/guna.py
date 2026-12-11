@@ -35,5 +35,5 @@ def exceptions(b,gl,S):
         elif b['nak']==gl['nak'] and b['pada']!=gl['pada']: out.append(('नाड़ी: नक्षत्र एक है पर चरण भिन्न हैं; परंपरा में यह नाड़ी दोष का परिहार माना गया है।','Nadi: same nakshatra but different padas; tradition counts this as a cancellation of nadi dosha.'))
         elif LORD[b['rashi']]==LORD[gl['rashi']]: out.append(('नाड़ी: दोनों राशियों का स्वामी एक ही ग्रह है; कई ग्रंथ इसे नाड़ी दोष का परिहार मानते हैं।','Nadi: both Moon signs share the same lord; many texts count this as a cancellation of nadi dosha.'))
     if S['bhakoot']==0:
-        if LORD[b['rashi']]==LORD[gl['rashi']] or S['maitri']>=4: out.append(('भकूट: दोनों राशि स्वामी एक हैं अथवा परस्पर मित्र हैं; परंपरा में यह भकूट दोष का परिहार माना गया है।','Bhakoot: the two sign lords are the same or mutual friends; tradition counts this as a cancellation of bhakoot dosha.'))
+        if LORD[b['rashi']]==LORD[gl['rashi']] or S['maitri']==5: out.append(('भकूट: दोनों राशि स्वामी एक हैं अथवा परस्पर मित्र हैं; परंपरा में यह भकूट दोष का परिहार माना गया है।','Bhakoot: the two sign lords are the same or mutual friends; tradition counts this as a cancellation of bhakoot dosha.'))
     return out

@@ -639,79 +639,89 @@ def yogas_present(cc, language="en"):
 
 
 def _neecha_bhanga(cc):
-    """Classical Neecha Bhanga: debilitated planet cancelled by kendra from lagna/Moon,
-    exaltation lord in kendra, or dispositor exalted / in kendra."""
+    """Neecha bhanga from the shared rule in kundali/neecha.py."""
+    from ..neecha import assess
     hits = []
-    for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"):
-        if cc.sign(p) != DEBIL.get(p):
-            continue
-        reasons = []
-        if cc.house(p) in (1, 4, 7, 10):
-            reasons.append("kendra_from_lagna")
-        moon_h = (cc.sign(p) - cc.sign("Moon")) % 12 + 1
-        if moon_h in (1, 4, 7, 10):
-            reasons.append("kendra_from_moon")
-        ex_lord = LORD[EXALT[p]]
-        if cc.house(ex_lord) in (1, 4, 7, 10):
-            reasons.append("exaltation_lord_kendra")
-        disp = LORD[cc.sign(p)]
-        if cc.sign(disp) == EXALT.get(disp):
-            reasons.append("dispositor_exalted")
-        if cc.house(disp) in (1, 4, 7, 10):
-            reasons.append("dispositor_kendra")
-        if reasons:
-            hits.append(dict(
-                id=f"neecha_bhanga_{p}",
-                name=f"Neecha Bhanga ({p})",
-                desc=f"{p} is debilitated, with cancellation from: {', '.join(reasons)}.",
-                source="local",
-                planet=p, reasons=reasons,
-            ))
+    for p, why in assess(cc).items():
+        reasons = [r for r, _ in why]
+        hits.append(dict(
+            id=f"neecha_bhanga_{p}",
+            name=f"Neecha Bhanga ({p})",
+            desc=f"{p} is debilitated, with cancellation from: {', '.join(reasons)}.",
+            source="local",
+            planet=p, reasons=reasons,
+        ))
     return hits
 
 
 # ------------------------------------------------------------------ Varshaphal: Muntha, Varsheshwara (Panchavargeeya), Mudda
-def panchavargeeya_scores(cc, jd, alag):
-    """Portable Panchavargeeya-style scores (kshetra, uchcha, drekkana, navamsa, dwadasamsa).
+# Deep exaltation points (sidereal longitude): Sun 10 Ar, Moon 3 Ta, Mars 28 Cp, Mercury 15 Vi, Jupiter 5 Cn, Venus 27 Pi, Saturn 20 Li
+DEEP_EXALT = dict(Sun=10.0, Moon=33.0, Mars=298.0, Mercury=165.0, Jupiter=95.0, Venus=357.0, Saturn=200.0)
+# Tajik hadda (Egyptian terms): per sign, (lord, end degree)
+HADDA = [
+    [("Jupiter", 6), ("Venus", 12), ("Mercury", 20), ("Mars", 25), ("Saturn", 30)],   # Aries
+    [("Venus", 8), ("Mercury", 14), ("Jupiter", 22), ("Saturn", 27), ("Mars", 30)],   # Taurus
+    [("Mercury", 6), ("Jupiter", 12), ("Venus", 17), ("Mars", 24), ("Saturn", 30)],   # Gemini
+    [("Mars", 7), ("Venus", 13), ("Mercury", 19), ("Jupiter", 26), ("Saturn", 30)],   # Cancer
+    [("Jupiter", 6), ("Venus", 11), ("Saturn", 18), ("Mercury", 24), ("Mars", 30)],   # Leo
+    [("Mercury", 7), ("Venus", 17), ("Jupiter", 21), ("Mars", 28), ("Saturn", 30)],   # Virgo
+    [("Saturn", 6), ("Mercury", 14), ("Jupiter", 21), ("Venus", 28), ("Mars", 30)],   # Libra
+    [("Mars", 7), ("Venus", 11), ("Mercury", 19), ("Jupiter", 24), ("Saturn", 30)],   # Scorpio
+    [("Jupiter", 12), ("Venus", 17), ("Mercury", 21), ("Saturn", 26), ("Mars", 30)],  # Sagittarius
+    [("Mercury", 7), ("Jupiter", 14), ("Venus", 22), ("Saturn", 26), ("Mars", 30)],   # Capricorn
+    [("Mercury", 7), ("Venus", 13), ("Jupiter", 20), ("Mars", 25), ("Saturn", 30)],   # Aquarius
+    [("Venus", 12), ("Jupiter", 16), ("Mercury", 19), ("Mars", 28), ("Saturn", 30)],  # Pisces
+]
 
-    Used to pick Varsheshwara among the five officers when PyJHora is unavailable
-    or the ayanamsa is not Lahiri. Not a claim of identity with every school’s table.
+
+def hadda_lord(lon):
+    sg, d = int(lon // 30) % 12, lon % 30
+    for lord, end in HADDA[sg]:
+        if d < end:
+            return lord
+    return HADDA[sg][-1][0]
+
+
+def _natural(p, q):
+    """Naisargika relation used by Tajik: 'own', 'friend', 'neutral' or 'enemy'."""
+    from ..engine import NF
+    if p == q:
+        return "own"
+    f, e = NF[p]
+    return "friend" if q in f else "enemy" if q in e else "neutral"
+
+
+def panchavargeeya_scores(cc, jd, alag):
+    """Tajik Panchavargeeya bala (Neelakanthi, as taught by P.V.R. Narasimha Rao).
+
+    Kshetra 30 / 22.5 / 15 / 7.5 (own-exalted / friend / neutral / enemy sign lord),
+    Uchcha 0 to 20 by distance from deep debilitation, Hadda 15 / 7.5 / 3.75,
+    Drekkana 10 / 5 / 2.5 and Navamsa 5 / 2.5 / 1.25; the five are added and divided by 4.
+    A neutral hadda, drekkana or navamsa lord gets the midpoint of friend and enemy.
     """
+    from ..engine import varga_sign
     scores = {}
     for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"):
         lon, _ = body(jd, p)
         sg = int(lon // 30)
-        # kshetra: own / friend / enemy of the sign lord, roughly 30 / 15 / 0
-        if sg in OWN.get(p, []):
-            kshetra = 30
-        elif p not in ("Rahu", "Ketu"):
-            rel = cc.compound(p, LORD[sg]) if p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn") else "neutral"
-            kshetra = {"great friend": 22, "friend": 15, "neutral": 7, "enemy": 3, "great enemy": 0,
-                       "own": 30, "exalted": 30, "moolatrikona": 30, "debilitated": 0}.get(rel, 7)
-        else:
-            kshetra = 7
-        # uchcha: 20 * (1 - distance from exaltation degree / 180)
-        ex_sign = EXALT.get(p)
-        if ex_sign is not None:
-            ex_lon = ex_sign * 30 + 5  # mid-ish exaltation stand-in; Sun is 10° Aries classically
-            if p == "Sun":
-                ex_lon = 10
-            elif p == "Moon":
-                ex_lon = 33
-            dist = abs((lon - ex_lon + 180) % 360 - 180)
-            uchcha = max(0.0, 20.0 * (1.0 - dist / 180.0))
-        else:
-            uchcha = 0.0
-        from ..engine import varga_sign
-        def vg(n, val_own=15):
-            s = varga_sign(lon, n)
-            if s in OWN.get(p, []) or s == EXALT.get(p):
-                return val_own
-            if s == DEBIL.get(p):
-                return 0
-            return val_own * 0.4
-        dre, nav, dwa = vg(3, 10), vg(9, 15), vg(12, 10)
-        scores[p] = kshetra + uchcha + dre + nav + dwa
+
+        def part(sign, full):
+            if sign in OWN.get(p, []) or sign == EXALT.get(p):
+                return full
+            r = _natural(p, LORD[sign])
+            return {"own": full, "friend": full / 2, "neutral": full * 3 / 8, "enemy": full / 4}[r]
+
+        kshetra = 30.0 if (sg in OWN.get(p, []) or sg == EXALT.get(p)) else \
+            {"own": 30.0, "friend": 22.5, "neutral": 15.0, "enemy": 7.5}[_natural(p, LORD[sg])]
+        dist_from_debil = abs((lon - (DEEP_EXALT[p] + 180.0)) % 360.0)
+        if dist_from_debil > 180.0:
+            dist_from_debil = 360.0 - dist_from_debil
+        uchcha = 20.0 * dist_from_debil / 180.0
+        hl = hadda_lord(lon)
+        hadda = 15.0 if hl == p else {"own": 15.0, "friend": 7.5, "neutral": 5.625, "enemy": 3.75}[_natural(p, hl)]
+        dre = part(varga_sign(lon, 3), 10.0)
+        nav = part(varga_sign(lon, 9), 5.0)
+        scores[p] = round((kshetra + uchcha + hadda + dre + nav) / 4.0, 2)
     return scores
 
 
@@ -897,15 +907,27 @@ def avastha_rows(cc):
         bal_en = (_AV_BALADI_ODD if is_odd else _AV_BALADI_EVEN)[idx]
         bal_hi = (_AV_BALADI_ODD_HI if is_odd else _AV_BALADI_EVEN_HI)[idx]
         dig = cc.dignity(pln) if hasattr(cc, "dignity") else "neutral"
+        # Jagradadi: awake in own/exalted sign, dreaming in a friend's or neutral sign, asleep in an enemy's or debilitated
         if dig in ("exalted", "own", "moolatrikona"):
             jag_en, jag_hi = "Jagrat (Awake)", "जाग्रत (पूर्ण सचेत)"
-            deep_en, deep_hi = ("Deepta (Radiant)" if dig == "exalted" else "Swastha (Steady)"), ("दीप्त (तेजस्वी)" if dig == "exalted" else "स्वस्थ (स्थिर)")
         elif dig in ("great friend", "friend", "neutral"):
-            jag_en, jag_hi = "Swapna (Active)", "स्वप्न (मध्यम सक्रिय)"
-            deep_en, deep_hi = ("Mudita (Cheerful)" if "friend" in dig else "Shanta (Calm)"), ("मुदित (प्रसन्न)" if "friend" in dig else "शांत (संतुलित)")
+            jag_en, jag_hi = "Swapna (Dreaming)", "स्वप्न (मध्यम सक्रिय)"
         else:
-            jag_en, jag_hi = "Sushupta (Quiet)", "सुषुप्त (भीतरी/धीमा)"
-            deep_en, deep_hi = "Dukhita / Quiet (Needs care)", "दीन/शांत (ध्यान देने योग्य)"
+            jag_en, jag_hi = "Sushupta (Asleep)", "सुषुप्त (भीतरी/धीमा)"
+        # Deeptadi: combustion overrides the sign state
+        burnt = pln != "Sun" and hasattr(cc, "combust") and cc.combust(pln)
+        deep_en, deep_hi = (
+            ("Vikala (Combust)", "विकल (अस्त)") if burnt else
+            {"exalted": ("Deepta (Radiant)", "दीप्त (तेजस्वी)"),
+             "moolatrikona": ("Swastha (Steady)", "स्वस्थ (स्थिर)"),
+             "own": ("Swastha (Steady)", "स्वस्थ (स्थिर)"),
+             "great friend": ("Mudita (Cheerful)", "मुदित (प्रसन्न)"),
+             "friend": ("Shanta (Calm)", "शांत (संतुलित)"),
+             "neutral": ("Dina (Low)", "दीन (मंद)"),
+             "enemy": ("Dukhita (Troubled)", "दुःखित (कष्ट में)"),
+             "great enemy": ("Khala (Harsh)", "खल (कठोर)"),
+             "debilitated": ("Khala (Harsh)", "खल (कठोर)")}.get(dig, ("Dina (Low)", "दीन (मंद)"))
+        )
         out.append({
             "planet": pln, "deg": round(deg, 2), "is_prime": "Yuva" in bal_en,
             "baladi_en": bal_en, "baladi_hi": bal_hi,
@@ -1039,21 +1061,34 @@ def shodashvarga_rows(cc):
 
 
 def kp_sublord_rows(cc):
-    """KP Nakshatra Star-Lord, Sub-Lord, and Sub-Sub-Lord for Ascendant + 9 planets."""
+    """KP star, sub and sub-sub lords in the KP system itself: Krishnamurti ayanamsa,
+    for the nine planets and the twelve Placidus cusps (cusp 1 is the KP ascendant)."""
+    import swisseph as swe
+    from ..engine import sub_lords
     out = []
     try:
-        from ..engine import sub_lords
-        asc_lon = getattr(cc, "asc", None)
-        if asc_lon is not None:
-            sl = sub_lords(float(asc_lon), 3)
-            out.append({"body": "Asc", "star": sl[0], "sub": sl[1], "sub2": sl[2]})
-        for pln in _PL9:
-            lon = (cc.pos or {}).get(pln)
-            if lon is not None:
-                sl = sub_lords(float(lon), 3)
-                out.append({"body": pln, "star": sl[0], "sub": sl[1], "sub2": sl[2]})
+        swe.set_sid_mode(swe.SIDM_KRISHNAMURTI)
+        kp_ayan = swe.get_ayanamsa_ex_ut(cc.jd, swe.FLG_SWIEPH)[1]
     except Exception:
         return []
+    finally:
+        swe.set_sid_mode(swe.SIDM_LAHIRI)
+    shift = float(cc.ayan) - kp_ayan          # chart longitudes (current ayanamsa) -> KP longitudes
+    try:
+        for pln in _PL9:
+            lon = (cc.pos or {}).get(pln)
+            if lon is None:
+                continue
+            kl = (float(lon) + shift) % 360.0
+            sl = sub_lords(kl, 3)
+            out.append({"body": pln, "star": sl[0], "sub": sl[1], "sub2": sl[2], "lon": kl})
+        cusps = swe.houses(cc.jd, cc.lat, cc.lon, b"P")[0]
+        for i, tl in enumerate(cusps[:12], 1):
+            kl = (float(tl) - kp_ayan) % 360.0
+            sl = sub_lords(kl, 3)
+            out.append({"body": f"Cusp {i}", "star": sl[0], "sub": sl[1], "sub2": sl[2], "lon": kl, "cusp": i})
+    except Exception:
+        return out
     return out
 
 

@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 import pay, legal
 from fastapi.responses import HTMLResponse, Response, JSONResponse, StreamingResponse, RedirectResponse
 from pydantic import BaseModel, Field, field_validator
+from typing import Literal
 import logging
 logging.basicConfig(level=logging.INFO)
 from kundali.report import compute, norm_input
@@ -129,6 +130,7 @@ class Person(BaseModel):
     lon: float = Field(ge=-180, le=180)
     tz: float | None = Field(default=None, ge=-14, le=14)          # hours east of UTC; if absent, derived from tz_name
     tz_name: str | None = Field(default=None, max_length=64)       # IANA zone, e.g. Asia/Kolkata
+    clock: Literal["bombay", "calcutta"] | None = None              # old local clocks: Bombay Time (+4:51, to 1955), Calcutta Time (+5:53:20, to 1948)
     country: str | None = Field(default=None, max_length=80)
     name_hi: str | None = Field(default=None, max_length=80)
     place_hi: str | None = Field(default=None, max_length=160)
@@ -217,6 +219,10 @@ def _inp(p: Person):
             tz = off.total_seconds() / 3600
         except Exception:
             raise HTTPException(422, "Unknown time zone")
+    if p.clock == "bombay" and d.year <= 1955:
+        tz = 4 + 51 / 60
+    elif p.clock == "calcutta" and d.year <= 1948:
+        tz = 5 + 53 / 60 + 20 / 3600
     g = "F" if p.gender.upper().startswith("F") else "M"
     place = p.place.strip() or f"{p.lat:.4f}, {p.lon:.4f}"
     return dict(name_en=p.name.strip(), gender=g, Y=d.year, M=d.month, D=d.day, h=hh, mi=mm,

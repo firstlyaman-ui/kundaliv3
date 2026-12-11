@@ -219,8 +219,10 @@ class Chart:
         sr_c=rs(swe.BIT_DISC_CENTER|swe.BIT_NO_REFRACTION,swe.CALC_RISE); ss_c=rs(swe.BIT_DISC_CENTER|swe.BIT_NO_REFRACTION,swe.CALC_SET)
         next_sr=swe.rise_trans(day0+1,swe.SUN,swe.CALC_RISE,geo,1013.25,25)[1][0]
         VARA=['सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार','रविवार']; VARA_EN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
-        wd=self.local.weekday(); jwd=wd if self.jd>=sr_up else (wd-1)%7
-        isht=(self.jd-sr_up)*24*2.5  # ghati
+        # one convention throughout: the Hindu day starts at sunrise of the disc centre (no refraction), as the reports state
+        wd=self.local.weekday(); jwd=wd if self.jd>=sr_c else (wd-1)%7
+        day_sr=sr_c if self.jd>=sr_c else swe.rise_trans(day0-1,swe.SUN,swe.CALC_RISE|swe.BIT_DISC_CENTER|swe.BIT_NO_REFRACTION,geo,1013.25,25)[1][0]
+        isht=(self.jd-day_sr)*24*2.5  # ghati from the sunrise that began this Hindu day (never negative)
         # Moon star entry/exit, bhayat/bhabhog
         nlen=40/3; ns=int(mo//nlen)*nlen
         j=jd

@@ -387,11 +387,24 @@ def k3args(R):
     return body,dn,meth
 
 # ------------------------------------------------------------------ entry point
+def chart_mismatch(c,pj):
+    """Bodies whose sign differs between our engine and PyJHora (which feeds the ashtakavarga and shadbala tables)."""
+    names=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu']; bad=[]
+    for p,v in pj.get('rasi',[]):
+        try:
+            sg=int(v[0]) if not isinstance(v[0],(list,tuple)) else int(v[0][0])
+            if p=='L':
+                if sg!=c.lagna: bad.append('Asc')
+            elif int(p)<7 and sg!=c.sign(names[int(p)]): bad.append(names[int(p)])   # nodes do not enter ashtakavarga or shadbala
+        except Exception:
+            continue
+    return bad
 def compute(inp,now=None):
     """inp: name_en, name_hi?, gender M|F, Y,M,D,h,mi,s, tz (hours), lat, lon, place_en, place_hi?, place_short_en?, ..."""
     now=now or dt.datetime.now()
     c=make_chart(inp['name_en'],inp['Y'],inp['M'],inp['D'],inp['h'],inp['mi'],inp.get('s',0),inp['tz'],inp['lat'],inp['lon'],inp['place_en'])
     pj=pyjhora_data(inp['Y'],inp['M'],inp['D'],inp['h'],inp['mi'],inp.get('s',0),inp['tz'],inp['lat'],inp['lon'])
+    pj['mismatch']=chart_mismatch(c,pj)
     tr=transits(c,now)
     F=Facts(c,pj,tr,now)
     return c,pj,tr,F
