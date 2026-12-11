@@ -214,7 +214,9 @@ def ek_nazar(R):
     if m['present']:
         from .manglik import label as _mlabel
         _src=(('लग्न से','from the ascendant',m['lag']),('चंद्र से','from the Moon',m['moon_']),('शुक्र से','from Venus',m['venus_']))
-        src_hi=' एवं '.join(h for h,e,y in _src if y); src_en=' and '.join(e for h,e,y in _src if y)
+        _h=[h for h,e,y in _src if y]; _e=[e for h,e,y in _src if y]
+        src_hi=(', '.join(_h[:-1])+' एवं '+_h[-1]) if len(_h)>1 else _h[0]
+        src_en=(', '.join(_e[:-1])+(',' if len(_e)>2 else '')+' and '+_e[-1]) if len(_e)>1 else _e[0]
         mg=(f'<b>{_mlabel(m,"hi")}</b> — {src_hi}',f'<b>{_mlabel(m,"en")}</b> — {src_en}')
     else: mg=('<b class="ok">नहीं</b>','<b class="ok">no</b>')
     kt=('<b class="ok">नहीं</b>','<b class="ok">no</b>') if not ks['type'] else (('<b>हाँ</b> (आंशिक)','<b>yes</b> (partial)') if 'partial' in str(ks['type']) else ('<b>हाँ</b>','<b>yes</b>'))
