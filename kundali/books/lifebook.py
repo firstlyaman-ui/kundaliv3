@@ -362,5 +362,5 @@ def _ticks(E, T, P):
                 add(kd, w['start'].year, w['start'].month, any(m.get('kind') == kd and int(m.get('year') or 0) == w['start'].year for m in feedback))
     if not ticks:
         ticks.append(f'<p>{P("जब पिछले समय आपके जीवन से मेल खाएँ, यहाँ चिह्न लगा सकेंगे।", "When a past period matches your life, you can tick it here.")}</p>')
-    return (f'<div class="fb"><p>{P("नीचे बीते समय की खिड़कियाँ हैं। जो आपके जीवन से मिलें, उन्हें चुनें: पुस्तक जन्म-समय की जाँच दोबारा करेगी और तारीखें सुधरेंगी। चिह्न केवल आपकी अनलॉक-कुंजी से जुड़े रहते हैं।", "Below are past windows. Tick the ones that matched your life: the book re-checks the birth time and the dates get sharper. Ticks are tied only to your unlock key.")}</p>'
+    return (f'<div class="fb"><p>{P("नीचे बीते समय की खिड़कियाँ हैं। जो आपके जीवन से मिलें, उन्हें चुनें: पुस्तक जन्म-समय की जाँच दोबारा करेगी और तारीखें सुधरेंगी। चिह्न केवल इसी कुंडली के साथ रखे जाते हैं।", "Below are past windows. Tick the ones that matched your life: the book re-checks the birth time and the dates get sharper. Ticks are kept only with this chart.")}</p>'
             + ''.join(ticks[:20]) + f'<p><button type="button" class="icsbtn" data-kv3="feedback">{T("चिह्न सहेजें और पुस्तक फिर बनाएँ", "Save these ticks and rebuild the book")}</button></p></div>')

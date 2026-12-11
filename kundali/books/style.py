@@ -63,7 +63,8 @@ table.t tr.now td{background:var(--card);font-weight:600}
 .nums div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3mm;text-align:center}
 .nums .n{font:700 var(--f-h1) var(--serif);color:var(--acc);display:block}
 .toc ol{columns:2;column-gap:8mm}@media (max-width:640px){.toc ol{columns:1}}
-.fb label{display:block;margin:1.5mm 0}
+.fb label{display:flex;gap:3mm;align-items:flex-start;margin:1.5mm 0;padding:1.5mm 0;min-height:32px}.fb input[type=checkbox]{width:22px;height:22px;flex:none;margin:0;accent-color:var(--acc)}
+@media (max-width:420px){table.t{font-size:calc(var(--f-body) * .92)}table.t th,table.t td{padding:1.5mm 1.2mm;overflow-wrap:anywhere}}
 .icsbtn,button.icsbtn{display:inline-block;font:700 var(--f-body) var(--sans);color:#fff;background:var(--acc);border:0;border-radius:999px;padding:2.5mm 5mm;text-decoration:none;cursor:pointer;min-height:44px}
 .note{border-left:3px solid var(--gold);padding-left:3mm;color:var(--ink)}
 @page{size:A4;margin:14mm 13mm 16mm}
