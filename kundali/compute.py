@@ -60,5 +60,10 @@ def transits(c,now):
     tr['Mars']=iso(c.ingresses('Mars',now-dt.timedelta(days=300),now+dt.timedelta(days=5*366)))
     tr['Jupiter_past']=[]
     return tr
+WAR_IST=(dt.date(1942,9,1),dt.date(1945,10,15))   # India ran clocks at UTC+6:30 (war time) in this window
 def make_chart(name,Y,M,D,h,mi,s,tz,lat,lon,place):
-    return Chart(name,(Y,M,D,h,mi,s),tz,lat,lon,place)
+    c=Chart(name,(Y,M,D,h,mi,s),tz,lat,lon,place)
+    # show the war-time clock shift that the time zone already applies, so the birth block is honest about it
+    if WAR_IST[0]<=dt.date(Y,M,D)<=WAR_IST[1] and abs(tz-6.5)<1e-6:
+        c.war_corr='01:00:00'
+    return c

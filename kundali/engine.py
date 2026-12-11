@@ -334,10 +334,8 @@ class Chart:
         margin=min(min((self.pos[p]-r)%360, 180-(self.pos[p]-r)%360) if (self.pos[p]-r)%360<180 else 999 for p in PL[:7])
         return dict(type=typ,inside=inside,outside=outside,rahu_house=self.house('Rahu'),closest_margin=margin)
     def manglik(self):
-        def frm(ref_sign): return (self.sign('Mars')-ref_sign)%12+1
-        H=(1,2,4,7,8,12)
-        return dict(from_lagna=frm(self.lagna),from_moon=frm(self.sign('Moon')),from_venus=frm(self.sign('Venus')),
-                    lagna=frm(self.lagna) in H, moon=frm(self.sign('Moon')) in H, venus=frm(self.sign('Venus')) in H)
+        from .manglik import assess
+        return assess(self)
 
 # ---- Yogini dasha (standard: 8 yoginis, 36-yr cycle, antar proportional)
 YOGINI=[('Mangala','मंगला','Moon',1),('Pingala','पिंगला','Sun',2),('Dhanya','धान्या','Jupiter',3),('Bhramari','भ्रामरी','Mars',4),

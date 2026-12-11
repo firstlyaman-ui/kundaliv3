@@ -157,7 +157,7 @@ def render(inp, L, now, E, F, R=None):
             out.append(cap(fmt(('{p}, जो स्वभाव से इस विषय का ग्रह है, आपकी कुंडली में दबा हुआ है; इसलिए यह हिस्सा जितना दिखता है उससे अधिक मेहनत माँगता है।', '{p}, the planet that naturally stands for this, is held down in your chart; so this part of life asks for more effort than it seems.'), p=pn(kar))))
         if key == 'marriage':
             m = F.manglik()
-            if (m.get('lagna') or m.get('moon')) and not m.get('canc'):
+            if m.get('strength') == 'full':
                 out.append(('मंगल ऐसी जगह है जो विवाह में गरमी, बहस और जल्दबाज़ी लाती है (जिसे "मांगलिक" कहते हैं), और कुंडली में इसे शांत करने वाला कोई योग नहीं है। साथी का स्वभाव मिलाकर ही विवाह करें।',
                             'Mars sits where it brings heat, arguments and haste into marriage (what is called being "manglik"), and nothing in the chart cools it. Marry only after matching temperaments carefully.'))
             if F.P['Venus']['house'] in DUSTHANA:

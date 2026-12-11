@@ -162,16 +162,8 @@ class Facts:
         return O
     # ----- doshas
     def manglik(s):
-        m=s.c.manglik(); P=s.P; mh=m['from_lagna']; mm=m['from_moon']; ms_=P['Mars']['sign']
-        canc=[]
-        if ms_ in (0,7,9): canc.append('own_exalt')
-        rule={2:(2,5),4:(0,7),7:(3,9),8:(8,11),12:(1,6)}
-        for hh,signs in rule.items():
-            if mh==hh and ms_ in signs: canc.append('house_sign')
-        if s.conj('Mars','Jupiter') or (s.h_of('Mars') in s.aspects('Jupiter')): canc.append('jupiter')
-        if s.conj('Mars','Moon'): canc.append('moon')
-        if s.lag in (3,4): canc.append('yogakaraka')
-        return dict(m, canc=canc, lag=m['lagna'], moon_=m['moon'])
+        m=s.c.manglik()   # one shared rule: kundali/manglik.py
+        return dict(m, lag=m['lag'], moon_=m['moon_'])
     def kaalsarp(s): return s.c.kaal_sarp()
     def gandmool(s): return s.nak in (0,8,9,17,18,26)
     # ----- Saturn (sade sati / dhaiya)

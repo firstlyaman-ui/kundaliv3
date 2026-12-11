@@ -308,18 +308,20 @@ class Gen:
         MH=(1,2,4,7,8,12)
         fr=s.t(f"मांगलिक दोष का विचार लग्न, चंद्र एवं शुक्र से मंगल की स्थिति (प्रथम, द्वितीय, चतुर्थ, सप्तम, अष्टम एवं द्वादश भाव) से किया जाता है। इस कुंडली में मंगल लग्न से {s.hw(fl)}, चंद्र से {s.hw(fm)} एवं शुक्र से {s.hw(m['from_venus'])} में है।",
                f"Manglik dosha is judged from Mars's position from the ascendant, the Moon and Venus (1st, 2nd, 4th, 7th, 8th and 12th houses). Here Mars is in the {s.hw(fl)} from the ascendant, the {s.hw(fm)} from the Moon and the {s.hw(m['from_venus'])} from Venus.")
-        lg,mo,ve=m['lagna'],m['moon'],m['from_venus'] in MH
+        lg,mo,ve=m['lagna'],m['moon'],m['venus']
         canc=m['canc']
-        CN={'own_exalt':("मंगल स्वराशि या उच्च का है","Mars is in its own or exaltation sign"),'house_sign':("मंगल की भाव-राशि स्थिति शास्त्रीय परिहार में आती है","Mars's house-and-sign placement is a classical exception"),
-            'jupiter':("मंगल पर गुरु की युति या दृष्टि है","Jupiter conjoins or aspects Mars"),'moon':("मंगल चंद्र के साथ है","Mars is with the Moon"),'yogakaraka':("इस लग्न के लिए मंगल योगकारक है","Mars is a yogakaraka for this ascendant")}
-        if lg or mo:
-            src=s.j([x for x,f in ((s.t('लग्न','the ascendant'),lg),(s.t('चंद्र','the Moon'),mo)) if f])
-            if canc:
+        CN={'own_or_exalt':("मंगल स्वराशि या उच्च का है","Mars is in its own or exaltation sign"),'house_sign':("मंगल की भाव-राशि स्थिति शास्त्रीय परिहार में आती है","Mars's house-and-sign placement is a classical exception"),
+            'jupiter':("मंगल पर गुरु की युति या दृष्टि है","Jupiter conjoins or aspects Mars"),'moon':("मंगल चंद्र के साथ है","Mars is with the Moon"),'lagna':("इस लग्न के लिए मंगल योगकारक या शुभ है","Mars is a yogakaraka or a benefic for this ascendant")}
+        if lg or mo or ve:
+            src=s.j([x for x,f in ((s.t('लग्न','the ascendant'),lg),(s.t('चंद्र','the Moon'),mo),(s.t('शुक्र','Venus'),ve)) if f])
+            if m['strength']=='cancelled':
+                v=s.t(f"मंगल {src} से मांगलिक स्थिति में है, किंतु हर स्थिति पर शास्त्रीय परिहार लागू है ({s.j(s.t(CN[x]) for x in canc)}); अतः दोष निरस्त माना जाता है।",f"Mars is in a manglik position from {src}, but a classical exception covers each of them ({s.j(s.t(CN[x]) for x in canc)}), so the dosha is treated as cancelled."); ok=True
+            elif canc:
                 v=s.t(f"मंगल {src} से मांगलिक स्थिति में है, किंतु परिहार उपस्थित है ({s.j(s.t(CN[x]) for x in canc)}); अतः दोष का प्रभाव बहुत हल्का माना जाता है।",f"Mars is in a manglik position from {src}, but cancellation applies ({s.j(s.t(CN[x]) for x in canc)}), so the effect is considered very mild."); ok=True
             else:
                 v=s.t(f"मंगल {src} से मांगलिक स्थिति में है; अतः कुंडली मांगलिक मानी जाती है।",f"Mars is in a manglik position from {src}, so the chart is considered manglik."); ok=False
         else:
-            v=s.t(f"अतः {NMh} जन्म लग्न एवं चंद्र लग्न, दोनों से मांगलिक नहीं हैं।",f"So {NMh} is not manglik from either the ascendant or the Moon.")+(s.t(" (शुक्र से हल्की स्थिति केवल जानकारी हेतु है।)"," (the mild position from Venus is for information only.)") if ve else ''); ok=True
+            v=s.t(f"अतः {NMh} लग्न, चंद्र एवं शुक्र, तीनों से मांगलिक नहीं हैं।",f"So {NMh} is not manglik from the ascendant, the Moon or Venus."); ok=True
         par=s.t("विवाह से पूर्व दोनों कुंडलियों का संपूर्ण मिलान करें; दोनों पक्षों में समान स्थिति होने पर दोष स्वतः संतुलित माना जाता है। मंगलवार को हनुमान जी की उपासना एवं संयमित वाणी परंपरागत सरल उपाय हैं।",
                 "Before marriage, match both charts in full; when both partners have a similar position the dosha is considered balanced. Worshipping Hanuman on Tuesdays and gentle speech are the traditional simple remedies.")
         D['manglik']=dict(title=s.t('मांगलिक दोष विचार' if s.child else 'मांगलिक विचार','Manglik dosha' if s.child else 'Manglik consideration'),formal=[fr],verdict=v,ok=ok,parihar=par,

@@ -222,7 +222,7 @@ def _special(s, key):
     if key == 'marriage':
         try: m = F.manglik()
         except Exception: m = None
-        if m and (m.get('from_lagna') in (1, 2, 4, 7, 8, 12) or m.get('from_moon') in (1, 2, 4, 7, 8, 12)):
+        if m and m.get('present') and m.get('strength') != 'cancelled':
             if m.get('canc'):
                 L.append(('मंगल की स्थिति विवाह में गर्माहट की ओर इशारा करती है ("मांगलिक"), पर कुंडली में इसका संतुलन भी है; इसलिए इसे डर की बात न मानें, केवल स्वभाव-मिलान पर ध्यान दें।',
                           'Mars sits where it heats up marriage (the "manglik" position), but the chart also balances it; so do not treat it as a fear, only match temperaments carefully.'))

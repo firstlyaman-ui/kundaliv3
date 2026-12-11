@@ -148,7 +148,7 @@ def ganana(c):
     return dict(lmt=lmt,gmt=gmt,corr=f'{sgn}00:{cs//60:02d}:{cs%60:02d}',sid=f'{int(sid):02d}:{int(sid*60%60):02d}:{round(sid*3600%60):02d}',sayana=SH[sayana])
 def birth_block(c,P):
     p,x=panchang_full(c); g=ganana(c); L=x['L']
-    left=kv([('लिंग',P['gender']),('जन्म दिनांक',d_hi(c.local)),('जन्म वार',p['vara'][0]),('जन्म समय',P['time_t']),
+    left=kv([('लिंग',P['gender']),('जन्म दिनांक',d_hi(c.local)),('जन्म वार',p['jvara'][0]),('जन्म समय',P['time_t']),
              ('इष्टकाल',ghati_txt((c.jd-x['sr'])*60)),('जन्म स्थान',P['place_hi']),('देश',P['country_hi'])],'जन्म विवरण')
     left+=kv([('अक्षांश',lat_t(c.lat,'उ')),('रेखांश',lat_t(c.lon,'पू')),('समयक्षेत्र',tz_label(c.tz)),('समय संशोधन (युद्धकालीन)',getattr(c,'war_corr','00:00:00')+' घंटे'),
              ('ग्रीनविच (जी.एम.टी.) समय',hms(g['gmt'])+' घंटे'),('स्थानीय समय संस्कार',g['corr']+' घंटे'),('स्थानीय समय',hms(g['lmt'])+' घंटे'),('सांपातिक काल',g['sid']+' घंटे'),

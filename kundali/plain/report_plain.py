@@ -597,13 +597,15 @@ def build_plain(inp, L='en', now=None, computed=None):
     S5 = sec('आपकी कुंडली के शुभ मेल (योग)', 'Lucky combinations in your chart (yogas)', o); cs_('doshas')
     # ---------------- 5 manglik / kaal sarp / gandmool (calm wording; classic facts)
     m = F.manglik(); o = ''
-    on = m['lag'] or m['moon_']
+    on = m['present'] and m['strength'] != 'cancelled'
     if on:
-        canc = bool(m['canc'])
+        canc = bool(m['canc']) or m['strength'] == 'mild'
         o += P_(('मंगल कुंडली की उन जगहों में से एक में है जिन्हें लोग “मांगलिक” कहते हैं।' + (' आपकी कुंडली में ऐसी बातें भी हैं जो इसका असर बहुत हल्का कर देती हैं।' if canc else ''),
                  'Mars sits in one of the places that people call “Manglik”.' + (' Your chart also has factors that make its effect very light.' if canc else '')))
         o += gpara(Xh['DOSHA']['manglik'].get('formal', []), Xe['DOSHA']['manglik'].get('formal', []), 'classic:DOSHA.manglik.formal')
         o += caution_(('इससे डरने की ज़रूरत नहीं है। शादी तय करते समय दोनों की पूरी कुंडली साथ मिलाकर देखें। सिर्फ़ एक बात से ज़िंदगी का फ़ैसला न करें।', 'There is no need to fear this. When fixing a marriage, read both full charts together. Do not decide your life on one point alone.'))
+    elif m['strength'] == 'cancelled':
+        o += P_(('मंगल “मांगलिक” कही जाने वाली जगह में है, पर आपकी कुंडली में शास्त्रीय परिहार हर स्थिति पर लागू होता है, इसलिए यह दोष निरस्त माना जाता है।', 'Mars sits in a place people call “Manglik”, but a classical exception covers each such position in your chart, so the dosha is treated as cancelled.'))
     else:
         o += P_(('मंगल उन जगहों में नहीं है जिन्हें लोग “मांगलिक” कहते हैं। इस बारे में चिंता की ज़रूरत नहीं।', 'Mars is not in the places that people call “Manglik”. There is no need to worry about this.'))
     ks_ = F.kaalsarp()

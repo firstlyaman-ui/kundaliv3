@@ -11,14 +11,16 @@ VIM_Y = {'Ketu': 7, 'Venus': 20, 'Sun': 6, 'Moon': 10, 'Mars': 7, 'Rahu': 18, 'J
 VIM_ORD = ['Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury']
 # even-footed (samapada) signs, 0=Aries
 EVEN_FOOT = {3, 4, 5, 9, 10, 11}
-EXALT = {'Sun': 4, 'Moon': 1, 'Mars': 9, 'Mercury': 5, 'Jupiter': 3, 'Venus': 11, 'Saturn': 6}
-DEBIL = {'Sun': 10, 'Moon': 7, 'Mars': 3, 'Mercury': 11, 'Jupiter': 9, 'Venus': 5, 'Saturn': 0}
+# one dignity table for the whole app (Sun exalted in Aries, debilitated in Libra)
+from ..engine import EXALT as _EX, DEBIL as _DB
+EXALT = {k: _EX[k] for k in ('Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn')}
+DEBIL = {k: _DB[k] for k in EXALT}
 YEAR_DAYS = 365.256363  # true sidereal year, same basis as the rest of the reports
-# day / night tri-rashi lords of the annual lagna (standard Tajik table)
-TRI_DAY = {0: 'Sun', 1: 'Venus', 2: 'Saturn', 3: 'Mars', 4: 'Sun', 5: 'Venus',
-           6: 'Saturn', 7: 'Mars', 8: 'Sun', 9: 'Venus', 10: 'Saturn', 11: 'Mars'}
-TRI_NIGHT = {0: 'Jupiter', 1: 'Moon', 2: 'Mercury', 3: 'Mars', 4: 'Jupiter', 5: 'Moon',
-             6: 'Mercury', 7: 'Mars', 8: 'Jupiter', 9: 'Moon', 10: 'Mercury', 11: 'Mars'}
+# day / night tri-rashi lords of the annual lagna (Tajika Neelakanthi; same as PyJHora const.tri_rasi_*_lords)
+TRI_DAY = {0: 'Sun', 1: 'Venus', 2: 'Saturn', 3: 'Venus', 4: 'Jupiter', 5: 'Moon',
+           6: 'Mercury', 7: 'Mars', 8: 'Saturn', 9: 'Mars', 10: 'Jupiter', 11: 'Moon'}
+TRI_NIGHT = {0: 'Jupiter', 1: 'Moon', 2: 'Mercury', 3: 'Mars', 4: 'Sun', 5: 'Venus',
+             6: 'Saturn', 7: 'Venus', 8: 'Saturn', 9: 'Mars', 10: 'Jupiter', 11: 'Moon'}
 CERT_W = {'sure': 1.0, 'fairly': 0.75, 'approx': 0.45}
 # kalapurusha body areas by sign, used only as "area of the body to take care of"
 BODY_AREA = [
@@ -61,6 +63,61 @@ def _count(a, b):
     return (b - a) % 12 + 1
 
 
+MOVABLE, FIXED, DUAL = {0, 3, 6, 9}, {1, 4, 7, 10}, {2, 5, 8, 11}
+
+
+def rasi_aspects(a, b):
+    """Jaimini sign aspect: movable signs aspect fixed signs except the adjacent one, fixed aspect
+    movable except the adjacent one, dual signs aspect the other dual signs."""
+    if a == b:
+        return False
+    if a in MOVABLE:
+        return b in FIXED and (b - a) % 12 != 1
+    if a in FIXED:
+        return b in MOVABLE and (a - b) % 12 != 1
+    return b in DUAL
+
+
+def chara_lord(cc, sign):
+    """Sign lord for Chara dasha. Scorpio (Mars/Ketu) and Aquarius (Saturn/Rahu) have two lords;
+    the stronger one is used (Jaimini rules as taught by K.N. Rao):
+    1. if one lord sits in the sign itself and the other does not, the one outside is taken;
+    2. the lord joined by more planets;
+    3. the lord conjoined or aspected (rasi drishti) by more of Jupiter, Mercury and its own dispositor;
+    4. an exalted lord; 5. the lord further advanced in its sign."""
+    if sign not in (7, 10):
+        return LORD[sign]
+    a, b = ('Mars', 'Ketu') if sign == 7 else ('Saturn', 'Rahu')
+    sa, sb = cc.sign(a), cc.sign(b)
+    if sa == sign and sb != sign:
+        return b
+    if sb == sign and sa != sign:
+        return a
+    planets = ('Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu')
+    def company(p, sp):
+        return sum(1 for q in planets if q != p and cc.sign(q) == sp)
+    ca, cb = company(a, sa), company(b, sb)
+    if ca != cb:
+        return a if ca > cb else b
+    def helpers(p, sp):
+        n = 0
+        for q in ('Jupiter', 'Mercury', LORD[sp]):
+            if q == p:
+                continue
+            sq = cc.sign(q)
+            if sq == sp or rasi_aspects(sq, sp):
+                n += 1
+        return n
+    ha, hb = helpers(a, sa), helpers(b, sb)
+    if ha != hb:
+        return a if ha > hb else b
+    from ..engine import EXALT as _E
+    ea, eb = sa == _E.get(a), sb == _E.get(b)
+    if ea != eb:
+        return a if ea else b
+    return a if cc.pos[a] % 30 >= cc.pos[b] % 30 else b
+
+
 def chara_periods(cc, cycles=2):
     """KN Rao Chara dasha: seed = lagna; reverse if the 9th is even-footed.
     Duration = signs from dasha sign to its lord (or the other way if even-footed), minus one;
@@ -70,15 +127,16 @@ def chara_periods(cc, cycles=2):
     fwd = ninth not in EVEN_FOOT
     order = [((seed + i) if fwd else (seed - i)) % 12 for i in range(12)]
     def years(sign):
-        lord = LORD[sign]
+        lord = chara_lord(cc, sign)
         hs = cc.sign(lord)
         n = _count(hs, sign) if sign in EVEN_FOOT else _count(sign, hs)
         n -= 1
         if n <= 0:
             n = 12
-        if hs == EXALT.get(lord):
+        from ..engine import EXALT as _E, DEBIL as _D   # nodes: Rahu exalted Taurus, Ketu Scorpio
+        if hs == _E.get(lord):
             n += 1
-        elif hs == DEBIL.get(lord):
+        elif hs == _D.get(lord):
             n -= 1
         return max(1, n)
     out = []
@@ -244,54 +302,61 @@ def kp_event_score(cc, kind, kp):
 
 # ------------------------------------------------------------------ Varshphal: year lord, Tajik yogas, Mudda, months
 def _night(cc, jd):
-    # local clock hour at the sun-return; night if before sunrise ~6 or after sunset ~18 is crude,
-    # so we use the Sun's house from the annual lagna: houses 7-12 ≈ below the horizon.
-    alag = int(asc_of(jd, cc.lat, cc.lon)[0] // 30)
-    sun = int(body(jd, 'Sun')[0] // 30)
-    return (sun - alag) % 12 + 1 >= 7
+    """True when the solar return falls at night at the birthplace.
+
+    Uses the Sun's real altitude (upper limb with standard refraction, -0.833 deg).
+    The previous whole-sign stand-in was reversed: houses 7-12 are ABOVE the horizon (day)."""
+    try:
+        import swisseph as swe
+        tlon, tlat, tdist = swe.calc_ut(jd, swe.SUN)[0][:3]
+        _, _, app_alt = swe.azalt(jd, swe.ECL2HOR, (cc.lon, cc.lat, 0.0), 1013.25, 15.0, (tlon, tlat, tdist))
+        return app_alt < -0.833
+    except Exception:
+        alag = int(asc_of(jd, cc.lat, cc.lon)[0] // 30)
+        sun = int(body(jd, 'Sun')[0] // 30)
+        return (sun - alag) % 12 + 1 <= 6
 
 
-def year_lord(cc, age, vp):
-    """Varsheshvara from the five officers, picked by aspect on the annual lagna then dignity.
-    This is not the full Panchavargeeya-bala weighting."""
-    jd = vp['jd']
-    alag = vp['alag']
-    muntha = vp['muntha']
+def year_officers(cc, age, vp):
+    """The five Tajik officers (Pancha-adhikari) of the year, in classical order, nodes excluded."""
+    jd = vp['jd']; alag = vp['alag']; muntha = vp['muntha']
     night = _night(cc, jd)
     sun_s = int(body(jd, 'Sun')[0] // 30)
     moon_s = int(body(jd, 'Moon')[0] // 30)
-    cands = []
-    cands.append(LORD[moon_s if night else sun_s])
-    cands.append(LORD[cc.lagna])
-    cands.append(LORD[muntha])
-    cands.append(LORD[alag])
-    cands.append((TRI_NIGHT if night else TRI_DAY)[alag])
-    # unique, keep order
+    cands = [LORD[moon_s if night else sun_s],          # dina-ratri pati
+             LORD[cc.lagna],                              # janma lagna lord
+             LORD[muntha],                                # muntha lord
+             LORD[alag],                                  # varsha lagna lord
+             (TRI_NIGHT if night else TRI_DAY)[alag]]     # tri-rashi pati
     seen, uniq = set(), []
     for p in cands:
         if p not in seen and p not in ('Rahu', 'Ketu'):
             seen.add(p); uniq.append(p)
-    def pos(p):
-        return body(jd, p)[0]
-    def aspect_lagna(p):
-        # Tajik: conjunction / opposition / trine / square / sextile (0, 60, 90, 120, 180) within 8°
-        pla = pos(p)
-        asc = alag * 30 + 15  # mid-sign stand-in; annual asc is known more precisely below
-        # use exact annual asc
-        return True  # filled below
-    asc = asc_of(jd, cc.lat, cc.lon)[0]
-    def asp(p):
-        d = abs((pos(p) - asc + 180) % 360 - 180)
-        return any(abs(d - ang) <= 8 for ang in (0, 60, 90, 120, 180))
-    hit = [p for p in uniq if asp(p)]
-    pool = hit or uniq
-    def score(p):
-        sg = int(pos(p) // 30)
-        h = (sg - alag) % 12 + 1
-        k = 3 if h in (1, 4, 7, 10) else 1 if h in (2, 5, 8, 11) else 0
-        d = 2 if sg == EXALT.get(p) else -2 if sg == DEBIL.get(p) else 1 if LORD[sg] == p else 0
-        return k + d
-    return max(pool, key=score)
+    return uniq, night
+
+
+def year_lord(cc, age, vp):
+    """Varsheshvara (Tajika Neelakanthi): among the five officers, those that aspect the annual
+    lagna by Tajik sign aspect (1/3/4/5/7/9/10/11 from the planet) qualify; the strongest of them by
+    Panchavargeeya bala is the year lord. If none aspects, the strongest officer is taken."""
+    jd = vp['jd']; alag = vp['alag']
+    uniq, _night_flag = year_officers(cc, age, vp)
+    def aspects_lagna(p):
+        sg = int(body(jd, p)[0] // 30)
+        return (alag - sg) % 12 + 1 in (1, 3, 4, 5, 7, 9, 10, 11)
+    pool = [p for p in uniq if aspects_lagna(p)] or uniq
+    try:
+        from .tech import panchavargeeya_scores
+        sc = panchavargeeya_scores(cc, jd, alag)
+        return max(pool, key=lambda p: (sc.get(p, 0), -uniq.index(p)))
+    except Exception:
+        def score(p):
+            sg = int(body(jd, p)[0] // 30)
+            h = (sg - alag) % 12 + 1
+            k = 3 if h in (1, 4, 7, 10) else 1 if h in (2, 5, 8, 11) else 0
+            d = 2 if sg == EXALT.get(p) else -2 if sg == DEBIL.get(p) else 1 if LORD[sg] == p else 0
+            return k + d
+        return max(pool, key=score)
 
 
 def tajik_yogas(cc, vp, ylord):
@@ -329,16 +394,14 @@ def tajik_yogas(cc, vp, ylord):
 
 
 def mudda_year(cc, vp):
-    """Mudda (Varsha-Vimshottari): the 120-year sequence compressed into the solar year,
-    starting from the natal Moon's nakshatra lord."""
+    """Mudda (Varsha-Vimshottari) dasha for one Tajik year.
+
+    The first lord advances one step every year: (birth nakshatra number + completed years - 2) mod 9,
+    read in Vimshottari order (Tajika Neelakanthi). Periods share the solar year in Vimshottari proportion."""
     start = vp['start']
     nak = int(cc.pos['Moon'] * 60.0 // 800.0)
-    lord = VIM_ORD[nak % 9]
-    i0 = VIM_ORD.index(lord)
-    # remainder in the birth star, so the first period may be shortened
-    off = (cc.pos['Moon'] * 60.0) - nak * 800.0
-    first_frac = 1.0 - off / 800.0  # remaining fraction of that lord's natal period; used only as a start offset
-    # standard Mudda often starts at the sun return with the full first lord; we start there (no leftover).
+    age = int(vp.get('age', round((vp['jd'] - cc.jd) / YEAR_DAYS)))
+    i0 = (nak + age) % 9
     t = start
     end = start + dt.timedelta(days=YEAR_DAYS)
     out = []

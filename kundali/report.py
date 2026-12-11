@@ -69,10 +69,10 @@ def make_P(F,R,lg,inp):
     cl_hi=f"जन्म कुंडली · लग्न {SH[c.lagna]} · राशि {SH[a['rashi']]} · नक्षत्र {NAK_HI[a['nak']]}-{a['pada']}"
     cl_en=f"Birth chart · Ascendant {SIGN_EN[c.lagna]} · Moon sign {SIGN_EN[a['rashi']]} · Nakshatra {NAK_EN[a['nak']]}-{a['pada']}"
     # janma footnote: sunrise, vara, ishtkaal, coordinates
-    sr=x['L'](x['sr']); before=c.jd<p['sunrise_centre']
+    sr=x['L'](x['sr']); before=p['jvara']!=p['vara']
     ik=ghati_txt((c.jd-x['sr'])*60)
     ik_en=re.sub(r'(\d+) घटी (\d+) पल (\d+) विपल',r'\1 ghati \2 pal \3 vipal',ik)
-    vara=p['vara']
+    vara=p['jvara']   # weekday of the astrological day (sunrise to sunrise)
     jf_hi=f"जन्म {per[0]} {hms(loc)} बजे हुआ; उस दिन का सूर्योदय (बिंब-केंद्र) {hms(sr)} घंटे पर था, अतः इष्टकाल {ik} है।"
     jf_en=f"Birth was at {hms(loc)} hrs ({per[1]}); sunrise (disc centre) that day was at {hms(sr)} hrs, so the ishtkaal is {ik_en}."
     if before:
@@ -211,9 +211,11 @@ def ek_nazar(R):
     if nmd: dl_hi+=f"; {PL_HI[nmd[0][0]]} महादशा {d_bi(R.T[nmd[0]][0])} से।"; dl_en+=f"; {nmd[0][0]} mahadasha from {d_bi(R.T[nmd[0]][0])}."
     o+=f'<div class="gbox"><h4>{T("दशा","Dasha")}</h4>{g(t(dl_hi,dl_en))}</div>'
     m=F.manglik(); ks=F.kaalsarp(); gm=F.gandmool(); ss=F.saturn_status()
-    if m['lag'] or m['moon_']:
-        src_hi=' एवं '.join(x for x,y in (('लग्न से',m['lag']),('चंद्र से',m['moon_'])) if y); src_en=' and '.join(x for x,y in (('from the ascendant',m['lag']),('from the Moon',m['moon_'])) if y)
-        mg=(f'<b>{"आंशिक (परिहार सहित)" if m["canc"] else "हाँ"}</b> — {src_hi}',f'<b>{"partial (with cancellation)" if m["canc"] else "yes"}</b> — {src_en}')
+    if m['present']:
+        from .manglik import label as _mlabel
+        _src=(('लग्न से','from the ascendant',m['lag']),('चंद्र से','from the Moon',m['moon_']),('शुक्र से','from Venus',m['venus_']))
+        src_hi=' एवं '.join(h for h,e,y in _src if y); src_en=' and '.join(e for h,e,y in _src if y)
+        mg=(f'<b>{_mlabel(m,"hi")}</b> — {src_hi}',f'<b>{_mlabel(m,"en")}</b> — {src_en}')
     else: mg=('<b class="ok">नहीं</b>','<b class="ok">no</b>')
     kt=('<b class="ok">नहीं</b>','<b class="ok">no</b>') if not ks['type'] else (('<b>हाँ</b> (आंशिक)','<b>yes</b> (partial)') if 'partial' in str(ks['type']) else ('<b>हाँ</b>','<b>yes</b>'))
     gd=(f'<b>{"हाँ" if gm else "नहीं"}</b> ({NAK_HI[a["nak"]]})',f'<b>{"yes" if gm else "no"}</b> ({NAK_EN[a["nak"]]})')

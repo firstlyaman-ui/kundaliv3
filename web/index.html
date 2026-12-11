@@ -426,7 +426,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
      <div class="lq">
       <label>Ayanamsa <span lang="hi">· अयनांश</span><select id="v7_ayanamsa"><option value="lahiri" selected>Lahiri (default)</option><option value="kp">KP (Krishnamurti)</option><option value="raman">Raman</option></select></label>
       <label>Rahu–Ketu <span lang="hi">· नोड</span><select id="v7_node"><option value="mean" selected>Mean node (default)</option><option value="true">True node</option></select></label>
-      <label>Year length <span lang="hi">· वर्ष</span><select id="v7_year"><option value="mean365" selected>365.25 days (default)</option><option value="360">360 days</option><option value="sidereal">True sidereal year</option></select></label>
+      <label>Year length <span lang="hi">· वर्ष</span><select id="v7_year"><option value="sidereal" selected>True sidereal year (default)</option><option value="mean365">365.25 days</option><option value="360">360 days</option></select></label>
      </div>
     </details>
    </div></div>
@@ -872,7 +872,7 @@ async function btCheck(){if(BT.busy)return;btErr('');let body;
  finally{BT.busy=false;b.classList.remove('busy');b.disabled=false;b.innerHTML=lbl}}
 $('btopen')&&($('btopen').onclick=btOpen);$('btevadd')&&($('btevadd').onclick=()=>btRow());$('btgo')&&($('btgo').onclick=btCheck);
 async function generate(regen){if(st.busy){st.genq=true;return}let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}
-  delete body.events;delete body.life;delete body.v7_calc;if(st.ver==='v7'){const x=v7extras();if(x.events.length)body.events=x.events;if(x.life)body.life=x.life;const calc={ayanamsa:(($('v7_ayanamsa')||{}).value||'lahiri'),node:(($('v7_node')||{}).value||'mean'),year:(($('v7_year')||{}).value||'mean365')};body.v7_calc=calc}}
+  delete body.events;delete body.life;delete body.v7_calc;if(st.ver==='v7'){const x=v7extras();if(x.events.length)body.events=x.events;if(x.life)body.life=x.life;const calc={ayanamsa:(($('v7_ayanamsa')||{}).value||'lahiri'),node:(($('v7_node')||{}).value||'mean'),year:(($('v7_year')||{}).value||'sidereal')};body.v7_calc=calc}}
  catch(m){err(m);return}
  st.busy=true;$('go').classList.add('busy');$('load').classList.add('on');let i=0;$('loadt').textContent=LT[0];const iv=setInterval(()=>{$('loadt').textContent=LT[++i%LT.length]},1600);
  try{

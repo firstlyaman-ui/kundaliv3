@@ -400,8 +400,9 @@ def _life_notes(lg, life):
 
 
 def _mangal(cc):
-    h = cc.house("Mars")
-    return h in (1, 4, 7, 8, 12), h
+    from ..manglik import assess
+    m = assess(cc)
+    return m["present"] and m["strength"] != "cancelled", m["h_lagna"]
 
 
 def _sade(cc, now, transit_signs):
@@ -476,8 +477,10 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
         mangal_h = mdosha.get("h_lagna")
         mangal_strength = mdosha.get("strength")
     else:
-        mangal_on, mangal_h = _mangal(cc)
-        mangal_strength = "full" if mangal_on else "none"
+        from ..manglik import assess as _assess
+        _m = _assess(cc)
+        mangal_on, mangal_h = _m["present"] and _m["strength"] != "cancelled", _m["h_lagna"]
+        mangal_strength = _m["strength"]
 
     if rect["done"] and rect["offset"]:
         rect_line = T(f"जन्म-समय आपके बताए प्रसंगों की मदद से {_tm(base)} से {_tm(used)} किया गया।",

@@ -290,14 +290,19 @@ def functional(cc, p):
     hs = houses_ruled(cc, p)
     return sum(val[h] for h in hs) / len(hs) if hs else 0.0
 
-def varshphal(cc, age, mode='mean'):
-    """Tajik annual chart: the solar return at the birthplace. `mode` follows the V7 year-length option."""
-    j = cc._jd_for_years(age, mode)
+def varshphal(cc, age, mode='truesid'):
+    """Tajik annual chart: the solar return at the birthplace.
+
+    The annual chart is always cast for the exact moment the Sun returns to its natal sidereal
+    longitude. The V7 year-length option (mean 365.25 / 360-day) applies to dasha arithmetic only;
+    using it here moved the return by ~9 minutes per year of age (hours by middle age), which
+    changed the annual lagna, Muntha house reading and year lord."""
+    j = cc._jd_for_years(age, 'truesid')
     alag = int(asc_of(j, cc.lat, cc.lon)[0] // 30)
     muntha = (cc.lagna + age) % 12
     mh = (muntha - alag) % 12 + 1
     ll = LORD[alag]; llh = (int(body(j, ll)[0] // 30) - alag) % 12 + 1
-    return dict(jd=j, start=to_local(j, cc.tz), alag=alag, muntha=muntha, mh=mh, lord=ll, lordh=llh)
+    return dict(jd=j, start=to_local(j, cc.tz), alag=alag, muntha=muntha, mh=mh, lord=ll, lordh=llh, age=age)
 
 def grade_year(cc, D, sav, vp, mid):
     md, ad, _ = D.at(mid)
@@ -478,7 +483,7 @@ def engine(inp, L, now, computed, opts):
     years = []
     for age in range(0, AGE_MAX + 1):
         vp = varshphal(cc, age, ymode)
-        start = vp['start']; end = to_local(cc._jd_for_years(age + 1, ymode), cc.tz)
+        start = vp['start']; end = to_local(cc._jd_for_years(age + 1, 'truesid'), cc.tz)
         mid = start + (end - start) / 2
         g = grade_year(cc, D, sav, vp, mid)
         yl = year_lord(cc, age, vp)

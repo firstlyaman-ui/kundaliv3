@@ -290,11 +290,12 @@ def render_appendix(lg, tech, now, birth, ythis, L='en'):
     calc = tech.get("calc") or {}
     _AYA = {"lahiri": ("लाहिरी", "Lahiri"), "raman": ("रमन", "Raman"), "kp": ("केपी", "KP")}
     _NODE = {"mean": ("मध्यम", "mean"), "true": ("सत्य", "true")}
-    _YR = {"mean365": ("365.25 दिन", "365.25 days"), "savana360": ("360 दिन", "360 days")}
-    a_, n_, y_ = calc.get("ayanamsa", "lahiri"), calc.get("node", "mean"), calc.get("year", "mean365")
+    _YR = {"mean365": ("365.25 दिन", "365.25 days"), "360": ("360 दिन", "360 days"),
+           "savana360": ("360 दिन", "360 days"), "sidereal": ("सत्य नाक्षत्र वर्ष", "true sidereal year")}
+    a_, n_, y_ = calc.get("ayanamsa", "lahiri"), calc.get("node", "mean"), calc.get("year", "sidereal")
     ah, ae = _AYA.get(a_, (a_, a_)); nh, ne = _NODE.get(n_, (n_, n_)); yh, ye = _YR.get(y_, (y_, y_))
     bits.append(
-        f'<p class="small">{P(f"गणना विकल्प: अयनांश {ah}, नोड {nh}, वर्ष {yh} (पूर्व-निर्धारित: लाहिरी, मध्यम नोड, 365.25 दिन)।", f"Calculation options: ayanamsa {ae}, node {ne}, year {ye} (defaults: Lahiri, mean node, 365.25 days).")}</p>'
+        f'<p class="small">{P(f"गणना विकल्प: अयनांश {ah}, नोड {nh}, वर्ष {yh} (पूर्व-निर्धारित: लाहिरी, मध्यम नोड, सत्य नाक्षत्र वर्ष)। वर्षफल हमेशा सूर्य की सटीक वापसी पर बनता है।", f"Calculation options: ayanamsa {ae}, node {ne}, year {ye} (defaults: Lahiri, mean node, true sidereal year). The annual chart is always cast for the Sun’s exact return.")}</p>'
     )
     return "".join(bits)
 

@@ -19,7 +19,8 @@ from ..lex import SIGN_EN, MON_EN, PL_EN
 from .. import guna
 
 # Default options required by the audit.
-DEFAULT_CALC = {"ayanamsa": "lahiri", "node": "mean", "year": "mean365"}
+# Same default as V6 and the accuracy check (true sidereal year), so every product gives the same dasha dates.
+DEFAULT_CALC = {"ayanamsa": "lahiri", "node": "mean", "year": "sidereal"}
 AYANAMSA_SWE = {"lahiri": "SIDM_LAHIRI", "kp": "SIDM_KRISHNAMURTI", "raman": "SIDM_RAMAN"}
 AYANAMSA_JH = {"lahiri": "LAHIRI", "kp": "KP", "raman": "RAMAN"}
 YEAR_TO_VIM = {"mean365": "mean", "360": "savana360", "sidereal": "truesid"}
@@ -291,61 +292,10 @@ def events_once_per_stage(events, stages, birth, now):
 
 
 # ------------------------------------------------------------------ Mangal (lagna, Moon, Venus) + classical partial cancellations
-MANGAL_HOUSES = (1, 4, 7, 8, 12)  # 2nd is often counted; we include it as a milder flag
-
-
-def _mars_house_from(cc, ref_sign):
-    return (cc.sign("Mars") - ref_sign) % 12 + 1
-
-
 def mangal_dosha(cc):
-    """Mangal from lagna, Moon and Venus, with well-attested partial cancellations.
-
-    Houses counted: 1, 2, 4, 7, 8, 12. Cancellations (partial, not a 'cure'):
-    Mars in own sign or exaltation; Jupiter or Saturn conjunct or aspecting Mars;
-    Mars in a kendra from the Moon; both Moon and Venus already 'covered' only
-    from one reference. The result is never sold as a curse or a paid remedy.
-    """
-    h_L = _mars_house_from(cc, cc.lagna)
-    h_M = _mars_house_from(cc, cc.sign("Moon"))
-    h_V = _mars_house_from(cc, cc.sign("Venus"))
-    strict = (1, 4, 7, 8, 12)
-    mild2 = (2,)
-    flags = {
-        "lagna": h_L in strict,
-        "moon": h_M in strict,
-        "venus": h_V in strict,
-        "lagna_mild": h_L in mild2,
-        "moon_mild": h_M in mild2,
-        "venus_mild": h_V in mild2,
-    }
-    raw = flags["lagna"] or flags["moon"] or flags["venus"]
-    mild_only = (not raw) and (flags["lagna_mild"] or flags["moon_mild"] or flags["venus_mild"])
-    cancels = []
-    ms, mdg = cc.sign("Mars"), cc.pos["Mars"] % 30
-    if ms in OWN.get("Mars", []) or ms == EXALT.get("Mars"):
-        cancels.append("own_or_exalt")
-    # Jupiter / Saturn conjunction (same sign) or classical aspect onto Mars
-    for p, aspects in (("Jupiter", (5, 7, 9)), ("Saturn", (3, 7, 10))):
-        if cc.sign(p) == ms:
-            cancels.append(f"{p.lower()}_conjunct")
-            continue
-        dist = (ms - cc.sign(p)) % 12 + 1
-        if dist in aspects:
-            cancels.append(f"{p.lower()}_aspect")
-    # Mars in a kendra from the Moon (1/4/7/10) is a commonly cited softening
-    if h_M in (1, 4, 7, 10):
-        cancels.append("kendra_from_moon")
-    # Mars as 6th/11th lord (functional) often treated as less domestic in effect
-    ruled = [(cc.lagna + h - 1) % 12 for h in range(1, 13) if LORD[(cc.lagna + h - 1) % 12] == "Mars"]
-    # (kept for reading; not automatically a cancellation)
-    partial = bool(cancels)
-    present = raw or mild_only
-    strength = "cancelled" if (raw and partial and (flags["lagna"] + flags["moon"] + flags["venus"]) <= 1) else (
-        "partial" if (raw and partial) else ("full" if raw else ("mild" if mild_only else "none"))
-    )
-    return dict(present=present, strength=strength, h_lagna=h_L, h_moon=h_M, h_venus=h_V,
-                flags=flags, cancels=cancels, mild_only=mild_only)
+    """Mangal dosha from lagna, Moon and Venus: the one shared rule in kundali/manglik.py."""
+    from ..manglik import assess
+    return assess(cc)
 
 
 # ------------------------------------------------------------------ Saturn / Jupiter transits
@@ -770,7 +720,7 @@ def varsheshwara(cc, age, vp):
     from .extra import year_lord
     if not vp:
         from .report_v7 import varshphal
-        vp = varshphal(cc, int(age), mode="mean")
+        vp = varshphal(cc, int(age))
     # Our five-officer pick (already implemented) as the candidate pool
     pick = year_lord(cc, age, vp)
     scores = panchavargeeya_scores(cc, vp["jd"], vp["alag"])
