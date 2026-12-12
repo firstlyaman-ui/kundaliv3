@@ -16,6 +16,18 @@ def _keys(jd, lat, lon):
 WINDOW = {'lagna': 5, 'nak': 5, 'd9': 2, 'd10': 2}
 
 
+def boundary_note(c):
+    """Flag a one-arcminute margin separately from the time uncertainty window."""
+    from .snapshot import boundary_distance
+    gap = boundary_distance(c.asc)
+    if gap["D1"] <= 60:
+        return ("लग्न राशि की सीमा से एक कला के भीतर है। जन्म के सेकंड, सटीक स्थान और अयनांश जाँचें। थोड़े से अंतर से लग्न और नवांश दोनों बदल सकते हैं।",
+                "The ascendant is within one arcminute of a sign boundary. Check the recorded seconds, exact location and ayanamsa. Small differences can change both the rising sign and Navamsha.")
+    if gap["D9"] <= 60:
+        return ("नवांश लग्न की सीमा एक कला के भीतर है। जन्म के सेकंड, सटीक स्थान और अयनांश जाँचें।",
+                "The ascendant is within one arcminute of a Navamsha boundary. Check the recorded seconds, exact location and ayanamsa before relying on D9.")
+
+
 def sensitivity(c):
     """Keys among lagna, nak, d9, d10 that change within their window of the given time (empty when steady)."""
     k0 = _keys(c.jd, c.lat, c.lon)

@@ -1,6 +1,10 @@
 """Free tools: daily Panchang, chart facts for the chat, the chat itself and the tools page.
 Split out of app.py so the main file holds only the report and payment routes."""
-from fastapi import APIRouter
+import hmac
+
+from fastapi import APIRouter, Request
+from kundali.snapshot import Digest, Options, from_facts
+from app import _chart_now, _chart_headers
 from app import (BaseModel, CSP_TOOLS, Field, HTMLResponse, HTTPException, JSONResponse, NOSTORE, Person, TOOLS_HTML, ZoneInfo, _inp, _json, compute, dt, field_validator, logging, norm_input, os)
 
 router = APIRouter()
@@ -34,37 +38,93 @@ def api_panchang(r: PanchangReq):
     with calc_context(None):
         return JSONResponse(day_panchang(d, r.lat, r.lon, tz, r.place.strip() or f"{r.lat:.2f}, {r.lon:.2f}"), headers={"Cache-Control": "no-store"})
 
-def _facts(p: Person):
+class FactsPerson(Person):
+    v7_calc: Options | None = None
+
+
+def _sign_prompt(snapshot_id, prompt):
+    # Bind the exact consented facts to this chart, independently of payment credentials.
+    data = ("kundali-ask-v1|" + snapshot_id + "|" + prompt).encode()
+    return hmac.digest(os.environ["KV3_AI_KEY"].encode(), data, "sha256").hex()
+
+
+def chart_context(facts, inp, snapshot):
+    from kundali.trust import boundary_note
     from kundali.tools import chart_facts, numbers_for, fallback_answers, chat_prompt
+    from kundali.v7.tech import calc_context
+    options = snapshot.chart.options.model_dump()
+    with calc_context(options):
+        numbers = numbers_for(facts.c.local.date(), inp["name_en"], facts.now)
+        f = chart_facts(facts, numbers)
+    current = f["dasha"]
+    if current and facts.cur_ad:
+        current["until"] = facts.T[facts.cur_ad][1].date().isoformat()
+    lagna = snapshot.chart.natal.lagna
+    f["lagna"].update(d9=lagna.d9_sign, absolute_degrees=lagna.absolute_degrees)
+    date = facts.now.date().isoformat()
+    f["text"] += (f"\nAs of {date} in the chart offset. Settings {options['ayanamsa']}, "
+                  f"{options['node']} node, {options['year']} year. D9 ascendant {lagna.d9_sign}.")
+    if current and current.get("until"):
+        f["text"] += f" The current antardasha ends on {current['until']} in that offset."
+    if edge := boundary_note(facts.c):
+        f["boundary_note"] = edge
+        f["text"] += " " + edge[1]
+    prompt = chat_prompt(f)
+    result = dict(facts=f, answers=fallback_answers(f), prompt=prompt, server_ai=_ai_on(),
+                  snapshot_id=snapshot.snapshot_id, options=options, as_of_date=date)
+    if result["server_ai"]:
+        result["signature"] = _sign_prompt(snapshot.snapshot_id, prompt)
+    return result
+
+
+def _facts(p: FactsPerson, request):
     inp = norm_input(_inp(p))
-    now = dt.datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
-    comp = compute(inp, now)
-    if comp[3].cur_md is None:
-        raise HTTPException(422, "This birth date is too far back: the dasha periods for this chart ended before today")
-    f = chart_facts(comp[3], numbers_for(dt.date(inp["Y"], inp["M"], inp["D"]), inp["name_en"], now))
-    del inp, comp
-    return f, fallback_answers(f), chat_prompt(f)
+    if p.v7_calc:
+        inp["v7_calc"] = p.v7_calc.model_dump()
+    now = _chart_now(inp, request)
+    facts = compute(inp, now)[3]
+    if facts.cur_md is None or now < facts.c.local:
+        raise HTTPException(422, "The requested time is outside this chart's dasha timeline.")
+    snapshot = from_facts(facts, inp)
+    pins = _chart_headers(request, snapshot, facts)
+    return chart_context(facts, inp, snapshot), pins
+
 
 @router.post("/api/facts")
-def api_facts(p: Person):
-    """What the chart says, without the birth data: for the chat, the career finder and the share card. Nothing is stored."""
-    f, A, prompt = _facts(p)
-    return JSONResponse({"facts": f, "answers": A, "prompt": prompt, "server_ai": _ai_on()}, headers=NOSTORE)
+def api_facts(p: FactsPerson, request: Request):
+    """Return the compact Ask context only. No original birth details or timeline."""
+    data, pins = _facts(p, request)
+    return JSONResponse(data, headers={**NOSTORE, **pins})
 
 def _ai_on():
     return bool(os.environ.get("KV3_AI_KEY") and os.environ.get("KV3_AI_URL") and os.environ.get("KV3_AI_MODEL"))
 
-class AskReq(Person):
+class AskReq(FactsPerson):
     question: str = Field(min_length=1, max_length=500)
     history: list[str] | None = Field(default=None, max_length=6)
 
+
+class SnapshotAsk(BaseModel):
+    model_config = {"extra": "forbid"}
+    snapshot_id: Digest
+    prompt: str = Field(min_length=1, max_length=12000)
+    signature: Digest
+    question: str = Field(min_length=1, max_length=500)
+    history: list[str] | None = Field(default=None, max_length=6)
+
+
 @router.post("/api/ask")
-def api_ask(r: AskReq):
+def api_ask(r: SnapshotAsk | AskReq, request: Request):
     """Optional: answers through a paid or keyed chat service set in the server's settings (off unless all three
     KV3_AI_URL, KV3_AI_KEY and KV3_AI_MODEL are set). Without them the tools page uses the free service from the browser."""
     if not _ai_on(): raise HTTPException(404, "Not available")
     import json as _json, urllib.request as _ur
-    f, A, prompt = _facts(r)
+    if isinstance(r, SnapshotAsk):
+        if not hmac.compare_digest(r.signature, _sign_prompt(r.snapshot_id, r.prompt)):
+            raise HTTPException(409, "Reopen your chart before asking again.")
+        prompt = r.prompt
+    else:
+        prompt = _facts(r, request)[0]["prompt"]
     msgs = [{"role": "system", "content": prompt}]
     for i, h in enumerate((r.history or [])[-6:]):
         msgs.append({"role": "user" if i % 2 == 0 else "assistant", "content": str(h)[:1500]})

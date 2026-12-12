@@ -76,6 +76,11 @@ def make_P(F,R,lg,inp):
     vara=p['jvara']   # weekday of the astrological day (sunrise to sunrise)
     jf_hi=f"जन्म {per[0]} {hms(loc)} बजे हुआ; उस दिन का सूर्योदय (बिंब-केंद्र) {hms(sr)} घंटे पर था, अतः इष्टकाल {ik} है।"
     jf_en=f"Birth was at {hms(loc)} hrs ({per[1]}); sunrise (disc centre) that day was at {hms(sr)} hrs, so the ishtkaal is {ik_en}."
+    from .trust import boundary_note
+    edge = boundary_note(c)
+    if edge:
+        jf_hi += " " + edge[0]
+        jf_en += " " + edge[1]
     if before:
         jf_hi+=f" जन्म सूर्योदय से पहले हुआ है, इसलिए ज्योतिषीय दिन पिछले सूर्योदय से गिना गया है और पंचांग का वार {vara[0]} है, जबकि नागरिक तिथि का दिन {WD_HI[wd]} है।"
         jf_en+=f" Birth was before sunrise, so the astrological day is counted from the previous sunrise: the panchang weekday is {vara[1]}, while the civil-date weekday is {WD_EN[wd]}."

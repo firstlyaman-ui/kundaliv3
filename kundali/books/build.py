@@ -7,10 +7,10 @@ class Meta:
     pass
 
 
-def _meta(E):
+def _meta(E, F):
     from ..v7.report_v7 import PRED_KINDS, KIND
     from ..v7.extra import to_ics
-    M = Meta(); allw = E['allw']
+    M = Meta(); M.facts = F; allw = E['allw']
     M.rect, M.years, M.windows, M.used, M.sav, M.kp, M.family, M.muhurta = E['rect'], E['years'], allw, E['used'], E['sav'], E['kp'], E['fam'], E['muh']
     top = [next((w for w in allw.get(kd, []) if not w.get('past')), None) for kd in PRED_KINDS]
     M.top = sorted([w for w in top if w], key=lambda w: w['start'])[:5]
@@ -22,11 +22,11 @@ def build_lifebook(inp, L='en', now=None, computed=None, pages=None):
     from .lifebook import render
     now = now or dt.datetime.now()
     inp, E, F, R = prepare(inp, L, now, computed)
-    return render(inp, L, now, E, F, R), _meta(E)
+    return render(inp, L, now, E, F, R), _meta(E, F)
 
 
 def build_diary(inp, L='en', now=None, computed=None, pages=None):
     from .diary import render
     now = now or dt.datetime.now()
     inp, E, F, R = prepare(inp, L, now, computed)
-    return render(inp, L, now, E, F, R), _meta(E)
+    return render(inp, L, now, E, F, R), _meta(E, F)

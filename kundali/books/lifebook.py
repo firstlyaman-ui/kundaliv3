@@ -124,10 +124,14 @@ def render(inp, L, now, E, F, R, *, preview=False):
         bt = P('जन्म-समय पक्का नहीं है: समय से जुड़ी तारीखें कुछ सप्ताह आगे-पीछे हो सकती हैं। कुछ पुरानी घटनाएँ डालकर समय जाँच सकते हैं।', 'The birth time is not confirmed: dates that depend on it can shift by a few weeks. You can check the time by adding a few past events.')
     lag = F.lag
     janma = S('janma', 'जन्म विवरण', 'Birth details',
-              f'<div class="grid2"><div><p>{T("नाम", "Name")}: <b>{name}</b></p><p>{T("जन्म", "Born")}: {lg.d(birth)}, {birth.hour:02d}:{birth.minute:02d}, {_x(T(place_hi, place))}</p>'
+              f'<div class="grid2"><div><p>{T("नाम", "Name")}: <b>{name}</b></p><p>{T("जन्म", "Born")}: {lg.d(birth)}, {birth.strftime("%H:%M:%S" if birth.second else "%H:%M")}, {_x(T(place_hi, place))}</p>'
               f'<p>{T("लग्न (जन्म के समय उदय राशि)", "Rising sign (ascendant)")}: <b>{lg.sg(lag)}</b><br>{T("चंद्र राशि", "Moon sign")}: <b>{lg.sg(F.ms)}</b></p>'
               f'<p class="small">{bt}</p>{_sens_line(F, P)}</div><div class="chart">{E.get("chart_svg") or ""}</div></div>')
 
+    from ..trust import boundary_note
+    edge = boundary_note(F.c)
+    if edge:
+        janma += f'<p class="small">{P(*edge)}</p>'
     if preview:
         title = T(f'{nm_hi} · जीवन-पुस्तक', f'{nm_en} · Life Book')
         html = page(_x(title), cover + glance + janma, 'en' if (L == 'en' or is_hl) else 'hi')

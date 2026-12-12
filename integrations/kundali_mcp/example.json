@@ -1,0 +1,589 @@
+{
+  "snapshot_id": "631291322212b0e42d749bce6c9dbb42799409251a7a4c3459553cb9e2f01c6d",
+  "chart": {
+    "schema_version": 1,
+    "engine_sha256": "4ea6fe72feabee0c521e9d6f593922f128986b725a27865998d5ced459fe3626",
+    "swiss_version": "2.10.03",
+    "ephemeris_sha256": "7170ab99cef6746b29f9d23c7d90499f67222e7e6e55ccfc0993dfb50167cf9e",
+    "options": {
+      "ayanamsa": "lahiri",
+      "node": "mean",
+      "year": "sidereal"
+    },
+    "birth_utc": "2000-01-01T10:50:00Z",
+    "offset_seconds": 19800,
+    "adjustment_seconds": 0,
+    "natal": {
+      "lagna": {
+        "sign": "Gemini",
+        "absolute_degrees": 60.37606986821105,
+        "house": 1,
+        "d9_sign": "Libra"
+      },
+      "planets": [
+        {
+          "sign": "Sagittarius",
+          "absolute_degrees": 256.46614229275843,
+          "house": 7,
+          "d9_sign": "Leo",
+          "planet": "Sun",
+          "retrograde": false
+        },
+        {
+          "sign": "Libra",
+          "absolute_degrees": 198.88598483942505,
+          "house": 5,
+          "d9_sign": "Pisces",
+          "planet": "Moon",
+          "retrograde": false
+        },
+        {
+          "sign": "Aquarius",
+          "absolute_degrees": 304.0723756510833,
+          "house": 9,
+          "d9_sign": "Scorpio",
+          "planet": "Mars",
+          "retrograde": false
+        },
+        {
+          "sign": "Sagittarius",
+          "absolute_degrees": 247.96041131055065,
+          "house": 7,
+          "d9_sign": "Gemini",
+          "planet": "Mercury",
+          "retrograde": false
+        },
+        {
+          "sign": "Aries",
+          "absolute_degrees": 1.397889153056415,
+          "house": 11,
+          "d9_sign": "Aries",
+          "planet": "Jupiter",
+          "retrograde": false
+        },
+        {
+          "sign": "Scorpio",
+          "absolute_degrees": 217.65379617442943,
+          "house": 6,
+          "d9_sign": "Virgo",
+          "planet": "Venus",
+          "retrograde": false
+        },
+        {
+          "sign": "Aries",
+          "absolute_degrees": 16.543414522899933,
+          "house": 11,
+          "d9_sign": "Leo",
+          "planet": "Saturn",
+          "retrograde": true
+        },
+        {
+          "sign": "Cancer",
+          "absolute_degrees": 101.18999957114329,
+          "house": 2,
+          "d9_sign": "Libra",
+          "planet": "Rahu",
+          "retrograde": true
+        },
+        {
+          "sign": "Capricorn",
+          "absolute_degrees": 281.1899995711433,
+          "house": 8,
+          "d9_sign": "Aries",
+          "planet": "Ketu",
+          "retrograde": true
+        }
+      ],
+      "nakshatra": "Swati",
+      "pada": 4
+    },
+    "periods": [
+      {
+        "mahadasha": "Rahu",
+        "antardasha": "Rahu",
+        "start": "1983-07-04T00:37:01.226482Z",
+        "end_exclusive": "1986-03-14T10:14:38.793879Z"
+      },
+      {
+        "mahadasha": "Rahu",
+        "antardasha": "Jupiter",
+        "start": "1986-03-14T10:14:38.793879Z",
+        "end_exclusive": "1988-08-09T23:49:41.288999Z"
+      },
+      {
+        "mahadasha": "Rahu",
+        "antardasha": "Saturn",
+        "start": "1988-08-09T23:49:41.288999Z",
+        "end_exclusive": "1991-06-15T04:55:39.056334Z"
+      },
+      {
+        "mahadasha": "Rahu",
+        "antardasha": "Mercury",
+        "start": "1991-06-15T04:55:39.056334Z",
+        "end_exclusive": "1994-01-02T07:01:59.825234Z"
+      },
+      {
+        "mahadasha": "Rahu",
+        "antardasha": "Ketu",
+        "start": "1994-01-02T07:01:59.825234Z",
+        "end_exclusive": "1995-01-20T05:12:01.774077Z"
+      },
+      {
+        "mahadasha": "Rahu",
+        "antardasha": "Venus",
+        "start": "1995-01-20T05:12:01.774077Z",
+        "end_exclusive": "1998-01-19T23:50:26.118368Z"
+      },
+      {
+        "mahadasha": "Rahu",
+        "antardasha": "Sun",
+        "start": "1998-01-19T23:50:26.118368Z",
+        "end_exclusive": "1998-12-15T21:51:22.293789Z"
+      },
+      {
+        "mahadasha": "Rahu",
+        "antardasha": "Moon",
+        "start": "1998-12-15T21:51:22.293789Z",
+        "end_exclusive": "2000-06-14T12:16:52.740460Z"
+      },
+      {
+        "mahadasha": "Rahu",
+        "antardasha": "Mars",
+        "start": "2000-06-14T12:16:52.740460Z",
+        "end_exclusive": "2001-07-03T15:18:05.093518Z"
+      },
+      {
+        "mahadasha": "Jupiter",
+        "antardasha": "Jupiter",
+        "start": "2001-07-03T15:18:05.093518Z",
+        "end_exclusive": "2003-08-23T07:42:20.394160Z"
+      },
+      {
+        "mahadasha": "Jupiter",
+        "antardasha": "Saturn",
+        "start": "2003-08-23T07:42:20.394160Z",
+        "end_exclusive": "2006-03-02T13:22:07.264470Z"
+      },
+      {
+        "mahadasha": "Jupiter",
+        "antardasha": "Mercury",
+        "start": "2006-03-02T13:22:07.264470Z",
+        "end_exclusive": "2008-06-08T06:47:28.474780Z"
+      },
+      {
+        "mahadasha": "Jupiter",
+        "antardasha": "Ketu",
+        "start": "2008-06-08T06:47:28.474780Z",
+        "end_exclusive": "2009-05-14T13:07:19.948381Z"
+      },
+      {
+        "mahadasha": "Jupiter",
+        "antardasha": "Venus",
+        "start": "2009-05-14T13:07:19.948381Z",
+        "end_exclusive": "2012-01-14T16:35:13.994984Z"
+      },
+      {
+        "mahadasha": "Jupiter",
+        "antardasha": "Sun",
+        "start": "2012-01-14T16:35:13.994984Z",
+        "end_exclusive": "2012-11-03T22:39:18.105187Z"
+      },
+      {
+        "mahadasha": "Jupiter",
+        "antardasha": "Moon",
+        "start": "2012-11-03T22:39:18.105187Z",
+        "end_exclusive": "2014-03-02T14:41:03.489756Z"
+      },
+      {
+        "mahadasha": "Jupiter",
+        "antardasha": "Mars",
+        "start": "2014-03-02T14:41:03.489756Z",
+        "end_exclusive": "2015-02-07T01:45:58.041179Z"
+      },
+      {
+        "mahadasha": "Jupiter",
+        "antardasha": "Rahu",
+        "start": "2015-02-07T01:45:58.041179Z",
+        "end_exclusive": "2017-07-03T17:43:00.467355Z"
+      },
+      {
+        "mahadasha": "Saturn",
+        "antardasha": "Saturn",
+        "start": "2017-07-03T17:43:00.467355Z",
+        "end_exclusive": "2020-07-06T15:39:34.517302Z"
+      },
+      {
+        "mahadasha": "Saturn",
+        "antardasha": "Mercury",
+        "start": "2020-07-06T15:39:34.517302Z",
+        "end_exclusive": "2023-03-14T22:07:37.593307Z"
+      },
+      {
+        "mahadasha": "Saturn",
+        "antardasha": "Ketu",
+        "start": "2023-03-14T22:07:37.593307Z",
+        "end_exclusive": "2024-04-22T17:35:29.596093Z"
+      },
+      {
+        "mahadasha": "Saturn",
+        "antardasha": "Venus",
+        "start": "2024-04-22T17:35:29.596093Z",
+        "end_exclusive": "2027-06-24T20:43:56.061019Z"
+      },
+      {
+        "mahadasha": "Saturn",
+        "antardasha": "Sun",
+        "start": "2027-06-24T20:43:56.061019Z",
+        "end_exclusive": "2028-06-05T06:40:19.191331Z"
+      },
+      {
+        "mahadasha": "Saturn",
+        "antardasha": "Moon",
+        "start": "2028-06-05T06:40:19.191331Z",
+        "end_exclusive": "2030-01-05T11:14:59.377781Z"
+      },
+      {
+        "mahadasha": "Saturn",
+        "antardasha": "Mars",
+        "start": "2030-01-05T11:14:59.377781Z",
+        "end_exclusive": "2031-02-13T02:25:43.633550Z"
+      },
+      {
+        "mahadasha": "Saturn",
+        "antardasha": "Rahu",
+        "start": "2031-02-13T02:25:43.633550Z",
+        "end_exclusive": "2033-12-21T18:42:37.916589Z"
+      },
+      {
+        "mahadasha": "Saturn",
+        "antardasha": "Jupiter",
+        "start": "2033-12-21T18:42:37.916589Z",
+        "end_exclusive": "2036-07-03T14:30:10.274389Z"
+      },
+      {
+        "mahadasha": "Mercury",
+        "antardasha": "Mercury",
+        "start": "2036-07-03T14:30:10.274389Z",
+        "end_exclusive": "2038-12-01T09:25:31.790230Z"
+      },
+      {
+        "mahadasha": "Mercury",
+        "antardasha": "Ketu",
+        "start": "2038-12-01T09:25:31.790230Z",
+        "end_exclusive": "2039-11-28T16:26:41.236068Z"
+      },
+      {
+        "mahadasha": "Mercury",
+        "antardasha": "Venus",
+        "start": "2039-11-28T16:26:41.236068Z",
+        "end_exclusive": "2042-09-29T08:14:54.530050Z"
+      },
+      {
+        "mahadasha": "Mercury",
+        "antardasha": "Sun",
+        "start": "2042-09-29T08:14:54.530050Z",
+        "end_exclusive": "2043-08-04T19:48:28.410470Z"
+      },
+      {
+        "mahadasha": "Mercury",
+        "antardasha": "Moon",
+        "start": "2043-08-04T19:48:28.410470Z",
+        "end_exclusive": "2045-01-02T08:59:14.776575Z"
+      },
+      {
+        "mahadasha": "Mercury",
+        "antardasha": "Mars",
+        "start": "2045-01-02T08:59:14.776575Z",
+        "end_exclusive": "2045-12-30T16:38:02.444926Z"
+      },
+      {
+        "mahadasha": "Mercury",
+        "antardasha": "Rahu",
+        "start": "2045-12-30T16:38:02.444926Z",
+        "end_exclusive": "2048-07-19T09:50:46.243612Z"
+      },
+      {
+        "mahadasha": "Mercury",
+        "antardasha": "Jupiter",
+        "start": "2048-07-19T09:50:46.243612Z",
+        "end_exclusive": "2050-10-26T16:16:11.379577Z"
+      },
+      {
+        "mahadasha": "Mercury",
+        "antardasha": "Saturn",
+        "start": "2050-10-26T16:16:11.379577Z",
+        "end_exclusive": "2053-07-03T23:12:26.399814Z"
+      },
+      {
+        "mahadasha": "Ketu",
+        "antardasha": "Ketu",
+        "start": "2053-07-03T23:12:26.399814Z",
+        "end_exclusive": "2053-12-01T05:44:30.755097Z"
+      },
+      {
+        "mahadasha": "Ketu",
+        "antardasha": "Venus",
+        "start": "2053-12-01T05:44:30.755097Z",
+        "end_exclusive": "2055-01-29T10:58:24.002452Z"
+      },
+      {
+        "mahadasha": "Ketu",
+        "antardasha": "Sun",
+        "start": "2055-01-29T10:58:24.002452Z",
+        "end_exclusive": "2055-06-06T04:36:10.044690Z"
+      },
+      {
+        "mahadasha": "Ketu",
+        "antardasha": "Moon",
+        "start": "2055-06-06T04:36:10.044690Z",
+        "end_exclusive": "2056-01-06T03:21:11.801819Z"
+      },
+      {
+        "mahadasha": "Ketu",
+        "antardasha": "Mars",
+        "start": "2056-01-06T03:21:11.801819Z",
+        "end_exclusive": "2056-06-02T07:40:43.443771Z"
+      },
+      {
+        "mahadasha": "Ketu",
+        "antardasha": "Rahu",
+        "start": "2056-06-02T07:40:43.443771Z",
+        "end_exclusive": "2057-06-21T09:43:30.123749Z"
+      },
+      {
+        "mahadasha": "Ketu",
+        "antardasha": "Jupiter",
+        "start": "2057-06-21T09:43:30.123749Z",
+        "end_exclusive": "2058-05-27T13:45:54.906495Z"
+      },
+      {
+        "mahadasha": "Ketu",
+        "antardasha": "Saturn",
+        "start": "2058-05-27T13:45:54.906495Z",
+        "end_exclusive": "2059-07-07T15:28:14.088203Z"
+      },
+      {
+        "mahadasha": "Ketu",
+        "antardasha": "Mercury",
+        "start": "2059-07-07T15:28:14.088203Z",
+        "end_exclusive": "2060-07-03T18:08:59.075035Z"
+      },
+      {
+        "mahadasha": "Venus",
+        "antardasha": "Venus",
+        "start": "2060-07-03T18:08:59.075035Z",
+        "end_exclusive": "2063-11-05T00:24:38.435057Z"
+      },
+      {
+        "mahadasha": "Venus",
+        "antardasha": "Sun",
+        "start": "2063-11-05T00:24:38.435057Z",
+        "end_exclusive": "2064-11-04T06:38:26.137227Z"
+      },
+      {
+        "mahadasha": "Venus",
+        "antardasha": "Moon",
+        "start": "2064-11-04T06:38:26.137227Z",
+        "end_exclusive": "2066-07-04T07:00:00.599809Z"
+      },
+      {
+        "mahadasha": "Venus",
+        "antardasha": "Mars",
+        "start": "2066-07-04T07:00:00.599809Z",
+        "end_exclusive": "2067-09-05T03:25:20.046017Z"
+      },
+      {
+        "mahadasha": "Venus",
+        "antardasha": "Rahu",
+        "start": "2067-09-05T03:25:20.046017Z",
+        "end_exclusive": "2070-09-04T21:44:34.638426Z"
+      },
+      {
+        "mahadasha": "Venus",
+        "antardasha": "Jupiter",
+        "start": "2070-09-04T21:44:34.638426Z",
+        "end_exclusive": "2073-05-02T13:17:44.448635Z"
+      },
+      {
+        "mahadasha": "Venus",
+        "antardasha": "Saturn",
+        "start": "2073-05-02T13:17:44.448635Z",
+        "end_exclusive": "2076-07-03T20:37:43.630168Z"
+      },
+      {
+        "mahadasha": "Venus",
+        "antardasha": "Mercury",
+        "start": "2076-07-03T20:37:43.630168Z",
+        "end_exclusive": "2079-05-03T01:57:37.260641Z"
+      },
+      {
+        "mahadasha": "Venus",
+        "antardasha": "Ketu",
+        "start": "2079-05-03T01:57:37.260641Z",
+        "end_exclusive": "2080-07-03T21:11:43.029527Z"
+      },
+      {
+        "mahadasha": "Sun",
+        "antardasha": "Sun",
+        "start": "2080-07-03T21:11:43.029527Z",
+        "end_exclusive": "2080-10-23T08:42:04.962245Z"
+      },
+      {
+        "mahadasha": "Sun",
+        "antardasha": "Moon",
+        "start": "2080-10-23T08:42:04.962245Z",
+        "end_exclusive": "2081-04-20T06:26:23.263537Z"
+      },
+      {
+        "mahadasha": "Sun",
+        "antardasha": "Mars",
+        "start": "2081-04-20T06:26:23.263537Z",
+        "end_exclusive": "2081-08-29T12:36:23.422624Z"
+      },
+      {
+        "mahadasha": "Sun",
+        "antardasha": "Rahu",
+        "start": "2081-08-29T12:36:23.422624Z",
+        "end_exclusive": "2082-07-23T06:17:07.602218Z"
+      },
+      {
+        "mahadasha": "Sun",
+        "antardasha": "Jupiter",
+        "start": "2082-07-23T06:17:07.602218Z",
+        "end_exclusive": "2083-05-09T07:15:33.099599Z"
+      },
+      {
+        "mahadasha": "Sun",
+        "antardasha": "Saturn",
+        "start": "2083-05-09T07:15:33.099599Z",
+        "end_exclusive": "2084-04-20T00:59:54.213121Z"
+      },
+      {
+        "mahadasha": "Sun",
+        "antardasha": "Mercury",
+        "start": "2084-04-20T00:59:54.213121Z",
+        "end_exclusive": "2085-02-24T20:20:16.743068Z"
+      },
+      {
+        "mahadasha": "Sun",
+        "antardasha": "Ketu",
+        "start": "2085-02-24T20:20:16.743068Z",
+        "end_exclusive": "2085-07-04T03:56:31.565457Z"
+      },
+      {
+        "mahadasha": "Sun",
+        "antardasha": "Venus",
+        "start": "2085-07-04T03:56:31.565457Z",
+        "end_exclusive": "2086-07-04T10:02:28.767985Z"
+      },
+      {
+        "mahadasha": "Moon",
+        "antardasha": "Moon",
+        "start": "2086-07-04T10:02:28.767985Z",
+        "end_exclusive": "2087-05-03T03:16:06.004765Z"
+      },
+      {
+        "mahadasha": "Moon",
+        "antardasha": "Mars",
+        "start": "2087-05-03T03:16:06.004765Z",
+        "end_exclusive": "2087-12-04T21:54:16.357138Z"
+      },
+      {
+        "mahadasha": "Moon",
+        "antardasha": "Rahu",
+        "start": "2087-12-04T21:54:16.357138Z",
+        "end_exclusive": "2089-06-02T18:43:22.914011Z"
+      },
+      {
+        "mahadasha": "Moon",
+        "antardasha": "Jupiter",
+        "start": "2089-06-02T18:43:22.914011Z",
+        "end_exclusive": "2090-10-05T17:54:38.070733Z"
+      },
+      {
+        "mahadasha": "Moon",
+        "antardasha": "Saturn",
+        "start": "2090-10-05T17:54:38.070733Z",
+        "end_exclusive": "2092-05-02T10:00:20.977972Z"
+      },
+      {
+        "mahadasha": "Moon",
+        "antardasha": "Mercury",
+        "start": "2092-05-02T10:00:20.977972Z",
+        "end_exclusive": "2093-10-05T12:22:56.829574Z"
+      },
+      {
+        "mahadasha": "Moon",
+        "antardasha": "Ketu",
+        "start": "2093-10-05T12:22:56.829574Z",
+        "end_exclusive": "2094-05-02T22:17:51.903795Z"
+      },
+      {
+        "mahadasha": "Moon",
+        "antardasha": "Venus",
+        "start": "2094-05-02T22:17:51.903795Z",
+        "end_exclusive": "2096-01-03T10:52:37.002524Z"
+      },
+      {
+        "mahadasha": "Moon",
+        "antardasha": "Sun",
+        "start": "2096-01-03T10:52:37.002524Z",
+        "end_exclusive": "2096-07-03T23:35:56.718537Z"
+      },
+      {
+        "mahadasha": "Mars",
+        "antardasha": "Mars",
+        "start": "2096-07-03T23:35:56.718537Z",
+        "end_exclusive": "2096-12-01T06:26:27.186871Z"
+      },
+      {
+        "mahadasha": "Mars",
+        "antardasha": "Rahu",
+        "start": "2096-12-01T06:26:27.186871Z",
+        "end_exclusive": "2097-12-19T05:51:31.289087Z"
+      },
+      {
+        "mahadasha": "Mars",
+        "antardasha": "Jupiter",
+        "start": "2097-12-19T05:51:31.289087Z",
+        "end_exclusive": "2098-11-25T20:22:13.885744Z"
+      },
+      {
+        "mahadasha": "Mars",
+        "antardasha": "Saturn",
+        "start": "2098-11-25T20:22:13.885744Z",
+        "end_exclusive": "2100-01-03T11:32:48.708935Z"
+      },
+      {
+        "mahadasha": "Mars",
+        "antardasha": "Mercury",
+        "start": "2100-01-03T11:32:48.708935Z",
+        "end_exclusive": "2100-12-31T18:55:01.880649Z"
+      },
+      {
+        "mahadasha": "Mars",
+        "antardasha": "Ketu",
+        "start": "2100-12-31T18:55:01.880649Z",
+        "end_exclusive": "2101-05-28T14:22:42.292591Z"
+      },
+      {
+        "mahadasha": "Mars",
+        "antardasha": "Venus",
+        "start": "2101-05-28T14:22:42.292591Z",
+        "end_exclusive": "2102-07-30T16:01:26.333925Z"
+      },
+      {
+        "mahadasha": "Mars",
+        "antardasha": "Sun",
+        "start": "2102-07-30T16:01:26.333925Z",
+        "end_exclusive": "2102-12-05T18:24:28.978983Z"
+      },
+      {
+        "mahadasha": "Mars",
+        "antardasha": "Moon",
+        "start": "2102-12-05T18:24:28.978983Z",
+        "end_exclusive": "2103-07-05T18:31:54.324667Z"
+      }
+    ]
+  }
+}

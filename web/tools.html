@@ -106,6 +106,11 @@ canvas{width:100%;max-width:420px;height:auto;border-radius:18px;box-shadow:var(
    <div><label for="bt" data-t="Time of birth|जन्म समय"></label><input type="time" id="bt" step="1"></div></div>
    <div id="toolFoldBox" hidden><label for="toolFold" data-t="Repeated time|दो बार आने वाला समय"></label><select id="toolFold"><option value="">Choose occurrence</option><option value="0">First (earlier)</option><option value="1">Second (later)</option></select></div>
   <div class="place" style="margin:0 0 12px"><label for="bp" data-t="Birthplace|जन्म स्थान"></label><input id="bp" autocomplete="off"><div class="sug" id="bsug" hidden></div></div>
+  <details style="margin-bottom:12px"><summary data-t="Calculation settings|गणना की सेटिंग"></summary>
+   <label for="askAyan">Ayanamsa</label><select id="askAyan"><option value="lahiri">Lahiri</option><option value="kp">KP</option><option value="raman">Raman</option></select>
+   <label for="askNode" data-t="Lunar nodes|राहु और केतु"></label><select id="askNode"><option value="mean">Mean</option><option value="true">True</option></select>
+   <label for="askYear" data-t="Dasha year|दशा वर्ष"></label><select id="askYear"><option value="sidereal">True sidereal</option><option value="mean365">365.25 days</option><option value="360">360 days</option></select>
+  </details>
   <button class="btn primary" id="read" type="button" data-t="Read the chart|कुंडली पढ़ें"></button>
   <p class="err" id="werr" hidden></p>
   <div class="who" id="whoout" hidden></div>
@@ -224,7 +229,7 @@ function showPan(p){const o=$('pout');o.textContent='';const c=el('div','card');
   tr.appendChild(el('td','small muted',x.kind==='good'?T('good','शुभ'):x.kind==='bad'?T('avoid','टालें'):T('fine for travel','यात्रा के लिए ठीक')));tb.appendChild(tr)});
  c.appendChild(tb);c.appendChild(el('p','small muted',L==='hi'?p.note_hi:p.note));o.appendChild(c)}
 /* ---------- the chart ---------- */
-let FACTS=null,ANS=null,PROMPT='',SERVER_AI=false,PERSON=null,KEY='';
+let CONTEXT=null,FACTS=null,ANS=null,PROMPT='',SERVER_AI=false,PERSON=null,KEY='';
 const saved=LS.get('kv3_saved_profiles',[]);const sv=Array.isArray(saved)?saved.filter(x=>x&&x.name&&x.date&&x.time&&x.place):[];
 if(sv.length){$('savedbox').hidden=false;sv.forEach(x=>{const o=el('option',null,x.label||x.name);o.value=x.id;$('saved').appendChild(o)})}
 $('usesaved').onclick=()=>{const x=sv.find(y=>y.id===$('saved').value);if(!x)return;$('nm').value=x.name;$('gd').value=x.gender==='F'?'F':'M';$('bd').value=x.date;$('bt').value=x.time;$('toolFold').value=x.fold??'';$('toolFoldBox').hidden=x.fold==null;
@@ -241,12 +246,24 @@ function person(){const name=$('nm').value.trim(),date=$('bd').value,time=$('bt'
  else p.tz_name=pl.tz_name;return p}
 async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
 $('read').onclick=readChart;
+async function useChart(j,p=null){
+ CONTEXT=j;FACTS=j.facts;ANS=j.answers;PROMPT=j.prompt;SERVER_AI=!!j.server_ai;PERSON=p;
+ $('msgs').textContent='';HIST=[];$('aiConsent').checked=false;$('q').value='';
+ if(j.options){$('askAyan').value=j.options.ayanamsa;$('askNode').value=j.options.node;$('askYear').value=j.options.year}
+ $('showname').disabled=!PERSON;
+ KEY=await hash(PROMPT);showWho();showCareer();drawCard();askNote()
+}
 async function readChart(){err('werr');let p;try{p=person()}catch(e){err('werr',String(e));return}$('read').disabled=true;
- try{const j=await post('/api/facts',p);FACTS=j.facts;ANS=j.answers;PROMPT=j.prompt;SERVER_AI=!!j.server_ai;PERSON=p;KEY=await hash(PROMPT);
-  $('msgs').textContent='';HIST=[];$('aiConsent').checked=false;showWho();showCareer();drawCard();askNote()}catch(e){if(String(e).startsWith('Repeated ')){$('toolFoldBox').hidden=false;$('toolFold').focus()}err('werr',String(e))}finally{$('read').disabled=false}}
+ p.v7_calc={ayanamsa:$('askAyan').value,node:$('askNode').value,year:$('askYear').value};
+ try{await useChart(await post('/api/facts',p),p)}catch(e){if(String(e).startsWith('Repeated ')){$('toolFoldBox').hidden=false;$('toolFold').focus()}err('werr',String(e))}finally{$('read').disabled=false}}
 function showWho(){const w=$('whoout');w.textContent='';w.hidden=false;const f=FACTS;
  [T('Lagna ','लग्न ')+N([f.lagna.hi,f.lagna.en]),T('Moon in ','चंद्र ')+N([f.moon.hi,f.moon.en]),N([f.nakshatra.hi,f.nakshatra.en])+' '+f.nakshatra.pada,
-  f.dasha?T('Period: ','दशा: ')+f.dasha.md+(f.dasha.ad?' – '+f.dasha.ad:''):''].filter(Boolean).forEach(s=>w.appendChild(el('span','chip',s)))}
+  f.dasha?T('Period: ','दशा: ')+f.dasha.md+(f.dasha.ad?' – '+f.dasha.ad:''):'',
+  f.dasha&&f.dasha.until?T('Ends ','समाप्त ')+f.dasha.until:'',
+  f.lagna.d9?'D9 '+f.lagna.d9:'',
+  CONTEXT.options?[CONTEXT.options.ayanamsa,CONTEXT.options.node,CONTEXT.options.year].join(' · '):'',
+  f.boundary_note?N(f.boundary_note):'',
+  CONTEXT.snapshot_id?'#'+CONTEXT.snapshot_id.slice(0,12)+' · '+CONTEXT.as_of_date:''].filter(Boolean).forEach(s=>w.appendChild(el('span','chip',s)))}
 /* ---------- career ---------- */
 function showCareer(){const o=$('carout');o.textContent='';if(!FACTS){o.appendChild(el('p','muted',T('Read a chart above first.','पहले ऊपर कुंडली पढ़ें।')));return}
  const ol=el('ol','car');FACTS.career.forEach(c=>{const li=el('li');li.appendChild(el('b',null,N([c.planet_hi,c.planet])));li.appendChild(el('div',null,(L==='hi'?c.fields_hi:c.fields).join('; ')));
@@ -279,7 +296,7 @@ async function ask(){const q=$('q').value.trim();if(!q||busy)return;if(!FACTS){$
  const last=LS.get('kv3_ask_last',0),wait=Math.ceil(GAP-(Date.now()-last)/1000);
  if(!SERVER_AI&&wait>0){say('note',T('The free service takes one question every 45 seconds. Please ask again in '+wait+' seconds.','मुफ़्त सेवा 45 सेकंड में एक सवाल लेती है। '+wait+' सेकंड बाद फिर पूछें।'));return}
  busy=true;$('send').disabled=true;say('me',q);$('q').value='';const m=say('ai',T('Reading the chart…','कुंडली पढ़ रहे हैं…'));let ans=null;
- try{if(SERVER_AI){const j=await post('/api/ask',Object.assign({},PERSON,{question:q,history:HIST.slice(-6)}));ans=j.answer}
+ try{if(SERVER_AI){const j=await post('/api/ask',{snapshot_id:CONTEXT.snapshot_id,prompt:PROMPT,signature:CONTEXT.signature,question:q,history:HIST.slice(-6)});ans=j.answer}
   else{LS.set('kv3_ask_last',Date.now());const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),40000);
    const msgs=[{role:'system',content:PROMPT}];HIST.slice(-6).forEach((h,i)=>msgs.push({role:i%2?'assistant':'user',content:h}));msgs.push({role:'user',content:q});
    const r=await fetch(FREE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai-fast',messages:msgs}),signal:ctl.signal,referrerPolicy:'no-referrer',credentials:'omit'});clearTimeout(tm);
@@ -314,6 +331,14 @@ $('share').onclick=async()=>{if(!FACTS)return;try{const b=await new Promise(r=>$
  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'My kundali'});else $('dl').click()}catch(e){}};
 /* start */
 sugg();paint();const h=(location.hash||'').slice(1);tab(TABS['t-'+h]?'t-'+h:'t-pan');if(!PAN)$('pgo').click();
+try{
+ const key='kv3_ask_chart_v1',raw=sessionStorage.getItem(key);
+ sessionStorage.removeItem(key);
+ if(raw&&h==='ask'){
+  const entry=JSON.parse(raw);
+  if(Date.now()-entry.at<60000)useChart(entry.chart).then(()=>$('whoout').scrollIntoView({block:'center'}))
+ }
+}catch(e){}
 })();
 </script>
 </body></html>

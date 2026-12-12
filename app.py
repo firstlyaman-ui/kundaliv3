@@ -250,7 +250,39 @@ def _inp(p: Person, *, partner=False):
                 country_en=(p.country or ("India" if p.tz_name == "Asia/Kolkata" else "Unknown")), name_hi=(p.name_hi or None), place_hi=(p.place_hi or None),
                 called_name=(p.called or None))
 
-def _build(r: ReportReq, pages=None):
+def _chart_now(inp, request):
+    """The engine compares naive values in the chart's resolved fixed offset."""
+    from kundali.snapshot import instant_utc, chart_zone
+    now = dt.datetime.now(dt.timezone.utc)
+    pin = request.headers.get("X-KV3-As-Of") if request else None
+    if pin is not None:
+        try:
+            instant = instant_utc(pin)
+            if not 1900 <= instant.year or instant > now + dt.timedelta(minutes=1):
+                raise ValueError
+        except (ValueError, OverflowError):
+            raise HTTPException(422, "Use an ISO timestamp with an offset, no later than now.")
+        now = instant
+    return now.astimezone(chart_zone(inp["tz"])).replace(tzinfo=None)
+
+
+def _chart_headers(request, snapshot, facts):
+    from kundali.snapshot import chart_zone
+    expected = request.headers.get("X-KV3-Snapshot")
+    if expected is not None and expected != snapshot.snapshot_id:
+        raise HTTPException(409, "The chart has changed. Reopen the report and check the settings.")
+    instant = facts.now.replace(tzinfo=chart_zone(facts.c.tz)).astimezone(dt.timezone.utc)
+    return {"X-KV3-Snapshot": snapshot.snapshot_id, "X-KV3-As-Of": instant.isoformat()}
+
+
+def _capture(request, inp, comp, sv, meta):
+    from kundali.snapshot import from_facts
+    facts = meta.facts if sv in BOOKS else comp[3]
+    snapshot = from_facts(facts, inp)
+    return facts, snapshot, _chart_headers(request, snapshot, facts)
+
+
+def _build(r: ReportReq, pages=None, *, request=None):
     L = r.lang if r.lang in ("en", "hi", "bi", "hl") else "en"
     inp = _inp(r)
     if r.partner: inp["partner"] = _inp(r.partner, partner=True)
@@ -261,9 +293,11 @@ def _build(r: ReportReq, pages=None):
         inp["feedback"] = [m.model_dump() for m in (r.feedback or [])]
         inp["failed"] = [m.model_dump() for m in (r.failed or [])]
         inp["v7_calc"] = dict(r.v7_calc) if r.v7_calc else None
-    now = dt.datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
+    now = _chart_now(inp, request)
     inp = norm_input(inp)
     comp = compute(inp, now)
+    if request and request.headers.get("X-KV3-As-Of") and now < comp[0].local:
+        raise HTTPException(422, "Choose a time after birth.")
     if getattr(comp[3], "cur_md", True) is None:   # the 120-year Vimshottari cycle (which starts part-way through the birth dasha) has ended
         raise HTTPException(422, "This birth date is too far back: the dasha periods for this chart ended before today")
     return inp, L, now, comp
@@ -395,18 +429,24 @@ def _v7_feedback(inp, r, request):
 def report(r: ReportReq, request: Request):
     grants = _grants(request, r); sv = _serve_ver(r.ver, grants)
     full = _is_full(sv, grants)
-    inp, L, now, comp = _build(r)
+    inp, L, now, comp = _build(r, request=request)
     if sv == "v7" and full:
         inp = _v7_feedback(inp, r, request)
+    have = ",".join(sorted(grants)) if grants else "none"
+    headers = {**NOSTORE, "X-KV3-Access": "full" if full else "preview", "X-KV3-Have": have, "X-KV3-Ver": sv,
+               "Access-Control-Expose-Headers": "X-KV3-Access, X-KV3-Have, X-KV3-Ver, X-KV3-Snapshot, X-KV3-As-Of"}
     if full:
-        html, _ = make_report(sv, inp, L, now, comp)
+        html, meta = make_report(sv, inp, L, now, comp)
+        facts, snapshot, pins = _capture(request, inp, comp, sv, meta)
+        headers.update(pins)
     else:
         html = _with_unlock(make_preview(sv, inp, L, now, comp), L, sv)
-    del inp, comp
-    have = ",".join(sorted(grants)) if grants else "none"
-    return HTMLResponse(html.replace("</head>", PRINT_FIX + WATERMARK + "</head>", 1),
-                        headers={**NOSTORE, "X-KV3-Access": "full" if full else "preview", "X-KV3-Have": have, "X-KV3-Ver": sv,
-                                 "Access-Control-Expose-Headers": "X-KV3-Access, X-KV3-Have, X-KV3-Ver"})
+    html = html.replace("</head>", PRINT_FIX + WATERMARK + "</head>", 1)
+    if full and request.headers.get("X-KV3-Chart-Data") == "1":
+        from routes.tools import chart_context
+        return JSONResponse({"html": html, "snapshot": snapshot.model_dump(mode="json"),
+                             "chart": chart_context(facts, inp, snapshot)}, headers=headers)
+    return HTMLResponse(html, headers=headers)
 
 
 def _chrome():
@@ -422,18 +462,20 @@ def pdf(r: ReportReq, request: Request):
     if not _chrome():
         return JSONResponse({"error": "server_pdf_unavailable", "hint": "use_client_print"}, 501, headers=NOSTORE)
     from kundali.pdf_local import build_pdf
-    inp, L, now, comp = _build(r); sv = _serve_ver(r.ver, _grants(request, r))
+    inp, L, now, comp = _build(r, request=request); sv = _serve_ver(r.ver, _grants(request, r))
     if sv == "v7": inp = _v7_feedback(inp, r, request)
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "r.pdf")
+        pins = {}
         def _pdf_builder(i_, l_, n_, c_, pg=None):
             h_, r_ = make_report(sv, i_, l_, n_, c_, pg)
+            pins.update(_capture(request, i_, c_, sv, r_)[2])
             return h_, r_
         build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK, builder=_pdf_builder)
         data = open(out, "rb").read()
     fn = re.sub(r"[^A-Za-z0-9]+", "_", inp["name_en"]).strip("_") + f"_Kundali_{sv.upper()}_{L.upper()}.pdf"
     return Response(data, media_type="application/pdf",
-                    headers={**NOSTORE, "Content-Disposition": f'attachment; filename="{fn}"'})
+                    headers={**NOSTORE, **pins, "Content-Disposition": f'attachment; filename="{fn}"'})
 
 
 class V7FeedbackReq(BaseModel):
@@ -468,15 +510,16 @@ def v7_calendar(r: ReportReq, request: Request):
         return JSONResponse({"error": "not_v7"}, 400, headers=NOSTORE)
     if not _unlocked(request, r):
         return JSONResponse({"error": "locked", "detail": "Unlock the book to download the calendar."}, 402, headers=NOSTORE)
-    inp, L, now, comp = _build(r)
+    inp, L, now, comp = _build(r, request=request)
     sv = pay.canon(r.ver)
     if sv == "v7": inp = _v7_feedback(inp, r, request)
     html, R = make_report(sv, inp, L, now, comp)
+    pins = _capture(request, inp, comp, sv, R)[2]
     del html, inp, comp
     ics = getattr(R, "ics", None) or "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
     fn = re.sub(r"[^A-Za-z0-9]+", "_", r.name.strip())[:40] + "_kundali.lifebook.ics"
     return Response(ics.encode("utf-8"), media_type="text/calendar",
-                    headers={**NOSTORE, "Content-Disposition": f'attachment; filename="{fn}"'})
+                    headers={**NOSTORE, **pins, "Content-Disposition": f'attachment; filename="{fn}"'})
 
 class TTSReq(BaseModel):
     text: str = Field(min_length=1, max_length=2000)

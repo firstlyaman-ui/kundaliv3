@@ -8,12 +8,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 for name in ("KV3_AI_URL", "KV3_AI_KEY", "KV3_AI_MODEL", "BLOB_READ_WRITE_TOKEN"):
     os.environ.pop(name, None)
 import app
+from kundali.snapshot import Snapshot
 from fastapi.testclient import TestClient
 from playwright.sync_api import sync_playwright
 
 client = TestClient(app.app)
 origin = "https://testserver"
-reports, shared, errors, names = [], [], [], []
+reports, shared, errors, names, facts_requests = [], [], [], [], []
+real_reports = False
 london = {"name":"London", "country":"United Kingdom", "latitude":51.51,
           "longitude":-0.12, "timezone":"Europe/London", "id":1}
 
@@ -31,11 +33,13 @@ def intercept(route):
         return route.abort()
     if path == "/api/name_hi":
         names.append(req)
-    if path == "/api/report":
+    if path == "/api/facts":
+        facts_requests.append(req)
+    if path == "/api/report" and not real_reports:
         reports.append(req.post_data_json)
         return route.fulfill(content_type="text/html", body="<html><body>Sample</body></html>")
     res = client.request(req.method, req.url, content=req.post_data_buffer,
-                         headers={"content-type":req.headers.get("content-type","")})
+                         headers={k:v for k,v in req.headers.items() if k.startswith("x-") or k=="content-type"})
     route.fulfill(status=res.status_code, body=res.content, headers=dict(res.headers))
 
 
@@ -108,6 +112,38 @@ with sync_playwright() as pw:
     page.click("#send")
     page.get_by_text("Sample reply").wait_for()
     assert len(shared)==1 and shared[0]["messages"][-1]["content"]=="Which houses?"
+    # Opt-in JSON response from a real unlocked report, then the actual one-time Ask handoff.
+    real_reports = True
+    body = dict(name="Site Check", date="2000-01-01", time="16:18:25", place="Delhi",
+                lat=28.6139, lon=77.209, tz_name="Asia/Kolkata", ver="v7", time_sure=True,
+                v7_calc=dict(ayanamsa="lahiri", node="mean", year="sidereal"))
+    tok, expiry = app.pay.issue_unlock(app.pay.bind_hash(app.ReportReq(**body)), "demo", "v7")
+    page.evaluate("""([b,t,exp])=>{
+        localStorage.setItem('kv3_unlocks',JSON.stringify([{t,exp}]));
+        localStorage.setItem('kv3_paid',JSON.stringify([{k:'test',label:'Site Check',ver:'v7',lang:'en',b}]))
+    }""", [body,tok,expiry])
+    page.goto(origin)
+    page.click("#unlockslist button")
+    page.wait_for_selector("#chartData",timeout=45000)
+    page.click("#chartData")
+    assert "one arcminute" in page.inner_text("#chartDetails")
+    with page.expect_download() as transfer:
+        page.click("#chartSave")
+    doc = Snapshot.model_validate_json(transfer.value.path().read_bytes(),strict=True)
+    assert doc.chart.natal.lagna.sign == "Gemini"
+    assert doc.snapshot_id[:12] in page.inner_text("#chartDetails")
+    page.press("#chartSave","Escape")
+    assert page.locator("#sheet.on").count() and not page.locator("#chartPanel").is_visible()
+    page.click("#chartData")
+    previous = len(facts_requests)
+    page.click("#chartAsk")
+    page.wait_for_url(origin+"/tools#ask")
+    page.wait_for_selector("#whoout:not([hidden])")
+    assert doc.snapshot_id[:12] in page.inner_text("#whoout")
+    assert "D9 Libra" in page.inner_text("#whoout")
+    assert not page.is_checked("#aiConsent") and len(facts_requests)==previous and len(shared)==1
+    assert not page.evaluate("sessionStorage.getItem('kv3_ask_chart_v1')")
+    assert not page.evaluate("JSON.stringify(localStorage).includes('birth_utc')")
     assert not errors, errors
     browser.close()
 print("Partner switch, location changes, name POST, saved options and AI sharing verified")

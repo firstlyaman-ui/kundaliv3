@@ -403,8 +403,12 @@ def render(inp, L, now, E, F, R=None, *, preview=False):
              f'<div class="meta">{lg.d(birth)} · {birth.hour:02d}:{birth.minute:02d} · {_x(T(place_hi, place))}</div>'
              f'<p class="line">{P("आपकी कुंडली जो कुछ कहती है, एक लंबे पत्र की तरह, सीधी भाषा में।", "Everything your kundali says, written as one long letter, in plain words.")}</p></div>')
     janma = (f'<div class="sec" id="janma"><h2 class="h">{T("जन्म विवरण", "Birth details")}</h2>'
-             f'<p>{T("नाम", "Name")}: <b>{name}</b> · {T("जन्म", "Born")}: {lg.d(birth)}, {birth.hour:02d}:{birth.minute:02d}, {_x(T(place_hi, place))}</p>'
+             f'<p>{T("नाम", "Name")}: <b>{name}</b> · {T("जन्म", "Born")}: {lg.d(birth)}, {birth.strftime("%H:%M:%S" if birth.second else "%H:%M")}, {_x(T(place_hi, place))}</p>'
              f'<p>{T("उदय राशि (लग्न)", "Rising sign")}: <b>{T(*D.SIGN[F.lag])}</b> · {T("चंद्र राशि", "Moon sign")}: <b>{T(*D.SIGN[F.ms])}</b></p><p class="small">{P(*bt)}</p></div>')
+    from ..trust import boundary_note
+    edge = boundary_note(F.c)
+    if edge:
+        janma += f'<p class="small">{P(*edge)}</p>'
     if preview:
         body = CSS + '<div class="dy">' + cover + letter + janma + '</div>'
         html = page(_x(T(f'{nm_hi} · जीवन-डायरी', f'{nm_en} · The Life Diary')), body, 'en' if (L == 'en' or is_hl) else 'hi')

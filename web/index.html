@@ -213,6 +213,14 @@ iframe{width:100%;height:100%;border:0;background:#ece7df;display:block}
 .pay .fine{margin:12px 2px 0;font-size:12px;line-height:1.45;color:var(--muted);text-align:center}.pay .fine a{color:inherit}
 .pay .x{position:absolute;right:14px;top:14px;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%}
 .stool .btn{white-space:nowrap}
+#chartData[hidden]{display:none}
+#chartPanel{max-width:min(430px,92vw);padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);line-height:1.5}
+#chartPanel::backdrop{background:rgba(24,14,18,.52)}
+#chartPanel h2{margin:0}
+#chartPanel .btn{width:100%;margin-top:8px}
+#chartPanel p{margin:12px 0}
+#chartDetails{font-variant-numeric:tabular-nums}
+@media(max-width:640px){.stool #chartData{padding:0 7px;font-size:13px}}
 .legal{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.legal a{color:inherit;font-weight:600}.legal a.oss{font-weight:400;opacity:1;font-size:max(12.5px,.92em)}
 footer .copy{display:block;margin-top:8px;font-size:12px;opacity:1}
 .pay .consent{display:flex;gap:10px;align-items:flex-start;margin:0 2px 14px;padding:10px 12px;border-radius:14px;background:var(--paper2);font-size:13px;line-height:1.45;color:var(--ink2);cursor:pointer}.pay .consent input{-webkit-appearance:checkbox;appearance:auto;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;min-height:0;width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--acc);cursor:pointer}.pay .consent a{color:inherit;font-weight:600}.pay .consent.need{outline:2px solid #d4351c;outline-offset:1px}
@@ -499,6 +507,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:1}
   <div class="seg vseg" role="radiogroup" aria-label="Report version" data-seg="ver2"><span class="thumb"></span>
    <button type="button" role="radio" aria-checked="false" data-v="v8" aria-label="Life Diary">Diary</button><button type="button" role="radio" aria-checked="true" data-v="v6" aria-label="Complete Kundali Report">Complete Report</button><button type="button" role="radio" aria-checked="false" data-v="v7" aria-label="Life Book">Life Book</button></div>
   <button type="button" class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹599"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹599</span></button>
+  <button type="button" class="btn" id="chartData" hidden aria-haspopup="dialog">Chart data</button>
   <button type="button" class="btn ic" id="findbtn" aria-label="Search the report" title="Search the report" aria-expanded="false" aria-controls="findbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   <a class="btn ic wash" id="wash" href="https://wa.me/" target="_blank" rel="noopener" aria-label="Share kundali.lifebook on WhatsApp" title="Share on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.6A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg></a><button type="button" class="btn ic" id="listen" aria-label="Listen to summary" title="Listen to summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button type="button" class="btn primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span class="lbl-t">Download PDF</span></button>
@@ -510,6 +519,14 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:1}
   <button type="button" class="btn ic" id="findnext" aria-label="Next match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
   <button type="button" class="btn ic" id="findx" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  </div>
+ <dialog id="chartPanel" aria-labelledby="chartTitle">
+  <h2 id="chartTitle">Chart data</h2>
+  <p id="chartDetails"></p>
+  <p id="chartPrivacy">This private file contains your birth instant, planetary positions and dasha timeline. Keep it safe. An AI app can share chart facts with its provider.</p>
+  <button type="button" id="chartSave" class="btn primary">Download chart JSON</button>
+  <button type="button" id="chartAsk" class="btn">Ask about this chart</button>
+  <form method="dialog"><button class="btn" id="chartClose">Close</button></form>
+ </dialog>
  <div class="frame"><iframe id="rep" title="Kundali report"></iframe></div>
 </section>
 <div class="pay-bg" id="paybg"></div>
@@ -942,6 +959,35 @@ async function btCheck(){if(BT.busy)return;btErr('');let body;
  catch(m){btErr(typeof m==='string'?m:'Network error. Please try again. · नेटवर्क त्रुटि।')}
  finally{BT.busy=false;b.classList.remove('busy');b.disabled=false;b.innerHTML=lbl}}
 $('btopen')&&($('btopen').onclick=btOpen);$('btevadd')&&($('btevadd').onclick=()=>btRow());$('btgo')&&($('btgo').onclick=btCheck);
+const askTransfer='kv3_ask_chart_v1';
+function chartHeaders(){
+ const headers=H();
+ if(st.pin){headers['X-KV3-Snapshot']=st.pin.id;headers['X-KV3-As-Of']=st.pin.at}
+ return headers
+}
+$('chartData').onclick=()=>{
+ if(!st.chartData||st.busy)return;
+ const {snapshot_id,chart}=st.chartData.snapshot,o=chart.options,n=chart.natal;
+ const hi=st.lang==='hi',d=st.chartData.chart.facts.dasha;
+ $('chartTitle').textContent=hi?'कुंडली का डेटा':'Chart data';
+ $('chartDetails').textContent=['#'+snapshot_id.slice(0,12),'v'+chart.schema_version,o.ayanamsa,o.node+' node',o.year+' year',n.lagna.sign+' Lagna','D9 '+n.lagna.d9_sign,st.chartData.chart.as_of_date,d&&d.md+' – '+d.ad,chart.adjustment_seconds?('Adjusted '+chart.adjustment_seconds/60+' min'):''].filter(Boolean).join(' · ');
+ $('chartPrivacy').textContent=hi?'इस निजी फ़ाइल में जन्म का समय, ग्रहों की स्थिति और दशाएँ हैं। इसे सुरक्षित रखें। AI ऐप कुंडली के तथ्य अपने प्रदाता को भेज सकता है।':'This private file contains your birth instant, planetary positions and dasha timeline. Keep it safe. An AI app can share chart facts with its provider.';
+ const edge=st.chartData.chart.facts.boundary_note;
+ if(edge)$('chartDetails').textContent+=' · '+edge[hi?0:1];
+ $('chartSave').textContent=hi?'कुंडली JSON डाउनलोड करें':'Download chart JSON';
+ $('chartAsk').textContent=hi?'इस कुंडली से पूछें':'Ask about this chart';
+ $('chartClose').textContent=hi?'बंद करें':'Close';
+ $('chartPanel').showModal()
+};
+$('chartSave').onclick=()=>{
+ const data=st.chartData.snapshot,a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download='kundali-'+data.snapshot_id.slice(0,12)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
+};
+$('chartAsk').onclick=()=>{
+ try{sessionStorage.setItem(askTransfer,JSON.stringify({at:Date.now(),chart:st.chartData.chart}));location.assign('/tools#ask')}
+ catch(e){$('chartPrivacy').textContent='Allow session storage to open this chart in Ask.'}
+};
 async function generate(regen){if(st.busy){st.genq=true;return}let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}
   if(!regen)st.bookOptions=null;
   const sameBook=regen&&st.last&&st.last.ver==='v7'&&st.ver==='v7';
@@ -951,9 +997,17 @@ async function generate(regen){if(st.busy){st.genq=true;return}let body;try{err(
  catch(m){err(m);return}
  st.busy=true;$('go').classList.add('busy');$('load').classList.add('on');let i=0;$('loadt').textContent=LT[0];const iv=setInterval(()=>{$('loadt').textContent=LT[++i%LT.length]},1600);
  try{
-  {const r=await fetch('/api/report',{method:'POST',headers:H(),body:JSON.stringify(body)});
+  {const headers=regen&&st.last&&st.last.ver===body.ver?chartHeaders():H();
+  headers['X-KV3-Chart-Data']='1';
+  const r=await fetch('/api/report',{method:'POST',headers,body:JSON.stringify(body)});
   if(!r.ok){let m='Could not create the report. Please check the details and try again.';try{const j=await r.json();if(j.detail&&typeof j.detail==='string')m=j.detail;else if(Array.isArray(j.detail))m='Please check: '+j.detail.map(d=>d.loc.slice(-1)[0]).join(', ')}catch(e){}throw m}
-  st.access=r.headers.get('X-KV3-Access')||'preview';st.have=r.headers.get('X-KV3-Have')||'none';st.html=await r.text();
+  st.access=r.headers.get('X-KV3-Access')||'preview';st.have=r.headers.get('X-KV3-Have')||'none';const data=(r.headers.get('content-type')||'').includes('application/json')?await r.json():null;
+  st.html=data?data.html:await r.text();
+  st.chartData=data?{snapshot:data.snapshot,chart:data.chart}:null;
+  st.pin=data?{id:data.snapshot.snapshot_id,at:r.headers.get('X-KV3-As-Of')}:null;
+  if(st.expectedId&&st.pin&&st.expectedId!==st.pin.id)toast('The chart has changed since your last visit. Check Chart data.');
+  st.expectedId=null;
+  $('chartData').hidden=!data;$('chartData').textContent=body.lang==='hi'?'कुंडली डेटा':'Chart data';
   delete body.feedback;delete body.failed;
   if(body.ver==='v7')st.bookOptions={events:body.events,life:body.life,v7_calc:body.v7_calc};
   st.last=body;openSheet();setLock();if(st.access==='full')rememberPaid();else forgetOpen(body)}
@@ -996,7 +1050,8 @@ function hookV7(d){if(!d)return;
   }
  }
  const icsDl=async ev=>{ev.preventDefault();if(!st.last||(st.ver!=='v7'&&st.ver!=='v8')||st.access!=='full')return;
-  try{const r=await fetch('/api/v7/calendar',{method:'POST',headers:H(),body:JSON.stringify(st.last)});
+  try{const r=await fetch('/api/v7/calendar',{method:'POST',headers:chartHeaders(),body:JSON.stringify(st.last)});
+   if(r.status===409)return toast('The chart changed. Reopen the report before downloading.');
    if(!r.ok)throw 0;const blob=await r.blob();const a=document.createElement('a');
    a.href=URL.createObjectURL(blob);a.download='kundali.lifebook_dates.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
   catch(e){toast('Could not download the calendar. Please try again.')}};
@@ -1009,11 +1064,11 @@ function hookV7(d){if(!d)return;
    const j=await r.json().catch(()=>({}));if(!r.ok)throw 0;
    if(j.stored===false){st.last.feedback=matches;st.last.failed=failed}
    else{delete st.last.feedback;delete st.last.failed}
-   toast(j.stored===false?'Matches applied for this rebuild only (not saved on the server).':'Matches saved. Rebuilding the report…');generate(true)}
+   st.pin=null;toast(j.stored===false?'Matches applied for this rebuild only (not saved on the server).':'Matches saved. Rebuilding the report…');generate(true)}
   catch(e){toast('Could not save the matches. Please try again.')}})}
 function openSheet(){const f=$('rep');F.hits=[];F.i=-1;f.onload=()=>{fit();try{const d=f.contentDocument;const b=d.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay);hookV7(d);d.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();findOpen()}});if(!$('findbar').hidden&&$('findq').value)findRun()}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
-function closeSheet(){findClose();try{localStorage.removeItem(OPENK)}catch(e){}$('sheet').classList.remove('on');$('sbg').classList.remove('on');document.body.style.overflow='';stopAudio();setTimeout(()=>{if($('sheet').classList.contains('on'))return;$('rep').srcdoc='';st.html=null},RM.matches?0:650);lastFocus&&lastFocus.focus()}
-$('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
+function closeSheet(){st.chartData=st.pin=null;$('chartDetails').textContent='';findClose();try{localStorage.removeItem(OPENK)}catch(e){}$('sheet').classList.remove('on');$('sbg').classList.remove('on');document.body.style.overflow='';stopAudio();setTimeout(()=>{if($('sheet').classList.contains('on'))return;$('rep').srcdoc='';st.html=null},RM.matches?0:650);lastFocus&&lastFocus.focus()}
+$('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('chartPanel').open&&$('sheet').classList.contains('on'))closeSheet()});
 /* swipe down on the grabber to dismiss */
 (()=>{const g=document.querySelector('.grab'),s=$('sheet');let y0=null;g.style.touchAction='none';g.style.padding='6px 0';
  g.addEventListener('pointerdown',e=>{y0=e.clientY;s.style.transition='none';g.setPointerCapture(e.pointerId)});
@@ -1022,7 +1077,8 @@ $('close').onclick=closeSheet;$('sbg').onclick=closeSheet;addEventListener('keyd
 /* PDF: server render when available, else the browser's print to PDF */
 const FN={v6:'Complete_Report',v7:'Life_Book',v8:'Life_Diary'};const fname=()=>`${(st.last&&st.last.name||'Kundali').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_Kundali_${FN[st.ver]||'Report'}_${st.lang.toUpperCase()}.pdf`;
 $('pdf').onclick=async()=>{if(!st.last)return;const b=$('pdf');b.classList.add('busy');b.disabled=true;
- try{const r=await fetch('/api/pdf',{method:'POST',headers:H(),body:JSON.stringify({...st.last,lang:st.lang,ver:st.ver})});
+ try{const r=await fetch('/api/pdf',{method:'POST',headers:chartHeaders(),body:JSON.stringify({...st.last,lang:st.lang,ver:st.ver})});
+  if(r.status===409)return toast('The chart changed. Reopen the report before downloading.');
   if(r.ok){const bl=await r.blob();const u=URL.createObjectURL(bl);const a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('PDF downloaded');return}
   toast('Choose “Save as PDF” in the print dialog');const w=$('rep').contentWindow;w.focus();w.print()}
  catch(e){toast('Choose “Save as PDF” in the print dialog');try{$('rep').contentWindow.print()}catch(_){}}
@@ -1066,15 +1122,16 @@ function paidKey(b,ver){
 }
 function paidList(){try{const a=JSON.parse(localStorage.getItem(PAIDK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.b&&x.k&&x.ver):[]}catch(e){return[]}}
 function rememberPaid(){if(!st.last)return;try{const b={...st.last};delete b.lang;delete b.ver;delete b.feedback;delete b.failed;const k=paidKey(b,st.ver);
- const a=paidList().filter(x=>paidKey(x.b,x.ver)!==k);a.unshift({k,b,ver:st.ver,lang:st.lang,label:String(b.name||'').slice(0,80),ts:Date.now()});
+ const a=paidList().filter(x=>paidKey(x.b,x.ver)!==k);a.unshift({k,b,snapshot_id:st.pin&&st.pin.id,ver:st.ver,lang:st.lang,label:String(b.name||'').slice(0,80),ts:Date.now()});
  localStorage.setItem(PAIDK,JSON.stringify(a.slice(0,12)));localStorage.setItem(OPENK,k);if(typeof renderSaved==='function')renderSaved()}catch(e){}}
 function forgetOpen(b){try{if(localStorage.getItem(OPENK)===paidKey(b,st.ver))localStorage.removeItem(OPENK)}catch(e){}}
-function openPaid(x){if(!x||!x.b)return;st.bookOptions={};setVer(x.ver);if(x.lang){st.lang=x.lang;segs.lang._set(x.lang);segs.lang2._set(x.lang)}st.last={...x.b,ver:x.ver};generate(true)}
+function openPaid(x){if(!x||!x.b)return;st.pin=null;st.expectedId=x.snapshot_id;st.bookOptions={};setVer(x.ver);if(x.lang){st.lang=x.lang;segs.lang._set(x.lang);segs.lang2._set(x.lang)}st.last={...x.b,ver:x.ver};generate(true)}
 /* ---- paywall: tokens live only in this browser; they hold no birth data ---- */
 const TK='kv3_unlocks';
 $('eraseDevice').onclick=()=>{
  if(!confirm('Remove saved profiles, reports, unlocks and payment references from this browser? Keep your payment ID first. This cannot be undone.'))return;
  try{
+   sessionStorage.removeItem(askTransfer);
    for(const key of ['kv3_saved_profiles',PAIDK,OPENK,TK,'kv3_upi','kv3_ask','kv3_ask_last','kv3_pan_place']) localStorage.removeItem(key);
    location.reload();
  }catch(e){toast('Could not remove all data. Clear site data in your browser settings.')}
