@@ -12,7 +12,7 @@ from .style import page
 from .reading import X_PL
 
 Q = {
-    'money': ('क्या मेरी पैसे की परेशानी खत्म होगी?', 'Will my money problems end?'),
+    'money': ('क्या मेरा धन बढ़ेगा और टिकेगा?', 'Will my money grow and stay steady?'),
     'career': ('मेरे काम और करियर का क्या होगा?', 'What will happen with my work and career?'),
     'marriage': ('विवाह और रिश्ते के बारे में कुंडली क्या कहती है?', 'What does my chart say about marriage and my relationship?'),
     'health': ('मेरी सेहत कैसी रहेगी?', 'How will my health be?'),
@@ -47,12 +47,13 @@ def _pair_line(R, md, ad):
         hi = f'{X_PL(ad)[0]}, {X_PL(md)[0]} से गिनकर {d}वें स्थान पर है, जो न बहुत सहायक है न कठिन'
         en = f'{ad} sits in the {_ord_en(d)} place counted from {md}, neither especially helpful nor hard'
     bad = d in (6, 8, 12)
+    mh, ah = X_PL(md)[0], X_PL(ad)[0]
     if f == 1:
-        tail = ('; पर दोनों स्वाभाविक मित्र हैं, इससे कठिनाई कुछ कम होती है।', ', though the two are natural friends, which softens it.') if bad \
-            else ('; और दोनों स्वाभाविक मित्र हैं।', ', and the two are natural friends.')
+        tail = (f'; पर {mh} {ah} को मित्र मानता है, इससे कठिनाई कुछ कम होती है।', f', though {md} counts {ad} as a friend, which softens it.') if bad \
+            else (f'; और {mh} {ah} को मित्र मानता है।', f', and {md} counts {ad} as a friend.')
     elif f == -1:
-        tail = ('; और दोनों स्वाभाविक रूप से मित्र नहीं हैं।', ', and the two are not natural friends.') if bad \
-            else ('; पर दोनों स्वाभाविक रूप से मित्र नहीं हैं।', ', though the two are not natural friends.')
+        tail = (f'; और {mh} {ah} को शत्रु मानता है।', f', and {md} counts {ad} as an enemy.') if bad \
+            else (f'; पर {mh} {ah} को शत्रु मानता है।', f', though {md} counts {ad} as an enemy.')
     else:
         tail = ('।', '.')
     return hi + tail[0], en + tail[1]
@@ -130,7 +131,7 @@ def render(inp, L, now, E, F, R):
     # ---------------------------------------------------------------- 1. now and why
     now_b = []
     if md:
-        now_b.append(f'<p>{P(f"आपके जीवन का यह बड़ा अध्याय {X_PL(md[0])[0]} की मुख्य दशा है ({rng(md[1], md[2])})। इस दौर में {X.PERIOD_THEME[md[0]][0]}", f"The big chapter of your life now is the main period of {md[0]} ({rng(md[1], md[2])}). In this phase {X.PERIOD_THEME[md[0]][1]}")} {tpill(md[3])}</p>')
+        now_b.append(f'<p>{P(f"आपके जीवन का यह बड़ा अध्याय {X_PL(md[0])[0]} की मुख्य दशा है ({rng(md[1], md[2])})। इस दौर में {X.PERIOD_THEME[md[0]][0]}", f"The big chapter of your life now is the main period of {md[0]} ({rng(md[1], md[2])}). What this phase brings: {X.PERIOD_THEME[md[0]][1]}")} {tpill(md[3])}</p>')
         ar = R.areas_of(md[0])
         if ar: now_b.append(f'<p>{P("यह दशा जीवन के इन हिस्सों को सक्रिय करती है: " + ", ".join(a[0] for a in ar) + "।", "This period switches on these parts of life: " + ", ".join(a[1] for a in ar) + ".")}</p>')
     if ad:

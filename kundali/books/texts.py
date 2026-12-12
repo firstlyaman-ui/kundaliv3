@@ -27,7 +27,7 @@ AREA_N = {a['key']: i for i, a in enumerate(AREAS)}   # fixed position of each a
 
 # short names used inside sentences
 ANAME = {
-    'self': ('आपका व्यक्तित्व और दिशा', 'your personality and direction'), 'mind': ('आपकी मन की शांति', 'your peace of mind'),
+    'self': ('आपके व्यक्तित्व और दिशा', 'your personality and direction'), 'mind': ('आपके मन की शांति', 'your peace of mind'),
     'money': ('आपका धन', 'your money'), 'career': ('आपका करियर', 'your career'), 'education': ('आपकी पढ़ाई', 'your education'),
     'marriage': ('आपका विवाह', 'your marriage'), 'children': ('संतान का सुख', 'children'), 'father': ('पिता का पक्ष', 'your father'),
     'mother': ('माता का पक्ष', 'your mother'), 'siblings': ('भाई-बहन का पक्ष', 'your siblings'), 'health': ('आपका स्वास्थ्य', 'your health'),
@@ -161,8 +161,11 @@ ASPECT_ON = {
 }
 
 KARAKA = {
-    'strong': ('इस पक्ष का स्वाभाविक ग्रह {p} आपकी कुंडली में बलवान है: बुनियाद मज़बूत।', 'The natural planet of this area, {p}, is strong in your chart: the foundation is solid.'),
-    'weak': ('इस पक्ष का स्वाभाविक ग्रह {p} आपकी कुंडली में कमज़ोर है: यहाँ अपने-आप कुछ नहीं मिलेगा, मेहनत और धैर्य लगेगा।', 'The natural planet of this area, {p}, is weak in your chart: nothing here comes by itself; it takes effort and patience.'),
+    'strong': [('इस पक्ष का स्वाभाविक ग्रह {p} आपकी कुंडली में बलवान है: बुनियाद मज़बूत।', 'The natural planet of this area, {p}, is strong in your chart: the foundation is solid.'),
+               ('{p}, जो इस विषय का स्वाभाविक ग्रह है, आपकी कुंडली में अच्छी स्थिति में है, इसलिए यहाँ सहारा बना रहता है।', '{p}, the planet that naturally looks after this subject, is well placed in your chart, so support stays in place here.'),
+               ('इस विषय के स्वाभाविक ग्रह {p} का बल आपके साथ है: कठिन समय में भी यह पक्ष जल्दी संभलता है।', 'The strength of {p}, the natural planet of this subject, is on your side: even in hard times this area recovers quickly.')],
+    'weak': [('इस पक्ष का स्वाभाविक ग्रह {p} आपकी कुंडली में कमज़ोर है: यहाँ अपने-आप कुछ नहीं मिलेगा, मेहनत और धैर्य लगेगा।', 'The natural planet of this area, {p}, is weak in your chart: nothing here comes by itself; it takes effort and patience.'),
+             ('{p}, जो इस विषय का स्वाभाविक ग्रह है, आपकी कुंडली में कम बल रखता है, इसलिए यहाँ लगातार प्रयास से ही नतीजा आता है।', '{p}, the planet that naturally looks after this subject, has little strength in your chart, so results here come through steady effort.')],
 }
 
 # verdict per level (area-neutral wording)
@@ -179,8 +182,8 @@ VERDICT = {
     'mixed': [('यह पक्ष मिला-जुला है: कुछ बातें साथ देती हैं, कुछ रोकती हैं। परिणाम आपके फैसलों और समय पर अधिक निर्भर है।', 'This area is mixed: some things help, some hold you back. The result depends more on your choices and timing.'),
               ('यहाँ अच्छे और कठिन, दोनों संकेत हैं। सही समय चुनें तो परिणाम अच्छा रहता है।', 'There are both good and difficult signs here. Pick the right timing and the result is good.'),
               ('यह पक्ष न बहुत आसान है, न बहुत कठिन: आप कैसे और कब कदम उठाते हैं, उसी से फ़र्क पड़ता है।', 'This area is neither easy nor very hard: how and when you act is what makes the difference.')],
-    'weak': ('यह पक्ष कमज़ोर है। यहाँ देरी, निराशा या बार-बार की रुकावटें कुंडली में साफ़ दिखती हैं। यह असंभव नहीं, पर दूसरों से अधिक मेहनत और धैर्य माँगता है।', 'This area is weak. Delay, disappointment or repeated obstacles are clearly shown here. It is not impossible, but it asks more effort and patience than it does of most people.'),
-    'hard': ('यह आपकी कुंडली के सबसे कठिन पक्षों में से है। यहाँ जो संघर्ष आप महसूस करते हैं, वह कल्पना नहीं है। इसे हल्के में न लें: सही समय, सही सलाह और लगातार प्रयास के बिना यह पक्ष आपको बहुत पीछे कर सकता है।', 'This is one of the hardest parts of your chart. The struggle you feel here is not imagined. Do not take it lightly: without good timing, proper advice and steady effort, this area can set you back badly.'),
+    'weak': ('यह पक्ष आपकी कुंडली में दूसरों से अधिक देखभाल माँगता है। यहाँ नतीजे अधिक मेहनत और धैर्य से आते हैं, और सही समय चुनने से बहुत फ़र्क पड़ता है।', 'This area needs more care than most in your chart. Results here come with more effort and patience, and choosing the right time makes a real difference.'),
+    'hard': ('यह आपकी कुंडली के कठिन पक्षों में से है, और यहाँ जो संघर्ष आप महसूस करते हैं, वह कल्पना नहीं है। सही समय, अच्छी सलाह और लगातार प्रयास से यहाँ साफ़ फ़र्क आता है।', 'This is one of the harder parts of your chart, and the struggle you feel here is real. Good timing, sound advice and steady effort make a clear difference here.'),
 }
 
 # practical advice per area: (do, avoid) for good and difficult cases
@@ -205,7 +208,7 @@ ADVICE = {
                ('घर की बातों को बाहर ले जाना।', 'Taking home matters outside the family.')),
     'siblings': (('भाई-बहन के साथ संपत्ति और पैसे की बातें लिखित में रखें।', 'Keep property and money matters with siblings in writing.'),
                  ('पुरानी शिकायतों को बढ़ाना।', 'Feeding old grievances.')),
-    'health': (('साल में एक बार पूरी जाँच; नीचे बताए शरीर के हिस्सों पर विशेष ध्यान; वज़न और नींद नियमित।', 'A full check-up once a year; special attention to the body areas named below; regular weight and sleep.'),
+    'health': (('साल में एक बार पूरी जाँच; ऊपर बताए शरीर के हिस्सों पर विशेष ध्यान; वज़न और नींद नियमित।', 'A full check-up once a year; special attention to the body areas listed above; regular weight and sleep.'),
                ('लक्षणों को टालना, खुद दवा लेना, और केवल ज्योतिषीय उपाय पर भरोसा करना। यह रिपोर्ट रोग नहीं बताती; डॉक्टर ही बताएँगे।', 'Ignoring symptoms, self-medicating, and relying only on astrological remedies. This report does not diagnose; only a doctor can.')),
     'conflict': (('हर लेन-देन लिखित रखें; केस में अच्छा वकील और धैर्य; कर्ज़ की सूची बनाकर एक-एक चुकाएँ।', 'Keep every deal in writing; in a case, a good lawyer and patience; list your debts and repay one by one.'),
                  ('गुस्से में मुकदमा, नया कर्ज़ लेकर पुराना चुकाना, और किसी की ज़मानत।', 'Suing in anger, taking new loans to pay old ones, and standing guarantee.')),

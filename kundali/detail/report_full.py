@@ -907,6 +907,8 @@ def build_full(inp, L='en', now=None, computed=None, pages=None):
         wl = []
         for nm, t_, f0, f1 in F.ingress_list(s0, e0, names=('Saturn', 'Jupiter', 'Rahu')):
             hm = (f1 - ms) % 12 + 1; tx = gtxt(nm, hm)
+            if nm in ('Saturn', 'Jupiter') and (f0 - f1) % 12 == 1:   # moving backwards into the sign it just left
+                tx = ('वक्री होकर कुछ महीनों के लिए लौटता है; पिछला विषय फिर से खुलता है', 'returns for a few months while moving backwards (R); the earlier theme reopens')
             wl.append(T(f'{dd(t_)}: {P2[nm]} {SIGNS_HI[f1]} में (चंद्र से {hm}वाँ)' + (f' — {tx[0]}' if tx else ''), f'{dd(t_)}: {nm} enters {SIGN_EN[f1]} ({ORD_EN[hm-1]} from the Moon)' + (f' — {tx[1]}' if tx else '')))
         if wl: bb += '<ul class="pts">' + ''.join(f'<li>{x}</li>' for x in wl) + '</ul>'
         blocks += bb + '</div>'

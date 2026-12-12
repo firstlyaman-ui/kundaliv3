@@ -107,7 +107,7 @@ def render(inp, L, now, E, F, R=None):
         if p not in ('Rahu', 'Ketu'):
             bits.append(turn(D.DIG.get(dg, D.DIG['neutral']), ('dig', dg)))
             if dg == 'debilitated' and F.nb(p): bits.append(D.NB)
-            if F.P[p].get('combust'): bits.append(D.COMBUST)
+            if F.P[p].get('combust'): bits.append(turn(D.COMBUST, 'combust'))
             if F.P[p].get('retro') and p not in ('Sun', 'Moon'): bits.append(D.RETRO)
         return J(*bits)
 
@@ -172,7 +172,9 @@ def render(inp, L, now, E, F, R=None):
         if key == 'mind':
             with_moon = [p for p in ('Saturn', 'Rahu', 'Ketu') if F.P[p]['sign'] == F.P['Moon']['sign']]
             if with_moon:
-                out.append(fmt(('चंद्रमा के साथ {ps} बैठा है: मन पर भारीपन, डर या बेचैनी की परत चढ़ती है, विशेषकर इन ग्रहों के दौर में।', '{ps} sits with the Moon: a layer of heaviness, fear or restlessness settles on the mind, especially in the periods of these planets.'), ps=cap(andlist([pn(p) for p in with_moon]))))
+                many = len(with_moon) > 1
+                out.append(fmt(('चंद्रमा के साथ {ps} {v}: मन पर भारीपन, डर या बेचैनी की परत चढ़ सकती है, विशेषकर इन ग्रहों के दौर में।', '{ps} {v} with the Moon: a layer of heaviness, fear or restlessness can settle on the mind, especially in the periods of these planets.'),
+                               ps=cap(andlist([pn(p) for p in with_moon])), v=('बैठे हैं', 'sit') if many else ('बैठा है', 'sits')))
             if F.P['Moon']['house'] in DUSTHANA:
                 out.append(('चंद्रमा कुंडली के कठिन हिस्से में है: मन चिंता को जल्दी पकड़ता है और देर से छोड़ता है।', 'The Moon sits in a difficult part of the chart: the mind picks up worry quickly and lets go of it slowly.'))
         if key == 'money' and F.P[F.lord(12)]['house'] in (2, 11):
@@ -245,7 +247,7 @@ def render(inp, L, now, E, F, R=None):
         occ = F.occ(h0)
         asp = [p for p in F.aspected_by(h0) if p not in occ and p in D.ASPECT]
         if occ: p3 = J(*[cap(fmt(D.OCC[p], A=A)) for p in occ[:3]], *[D.ASPECT[p] for p in asp[:2]])
-        else: p3 = J(('इस हिस्से में कोई ग्रह नहीं बैठा, इसलिए इसका फल ज़्यादातर इसके स्वामी ग्रह पर टिका है।', 'No planet sits in this part of the chart, so its results rest mostly on its ruling planet.'), *[D.ASPECT[p] for p in asp[:2]])
+        else: p3 = J(turn(D.EMPTY, 'empty'), *[D.ASPECT[p] for p in asp[:2]])
         out.append(para(p3))
         return out
 
@@ -401,7 +403,7 @@ def render(inp, L, now, E, F, R=None):
         mid_age = (age(a0) + age(b)) / 2
         stage = next(s for lo, hi, s in D.STAGE if lo <= mid_age < hi)
         txt = [cap(fmt(('{p} का स्वभाव है: {r}।', '{p} stands for {r}.'), p=pn(p), r=D.PLANET_ROLE[p]))]
-        if own: txt.append(fmt(('आपकी कुंडली में यह {h} का स्वामी है और {a} वाले हिस्से में बैठा है; इसलिए इन वर्षों में यही बातें आगे आती हैं।', 'In your chart it rules {h}, and sits in the part for {a}; so these are the matters that come forward in these years.'), h=semis([D.HOUSE_SHORT[h] for h in own]), a=D.HOUSE_SHORT[at]))
+        if own: txt.append(fmt(('आपकी कुंडली में यह {h} का स्वामी है और {a} वाले हिस्से में बैठा है; इसलिए इन वर्षों में यही बातें आगे आती हैं।', 'In your chart it rules {h}, and sits in the part for {a}; so these are the matters that come forward in these years.'), h=(' तथा '.join(D.HOUSE_SHORT[h][0] for h in own), ' and also '.join(D.HOUSE_SHORT[h][1] for h in own)), a=D.HOUSE_SHORT[at]))
         else: txt.append(fmt(('आपकी कुंडली में यह {a} वाले हिस्से में बैठा है, इसलिए इन वर्षों में यही बातें आगे आती हैं।', 'In your chart it sits in the part for {a}, so these are the matters that come forward in these years.'), a=D.HOUSE_SHORT[at]))
         txt += [turn(D.PERIOD_TONE[t], ('ptone', t)), stage]
         evs = [(k, w) for k, w in WIN if a0 <= w['mid'] < b and w.get('conf') in ('high', 'medium') and k != 'health'][:5]

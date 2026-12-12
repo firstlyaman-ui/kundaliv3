@@ -72,8 +72,15 @@ DIG = {'exalted': ('वहाँ वह अपनी सबसे अच्छ�
        'debilitated': ('वहाँ वह अपनी सबसे कमज़ोर अवस्था में है, इसलिए इसका फल अपने-आप नहीं मिलता।', 'There it is at its weakest, so its results do not come on their own.')}
 NB = ('पर कुंडली में एक दूसरा ग्रह इस कमज़ोरी को संभाल लेता है: शुरुआत कठिन रहती है, और बाद में यही कमज़ोरी ताक़त बन जाती है।',
       'But another planet in the chart props this weakness up: the start is hard, and later the same weakness turns into a strength.')
-COMBUST = ('यह सूर्य के बहुत पास भी है, इसलिए इसकी अपनी आवाज़ दब जाती है: इसका फल दूसरों के नाम हो सकता है या देर से दिखता है।',
-           'It is also very close to the Sun, so its own voice gets drowned out: its results may be credited to others or show up late.')
+COMBUST = [('यह सूर्य के बहुत पास भी है, इसलिए इसकी अपनी आवाज़ दब जाती है: इसका फल दूसरों के नाम हो सकता है या देर से दिखता है।',
+            'It is also very close to the Sun, so its own voice gets drowned out: its results may be credited to others or show up late.'),
+           ('सूर्य के बहुत पास होने से इसकी चमक कम पड़ती है, इसलिए यहाँ अपनी मेहनत को दिखाना और लिखकर रखना काम आता है।',
+            'Being very close to the Sun dims it, so here it helps to make your effort visible and keep a record of it.'),
+           ('सूर्य से इसकी नज़दीकी इसके फल को थोड़ा पीछे कर देती है: नतीजा आता है, पर पहचान बाद में मिलती है।',
+            'Its closeness to the Sun holds its results back a little: the result comes, but the recognition comes later.')]
+EMPTY = [('इस हिस्से में कोई ग्रह नहीं बैठा, इसलिए इसका फल ज़्यादातर इसके स्वामी ग्रह पर टिका है।', 'No planet sits in this part of the chart, so its results rest mostly on its ruling planet.'),
+         ('यहाँ कोई ग्रह नहीं है; इस हिस्से की कहानी इसका स्वामी ग्रह ही लिखता है।', 'No planet sits here; this part of life follows its ruling planet.'),
+         ('यह हिस्सा ख़ाली है, जो न अच्छा है न बुरा: इसका फल इसके स्वामी ग्रह की स्थिति से तय होता है।', 'This part of the chart is empty, which is neither good nor bad: its results follow where its ruling planet sits.')]
 RETRO = ('जन्म के समय यह उल्टी चाल में था, इसलिए इसके काम दोबारा करने पड़ते हैं; फल पहली बार में नहीं, दूसरी कोशिश में मिलता है।',
          'At birth it was moving backwards in the sky, so its matters need doing twice; the result comes on the second attempt, not the first.')
 

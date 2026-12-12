@@ -32,7 +32,8 @@ for md in PL:
             continue
         d, f = R.link(md, ad)
         if d in (6, 8, 12) and f <= 0 and not pair < own: check(f"{md}-{ad}: difficult place lowers", False, f"{own} -> {pair}")
-        if d in (1, 4, 5, 7, 9, 10, 11) and f >= 0 and not pair > own: check(f"{md}-{ad}: good place raises", False, f"{own} -> {pair}")
+        capped = R.F.fn.get(ad) == 'malefic' and pair == own == 0.7   # a functional malefic is held at mixed
+        if d in (1, 4, 5, 7, 9, 10, 11) and f >= 0 and not pair > own and not capped: check(f"{md}-{ad}: good place raises", False, f"{own} -> {pair}")
         seen["up" if pair > own else "down"] += 1
 check("pairs move both ways across the chart", seen["up"] > 0 and seen["down"] > 0, str(seen))
 check("every pair follows the place rule", not fails)

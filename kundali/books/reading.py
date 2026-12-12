@@ -51,6 +51,7 @@ class Reading:
             sc += {'yogakaraka': 1.5, 'benefic': 0.8, 'malefic': -0.8}.get(F.fn.get(p), 0)
             sc += 0.5 if h in (1, 4, 5, 7, 9, 10) else -1.0 if h in DUSTHANA else 0.3 if h in (3, 11) else 0
             if 8 in F.owns(p) and 1 not in F.owns(p): sc -= 0.5
+        if p not in ('Rahu', 'Ketu') and F.fn.get(p) == 'malefic': sc = min(sc, 0.7)   # rules hard houses for this chart
         return ('good' if sc >= 0.8 else 'hard' if sc <= -0.6 else 'mixed'), round(sc, 2)
 
     def link(s, md, ad):
@@ -71,6 +72,7 @@ class Reading:
         d, f = s.link(md, ad)
         sc += 0.6 if d in (1, 4, 5, 7, 9, 10, 11) else -0.8 if d in DUSTHANA else 0
         sc = round(sc + 0.3 * f, 2)
+        if ad not in ('Rahu', 'Ketu') and s.F.fn.get(ad) == 'malefic': sc = min(sc, 0.7)
         return ('good' if sc >= 0.8 else 'hard' if sc <= -0.6 else 'mixed'), sc
 
     def areas_of(s, p):
@@ -191,8 +193,16 @@ class Reading:
         # 1. the planet that runs this area
         L = F.lord(h); Xh = F.h_of(L)
         an = X.ANAME[key]
+        seen = s.__dict__.setdefault('_seen_xh', set())
         if Xh == h:
             base = X.LORD_OWN
+        elif key == 'conflict' and Xh in DUSTHANA:
+            base = (f'{an[0]} का स्वामी ग्रह, {X_PL(L)[0]}, कुंडली के "{X.HOUSE_MEANS[Xh][0]}" वाले हिस्से में है। विरोधियों का ग्रह जब ऐसे छिपे स्थान में बैठता है, तो विरोधी और कर्ज़ आप पर पकड़ खो देते हैं: शास्त्र इसे आपके पक्ष में गिनते हैं।',
+                    f'The planet that runs {an[1]}, {L}, sits in the part of the chart for {X.HOUSE_MEANS[Xh][1]}. When the ruler of rivals sits in a hidden house like this, rivals and debts tend to lose their grip on you: a placement the classics count in your favour.')
+            sc += 0.5
+        elif Xh in seen:
+            base = (f'{an[0]} का स्वामी ग्रह, {X_PL(L)[0]}, भी कुंडली के "{X.HOUSE_MEANS[Xh][0]}" वाले हिस्से में है, इसलिए वही असर यहाँ भी आता है।',
+                    f'The planet that runs {an[1]}, {L}, also sits in the part of the chart for {X.HOUSE_MEANS[Xh][1]}, so the same pattern reaches this area too.')
         else:
             base = (f'{an[0]} का स्वामी ग्रह, {X_PL(L)[0]}, कुंडली के "{X.HOUSE_MEANS[Xh][0]}" वाले हिस्से में है। इसलिए {X.LORD_IN[Xh][0]}',
                     f'The planet that runs {an[1]}, {L}, sits in the part of the chart for {X.HOUSE_MEANS[Xh][1]}. So this part of your life {X.LORD_IN[Xh][1]}')
@@ -203,6 +213,7 @@ class Reading:
         elif F.P[L]['combust']: q = 'combust'
         if q: base = (base[0] + ' ' + X.DIG_Q[q][0], base[1] + ' ' + X.DIG_Q[q][1])
         if Xh == h and q != 'strong': sc += 0  # own house already counted by the house score
+        seen.add(Xh)
         lines.append(base)
         # 2. planets sitting in the area
         for p in F.occ(h):
@@ -210,13 +221,17 @@ class Reading:
         # 3. planets looking at the area
         for p in ('Jupiter', 'Saturn', 'Mars'):
             if p not in F.occ(h) and h in F.aspects(p):
-                lines.append(X.pick(X.ASPECT_ON[p], X.AREA_N[key]))   # wording turns with the area, so it differs area to area
+                use = s.__dict__.setdefault('_asp_n', {}); n = use.get(p, X.AREA_N[key]); use[p] = n + 1
+                lines.append(X.pick(X.ASPECT_ON[p], n))   # wording turns with each use, so it differs area to area
         # 4. the natural planet of the area
         for k in kar:
             if k in ('Rahu', 'Ketu') or k == L: continue
             v = s.strong(k)
-            if v >= 1.5: lines.append((X.KARAKA['strong'][0].format(p=X_PL(k)[0]), X.KARAKA['strong'][1].format(p=k)))
-            elif v <= -1: lines.append((X.KARAKA['weak'][0].format(p=X_PL(k)[0]), X.KARAKA['weak'][1].format(p=k)))
+            kn = s.__dict__.setdefault('_kar_n', {'strong': 0, 'weak': 0})
+            q = 'strong' if v >= 1.5 else 'weak' if v <= -1 else None
+            if q:
+                w = X.pick(X.KARAKA[q], kn[q]); kn[q] += 1
+                lines.append((w[0].format(p=X_PL(k)[0]), w[1].format(p=k)))
         # 5. area-specific rules
         extra, adj, cap = _special(s, key)
         lines += extra; sc += adj
@@ -259,12 +274,12 @@ def _special(s, key):
         L7 = F.lord(7)
         if F.h_of(L7) in DUSTHANA:
             cap = 'mixed'
-            L.append(('विवाह का ग्रह कठिन स्थान में होने से विवाह में देरी, दूरी या तनाव का योग साफ़ है। यह सुधरता है जब दोनों धैर्य और साफ़ बातचीत रखें।',
-                      'With the marriage planet in a difficult house, delay, distance or strain in marriage is clearly shown. It improves when both keep patience and talk openly.'))
+            L.append(('विवाह का ग्रह कठिन स्थान में होने से कुंडली विवाह में देरी, दूरी या तनाव की ओर झुकती है। यह सुधरता है जब दोनों धैर्य और साफ़ बातचीत रखें।',
+                      'With the marriage planet in a difficult house, the chart leans towards delay, distance or strain in marriage. It improves when both keep patience and talk openly.'))
         bad = [p for p in F.occ(7) if p in ('Saturn', 'Mars', 'Rahu', 'Ketu', 'Sun')]
         if len(bad) >= 2:
-            L.append(('विवाह के स्थान में एक से अधिक कठिन ग्रह हैं: यह कुंडली विवाह में असली तनाव दिखाती है। साथी चुनने में जल्दबाज़ी न करें और कुंडली-मिलान ठीक से कराएँ।',
-                      'More than one difficult planet sits in the marriage area: this chart shows real strain in marriage. Do not rush choosing a partner, and get the match checked properly.'))
+            L.append(('विवाह के स्थान में एक से अधिक कड़े ग्रह हैं, इसलिए कुंडली विवाह में टकराव या दूरी की ओर झुकती है। साथी बिना जल्दबाज़ी के चुनना, स्वभाव मिलाना और बात करके सुलझाना इसे स्थिर रखता है।',
+                      'More than one demanding planet sits in the marriage area, so the chart leans towards friction or distance in marriage. Choosing a partner without hurry, matching temperaments and talking things through keep it steady.'))
             adj -= 1.5; cap = 'mixed'
         elif len(bad) == 1 and bad[0] in ('Saturn', 'Rahu', 'Mars'):
             adj -= 0.6; cap = cap or 'strong'
@@ -300,7 +315,7 @@ def _special(s, key):
                       'The chart favours a job or working in an organisation over your own business; if you do business, do it with a partner.'))
     elif key == 'mind':
         mo = F.P['Moon']
-        for p, (hi, en) in (('Saturn', ('चंद्र के साथ शनि: मन पर भारीपन, उदासी और ज़िम्मेदारी का बोझ। यह कुंडली का असली भार है; इसे कमज़ोरी न मानें, संभालें।', 'Saturn with the Moon: heaviness on the mind, low mood and a burden of duty. This is a real weight in the chart; do not call it weakness, manage it.')),
+        for p, (hi, en) in (('Saturn', ('चंद्र के साथ शनि: मन पर भारीपन, उदासी और ज़िम्मेदारी का बोझ। यह एक झुकाव है, भाग्य का फ़ैसला नहीं: नियमित दिनचर्या और किसी से मन की बात कहना बहुत मदद करता है।', 'Saturn with the Moon: heaviness on the mind, low mood and a burden of duty. It is a tendency, not a fixed fate: a steady routine and talking things out help a great deal.')),
                              ('Rahu', ('चंद्र के साथ राहु: बेचैनी, डर, बेवजह की चिंता और ज़्यादा सोचना।', 'Rahu with the Moon: restlessness, fears, unexplained anxiety and overthinking.')),
                              ('Ketu', ('चंद्र के साथ केतु: मन का कहीं न लगना, भीतर खालीपन, अचानक उदासी।', 'Ketu with the Moon: the mind does not settle, an inner emptiness, sudden sadness.')),
                              ('Mars', ('चंद्र के साथ मंगल: भावनाएँ तेज़, जल्दी गुस्सा।', 'Mars with the Moon: strong emotions and quick anger.'))):

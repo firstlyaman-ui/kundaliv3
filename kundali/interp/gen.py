@@ -256,6 +256,7 @@ class Gen:
             if key=='vivah':
                 T=dict(T,k=('Venus',) if s.g=='M' else ('Jupiter',))
             lv=s.topic_level(T)
+            if key=='vivah' and lv=='good' and sum(p in('Saturn','Mars','Rahu','Ketu','Sun') for p in F.occ(7))>=2: lv='mixed'   # matches the Life Book
             txt=T[lv]
             h0=T['h'][0]
             fr=[s.t(txt[0],txt[2]), s.lord_line(h0)]

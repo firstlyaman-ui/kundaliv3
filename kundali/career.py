@@ -52,13 +52,13 @@ def find(c, mulank=None, karakas=None):
             add(p, 1, 'दसवें भाव को देखता है', 'aspects the 10th house')
     amk = (karakas or chara_karakas(c)).get('AmK')
     if amk:
-        add(amk, 3, 'अमात्यकारक (करियर का कारक ग्रह)', 'Amatyakaraka (the career significator)')
+        add(amk, 3, 'कुंडली में काम की अगुवाई करने वाला ग्रह', 'the planet the chart itself ranks as the leader of your work')
     d10_lag = c.varga('Asc', 10); d10_10 = (d10_lag + 9) % 12
-    add(LORD[d10_lag], 1.5, 'दशमांश (D10) लग्न का स्वामी', 'ruler of the career chart (D10) ascendant')
-    add(LORD[d10_10], 2, 'दशमांश (D10) के दसवें भाव का स्वामी', 'ruler of the 10th house in the career chart (D10)')
+    add(LORD[d10_lag], 1.5, 'करियर कुंडली के लग्न का स्वामी', 'ruler of the rising sign of your career chart')
+    add(LORD[d10_10], 2, 'करियर कुंडली के कर्म भाव का स्वामी', 'ruler of the work house in your career chart')
     for p in PL:
         if c.varga(p, 10) == d10_10:
-            add(p, 1, 'दशमांश (D10) के दसवें भाव में', 'in the 10th house of the career chart (D10)')
+            add(p, 1, 'करियर कुंडली के कर्म भाव में', 'in the work house of your career chart')
     moon10 = LORD[(c.sign('Moon') + 9) % 12]
     add(moon10, 1, 'चंद्र से दसवें भाव का स्वामी', 'ruler of the 10th from the Moon')
     if mulank and NUM_PLANET.get(mulank):
