@@ -154,12 +154,15 @@ class WebReport(_Base):
     def cover(s):
         c,P,L=s.c,s.P,s.lg.L; b,it=chart_items_std(c,1,'Asc'); T=s.T_
         b1='' if L=='en' else '<div class="b1">kundali.lifebook</div>'
+        comparison = ""
+        if s.pj.get('mismatch'):
+            comparison = '<span class="cv-pill">' + T("गणनाओं में अंतर है", "Position discrepancy · review required") + '</span>'
         priv={'hi':'PRIVATE · निजी पत्रिका','en':'PRIVATE · PERSONAL CHART','bi':'PRIVATE · निजी पत्रिका'}[L]
         return f'''<div class="cover"><div class="f1"></div><div class="f2"></div><div class="f3"></div><div class="in">
 <div class="cv-ganesh">॥ श्री गणेशाय नमः ॥</div><div class="cv-om">{om_ornament(78)}</div>
 <div class="cv-jp">{T("जन्म पत्रिका","Janma Patrika · Birth Chart")}</div><div class="cv-name">{P["hdr_html"]}</div>
 <div class="cv-strip">{P["strip"]}</div>
-<div class="cv-badges"><span class="cv-pill">{s.lg.g(PILL[L])}</span></div>
+<div class="cv-badges"><span class="cv-pill">{s.lg.g(PILL[L])}</span>{comparison}</div>
 <div class="cv-chart" style="width:92mm">{north_chart_std(b,it,300,300,fs=16,numfs=12)}</div>
 <div class="cap" style="margin-top:0">{P["cover_line"]}</div>
 <div class="cv-saujanya"><div class="s">{T("सौजन्य","Courtesy")}</div>{b1}<div class="b2">kundali.lifebook</div>
@@ -388,25 +391,38 @@ def k3args(R):
     return body,dn,meth
 
 # ------------------------------------------------------------------ entry point
-def chart_mismatch(c,pj):
-    """Bodies whose sign differs between our engine and PyJHora (which feeds the ashtakavarga and shadbala tables)."""
-    names=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu']; bad=[]
-    for p,v in pj.get('rasi',[]):
+def chart_mismatch(c, pj):
+    """Require a complete sign and longitude comparison, including the nodes."""
+    import math
+    expected = {"L": ("Asc", c.asc)}
+    expected.update({str(i): (p, c.pos[p]) for i, p in enumerate(PL)})
+    positions = dict(pj.get("rasi") or [])
+    bad = []
+    for key, (name, lon) in expected.items():
         try:
-            sg=int(v[0]) if not isinstance(v[0],(list,tuple)) else int(v[0][0])
-            if p=='L':
-                if sg!=c.lagna: bad.append('Asc')
-            elif int(p)<7 and sg!=c.sign(names[int(p)]): bad.append(names[int(p)])   # nodes do not enter ashtakavarga or shadbala
-        except Exception:
-            _skipped()
-            continue
+            sign, degree = positions[key]
+            other = sign * 30 + degree
+            if (not math.isfinite(other) or sign != int(lon // 30)
+                    or _arcsec(lon, other) >= (120 if name in ("Rahu", "Ketu") else 60)):
+                bad.append(name)
+        except (KeyError, TypeError, ValueError):
+            bad.append(name)
     return bad
-def compute(inp,now=None):
-    """inp: name_en, name_hi?, gender M|F, Y,M,D,h,mi,s, tz (hours), lat, lon, place_en, place_hi?, place_short_en?, ..."""
-    now=now or dt.datetime.now()
-    c=make_chart(inp['name_en'],inp['Y'],inp['M'],inp['D'],inp['h'],inp['mi'],inp.get('s',0),inp['tz'],inp['lat'],inp['lon'],inp['place_en'])
-    pj=pyjhora_data(inp['Y'],inp['M'],inp['D'],inp['h'],inp['mi'],inp.get('s',0),inp['tz'],inp['lat'],inp['lon'])
-    pj['mismatch']=chart_mismatch(c,pj)
+
+
+def compute(inp, now=None):
+    from .v7.tech import calc_context
+    with calc_context(inp.get("v7_calc")) as opts:
+        return _compute(inp, now or dt.datetime.now(), opts)
+
+
+def _compute(inp, now, opts):
+    args = (inp['Y'],inp['M'],inp['D'],inp['h'],inp['mi'],inp.get('s',0),inp['tz'],inp['lat'],inp['lon'])
+    c = make_chart(inp['name_en'], *args, inp['place_en'], node=opts['node'])
+    c.options = opts
+    pj = pyjhora_data(*args, opts=opts)
+    pj['mismatch'] = chart_mismatch(c, pj)
+    c.position_discrepancies = tuple(pj['mismatch'])
     tr=transits(c,now)
     F=Facts(c,pj,tr,now)
     return c,pj,tr,F
@@ -422,7 +438,7 @@ def norm_input(inp):
     inp['country_hi']=inp.get('country_hi') or ('भारत' if inp['country_en']=='India' else _name_hi(inp['country_en']))
     return inp
 
-def build_html(inp,L='en',now=None,computed=None,pages=None):
+def build_html(inp,L='en',now=None,computed=None,pages=None,*,preview=False):
     inp=norm_input(inp); now=now or dt.datetime.now()
     c,pj,tr,F=computed or compute(inp,now)
     partner=None
@@ -437,8 +453,11 @@ def build_html(inp,L='en',now=None,computed=None,pages=None):
     R=WebReport(c,pj,tr,None,now,now.date(),lg,X,F)
     R.P=make_P(F,R,lg,inp); R.partner=partner; R.inp=inp
     R.TOC.clear()
-    k1=R.khand1(); k2=khand2(R); k3=R.khand3(*k3args(R))
-    body=R.cover()+R.mangalacharan()+R.tocpage(pages or {})+ek_nazar(R)+k1+k2+k3
+    if preview:
+        body = R.cover() + ek_nazar(R) + R.khand1(preview=True)
+    else:
+        k1=R.khand1(); k2=khand2(R); k3=R.khand3(*k3args(R))
+        body=R.cover()+R.mangalacharan()+R.tocpage(pages or {})+ek_nazar(R)+k1+k2+k3
     title={'hi':f'{R.P["hdr"]} · जन्म पत्रिका','en':f'{R.P["hdr"]} · Birth chart','bi':f'{R.P["hdr"]} · जन्म पत्रिका · Birth chart'}[L]
     html=(f'<!doctype html><html lang="{"en" if L=="en" else "hi"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
           f'<title>{title}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'

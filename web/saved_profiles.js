@@ -51,12 +51,20 @@
     var o = { name: name, gender: gender, date: date, time: time, place: place };
     if (withSure) o.time_sure = !!p.time_sure;
     if (p.manual) o.manual = true;
+    if (p.clock === "calcutta" || p.clock === "bombay") o.clock = p.clock;
+    if (p.called) o.called = String(p.called).slice(0, 40);
+    if (p.name_hi) o.name_hi = String(p.name_hi).slice(0, 80);
+    if (p.fold === 0 || p.fold === 1) o.fold = p.fold;
     return o;
   }
 
   function fingerprint(rec) {
     var p = rec.partner;
-    return [rec.name, rec.date, rec.time, rec.gender, p ? (p.name + "|" + p.date + "|" + p.time) : ""].join("|");
+    function identity(x) {
+      return x && [x.name, x.date, x.time, x.gender, x.fold, x.clock,
+                   x.place.tz_name, x.place.tz];
+    }
+    return JSON.stringify([identity(rec), identity(p)]);
   }
 
   function normalize(rec, keepId) {
@@ -75,6 +83,9 @@
       place: core.place,
       manual: !!rec.manual
     };
+    for (var field of ["clock", "called", "name_hi", "fold"]) {
+      if (core[field] != null) out[field] = core[field];
+    }
     if (rec.partner) {
       var pr = cleanPerson(rec.partner, false);
       if (pr) out.partner = pr;

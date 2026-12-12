@@ -157,27 +157,20 @@ def norm_calc(raw):
 
 @contextlib.contextmanager
 def calc_context(opts):
-    """Set Swiss Ephemeris (and PyJHora, if loaded) ayanamsa; always restore Lahiri."""
+    """Enter and restore the requested convention on the calculating thread."""
     import swisseph as swe
+    from ..engine import CALC_LOCK, SID_MODE, NODE_MODE, configure_ephemeris
     opts = norm_calc(opts)
-    sid = getattr(swe, AYANAMSA_SWE[opts["ayanamsa"]])
-    swe.set_sid_mode(sid)
-    try:
+    with CALC_LOCK:
+        sid = SID_MODE.set(getattr(swe, AYANAMSA_SWE[opts["ayanamsa"]]))
+        node = NODE_MODE.set(opts["node"])
         try:
-            from jhora.panchanga import drik
-            drik.set_ayanamsa_mode(AYANAMSA_JH[opts["ayanamsa"]])
-        except Exception:
-            _skipped()
-            pass
-        yield opts
-    finally:
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
-        try:
-            from jhora.panchanga import drik
-            drik.set_ayanamsa_mode("LAHIRI")
-        except Exception:
-            _skipped()
-            pass
+            configure_ephemeris()
+            yield opts
+        finally:
+            NODE_MODE.reset(node)
+            SID_MODE.reset(sid)
+            configure_ephemeris()
 
 
 def vim_mode(opts):
@@ -1097,7 +1090,8 @@ def kp_sublord_rows(cc):
         _skipped()
         return []
     finally:
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        from ..engine import configure_ephemeris
+        configure_ephemeris()
     shift = float(cc.ayan) - kp_ayan          # chart longitudes (current ayanamsa) -> KP longitudes
     try:
         for pln in _PL9:

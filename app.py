@@ -21,7 +21,7 @@ from typing import Literal
 import logging
 logging.basicConfig(level=logging.INFO)
 from kundali.report import compute, norm_input
-from kundali.builder import BUILD, BOOKS, make_report   # every paid report is built here
+from kundali.builder import BUILD, BOOKS, make_report, make_preview   # every paid report is built here
 # Three products are sold: "v6" (complete report), "v7" (life book) and "v8" (life diary). Any other name, or an old token, means the complete report (pay.canon).
 
 app = FastAPI(title="kundali.lifebook", docs_url=None, redoc_url=None, openapi_url=None)
@@ -135,6 +135,7 @@ class Person(BaseModel):
     lon: float = Field(ge=-180, le=180)
     tz: float | None = Field(default=None, ge=-14, le=14)          # hours east of UTC; if absent, derived from tz_name
     tz_name: str | None = Field(default=None, max_length=64)       # IANA zone, e.g. Asia/Kolkata
+    fold: Literal[0, 1] | None = None  # which occurrence of a repeated civil time
     clock: Literal["bombay", "calcutta"] | None = None              # old local clocks: Bombay Time (+4:51, to 1955), Calcutta Time (+5:53:20, to 1948)
     country: str | None = Field(default=None, max_length=80)
     called: str | None = Field(default=None, max_length=40)         # the name people call them by, for numerology (optional)
@@ -202,7 +203,7 @@ class ReportReq(Person):
     @classmethod
     def _canon_ver(cls, v): return pay.canon(v) or "v6"
 
-def _inp(p: Person):
+def _inp(p: Person, *, partner=False):
     try:
         d = dt.date.fromisoformat(p.date)
         hh, mm, *ss = [int(x) for x in p.time.split(":")]
@@ -218,11 +219,24 @@ def _inp(p: Person):
     if abs(p.lat) > 66.5:   # no daily sunrise/sunset inside the polar circles, so panchang and hora are undefined
         raise HTTPException(422, "Births inside the Arctic or Antarctic circle (latitude beyond 66.5°) are not supported")
     tz = p.tz
+    if tz is None and not p.tz_name and (p.country or "").strip().lower() not in ("india", "in"):
+        raise HTTPException(422, "Please specify the time zone or UTC offset for the birthplace.")
     if tz is None:
         try:
             z = ZoneInfo(p.tz_name or "Asia/Kolkata")
-            off = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=z).utcoffset()
-            tz = off.total_seconds() / 3600
+            local = dt.datetime.combine(d, dt.time(hh, mm, ss[0] if ss else 0))
+            choices = {}
+            for fold in (0, 1):
+                aware = local.replace(tzinfo=z, fold=fold)
+                back = aware.astimezone(dt.timezone.utc).astimezone(z)
+                if back.replace(tzinfo=None) == local and back.fold == fold:
+                    choices[fold] = aware.utcoffset().total_seconds() / 3600
+            if not choices:
+                raise HTTPException(422, "This local time did not exist when clocks changed. Check the recorded time.")
+            if len(choices) > 1 and p.fold is None:
+                label = "partner" if partner else "birth"
+                raise HTTPException(422, f"Repeated {label} time. Choose the first or second occurrence beside the birth time.")
+            tz = choices.get(p.fold, choices[0])
         except (ValueError, KeyError, OSError):   # ZoneInfoNotFoundError is a KeyError
             raise HTTPException(422, "Unknown time zone")
     if p.clock == "bombay" and d.year <= 1955:
@@ -233,13 +247,13 @@ def _inp(p: Person):
     place = p.place.strip() or f"{p.lat:.4f}, {p.lon:.4f}"
     return dict(name_en=p.name.strip(), gender=g, Y=d.year, M=d.month, D=d.day, h=hh, mi=mm,
                 s=(ss[0] if ss else 0), tz=tz, lat=p.lat, lon=p.lon, place_en=place,
-                country_en=(p.country or "India"), name_hi=(p.name_hi or None), place_hi=(p.place_hi or None),
+                country_en=(p.country or ("India" if p.tz_name == "Asia/Kolkata" else "Unknown")), name_hi=(p.name_hi or None), place_hi=(p.place_hi or None),
                 called_name=(p.called or None))
 
 def _build(r: ReportReq, pages=None):
     L = r.lang if r.lang in ("en", "hi", "bi", "hl") else "en"
     inp = _inp(r)
-    if r.partner: inp["partner"] = _inp(r.partner)
+    if r.partner: inp["partner"] = _inp(r.partner, partner=True)
     inp["time_sure"] = bool(getattr(r, "time_sure", False))
     if r.ver in BOOKS:
         inp["events"] = [e.model_dump() for e in (r.events or [])]
@@ -272,7 +286,7 @@ WATERMARK = ("<style>body{isolation:isolate}body::after{content:'';position:fixe
 
 def _tokens(req: Request):
     raw = req.headers.get("x-unlock-token", "")
-    return [t for t in raw[:4000].replace(" ", "").split(",") if t and len(t) <= 600][:8]
+    return [t for t in raw[:7800].replace(" ", "").split(",") if t and len(t) <= 600][:12]
 def _grants(req: Request, r=None):
     """Set of report versions this browser holds for this chart (empty if none)."""
     bh = pay.bind_keys(r) if r is not None else None
@@ -325,19 +339,34 @@ def _preview(html, L, product="v6"):
     j = body.find('id="janma"')
     titles = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(1))).strip()
               for m in re.finditer(r'<h2 class="h"[^>]*>(.*?)</h2>', body[(body.find("</h2>", j) + 5 if j >= 0 else 0):], re.S)]   # sections after the free birth-details block
-    t = {"en": ("The full report is locked", f"{len(titles)} more sections, Download PDF and audio, in English, Hindi and Bilingual."),
-         "hi": ("पूरी पत्रिका लॉक है", f"{len(titles)} और खंड, PDF डाउनलोड एवं ऑडियो, हिंदी, अंग्रेज़ी व द्विभाषी में।"),
-         "hl": ("Poori report lock hai", f"{len(titles)} aur sections, PDF download aur audio, English, Hindi aur Hinglish mein."),
-         "bi": ("पूरी पत्रिका लॉक है · The full report is locked", f"{len(titles)} more sections, PDF and audio · हिंदी, English, द्विभाषी")}[L]
+    return _with_unlock(head + "<body>" + "".join(parts) + "</body></html>", L, product, titles)
+
+
+def _with_unlock(html, L, product, titles=None):
+    head, body = html.split("<body>", 1)
+    if titles is None:
+        topics = {
+            "v6": [("Divisional charts", "वर्ग कुंडलियाँ"), ("Twelve houses", "बारह भाव"), ("Yogas", "योग"), ("Dasha tables", "दशा तालिकाएँ")],
+            "v7": [("Current periods", "वर्तमान दशाएँ"), ("Career and money", "काम और धन"), ("Relationships", "रिश्ते"), ("Year ahead", "आने वाला साल")],
+            "v8": [("Your personality", "आपका व्यक्तित्व"), ("Life chapters", "जीवन के अध्याय"), ("Family", "परिवार"), ("Coming years", "आने वाले वर्ष")],
+        }
+        titles = [hi if L == "hi" else hi + " · " + en if L == "bi" else en for en, hi in topics[product]]
+    t = {"en": ("The full report is locked", "Includes full chapters, PDF and audio."),
+         "hi": ("पूरी पत्रिका लॉक है", "सभी खंड, PDF डाउनलोड एवं ऑडियो।"),
+         "hl": ("Poori report lock hai", "Saare adhyay, PDF download aur audio."),
+         "bi": ("पूरी पत्रिका लॉक है · The full report is locked", "All chapters, PDF and audio · सभी खंड, PDF और ऑडियो")}[L]
     tease = (f'<div class="kv3lock" id="kv3lock"><h3>🔒 {t[0]}</h3><p class="sub">{t[1]}</p><ol aria-hidden="true">'
              + "".join(f"<li>{x}</li>" for x in titles) + '</ol><div class="cta"><button type="button" '
              f'data-kv3="unlock" data-product="{product}">{_BTN[product] if L in ("en", "hl") else _BTN_HI[product] + " · " + _BTN[product] if L == "bi" else _BTN_HI[product]}</button></div>'
              + _CONSULT[L] + '</div>')
-    return head.replace("</head>", TEASE_CSS + "</head>", 1) + "<body>" + "".join(parts) + tease + "</body></html>"
+    return head.replace("</head>", TEASE_CSS + "</head>", 1) + "<body>" + body.replace("</body>", tease + "</body>", 1)
 
 
 def _v7_feedback(inp, r, request):
     """Merge token-stored ticks with any ticks in the request. No birth details are stored."""
+    if r.feedback is not None or r.failed is not None:
+        # This rebuild has the user's complete selection, including cleared ticks.
+        return inp
     try:
         from kundali.v7.extra import load_feedback, load_failed
         tok = request.headers.get("X-Unlock-Token") or ""
@@ -369,9 +398,11 @@ def report(r: ReportReq, request: Request):
     inp, L, now, comp = _build(r)
     if sv == "v7" and full:
         inp = _v7_feedback(inp, r, request)
-    html, _ = make_report(sv, inp, L, now, comp)
+    if full:
+        html, _ = make_report(sv, inp, L, now, comp)
+    else:
+        html = _with_unlock(make_preview(sv, inp, L, now, comp), L, sv)
     del inp, comp
-    if not full: html = _preview(html, L, sv)
     have = ",".join(sorted(grants)) if grants else "none"
     return HTMLResponse(html.replace("</head>", PRINT_FIX + WATERMARK + "</head>", 1),
                         headers={**NOSTORE, "X-KV3-Access": "full" if full else "preview", "X-KV3-Have": have, "X-KV3-Ver": sv,
@@ -379,9 +410,8 @@ def report(r: ReportReq, request: Request):
 
 
 def _chrome():
-    for c in ("google-chrome", "chromium", "chromium-browser"):
-        if shutil.which(c): return c
-    return None
+    from kundali.render_pdf import browser_path
+    return browser_path()
 
 @app.post("/api/pdf")
 def pdf(r: ReportReq, request: Request):
@@ -413,7 +443,7 @@ class V7FeedbackReq(BaseModel):
 
 @app.post("/api/v7/feedback")
 def v7_feedback(body: V7FeedbackReq, request: Request):
-    """Save which past V7 windows the buyer ticked as matches. Keyed by the unlock token, not by name."""
+    """Persist the authorized chart’s selected matches and misses."""
     r = body.report
     if pay.canon(r.ver) != "v7":
         return JSONResponse({"error": "not_v7"}, 400, headers=NOSTORE)
@@ -495,18 +525,24 @@ def birthtime_check(r: BirthTimeReq):
     from kundali.birthtime import check
     inp = norm_input(_inp(r))
     base = dt.datetime(inp["Y"], inp["M"], inp["D"], inp["h"], inp["mi"], inp.get("s", 0))
-    res = check(inp, base, r.window, r.answers, [e.model_dump() for e in (r.events or [])], inp["gender"])
+    from kundali.v7.tech import calc_context
+    with calc_context(None):
+        res = check(inp, base, r.window, r.answers, [e.model_dump() for e in (r.events or [])], inp["gender"])
     del inp
     if not res.get("ok"):
         raise HTTPException(422, "Answer at least one question or add one dated life event.")
     return JSONResponse(res, headers=NOSTORE)
 
-@app.get("/api/name_hi")
-def api_name_hi(n: str = Query("", max_length=80)):
-    """Suggested Hindi spelling of a name, for the form's editable 'Name in Hindi' field."""
+class NameRequest(BaseModel):
+    name: str = Field(max_length=80)
+
+
+@app.post("/api/name_hi")
+def api_name_hi(body: NameRequest):
     from kundali.translit import name_hi
-    n = " ".join(n.split())
-    return JSONResponse({"hi": name_hi(n) if n else ""}, headers={"Cache-Control": "public, max-age=86400"})
+    name = " ".join(body.name.split())
+    return JSONResponse({"hi": name_hi(name) if name else ""}, headers=NOSTORE)
+
 
 @app.get("/api/health")
 def health():
@@ -520,13 +556,15 @@ def source():
         if arc not in seen and p.is_file(): z.write(p, arc); seen.add(arc)
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for base in ("LICENSE", "LICENSE-NOTES.md", "app.py", "pay.py", "legal.py", "upi.py", "requirements.txt", "vercel.json",
-                     ".python-version", "build_deploy.sh", "web", "kundali", "vendor"):
+                     ".python-version", "build_deploy.sh", "routes", "web", "kundali", "vendor"):
             for r in (LIB, ROOT):
                 p = r / base
                 if p.is_file(): add(p, base)
                 elif p.is_dir():
                     for f in sorted(p.rglob("*")):
-                        if "__pycache__" not in f.parts: add(f, str(f.relative_to(r)))
+                        if "__pycache__" in f.parts or f.suffix in (".pyc", ".pyo"): continue
+                        if base == "routes" and f.suffix != ".py": continue
+                        add(f, str(f.relative_to(r)))
     return Response(buf.getvalue(), media_type="application/zip",
                     headers={"Content-Disposition": 'attachment; filename="kundali-lifebook-source.zip"', "X-Robots-Tag": "noindex, nofollow",
                              "Cache-Control": "public, max-age=3600"})
@@ -568,6 +606,25 @@ def sitemap(request: Request):
                     media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
 
 
+PRODUCT_META = {
+    "/report": ("Complete Kundali Report", "Explore your Vedic birth chart, divisional charts, planetary strengths, yogas and Vimshottari periods."),
+    "/lifebook": ("Your Life Book", "Read about work, relationships and upcoming life periods with optional birth-time and calculation settings."),
+    "/diary": ("Your Life Diary", "Follow the chapters of your birth chart in a personal letter, from early life through later years."),
+}
+
+# Serve the main scripts as one versioned asset shared across all product pages.
+_scripts = re.findall(r"<script>(.*?)</script>", INDEX_HTML, re.S)
+HOME_JS = "\n".join(_scripts[:2])
+JS_VERSION = _hl.sha256(HOME_JS.encode()).hexdigest()[:16]
+HOME_HTML = INDEX_HTML.replace("<script>"+_scripts[0]+"</script>", f'<script defer src="/assets/app.js?v={JS_VERSION}"></script>', 1)
+HOME_HTML = HOME_HTML.replace("<script>"+_scripts[1]+"</script>", "", 1)
+
+@app.get("/assets/app.js")
+def browser_script(v: str = ""):
+    cache = "public, max-age=31536000, immutable" if v == JS_VERSION else "no-store"
+    return Response(HOME_JS, media_type="application/javascript", headers={"Cache-Control": cache})
+
+
 @app.get("/v6", response_class=HTMLResponse)
 @app.get("/v7", response_class=HTMLResponse)
 @app.get("/v8", response_class=HTMLResponse)
@@ -575,15 +632,18 @@ def sitemap(request: Request):
 @app.get("/report", response_class=HTMLResponse)
 @app.get("/lifebook", response_class=HTMLResponse)
 def _serve_app_html(request: Request):
-    h = INDEX_HTML
-    base = _site(request)   # share previews need full addresses for the picture and the page
+    from html import escape
+    base = escape(_site(request), quote=True)
+    path = request.url.path.rstrip("/")
+    path = {"/v6": "/report", "/v7": "/lifebook", "/v8": "/diary"}.get(path, path)
+    h = HOME_HTML
+    if path in PRODUCT_META:
+        title, intro = PRODUCT_META[path]
+        h = h.replace("kundali.lifebook · Vedic birth chart", title + " · kundali.lifebook")
+        h = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*', lambda m: m[1]+intro, h)
+        h = re.sub(r"<h1>.*?</h1>\s*<p>.*?</p>", f"<h1>{title}</h1><p>{intro}</p>", h, count=1)
     h = h.replace('content="/icons/share.png"', f'content="{base}/icons/share.png"', 1)
-    h = h.replace('<meta property="og:site_name"', f'<meta property="og:url" content="{base}{"" if request.url.path == "/" else request.url.path}"><meta property="og:site_name"', 1)
-    site_url = (os.environ.get("SITE_URL") or "").strip().rstrip("/")
-    if site_url:
-        rp = request.url.path if request.url.path in ("/", "/report", "/lifebook", "/diary", "/v6", "/v7", "/v8") else "/"
-        canon_url = site_url + ("" if rp == "/" else rp)
-        h = h.replace("</head>", f'<link rel="canonical" href="{canon_url}">\n</head>', 1)
+    h = h.replace("</head>", f'<link rel="canonical" href="{base}{path}"><meta property="og:url" content="{base}{path}"></head>', 1)
     return HTMLResponse(h, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_APP})
 
 @app.get("/v6/", response_class=HTMLResponse, include_in_schema=False)

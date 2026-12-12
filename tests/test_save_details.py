@@ -57,8 +57,13 @@ for eid, label in (
 
 check("no inline event-handler attributes in markup (CSP-safe)",
       not re.search(r"\son[a-z]+\s*=", markup, re.I))
-check("exactly two bare <script> tags (hashed inline scripts only), no external scripts",
-      html.lower().count("<script ") == 0 and html.count("<script>") == 2 and html.count("</script>") == 2)
+check("no external scripts in source template and all three blocks accounted for",
+      html.lower().count("<script ") == 0 and len(blocks) == 3 and html.count("</script>") == 3)
+check("served page loads only the same-origin versioned script and the hashed share block",
+      re.findall(r'<script[^>]* src="([^"]+)"', app.HOME_HTML) == ["/assets/app.js?v=" + app.JS_VERSION]
+      and re.findall(r"<script>(.*?)</script>", app.HOME_HTML, re.S) == [blocks[2]]
+      and app.HOME_JS == "\n".join(blocks[:2])
+      and app.JS_VERSION == hashlib.sha256(app.HOME_JS.encode()).hexdigest()[:16])
 
 csp = app.CSP_APP
 m = re.search(r"script-src ([^;]+)", csp)

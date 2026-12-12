@@ -18,9 +18,12 @@ def build_pdf(inp, L, now, comp, out_pdf, max_pass=4, ver='v6', head_extra='', b
     """One pass: the contents page links to the sections and page numbers are in the page footer."""
     if builder is None:
         raise ValueError("build_pdf needs the builder of the product to print (Complete Kundali Report or Life Book)")
-    d = tempfile.mkdtemp(); hp = os.path.join(d, 'r.html')
     html, R = builder(inp, L, now, comp)
     if head_extra: html = html.replace('</head>', head_extra + '</head>', 1)
     html = open_details_for_print(html)
-    open(hp, 'w').write(html); print_pdf(hp, out_pdf)
+    with tempfile.TemporaryDirectory() as work:
+        hp = os.path.join(work, "r.html")
+        with open(hp, "w", encoding="utf-8") as stream:
+            stream.write(html)
+        print_pdf(hp, out_pdf)
     return None, [], html

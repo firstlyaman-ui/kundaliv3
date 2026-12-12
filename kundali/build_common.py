@@ -76,10 +76,11 @@ class Report:
 <p style="text-align:center;font-family:Mukta;font-size:11.4pt"><b style="color:{MAROON}">भावार्थ:</b> {bh}</p>
 <div class="howto"><h3>यह पत्रिका कैसे पढ़ें</h3><ul class="pts">{"".join(f"<li>{x}</li>" for x in howto)}</ul></div></div>'''
     # ---------- खंड 1 ----------
-    def khand1(s):
+    def khand1(s, *, preview=False):
         c,P,N=s.c,s.P,s.P['notes']; T=s.T
         o='<div class="pg-jp">'+khand('खंड 1 · जन्म पत्रिका','जन्म के समय की गणना, पंचांग, कुंडलियाँ एवं दशाएँ')
         o+=s.sec(1,'janma','जन्म विवरण एवं जन्मकालीन पंचांग',kbk(birth_block(c,P),panchang_block(c))+f'<p class="fn">{N["janma_fn"]}</p>')
+        if preview: return o + '</div>'
         o+=s.sec(1,'avak','अवकहड़ा चक्र एवं घात चक्र',kbk(avakahada_block(c,P.get('nak_paya')),ghaat_block(c)+favourable_block(c)+'<div class="kvh">गुण-मिलान हेतु मुख्य बिंदु</div>'+f'<p class="small">{N["avak_note"]}</p>')+saral(N['avak_saral']),True)
         o+=s.sec(1,'graha','ग्रह स्पष्ट एवं जन्म कुंडली',planets_table(c,s.pj)+charts_page(c,P),True)
         o+=s.sec(1,'charts','चंद्र, नवांश एवं भाव चलित कुंडली · भाव स्पष्ट',charts_small(c,P.get('d9_note','जीवनसाथी, आंतरिक बल'))+'<div class="kvh">भाव स्पष्ट</div>'+bhava_table(c),True)

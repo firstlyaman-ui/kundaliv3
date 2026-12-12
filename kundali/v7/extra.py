@@ -659,6 +659,13 @@ def _fb_read(st, tok, bh):
     raw = st.get(_fb_key2(bh)) if bh else None
     if not raw and tok:
         raw = st.get(_fb_key(tok))
+    if raw:
+        import upi
+        try:
+            if time.time() - int(json.loads(raw).get("ts", 0)) >= upi.FEEDBACK_TTL:
+                return None
+        except (ValueError, TypeError, AttributeError):
+            return None
     return raw
 
 
@@ -667,9 +674,14 @@ def save_feedback(tok, bh, matches, failed=None):
     st = upi.store()
     if not st:
         return False
+    if not matches and not failed:
+        keys = {_fb_key2(bh), _fb_key(tok)}
+        items = [b for key in keys for b in st.list(key) if b['pathname'] == key]
+        if items:
+            st.delete(items)
+        return True
     body = json.dumps({'h': bh, 'matches': (matches or [])[:20], 'failed': (failed or [])[:20], 'ts': int(time.time())}, ensure_ascii=False).encode()
-    st.put(_fb_key2(bh), body, 'application/json', overwrite=True)
-    return True
+    return st.put(_fb_key2(bh), body, 'application/json', overwrite=True)
 
 
 def load_feedback(tok, bh):

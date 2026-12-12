@@ -141,12 +141,13 @@ class Dasha:
 
 _TR = {}
 def transit_signs(t):
-    key = (t.year, t.month, t.day // 10)
+    from ..engine import SID_MODE
+    key = (SID_MODE.get(), t.year, t.month, t.day)
+    if len(_TR) >= 50000: _TR.clear()
     if key not in _TR:
         import swisseph as swe
         j = swe.julday(t.year, t.month, t.day, 12)
         _TR[key] = (int(body(j, 'Jupiter')[0] // 30), int(body(j, 'Saturn')[0] // 30))
-        if len(_TR) > 50000: _TR.clear()
     return _TR[key]
 
 def transit_touch(cc, kind, t):
@@ -432,7 +433,7 @@ def engine(inp, L, now, computed, opts):
     ymode = vim_mode(opts)
     rect = rectify(inp, base, events, gender, feedback)
     used = rect['used']
-    use_pre = computed and rect['offset'] == 0 and opts == _norm(None) and getattr(computed[0], 'node', 'mean') == 'mean'
+    use_pre = computed and rect['offset'] == 0 and opts == _norm(getattr(computed[0], 'options', None)) and getattr(computed[0], 'node', 'mean') == opts['node']
     cc = computed[0] if use_pre else mkchart(inp, used, node=opts['node'])
     from .extra import (Chara, year_lord, tajik_yogas, mudda_year, month_grades, theme_windows,
                         FAMILY, job_vs_business, health_windows, muhurta_months, remedies, kp_promise,

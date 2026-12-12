@@ -62,7 +62,7 @@ def _pair_line(R, md, ad):
 def _x(s): return _h.escape(str(s), quote=False)
 
 
-def render(inp, L, now, E, F, R):
+def render(inp, L, now, E, F, R, *, preview=False):
     from ..v7.report_v7 import Lang
     from ..v7.lifebook import LAGNA_EN, LAGNA_HI
     from ..disclaimer import DISC_EN, DISC_HI, CONSULT
@@ -127,6 +127,14 @@ def render(inp, L, now, E, F, R):
               f'<div class="grid2"><div><p>{T("नाम", "Name")}: <b>{name}</b></p><p>{T("जन्म", "Born")}: {lg.d(birth)}, {birth.hour:02d}:{birth.minute:02d}, {_x(T(place_hi, place))}</p>'
               f'<p>{T("लग्न (जन्म के समय उदय राशि)", "Rising sign (ascendant)")}: <b>{lg.sg(lag)}</b><br>{T("चंद्र राशि", "Moon sign")}: <b>{lg.sg(F.ms)}</b></p>'
               f'<p class="small">{bt}</p>{_sens_line(F, P)}</div><div class="chart">{E.get("chart_svg") or ""}</div></div>')
+
+    if preview:
+        title = T(f'{nm_hi} · जीवन-पुस्तक', f'{nm_en} · Life Book')
+        html = page(_x(title), cover + glance + janma, 'en' if (L == 'en' or is_hl) else 'hi')
+        if is_hl:
+            from ..v7.authentic import hi_to_hinglish
+            return hi_to_hinglish(html)
+        return html
 
     # ---------------------------------------------------------------- 1. now and why
     now_b = []
@@ -269,7 +277,7 @@ def render(inp, L, now, E, F, R):
         _skipped()
         s9 = ''
 
-    meth = (f'<p>{P("यह पुस्तक नियमों से बनती है, किसी एआई से नहीं: एक ही जन्म-विवरण से हर बार वही पुस्तक। ग्रह-स्थिति स्विस एफेमेरिस से (लाहिरी अयनांश, पूर्ण-राशि भाव) निकाली गई है; दशा विंशोत्तरी है।", "This book is made by rules, not by an AI: the same birth details always give the same book. Planet positions come from the Swiss Ephemeris (Lahiri ayanamsa, whole-sign houses); periods are Vimshottari.")}</p>'
+    meth = (f'<p>{P("यह पुस्तक आपके जन्म विवरण, गणना की सेटिंग, दर्ज घटनाओं और आज की तारीख के आधार पर तय नियमों से बनती है। ग्रह-स्थिति स्विस एफेमेरिस से (ऊपर दिए गए अयनांश, पूर्ण-राशि भाव) निकाली गई है; दशा विंशोत्तरी है।", "This book uses calculation rules, your birth details, your settings, the events you enter and the date of the reading. Planet positions come from the Swiss Ephemeris (ayanamsa as listed above, whole-sign houses); periods are Vimshottari.")}</p>'
             f'<p>{P("हर पक्ष का स्तर आपकी कुंडली की तुलना हज़ारों कुंडलियों के सामान्य स्तर से करके तय होता है, इसलिए \"मज़बूत\" और \"कठिन\" सचमुच अलग-अलग कुंडलियों में अलग आते हैं।", "Each area’s level compares your chart with the usual range across many charts, so \"strong\" and \"hard\" genuinely differ from person to person.")}</p>'
             f'<p>{P(CONSULT[0], CONSULT[1])}</p><p class="small">{P(DISC_HI, DISC_EN)}</p><p class="small">© kundali.lifebook</p>')
     from ..trust import settings_html, sensitivity, sensitivity_text
@@ -396,5 +404,5 @@ def _ticks(E, T, P):
                 add(kd, w['start'].year, w['start'].month, any(m.get('kind') == kd and int(m.get('year') or 0) == w['start'].year for m in feedback))
     if not ticks:
         ticks.append(f'<p>{P("जब पिछले समय आपके जीवन से मेल खाएँ, यहाँ चिह्न लगा सकेंगे।", "When a past period matches your life, you can tick it here.")}</p>')
-    return (f'<div class="fb"><p>{P("नीचे बीते समय की खिड़कियाँ हैं। जो आपके जीवन से मिलें, उन्हें चुनें: पुस्तक जन्म-समय की जाँच दोबारा करेगी और तारीखें सुधरेंगी। चिह्न केवल इसी कुंडली के साथ रखे जाते हैं।", "Below are past windows. Tick the ones that matched your life: the book re-checks the birth time and the dates get sharper. Ticks are kept only with this chart.")}</p>'
+    return (f'<div class="fb"><p>{P("नीचे बीते समय की खिड़कियाँ हैं। जो आपके जीवन से मिलें, उन्हें चुनें: पुस्तक जन्म-समय की जाँच दोबारा करेगी और तारीखें सुधरेंगी। चिह्नों के विषय (स्वास्थ्य सहित) और तारीखें कुंडली के साथ 90 दिन रखी जाती हैं। हटाने के लिए सभी चिह्न हटाकर सहेजें।", "Below are past windows. Tick the ones that matched your life: the book re-checks the birth time and recalculates the dates using your feedback. Saving links event categories (including health) and dates to this chart for 90 days. Clear every tick and save to remove them.")}</p>'
             + ''.join(ticks[:20]) + f'<p><button type="button" class="icsbtn" data-kv3="feedback">{T("चिह्न सहेजें और पुस्तक फिर बनाएँ", "Save these ticks and rebuild the book")}</button></p></div>')

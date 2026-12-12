@@ -368,6 +368,8 @@ def all_requests(st):
         r["dup_status"] = [(x, (st_by_id.get(x, {}).get("decision") or {}).get("decision", "pending")) for x in r["dups"]]
     return sorted(recs, key=lambda r: -r["ts"]), by
 
+FEEDBACK_TTL = 90 * 86400
+
 def cleanup(st=None):
     """Lazy retention: screenshot 7d after decision, pending 14d, decided 90d, failed-login markers 1d."""
     st = st or store()
@@ -386,6 +388,8 @@ def cleanup(st=None):
     gone += [b for b in st.list("kv3/fail/") + st.list("kv3/rl/") if now - b["ts"] > 86400]
     gone += [b for b in st.list("kv3/sess/") if now - b["ts"] > SESSION_TTL]
     gone += [b for b in st.list("kv3/audit/") if now - b["ts"] > AUDIT_TTL]
+    for prefix in ("kv3/v7fb/", "kv3/v7fb2/"):
+        gone += [b for b in st.list(prefix) if now - b["ts"] >= FEEDBACK_TTL]
     if gone: st.delete(gone)
     return {"deleted": len(gone)}
 

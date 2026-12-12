@@ -33,10 +33,30 @@ def _jhora():
             from jhora.horoscope.chart import charts, strength, ashtakavarga
         _J=(drik,utils,charts,strength,ashtakavarga)
     return _J
-def pyjhora_data(Y,M,D,h,mi,s,tz,lat,lon):
+def pyjhora_data(Y,M,D,h,mi,s,tz,lat,lon,opts=None):
+    from .v7.tech import AYANAMSA_JH, norm_calc
+    from .engine import CALC_LOCK, configure_ephemeris
+    opts = norm_calc(opts)
+    with CALC_LOCK:
+        drik = _jhora()[0]
+        from jhora import const
+        old_mode = const._DEFAULT_AYANAMSA_MODE
+        old_nodes = const._use_true_nodes_for_rahu_ketu
+        def apply(mode, true_nodes):
+            const.set_node_mode(true_nodes)
+            drik.set_planet_list(set_rahu_ketu_as_true_nodes=true_nodes)
+            drik.set_ayanamsa_mode(mode)
+        try:
+            apply(AYANAMSA_JH[opts["ayanamsa"]], opts["node"] == "true")
+            return _pyjhora_data(Y,M,D,h,mi,s,tz,lat,lon)
+        finally:
+            apply(old_mode, old_nodes)
+            configure_ephemeris()
+
+def _pyjhora_data(Y,M,D,h,mi,s,tz,lat,lon):
     drik,utils,charts,strength,ashtakavarga=_jhora()
     with contextlib.redirect_stdout(io.StringIO()):
-        drik.set_ayanamsa_mode('LAHIRI'); utils.set_language('en')
+        utils.set_language('en')
         place=drik.Place('X',lat,lon,tz)
         jd=swe.julday(Y,M,D,h+mi/60+s/3600)
         R={}
@@ -63,8 +83,8 @@ def transits(c,now):
     tr['Jupiter_past']=[]
     return tr
 WAR_IST=(dt.date(1942,9,1),dt.date(1945,10,15))   # India ran clocks at UTC+6:30 (war time) in this window
-def make_chart(name,Y,M,D,h,mi,s,tz,lat,lon,place):
-    c=Chart(name,(Y,M,D,h,mi,s),tz,lat,lon,place)
+def make_chart(name,Y,M,D,h,mi,s,tz,lat,lon,place,node='mean'):
+    c=Chart(name,(Y,M,D,h,mi,s),tz,lat,lon,place,node=node)
     # show the war-time clock shift that the time zone already applies, so the birth block is honest about it
     if WAR_IST[0]<=dt.date(Y,M,D)<=WAR_IST[1] and abs(tz-6.5)<1e-6:
         c.war_corr='01:00:00'

@@ -119,10 +119,10 @@ def make_P(F,R,lg,inp):
     P=dict(hdr=lg.plain(hdr_hi,hdr_en),hdr_html=g(t(hdr_hi,hdr_en)),gender=g(t(gen_hi,gen_en)),time_t=g(t(time_hi,time_en)),
         place_hi=g(t(ph,pe)),country_hi=g(t(inp['country_hi'],inp['country_en'])),family=None,
         strip=g(t(strip_hi,strip_en)),cover_line=g(t(cl_hi,cl_en)),
-        badge2=g(t('द्वि-इंजन सत्यापित (स्विस एफ़ेमेरिस + पायजेहोरा)','Dual-engine verified (Swiss Ephemeris + PyJHora)')),
+        badge2=g(t('गणना विवरण परिशिष्ट में','Calculation details in appendix')),
         d9_note=g(t('आंतरिक बल, भविष्य में जीवनसाथी','inner strength; spouse in future') if child else t('जीवनसाथी, धर्म एवं आंतरिक बल','spouse, dharma and inner strength')),
         pl_ratio=None,adpd_mds=mds,
-        ver_title=t('सत्यापन: पायजेहोरा एवं स्वतंत्र पंचांग इंजन से मिलान','Verification: cross-check with PyJHora'),
+        ver_title=t('ग्रह स्थितियों की तुलना','Comparison of chart positions'),
         closing_wish=g(t('आपका एवं आपके परिवार का जीवन मंगलमय हो।','Wishing you and your family a happy and auspicious life.') if not child else t('बालक का जीवन स्वस्थ, सुखी एवं मंगलमय हो।','Wishing the child a healthy, happy and auspicious life.')),
         notes=notes,invocation=True,_per=per,_ph=ph,_pe=pe)
     return P
@@ -391,13 +391,13 @@ def k3args(R):
     rows.append([T('षड्बल','Shadbala'),'—',T('पायजेहोरा से','from PyJHora'),ok(T('पायजेहोरा के मान दिखाए','PyJHora values shown'))])
     rows.append([T('विंशोत्तरी दशा','Vimshottari dasha'),T('वास्तविक नाक्षत्र वर्ष','true sidereal year'),'—',ok(T('±1 दिन सामान्य','±1 day is normal'))])
     body=table([T('विषय','Item'),T('हमारी गणना (स्विस एफ़ेमेरिस)','Our calculation (Swiss Ephemeris)'),T('पायजेहोरा मिलान','PyJHora cross-check'),T('परिणाम','Result')],rows,'d')
-    body+=f'<p class="fn">{T("इस पत्रिका के लग्न एवं ग्रह-अंश दो स्वतंत्र ज्योतिषीय इंजनों (स्विस एफ़ेमेरिस एवं पायजेहोरा) से उसी समय गणना करके मिलाए गए हैं; अंतर ऊपर कोणीय सेकंड (″) में है।","The ascendant and planet degrees in this chart were computed at request time by two independent engines (Swiss Ephemeris and PyJHora) and compared; differences above are in arc-seconds (″).")}</p>'
+    body += '<p class="fn">' + T("दोनों गणनाएँ स्विस एफ़ेमेरिस का उपयोग करती हैं। अंतर कोणीय सेकंड में हैं।","Both calculations use Swiss Ephemeris. Differences are in arcseconds. The table compares placements, not predictions.") + '</p>'
     k=R.F.cur_ad
     dn=(f'<p class="formal">{T("विंशोत्तरी दशा की तिथियाँ अलग-अलग सॉफ़्टवेयर में प्रायः ±1 दिन (कभी-कभी प्रत्यंतर में 2–4 दिन) भिन्न आती हैं, क्योंकि वे वर्ष की लंबाई (365.25 दिन, 360 दिन अथवा वास्तविक नाक्षत्र सौर वर्ष 365.25636 दिन) एवं चंद्रमा की सेकंड-स्तर की स्थिति अलग-अलग लेते हैं। इस पत्रिका का नियम: वास्तविक नाक्षत्र सौर वर्ष (जगन्नाथ होरा का मानक)।","Vimshottari dates often differ by ±1 day between programs (sometimes 2–4 days for pratyantars), because they use different year lengths (365.25 days, 360 days or the true sidereal solar year of 365.25636 days) and slightly different Moon positions. This chart uses the true sidereal solar year (the Jagannatha Hora standard).")}</p>'
         +f'<p class="formal">{g(t(f"उदाहरण: वर्तमान {PL_HI[k[0]]}–{PL_HI[k[1]]} अंतर्दशा हमारी गणना में {d_bi(R.T[k][0])} से {d_bi(R.T[k][1])} तक है; किसी अन्य वर्ष-मान वाले सॉफ़्टवेयर में यह एक दिन आगे-पीछे दिख सकती है। ग्रहों की राशि, नक्षत्र एवं फलादेश पर इसका कोई प्रभाव नहीं पड़ता।",f"Example: the current {k[0]}–{k[1]} antardasha runs from {d_bi(R.T[k][0])} to {d_bi(R.T[k][1])} in our calculation; software with another year length may show it a day earlier or later. This does not affect signs, nakshatras or readings."))}</p>'
         +saral(T('दशा की तारीख़ में एक दिन का फ़र्क़ सॉफ़्टवेयर के हिसाब-किताब का है, ग़लती नहीं।','A one-day difference in dasha dates comes from how the software counts, not from an error.')))
     loc=c.local; per=P['_per']
-    meth=[T('<b>द्वि-इंजन मिलान:</b> लग्न एवं नवग्रह स्पष्ट स्विस एफ़ेमेरिस और पायजेहोरा दोनों से स्वतंत्र रूप से जाँचे गए हैं (ऊपर सत्यापन तालिका)।','<b>Dual-engine check:</b> the ascendant and planet longitudes are checked independently with Swiss Ephemeris and PyJHora (verification table above).'),
+    meth=[T('पायजेहोरा और मुख्य गणना के अंशों का अंतर ऊपर देखें।','See the table above for differences between the chart and PyJHora placements.'),
           g(t(f"<b>स्थान एवं समय:</b> {P['_ph']}, {coord(c.lat,'उ','द')}, {coord(c.lon,'पू','प')}; जन्म समय {per[0]} {hms(loc)} घंटे ({tz_label(c.tz)})।",f"<b>Place and time:</b> {P['_pe']}, {coord(c.lat,'N','S')}, {coord(c.lon,'E','W')}; birth time {hms(loc)} hrs ({per[1]}, UTC{'+' if c.tz>=0 else '−'}{int(abs(c.tz))}:{int(round(abs(c.tz)*60))%60:02d}).")),
           T('<b>गोपनीयता:</b> यह पत्रिका अनुरोध के समय बनाई गई है; जन्म-विवरण कहीं संग्रहीत नहीं किया गया।','<b>Privacy:</b> this chart was generated at request time; the birth details were not stored anywhere.')]
     return body,dn,meth

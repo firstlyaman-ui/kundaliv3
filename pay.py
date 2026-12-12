@@ -70,6 +70,7 @@ def _chart(p):
     hh, mm, *ss = [int(x) for x in str(g("time") or "0:0").split(":")]
     tzn = (g("tz_name") or "").strip()
     tz = g("tz")
+    if g("fold") == 1 and tzn: tzn += "#second"
     return {"d": str(g("date")), "t": "%02d:%02d:%02d" % (hh, mm, ss[0] if ss else 0),
             "la": "%.4f" % float(g("lat")), "lo": "%.4f" % float(g("lon")),
             "z": tzn or ("%.2f" % float(tz) if tz is not None else ""), "c": g("clock") or "",
@@ -98,6 +99,7 @@ def bind_hash_v1(req) -> str:
     d = req.model_dump(exclude={"lang", "ver", "time_sure", "events", "life", "feedback", "failed", "v7_calc"})
     def canon(p):
         if not p: return None
+        if p.get("fold") in (None, 0): p.pop("fold", None)
         p = dict(p, name_hi=None)   # the Hindi spelling is display-only: correcting it never changes what was paid for
         return {k: (round(v, 5) if isinstance(v, float) else (v.strip() if isinstance(v, str) else v))
                 for k, v in sorted(p.items()) if k != "partner" and not (k in ("clock", "called") and not v)}   # an unset clock keeps old unlocks valid

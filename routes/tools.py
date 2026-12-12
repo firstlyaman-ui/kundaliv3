@@ -30,7 +30,9 @@ def api_panchang(r: PanchangReq):
     if tz is None:
         try: tz = dt.datetime(d.year, d.month, d.day, 12, tzinfo=ZoneInfo(r.tz_name or "Asia/Kolkata")).utcoffset().total_seconds() / 3600
         except (ValueError, KeyError, OSError): raise HTTPException(422, "Unknown time zone")
-    return JSONResponse(day_panchang(d, r.lat, r.lon, tz, r.place.strip() or f"{r.lat:.2f}, {r.lon:.2f}"), headers={"Cache-Control": "no-store"})
+    from kundali.v7.tech import calc_context
+    with calc_context(None):
+        return JSONResponse(day_panchang(d, r.lat, r.lon, tz, r.place.strip() or f"{r.lat:.2f}, {r.lon:.2f}"), headers={"Cache-Control": "no-store"})
 
 def _facts(p: Person):
     from kundali.tools import chart_facts, numbers_for, fallback_answers, chat_prompt

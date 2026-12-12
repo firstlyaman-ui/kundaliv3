@@ -8,8 +8,19 @@ import swisseph as swe, datetime as dt, math, os
 # exact Swiss Ephemeris data files (1800-2399, from the JPL long ephemeris); without them the library falls back to a
 # shorter built-in model that can differ by about a second of arc
 EPHE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'vendor', 'jhora', 'data', 'ephe')
-swe.set_ephe_path(EPHE_DIR)
-swe.set_sid_mode(swe.SIDM_LAHIRI)
+from contextvars import ContextVar
+from threading import RLock
+
+# PyJHora changes process-wide state. Swiss Ephemeris also has per-thread state.
+CALC_LOCK = RLock()
+SID_MODE = ContextVar("sidereal_mode", default=swe.SIDM_LAHIRI)
+NODE_MODE = ContextVar("node_mode", default="mean")
+
+def configure_ephemeris():
+    swe.set_ephe_path(EPHE_DIR)
+    swe.set_sid_mode(SID_MODE.get())
+
+configure_ephemeris()
 FL = swe.FLG_SWIEPH | swe.FLG_SIDEREAL | swe.FLG_SPEED
 SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces']
 SIGNS_HI = ['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन']
@@ -40,19 +51,32 @@ def dms(x,sec=True):
     d=x%30; t=round(d*3600) if sec else round(d*60)*60
     if sec: return f"{t//3600}°{t%3600//60:02d}′{t%60:02d}″"
     return f"{t//3600}°{t%3600//60:02d}′"
-def nak_of(lon): n=int(lon//(40/3)); p=int((lon%(40/3))//(10/3))+1; return n,p
+def sector(lon, count):
+    # Correct both directions of float rounding against the actual sector edges.
+    x = lon % 360
+    i = min(count - 1, int(x * count / 360))
+    if i and x < (i * 360) / count:
+        return i - 1
+    if i + 1 < count and x >= ((i + 1) * 360) / count:
+        return i + 1
+    return i
+
+def nak_of(lon):
+    star, quarter = divmod(sector(lon, 108), 4)
+    return star, quarter + 1
 
 def body(jd,name):
     if name=='Ketu':
         x=body(jd,'Rahu'); return ((x[0]+180)%360, x[1])
     if name=='TrueKetu':
         x=body(jd,'TrueRahu'); return ((x[0]+180)%360, x[1])
+    if name=='Rahu' and NODE_MODE.get()=='true': name='TrueRahu'
     r=swe.calc_ut(jd,IDS[name],FL)[0]; return (r[0], r[3])
 def asc_of(jd,lat,lon): return swe.houses_ex(jd,lat,lon,b'W',swe.FLG_SIDEREAL)[1]
 
 def sub_lords(lon, levels=3):
     """KP-style: star lord, sub lord, sub-sub lord (Vimshottari proportions)"""
-    n=int(lon//(40/3)); start=n*(40/3); span=40/3; lord_i=n%9; out=[VIM[lord_i]]
+    n=nak_of(lon)[0]; start=n*(40/3); span=40/3; lord_i=n%9; out=[VIM[lord_i]]
     pos=lon-start
     for _ in range(levels-1):
         acc=0
@@ -70,19 +94,19 @@ def varga_sign(lon, n):
     if n==2: return (4 if d<15 else 3) if odd else (3 if d<15 else 4)
     if n==3: return (s+4*int(d//10))%12
     if n==4: return (s+3*int(d//7.5))%12
-    if n==7: return ((s if odd else s+6)+int(d//(30/7)))%12
-    if n==9: return int(lon//(10/3))%12
+    if n==7: return ((s if odd else s+6)+sector(lon,84)%7)%12
+    if n==9: return sector(lon,108)%12
     if n==10: return ((s if odd else s+8)+int(d//3))%12
     if n==12: return (s+int(d//2.5))%12
     if n==16: return ((0 if mov else 4 if fix else 8)+int(d//1.875))%12
     if n==20: return ((0 if mov else 8 if fix else 4)+int(d//1.5))%12
     if n==24: return ((4 if odd else 3)+int(d//1.25))%12
-    if n==27: return int(lon//(10/9))%12
+    if n==27: return sector(lon,324)%12
     if n==30:
         if odd: return 0 if d<5 else 10 if d<10 else 8 if d<18 else 2 if d<25 else 6
         return 1 if d<5 else 5 if d<12 else 11 if d<20 else 9 if d<25 else 7
     if n==40: return ((0 if odd else 6)+int(d//0.75))%12
-    if n==45: return ((0 if mov else 4 if fix else 8)+int(d//(2/3)))%12
+    if n==45: return ((0 if mov else 4 if fix else 8)+sector(lon,540)%45)%12
     if n==60: return (s+int(d*2))%12
     raise ValueError(n)
 VARGAS=[1,2,3,4,7,9,10,12,16,20,24,27,30,40,45,60]
@@ -101,6 +125,7 @@ VARGA_NAME={1:('Rashi','जन्म (राशि)','body, overall life','श�
 
 class Chart:
     def __init__(self,name,ymdhms,tz,lat,lon,place,node='mean'):
+        configure_ephemeris()
         self.name=name; self.ymdhms=ymdhms; self.tz=tz; self.lat=lat; self.lon=lon; self.place=place
         self.node=node if node in ('mean','true') else 'mean'
         y,m,d,h,mi,s=ymdhms; self.jd=jd_ut(y,m,d,h,mi,s,tz); self.local=dt.datetime(y,m,d,h,mi,s)
@@ -184,7 +209,7 @@ class Chart:
     # ---- panchang
     def panchang(self):
         jd=self.jd; su=self.pos['Sun']; mo=self.pos['Moon']
-        el=(mo-su)%360; t=int(el//12); yg=int(((su+mo)%360)//(40/3)); kr=int(el//6)
+        el=(mo-su)%360; t=int(el//12); yg=sector(su+mo,27); kr=int(el//6)
         TITHI=['प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी']
         TITHI_EN=['Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi']
         if t<15: paksha=('शुक्ल','Shukla'); tn=(TITHI[t] if t<14 else 'पूर्णिमा', TITHI_EN[t] if t<14 else 'Purnima')
@@ -210,7 +235,7 @@ class Chart:
             return hi
         elong=lambda j:(body(j,'Moon')[0]-body(j,'Sun')[0])%360
         tithi_end=find_end(elong,(t+1)*12%360)
-        nak_end=find_end(lambda j:body(j,'Moon')[0],((int(mo//(40/3))+1)*(40/3))%360)
+        nak_end=find_end(lambda j:body(j,'Moon')[0],((nak_of(mo)[0]+1)*(40/3))%360)
         yoga_end=find_end(lambda j:(body(j,'Moon')[0]+body(j,'Sun')[0])%360,((yg+1)*(40/3))%360)
         kar_end=find_end(elong,((kr+1)*6)%360)
         # sunrise/sunset (Hindu: centre of disc, no refraction AND upper limb with refraction both available)
@@ -227,7 +252,7 @@ class Chart:
         day_sr=sr_c if self.jd>=sr_c else swe.rise_trans(day0-1,swe.SUN,swe.CALC_RISE|swe.BIT_DISC_CENTER|swe.BIT_NO_REFRACTION,geo,1013.25,25)[1][0]
         isht=(self.jd-day_sr)*24*2.5  # ghati from the sunrise that began this Hindu day (never negative)
         # Moon star entry/exit, bhayat/bhabhog
-        nlen=40/3; ns=int(mo//nlen)*nlen
+        nlen=40/3; ns=nak_of(mo)[0]*nlen
         j=jd
         while True:
             v=body(j-0.02,'Moon')[0]
@@ -288,7 +313,7 @@ class Chart:
             if abs(d)<1e-8: break
         return j
     def vimshottari(self,levels=3,mode='truesid',horizon=120):
-        mo=self.pos['Moon']; nk=mo/(40/3); i=int(nk)%9; frac=nk-int(nk)
+        mo=self.pos['Moon']; nk=mo*3/40; i=int(nk)%9; frac=nk-int(nk)
         startY=-frac*VY[VIM[i]]; out=[]
         def rec(li,sy,ly,lvl,path):
             cur=sy
@@ -346,7 +371,7 @@ class Chart:
 YOGINI=[('Mangala','मंगला','Moon',1),('Pingala','पिंगला','Sun',2),('Dhanya','धान्या','Jupiter',3),('Bhramari','भ्रामरी','Mars',4),
         ('Bhadrika','भद्रिका','Mercury',5),('Ulka','उल्का','Saturn',6),('Siddha','सिद्धा','Venus',7),('Sankata','संकटा','Rahu',8)]
 def yogini(chart,levels=2,cycles=2,mode='truesid'):
-    mo=chart.pos['Moon']; nk=mo/(40/3); n=int(nk); frac=nk-n
+    mo=chart.pos['Moon']; nk=mo*3/40; n=int(nk); frac=nk-n
     i=((n+1)+3)%8-1   # (nakshatra number + 3) mod 8, 1-based; 0 -> 8th
     if i<0: i=7
     y0=YOGINI[i][3]; cur=-frac*y0; out=[]

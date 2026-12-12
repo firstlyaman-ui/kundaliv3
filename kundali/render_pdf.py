@@ -331,8 +331,30 @@ def vt(items):
     """items: [(status, when, text)]"""
     return '<div class="vt">'+''.join(f'<div class="it" style="--c:{COL[s]}"><div class="card"><span class="when">{w}</span>{st(s)}<br>{t}</div></div>' for s,w,t in items)+'</div>'
 # ---------------- PDF ----------------
+def browser_path():
+    import shutil
+    return next((path for name in ("google-chrome", "chromium", "chromium-browser")
+                 if (path := shutil.which(name))), None)
+
 def print_pdf(html_path,pdf_path):
-    subprocess.run(["google-chrome","--headless=new","--disable-gpu","--no-pdf-header-footer","--generate-pdf-document-outline","--virtual-time-budget=20000","--run-all-compositor-stages-before-draw",f"--print-to-pdf={pdf_path}",f"file://{html_path}"],capture_output=True,timeout=300)
+    binary = browser_path()
+    if not binary:
+        raise FileNotFoundError("Chrome or Chromium is required for PDF export")
+    # A separate profile avoids reusing a running desktop browser or its history.
+    import tempfile
+    with tempfile.TemporaryDirectory() as work:
+        output = Path(work) / "report.pdf"
+        subprocess.run([binary, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                        f"--user-data-dir={work}/profile", "--generate-pdf-document-outline",
+                        "--virtual-time-budget=20000", "--run-all-compositor-stages-before-draw",
+                        f"--print-to-pdf={output}", Path(html_path).resolve().as_uri()],
+                       capture_output=True, timeout=120, check=True)
+        with output.open("rb") as doc:
+            if doc.read(5) != b"%PDF-":
+                raise OSError("Chrome did not return a PDF")
+        import shutil
+        shutil.copyfile(output, pdf_path)
+
 def page_texts(pdf_path):
     out=subprocess.run(["pdftotext","-layout",str(pdf_path),"-"],capture_output=True,text=True).stdout
     return out.split('\f')[:-1] if out.endswith('\f') else out.split('\f')

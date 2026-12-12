@@ -38,7 +38,26 @@ def make_report(ver: str, inp, L: str, now, comp, pages=None):
     convert = (L == "hl" and ver not in BOOKS)
     build_L = "hi" if convert else L
     fn = BUILD[ver]
-    html, R = fn(inp, build_L, now, comp, pages) if pages is not None else fn(inp, build_L, now, comp)
+    from .v7.tech import calc_context
+    with calc_context(inp.get("v7_calc") if ver in BOOKS else None):
+        html, R = fn(inp, build_L, now, comp, pages) if pages is not None else fn(inp, build_L, now, comp)
     if convert:
         html = html_to_hinglish(html)
     return html, R
+
+
+def make_preview(ver, inp, L, now, comp):
+    """Only render public sections. Private chapters and calendar never enter the response."""
+    from .v7.tech import calc_context
+    with calc_context(inp.get("v7_calc") if ver in BOOKS else None):
+        if ver == "v6":
+            from .report import build_html
+            from .combined.merge import V6_PRINT_CSS, V6_TYPE_CSS, customer_words
+            html, _ = build_html(inp, "hi" if L == "hl" else L, now, comp, preview=True)
+            html = customer_words(html.replace("</head>", f"<style>{V6_PRINT_CSS}{V6_TYPE_CSS}</style></head>", 1))
+            return html_to_hinglish(html) if L == "hl" else html
+        from .books.base import prepare
+        from .books import lifebook, diary
+        book = {"v7": lifebook, "v8": diary}[ver]
+        prepared, E, F, R = prepare(inp, L, now, comp)
+        return book.render(prepared, L, now, E, F, R, preview=True)

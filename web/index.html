@@ -213,8 +213,8 @@ iframe{width:100%;height:100%;border:0;background:#ece7df;display:block}
 .pay .fine{margin:12px 2px 0;font-size:12px;line-height:1.45;color:var(--muted);text-align:center}.pay .fine a{color:inherit}
 .pay .x{position:absolute;right:14px;top:14px;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%}
 .stool .btn{white-space:nowrap}
-.legal{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.legal a{color:inherit;font-weight:600}.legal a.oss{font-weight:400;opacity:.8;font-size:max(12.5px,.92em)}
-footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
+.legal{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.legal a{color:inherit;font-weight:600}.legal a.oss{font-weight:400;opacity:1;font-size:max(12.5px,.92em)}
+footer .copy{display:block;margin-top:8px;font-size:12px;opacity:1}
 .pay .consent{display:flex;gap:10px;align-items:flex-start;margin:0 2px 14px;padding:10px 12px;border-radius:14px;background:var(--paper2);font-size:13px;line-height:1.45;color:var(--ink2);cursor:pointer}.pay .consent input{-webkit-appearance:checkbox;appearance:auto;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;min-height:0;width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--acc);cursor:pointer}.pay .consent a{color:inherit;font-weight:600}.pay .consent.need{outline:2px solid #d4351c;outline-offset:1px}
 .pay .upi.na .upitop{filter:blur(7px);opacity:.35;pointer-events:none;user-select:none}.pay .upi.na .upitop+.natip{display:block}.pay .natip{display:none;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink2);margin:-6px 0 10px}
 @media (prefers-reduced-motion:reduce){.pay,.pay-bg{transition:none}}
@@ -349,16 +349,17 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
  <section class="hero">
   <h1>Your full <span>janma patrika</span>, in the language you read.</h1>
   <p>Charts, dashas, yogas and simple remedies, in English, Hindi or both.</p>
-  <p>Every chart is calculated precisely from your birth date, time and place, so the same details always give the same report, never a random AI answer. No fear-based predictions, no paid question packs; remedies are simple suggestions, not guarantees.</p>
-  <p lang="hi" class="hero-hi">हर कुंडली आपकी जन्म-तिथि, समय और स्थान से सटीक गणना करके बनती है, इसलिए एक ही विवरण से हर बार वही रिपोर्ट मिलती है, कोई अंदाज़ा नहीं। डराने वाली भविष्यवाणी नहीं, अलग से पैसे वाले प्रश्न नहीं; उपाय सीधे सुझाव हैं, गारंटी नहीं।</p>
+  <p>Your birth details and calculation settings determine the chart. Readings can change as time passes or when you add life events. Remedies are optional suggestions.</p>
+  <p lang="hi" class="hero-hi">कुंडली आपके जन्म विवरण और गणना की सेटिंग से बनती है। समय बीतने या जीवन की घटनाएँ जोड़ने पर फलादेश बदल सकता है। उपाय वैकल्पिक सुझाव हैं।</p>
    <nav class="toolstrip" aria-label="Free tools"><span>Free tools · <span lang="hi">मुफ़्त</span>:</span><a href="/tools#pan">Today’s Panchang</a><a href="/tools#ask">Ask your kundali</a><a href="/tools#car">Career finder</a><a href="/tools#card">Share card</a></nav>
  </section>
  <form class="card mat" id="form" novalidate autocomplete="off">
   <h2 class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Birth details</h2>
   <div class="savedbox" id="savedwrap" hidden>
+   <button type="button" class="link" id="eraseDevice">Remove personal data from this browser · इस ब्राउज़र से निजी डेटा हटाएँ</button>
    <div id="savedui" hidden>
     <div class="saved-head"><span class="lbl" id="savedlbl">Saved profiles <span lang="hi">· सहेजे हुए विवरण</span></span>
-     <button type="button" class="link" id="savedclear">Clear all <span lang="hi">· सभी हटाएँ</span></button></div>
+     <button type="button" class="link" id="savedclear">Clear profiles <span lang="hi">· विवरण हटाएँ</span></button></div>
     <label class="sr" for="savedpick">Saved profiles</label>
     <select id="savedpick" aria-label="Saved profiles"></select>
     <div class="saved-acts">
@@ -383,14 +384,15 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
    <div class="f w4"><span class="lbl" id="gl">Gender</span>
     <div class="seg" role="radiogroup" aria-labelledby="gl" data-seg="gender" style="display:grid"><span class="thumb"></span>
      <button type="button" role="radio" aria-checked="true" data-v="M">Male</button><button type="button" role="radio" aria-checked="false" data-v="F">Female</button></div></div>
-   <div class="f w4 half"><label for="date">Date of birth</label><input id="date" type="date" required min="1800-01-01" max="2100-12-31"></div>
+   <div class="f w4 half"><label for="date">Date of birth</label><input id="date" type="date" required min="1900-01-01"></div>
    <div class="f w4 half"><label for="time">Time of birth</label><input id="time" type="time" step="1" required></div>
+   <div class="f w12" id="foldbox" hidden><label for="fold">Repeated local time when clocks turn back</label><select id="fold"><option value="">Choose occurrence</option><option value="0">First occurrence (earlier)</option><option value="1">Second occurrence (later)</option></select></div>
    <label class="consent tsure" style="grid-column:1/-1;margin-top:2px"><input type="checkbox" id="tsure"> <span>Birth time is from a record (hospital or certificate). <span lang="hi">जन्म-समय रिकॉर्ड से है।</span> Adds the fine divisional charts (D10, D7, D4, D12, D60).</span></label>
    <div class="btcta" style="grid-column:1/-1"><button type="button" class="link" id="btopen">Not sure of the birth time? Verify it with a few questions <span lang="hi">· जन्म-समय पक्का नहीं? कुछ प्रश्नों से जाँचें</span></button></div>
    <div class="f w12"><label for="place">Place of birth</label>
     <input id="place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug">
     <div class="sug glass" id="sug" role="listbox"></div>
-    <div class="coords" id="coords"><span class="hint">Pick a place from the list, or enter coordinates by hand.</span></div>
+    <div class="coords" id="coords"><span class="hint">Select a city or enter coordinates. Supported latitudes range from 66.5° S to 66.5° N.</span></div>
    </div>
    <div class="f w12" id="manual" hidden><div class="grid">
     <div class="f w4 half"><label for="lat">Latitude (° N +)</label><input id="lat" inputmode="decimal" placeholder="26.7606"></div>
@@ -404,13 +406,14 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
     </div></details>
   </div>
   <div class="sw" style="margin-top:14px"><div><b>Add partner for guna milan</b><span>Ashtakoota matching (36 points) and a manglik check, added to the report.</span></div>
-   <button type="button" class="tog" id="ptog" role="switch" aria-checked="false" aria-label="Add partner"></button></div>
-  <div class="partner" id="partner"><div class="grid">
+   <button type="button" class="tog" id="ptog" aria-controls="partner" role="switch" aria-checked="false" aria-label="Add partner"></button></div>
+  <div class="partner" id="partner" inert aria-hidden="true"><div class="grid">
    <div class="f w12"><label for="p_name">Partner's name</label><input id="p_name" maxlength="80" placeholder="Full name"></div>
    <div class="f w4"><span class="lbl" id="pgl">Gender</span><div class="seg" role="radiogroup" aria-labelledby="pgl" data-seg="p_gender" style="display:grid"><span class="thumb"></span>
     <button type="button" role="radio" aria-checked="false" data-v="M">Male</button><button type="button" role="radio" aria-checked="true" data-v="F">Female</button></div></div>
-   <div class="f w4 half"><label for="p_date">Date of birth</label><input id="p_date" type="date" min="1800-01-01" max="2100-12-31"></div>
+   <div class="f w4 half"><label for="p_date">Date of birth</label><input id="p_date" type="date" min="1900-01-01"></div>
    <div class="f w4 half"><label for="p_time">Time of birth</label><input id="p_time" type="time" step="1"></div>
+   <div class="f w12" id="p_foldbox" hidden><label for="p_fold">Repeated local time when clocks turn back</label><select id="p_fold"><option value="">Choose occurrence</option><option value="0">First occurrence (earlier)</option><option value="1">Second occurrence (later)</option></select></div>
    <div class="f w12"><label for="p_place">Place of birth</label><input id="p_place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p_sug">
     <div class="sug glass" id="p_sug" role="listbox"></div><div class="coords" id="p_coords"><span class="hint">Pick a place from the list.</span></div></div>
   </div></div>
@@ -438,7 +441,7 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
     </div>
     <p class="vnote">Optional marriage matching (Ashtakoota + Mangal) uses the partner details above, included in the Life Book at ₹699. <span lang="hi">वैकल्पिक विवाह-मिलान (अष्टकूट + मंगल) ऊपर के साथी-विवरण से, जीवन-पुस्तक में ₹699 में शामिल।</span></p>
     <details class="v7adv" id="v7adv"><summary>Advanced calculation options <span lang="hi">· उन्नत गणना विकल्प</span></summary>
-     <p class="vnote">Defaults stay Lahiri ayanamsa, mean node, and a 365.25-day year. Changing these rebuilds the same story with a different traditional convention. <span lang="hi">पूर्व-निर्धारित: लाहिरी अयनांश, मध्यम नोड, 365.25 दिन का वर्ष।</span></p>
+     <p class="vnote">Defaults stay Lahiri ayanamsa, mean node, and a true sidereal year. Changing these rebuilds the same story with a different traditional convention. <span lang="hi">पूर्व-निर्धारित: लाहिरी अयनांश, मध्यम नोड, वास्तविक नाक्षत्र वर्ष।</span></p>
      <div class="lq">
       <label>Ayanamsa <span lang="hi">· अयनांश</span><select id="v7_ayanamsa"><option value="lahiri" selected>Lahiri (default)</option><option value="kp">KP (Krishnamurti)</option><option value="raman">Raman</option></select></label>
       <label>Rahu–Ketu <span lang="hi">· नोड</span><select id="v7_node"><option value="mean" selected>Mean node (default)</option><option value="true">True node</option></select></label>
@@ -517,7 +520,8 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
   <button type="button" role="radio" aria-checked="true" data-p="v6"><b id="p4b">Complete report · ₹599</b><small id="p4s">Full birth-chart report <span lang="hi">· पूरी जन्म-पत्रिका</span></small></button></div>
  <div class="pp"><s id="ppold" hidden>₹599</s><b id="ppnow">₹599</b><span id="ppnote">total for one report · incl. all taxes</span></div>
  <ul><li id="ppinc"><span>Every section, all three languages, PDF and audio · <span lang="hi">सभी खंड, तीनों भाषाएँ, PDF और ऑडियो</span></span></li></ul>
- <p class="fine" id="payabout">Calculated with Swiss Ephemeris, Lahiri ayanamsa and whole-sign houses. The same birth details always give the same report. No fear-based predictions, no paid question packs. Remedies are optional guidance, not guarantees. <span lang="hi">गणना Swiss Ephemeris, लाहिरी अयनांश और पूर्ण-राशि भाव से। एक ही जन्म विवरण से हर बार वही रिपोर्ट। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं।</span></p>
+ <p class="fine" id="payabout">We use Swiss Ephemeris and default to Lahiri ayanamsa. Your settings, events and the reading date can affect the report. No fear-based predictions, no paid question packs. Remedies are optional guidance, not guarantees. <span lang="hi">गणना Swiss Ephemeris से होती है। लाहिरी अयनांश डिफ़ॉल्ट है। सेटिंग, घटनाओं और तारीख के अनुसार रिपोर्ट बदल सकती है। कोई भय-आधारित भविष्यवाणी नहीं, कोई सशुल्क प्रश्न-पैक नहीं। उपाय वैकल्पिक मार्गदर्शन हैं, गारंटी नहीं।</span></p>
+ <p class="fine">Unlocks stay in this browser on this device. Save your payment ID or UTR. If you clear site data or change devices, <a href="/contact" target="_blank" rel="noopener">contact support</a> with that reference for a purchase check. Unlocks do not transfer automatically. <span lang="hi">अनलॉक इसी ब्राउज़र में रहता है। डिवाइस बदलने पर भुगतान आईडी या UTR के साथ सहायता लें।</span></p>
  <form class="cpn" id="cpnf" autocomplete="off"><input id="cpn" maxlength="24" placeholder="Coupon code" aria-label="Coupon code" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="cpnapply" type="submit">Apply</button></form>
  <p class="cpnmsg" id="cpnmsg" role="status"></p>
  <div class="ptabs" id="ptabs" hidden role="tablist"><button type="button" class="on" data-m="upi" role="tab">Pay via UPI</button><button type="button" data-m="rzp" role="tab">Card / other</button></div>
@@ -601,12 +605,20 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
     var o = { name: name, gender: gender, date: date, time: time, place: place };
     if (withSure) o.time_sure = !!p.time_sure;
     if (p.manual) o.manual = true;
+    if (p.clock === "calcutta" || p.clock === "bombay") o.clock = p.clock;
+    if (p.called) o.called = String(p.called).slice(0, 40);
+    if (p.name_hi) o.name_hi = String(p.name_hi).slice(0, 80);
+    if (p.fold === 0 || p.fold === 1) o.fold = p.fold;
     return o;
   }
 
   function fingerprint(rec) {
     var p = rec.partner;
-    return [rec.name, rec.date, rec.time, rec.gender, p ? (p.name + "|" + p.date + "|" + p.time) : ""].join("|");
+    function identity(x) {
+      return x && [x.name, x.date, x.time, x.gender, x.fold, x.clock,
+                   x.place.tz_name, x.place.tz];
+    }
+    return JSON.stringify([identity(rec), identity(p)]);
   }
 
   function normalize(rec, keepId) {
@@ -625,6 +637,9 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:.75}
       place: core.place,
       manual: !!rec.manual
     };
+    for (var field of ["clock", "called", "name_hi", "fold"]) {
+      if (core[field] != null) out[field] = core[field];
+    }
     if (rec.partner) {
       var pr = cleanPerson(rec.partner, false);
       if (pr) out.partner = pr;
@@ -773,8 +788,13 @@ addEventListener('scroll',()=>$('bar').classList.toggle('small',scrollY>24),{pas
 /* place search: Open-Meteo geocoder (English + Hindi names) */
 function placeSearch(id){const inp=$(id),box=$(id==='place'?'sug':'p_sug'),co=$(id==='place'?'coords':'p_coords');let t,ctl,items=[],act=-1;
  const close=()=>{box.classList.remove('on');inp.setAttribute('aria-expanded','false');act=-1};
- const pick=async it=>{close();inp.value=[it.name,it.admin1,it.country].filter(Boolean).join(', ');
-  const p={name:it.name,lat:it.latitude,lon:it.longitude,tz_name:it.timezone||'UTC',country:it.country||'',admin1:it.admin1||'',place_hi:''};st[id]=p;showCo();
+ const pick=async it=>{close();
+  if(id==='place'){
+    $('manual').hidden=true;
+    $('lat').value=$('lon').value=$('tz').value='';
+  }
+  inp.value=[it.name,it.admin1,it.country].filter(Boolean).join(', ');
+  const p={name:it.name,lat:it.latitude,lon:it.longitude,tz_name:it.timezone||'',country:it.country||'',admin1:it.admin1||'',place_hi:''};st[id]=p;showCo();
   try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(it.name)}&count=10&language=hi&format=json`);const j=await r.json();
    const m=(j.results||[]).find(x=>x.id===it.id);if(m&&/[\u0900-\u097F]/.test(m.name))p.place_hi=m.name}catch(e){}};
  const showCo=()=>{const p=st[id];if(!p)return;co.innerHTML=`<span class="chip">${p.lat.toFixed(4)}° , ${p.lon.toFixed(4)}°</span><span class="chip">${esc(p.tz_name)}</span>`+(id==='place'?'<button type="button" class="link" id="edit">Edit coordinates</button>':'');
@@ -787,37 +807,61 @@ function placeSearch(id){const inp=$(id),box=$(id==='place'?'sug':'p_sug'),co=$(
  inp.addEventListener('keydown',e=>{if(!box.classList.contains('on'))return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=(act+(e.key==='ArrowDown'?1:items.length-1))%items.length;render()}
   else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(items[act])}else if(e.key==='Escape')close()});
  document.addEventListener('click',e=>{if(!inp.contains(e.target)&&!box.contains(e.target))close()});
- const blank=()=>{st[id]=null;inp.value='';if(id==='place'){co.innerHTML='<span class="hint">Pick a place from the list, or enter coordinates by hand.</span><button type="button" class="link" id="man0">Enter coordinates</button>';$('man0').onclick=()=>{$('manual').hidden=false;$('lat').focus()}}else co.innerHTML='<span class="hint">Pick a place from the list.</span>'};
+ const blank=()=>{st[id]=null;inp.value='';if(id==='place'){co.innerHTML='<span class="hint">Select a city or enter coordinates. Supported latitudes range from 66.5° S to 66.5° N.</span><button type="button" class="link" id="man0">Enter coordinates</button>';$('man0').onclick=()=>{$('manual').hidden=false;$('lat').focus()}}else co.innerHTML='<span class="hint">Pick a place from the list.</span>'};
  const restore=p=>{if(!p){blank();return}const name=p.name||p.place||'';st[id]={name,lat:+p.lat,lon:+p.lon,tz_name:p.tz_name||(p.tz!=null&&p.tz!==''?String(p.tz):'Asia/Kolkata'),country:p.country||'',admin1:p.admin1||'',place_hi:p.place_hi||''};inp.value=[st[id].name,st[id].admin1,st[id].country].filter(Boolean).join(', ');showCo()};
  return {restore}}
 const places={place:placeSearch('place'),p_place:placeSearch('p_place')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* partner switch */
-$('ptog').onclick=()=>{st.partner=!st.partner;$('ptog').setAttribute('aria-checked',st.partner);const pb=$('partner');pb.classList.remove('open');pb.classList.toggle('on',st.partner);clearTimeout(pb._t);if(st.partner)pb._t=setTimeout(()=>{if(st.partner)pb.classList.add('open')},620)};
-const err=m=>{const e=$('err');e.textContent=m||'';e.classList.toggle('on',!!m)};
+$('ptog').onclick=()=>setPartnerOpen(!st.partner,true);
+const today=new Date();
+for(const pre of ['','p_']){
+ const date=$(pre+'date');
+ const iso=d=>d.toISOString().slice(0,10);
+ date.min=iso(new Date(today.getTime()-Math.floor(119*365.25)*86400000));date.max=iso(today);
+ for(const id of ['date','time','place'])$(pre+id).addEventListener('input',()=>{$(pre+'fold').value='';$(pre+'foldbox').hidden=true});
+}
+function revealFold(m){
+ if(typeof m!=='string'||!m.startsWith('Repeated '))return;
+ const pre=m.startsWith('Repeated partner')?'p_':'';
+ $(pre+'foldbox').hidden=false;$(pre+'fold').focus()
+}
+const err=m=>{revealFold(m);const e=$('err');e.textContent=m||'';e.classList.toggle('on',!!m)};
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)};
 function tzOf(s){s=String(s||'').trim();if(/^[+-]?\d+(\.\d+)?$/.test(s))return{tz:parseFloat(s)};const m=s.match(/^([+-])(\d{1,2}):(\d{2})$/);if(m)return{tz:(m[1]==='-'?-1:1)*(+m[2]+m[3]/60)};return{tz_name:s||'Asia/Kolkata'}}
 function person(pre){const g=k=>$(pre+k).value.trim();const name=g('name'),date=g('date'),time=g('time');if(!name)throw(pre?'Enter the partner\'s name.':'Enter a name.');
  if(!date)throw(pre?'Enter the partner\'s date of birth.':'Enter the date of birth.');if(!time)throw(pre?'Enter the partner\'s time of birth.':'Enter the time of birth.');
- const p={name,gender:st[pre+'gender'],date,time};if(!pre&&$('name_hi')&&$('name_hi').value.trim())p.name_hi=$('name_hi').value.trim().slice(0,80);if(!pre&&$('tsure')&&$('tsure').checked)p.time_sure=true;if(!pre&&$('clock')&&$('clock').value)p.clock=$('clock').value;if(!pre&&$('called')&&$('called').value.trim())p.called=$('called').value.trim().slice(0,40);const pl=st[pre+'place'];
- if(!pre&&!$('manual').hidden&&$('lat').value&&$('lon').value){const la=parseFloat($('lat').value),lo=parseFloat($('lon').value);if(!(Math.abs(la)<=90&&Math.abs(lo)<=180))throw'Latitude or longitude is out of range.';
+ const p={name,gender:st[pre+'gender'],date,time};if(g('fold'))p.fold=Number(g('fold'));if(!pre&&$('name_hi')&&$('name_hi').value.trim())p.name_hi=$('name_hi').value.trim().slice(0,80);if(!pre&&$('tsure')&&$('tsure').checked)p.time_sure=true;if(!pre&&$('clock')&&$('clock').value)p.clock=$('clock').value;if(!pre&&$('called')&&$('called').value.trim())p.called=$('called').value.trim().slice(0,40);const pl=st[pre+'place'];
+ if(!pre&&!$('manual').hidden){if(!$('lat').value.trim()||!$('lon').value.trim()||!$('tz').value.trim())throw 'Enter latitude, longitude and time zone or select a city.';const la=Number($('lat').value),lo=Number($('lon').value);if(!(Math.abs(la)<=66.5&&Math.abs(lo)<=180))throw'Latitude or longitude is out of range.';
   Object.assign(p,{lat:la,lon:lo,place:pl?pl.name:($('place').value.split(',')[0].trim()||'Birthplace'),country:pl?pl.country:''},tzOf($('tz').value));if(pl&&pl.place_hi)p.place_hi=pl.place_hi}
- else if(pl)Object.assign(p,{lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name,place:pl.name,country:pl.country,place_hi:pl.place_hi||undefined});
+ else if(pl&&pl.tz_name)Object.assign(p,{lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name,place:pl.name,country:pl.country,place_hi:pl.place_hi||undefined});
  else throw(pre?'Pick the partner\'s birthplace from the list.':'Pick a birthplace from the list, or use Edit coordinates.');return p}
 /* Hindi spelling of the name: suggested by the server, always editable; a hand-typed spelling is never overwritten */
-(()=>{const n=$('name'),h=$('name_hi');if(!n||!h)return;let seq=0;
+(()=>{const n=$('name'),h=$('name_hi');if(!n||!h)return;let seq=0;let requested='';
  h.addEventListener('input',()=>{h.dataset.own=h.value.trim()?'1':'';h.dataset.for=n.value.trim()});
- const fill=async()=>{const v=n.value.trim();if(h.dataset.own==='1'&&h.dataset.for===v)return;h.dataset.own='';if(!v){h.value='';return}const my=++seq;
-  try{const r=await fetch('/api/name_hi?n='+encodeURIComponent(v));if(!r.ok)return;const j=await r.json();if(my===seq&&h.dataset.own!=='1')h.value=j.hi||''}catch(e){}};
+ const fill=async()=>{const v=n.value.trim();if(h.dataset.own==='1'&&h.dataset.for===v)return;h.dataset.own='';if(!v){h.value='';requested='';seq++;return}if(requested===v)return;requested=v;const my=++seq;
+  try{const r=await fetch('/api/name_hi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v}),cache:'no-store'});if(!r.ok)return;const j=await r.json();if(my===seq&&n.value.trim()===v&&h.dataset.own!=='1')h.value=j.hi||''}catch(e){}finally{if(my===seq)requested=''}};
  n.addEventListener('change',fill);n.addEventListener('blur',fill)})();
 $('coords').insertAdjacentHTML('beforeend','<button type="button" class="link" id="man0">Enter coordinates</button>');$('man0').onclick=()=>{$('manual').hidden=false;$('lat').focus()};
 /* saved profiles and unlock labels live only in this browser */
 const Saved=(window.KV3Saved&&KV3Saved.create(localStorage))||{list:()=>[],get:()=>null,upsert:()=>({ok:false}),rename:()=>({ok:false}),remove:()=>({ok:false}),clearAll:()=>false,listUnlocks:()=>[]};
-function setPartnerOpen(on){st.partner=!!on;$('ptog').setAttribute('aria-checked',st.partner);const pb=$('partner');pb.classList.toggle('on',st.partner);if(st.partner)pb.classList.add('open');else pb.classList.remove('open')}
+function setPartnerOpen(on,animate=false){
+ st.partner=!!on;
+ $('ptog').setAttribute('aria-checked',st.partner);
+ const pb=$('partner');
+ pb.inert=!st.partner;
+ pb.setAttribute('aria-hidden',String(!st.partner));
+ pb.querySelectorAll('input,select,button').forEach(el=>el.disabled=!st.partner);
+ clearTimeout(pb._t);
+ pb.classList.toggle('open',st.partner&&!animate);
+ pb.classList.toggle('on',st.partner);
+ if(st.partner&&animate)pb._t=setTimeout(()=>pb.classList.add('open'),620);
+}
+setPartnerOpen(false);
 function clearPartnerFields(){['p_name','p_date','p_time'].forEach(id=>$(id).value='');if(segs.p_gender)segs.p_gender._set('F');if(places.p_place)places.p_place.restore(null)}
-function snapPerson(pre){const p=person(pre);const pl=st[pre+'place'];const tzVal=(!pre&&$('tz')&&!$('manual').hidden)?$('tz').value.trim():'';const rec={name:p.name,name_hi:p.name_hi||'',gender:p.gender,date:p.date,time:p.time,place:{name:p.place,lat:p.lat,lon:p.lon,tz_name:p.tz_name||tzVal||'',country:p.country||'',place_hi:p.place_hi,admin1:pl&&pl.admin1}};if(p.tz!=null&&!rec.place.tz_name)rec.place.tz=p.tz;if(!pre){rec.time_sure=!!p.time_sure;rec.manual=!$('manual').hidden}return rec}
+function snapPerson(pre){const p=person(pre);const pl=st[pre+'place'];const tzVal=(!pre&&$('tz')&&!$('manual').hidden)?$('tz').value.trim():'';const rec={name:p.name,clock:p.clock,called:p.called,fold:p.fold,name_hi:p.name_hi||'',gender:p.gender,date:p.date,time:p.time,place:{name:p.place,lat:p.lat,lon:p.lon,tz_name:p.tz_name||tzVal||'',country:p.country||'',place_hi:p.place_hi,admin1:pl&&pl.admin1}};if(p.tz!=null){rec.place.tz=p.tz;delete rec.place.tz_name}if(!pre){rec.time_sure=!!p.time_sure;rec.manual=!$('manual').hidden}return rec}
 function snapAll(){const rec=snapPerson('');if(st.partner)rec.partner=snapPerson('p_');return rec}
-function fillProfile(pr){if(!pr)return;$('name').value=pr.name||'';if($('name_hi')){$('name_hi').value=pr.name_hi||'';$('name_hi').dataset.own=pr.name_hi?'1':'';$('name_hi').dataset.for=(pr.name||'').trim()}if(segs.gender)segs.gender._set(pr.gender==='F'?'F':'M');$('date').value=pr.date||'';$('time').value=pr.time||'';if($('tsure'))$('tsure').checked=!!pr.time_sure;if(places.place)places.place.restore(pr.place||null);if(pr.manual){$('manual').hidden=false;if(pr.place){$('lat').value=pr.place.lat;$('lon').value=pr.place.lon;$('tz').value=pr.place.tz_name||(pr.place.tz!=null?String(pr.place.tz):'Asia/Kolkata')}}else{$('manual').hidden=true}if(pr.partner){setPartnerOpen(true);$('p_name').value=pr.partner.name||'';if(segs.p_gender)segs.p_gender._set(pr.partner.gender==='F'?'F':'M');$('p_date').value=pr.partner.date||'';$('p_time').value=pr.partner.time||'';if(places.p_place)places.p_place.restore(pr.partner.place||null)}else{setPartnerOpen(false);clearPartnerFields()}if($('savelocal'))$('savelocal').checked=true;err('')}
+function fillProfile(pr){if(!pr)return;$('called').value=pr.called||'';$('clock').value=pr.clock||'';$('fold').value=pr.fold??'';$('p_fold').value=pr.partner?.fold??'';$('foldbox').hidden=pr.fold==null;$('p_foldbox').hidden=pr.partner?.fold==null;$('name').value=pr.name||'';if($('name_hi')){$('name_hi').value=pr.name_hi||'';$('name_hi').dataset.own=pr.name_hi?'1':'';$('name_hi').dataset.for=(pr.name||'').trim()}if(segs.gender)segs.gender._set(pr.gender==='F'?'F':'M');$('date').value=pr.date||'';$('time').value=pr.time||'';if($('tsure'))$('tsure').checked=!!pr.time_sure;if(places.place)places.place.restore(pr.place||null);if(pr.manual){$('manual').hidden=false;if(pr.place){$('lat').value=pr.place.lat;$('lon').value=pr.place.lon;$('tz').value=pr.place.tz_name||(pr.place.tz!=null?String(pr.place.tz):'Asia/Kolkata')}}else{$('manual').hidden=true}if(pr.partner){setPartnerOpen(true);$('p_name').value=pr.partner.name||'';if(segs.p_gender)segs.p_gender._set(pr.partner.gender==='F'?'F':'M');$('p_date').value=pr.partner.date||'';$('p_time').value=pr.partner.time||'';if(places.p_place)places.p_place.restore(pr.partner.place||null)}else{setPartnerOpen(false);clearPartnerFields()}if($('savelocal'))$('savelocal').checked=true;err('')}
 function hideRename(){$('savedrenbox').hidden=true}
 function selectedId(){return $('savedpick').value||''}
 function renderSaved(){const list=Saved.list();const uns=(window.KV3Saved?Saved.listUnlocks():(typeof toks==='function'?toks().map(x=>({t:x.t,exp:x.exp,label:x.label||''})):[]));const pick=$('savedpick'),uid=pick.value;pick.textContent='';list.forEach(pr=>{const o=document.createElement('option');o.value=pr.id;o.textContent=pr.label+(pr.date?' · '+pr.date:'');pick.appendChild(o)});if(uid&&list.some(p=>p.id===uid))pick.value=uid;else if(list[0])pick.value=list[0].id;$('savedui').hidden=!list.length;$('savedwrap').hidden=!list.length&&!uns.length;const box=$('unlocksbox'),ul=$('unlockslist');box.hidden=!uns.length;ul.textContent='';const pd=typeof paidList==='function'?paidList():[];box.hidden=!uns.length&&!pd.length;if(pd.length)$('savedwrap').hidden=false;
@@ -863,15 +907,15 @@ function btOpen(){const d=$('btdlg');$('bterr').textContent='';$('bterr').classL
 function btErr(m){const e=$('bterr');e.textContent=m||'';e.classList.toggle('on',!!m)}
 const CONF={high:['High','उच्च'],medium:['Medium','मध्यम'],low:['Low','कम']};
 function btRender(j){const R=$('btres'),c=CONF[j.confidence]||CONF.low,w0=j.windows[0]||null;
- let h='<div class="btverdict '+(j.verified?'ok':'no')+'"><b>'+(j.verified?'Your time fits. <span lang="hi">आपका समय मेल खाता है।</span>':'Another time fits better. <span lang="hi">दूसरा समय अधिक मेल खाता है।</span>')+'</b><span class="chip">Confidence '+c[0]+' · भरोसा '+c[1]+'</span>'
-  +'<p class="vnote">You gave '+esc(j.recorded.time)+' ('+esc(j.recorded.lagna?j.recorded.lagna.en:'')+' lagna). '+(w0&&!j.verified?'Best fit: '+esc(w0.start)+'–'+esc(w0.end)+', '+esc(w0.lagna.en)+' lagna.':'')+' <span lang="hi">आपका समय '+esc(j.recorded.time)+' ('+esc(j.recorded.lagna?j.recorded.lagna.hi:'')+' लग्न)।'+(w0&&!j.verified?' सबसे उपयुक्त: '+esc(w0.start)+'–'+esc(w0.end)+', '+esc(w0.lagna.hi)+' लग्न।':'')+'</span></p>';
+ let h='<div class="btverdict '+(j.verified?'ok':'no')+'"><b>'+(j.single_lagna?'The rising sign stays the same throughout this interval. The answers cannot verify the exact time. <span lang="hi">इस पूरे अंतराल में लग्न एक ही है। उत्तरों से सही समय तय नहीं होता।</span>':j.verified?'Your time fits. <span lang="hi">आपका समय मेल खाता है।</span>':'Another time fits better. <span lang="hi">दूसरा समय अधिक मेल खाता है।</span>')+'</b><span class="chip">Confidence '+c[0]+' · भरोसा '+c[1]+'</span>'
+  +'<p class="vnote">You gave '+esc(j.recorded.time)+' ('+esc(j.recorded.lagna?j.recorded.lagna.en:'')+' lagna). '+(w0&&!j.verified&&!j.single_lagna?'Best fit: '+esc(w0.start)+'–'+esc(w0.end)+', '+esc(w0.lagna.en)+' lagna.':'')+' <span lang="hi">आपका समय '+esc(j.recorded.time)+' ('+esc(j.recorded.lagna?j.recorded.lagna.hi:'')+' लग्न)।'+(w0&&!j.verified&&!j.single_lagna?' सबसे उपयुक्त: '+esc(w0.start)+'–'+esc(w0.end)+', '+esc(w0.lagna.hi)+' लग्न।':'')+'</span></p>';
  const notes=[];
- if(j.precision==='rough')notes.push('Answers point to the rising sign; the exact minutes need three or more dated events. <span lang="hi">उत्तर लग्न बताते हैं; सटीक मिनट के लिए तीन या अधिक तिथि-सहित घटनाएँ चाहिए।</span>');
+ if(!j.single_lagna&&j.precision==='rough')notes.push('Answers point to the rising sign; the exact minutes need three or more dated events. <span lang="hi">उत्तर लग्न बताते हैं; सटीक मिनट के लिए तीन या अधिक तिथि-सहित घटनाएँ चाहिए।</span>');
  if(j.answered&&j.beats_chance.answers<0.75)notes.push('Your answers fit several signs about equally, so they count for little here. <span lang="hi">आपके उत्तर कई राशियों पर लगभग बराबर बैठते हैं, इसलिए उनका असर कम है।</span>');
  if(j.events&&j.beats_chance.events<0.75)notes.push('Your events fit the dashas about as well as random dates would, so they count for little here. <span lang="hi">घटनाएँ दशाओं से उतना ही मेल खाती हैं जितना कोई भी तारीख, इसलिए उनका असर कम है।</span>');
  if(j.agree.answers&&j.agree.events&&j.agree.answers.en!==j.agree.events.en)notes.push('Your answers point to '+esc(j.agree.answers.en)+' but your events point to '+esc(j.agree.events.en)+'. <span lang="hi">उत्तर '+esc(j.agree.answers.hi)+' और घटनाएँ '+esc(j.agree.events.hi)+' की ओर हैं।</span>');
  h+=notes.map(n=>'<p class="vnote">'+n+'</p>').join('')+'</div>';
- h+='<h3 class="bth3">Rising sign, how likely <span lang="hi">· लग्न की संभावना</span></h3><div class="btbars">'+j.lagnas.map(l=>{const p=Math.round(l.prob*100);return '<div class="btbar'+(l.recorded?' rec':'')+'"><span>'+esc(l.sign.en)+' · '+esc(l.sign.hi)+(l.recorded?' ✦':'')+'</span><span class="tr"><i style="width:'+Math.max(2,p)+'%"></i></span><span>'+p+'%</span></div>'}).join('')+'</div><p class="vnote">✦ the lagna of the time you gave <span lang="hi">· आपके दिए समय का लग्न</span></p>';
+ h+='<h3 class="bth3">Relative fit within this interval (model weights) <span lang="hi">· इस अंतराल में तुलनात्मक मेल</span></h3><div class="btbars">'+j.lagnas.map(l=>{const p=Math.round(l.prob*100);return '<div class="btbar'+(l.recorded?' rec':'')+'"><span>'+esc(l.sign.en)+' · '+esc(l.sign.hi)+(l.recorded?' ✦':'')+'</span><span class="tr"><i style="width:'+Math.max(2,p)+'%"></i></span><span>'+p+'%</span></div>'}).join('')+'</div><p class="vnote">✦ the lagna of the time you gave <span lang="hi">· आपके दिए समय का लग्न</span></p>';
  h+='<h3 class="bth3">Best time windows <span lang="hi">· सबसे उपयुक्त समय</span></h3>';
  const evl=ev=>'<ul class="btev">'+ev.map(e=>'<li><b class="'+(e.fits?'y':'n')+'">'+(e.fits?'✓':'·')+' '+esc(e.en)+' '+(e.month?esc(MONS[e.month])+' ':'')+esc(e.year)+'</b> <span lang="hi">'+esc(e.hi)+'</span><ul>'+e.points.map(p=>'<li class="'+(p.ok?'y':'n')+'">'+(p.ok?'✓ ':'· ')+esc(p.en)+' <span lang="hi">· '+esc(p.hi)+'</span></li>').join('')+'</ul></li>').join('')+'</ul>';
  h+=j.windows.map((w,i)=>'<div class="btwin"><div class="top"><span><b>'+esc(w.start)+'–'+esc(w.end)+'</b> · '+esc(w.lagna.en)+' lagna, '+esc(w.navamsha.en)+' navamsha <span lang="hi">· '+esc(w.lagna.hi)+' लग्न</span>'+(w.recorded?' ✦':'')+'</span><span>'+Math.round(w.prob*100)+'% <button type="button" class="btn" data-use="'+i+'">Use '+esc(w.suggest)+' <span lang="hi">· यह समय लें</span></button></span></div>'+(w.evidence&&w.evidence.length?'<details'+(i===0?' open':'')+'><summary>Why · क्यों</summary>'+evl(w.evidence)+'</details>':'')+'</div>').join('');
@@ -899,13 +943,19 @@ async function btCheck(){if(BT.busy)return;btErr('');let body;
  finally{BT.busy=false;b.classList.remove('busy');b.disabled=false;b.innerHTML=lbl}}
 $('btopen')&&($('btopen').onclick=btOpen);$('btevadd')&&($('btevadd').onclick=()=>btRow());$('btgo')&&($('btgo').onclick=btCheck);
 async function generate(regen){if(st.busy){st.genq=true;return}let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}
-  delete body.events;delete body.life;delete body.v7_calc;if(st.ver==='v7'){const x=v7extras();if(x.events.length)body.events=x.events;if(x.life)body.life=x.life;const calc={ayanamsa:(($('v7_ayanamsa')||{}).value||'lahiri'),node:(($('v7_node')||{}).value||'mean'),year:(($('v7_year')||{}).value||'sidereal')};body.v7_calc=calc}}
+  if(!regen)st.bookOptions=null;
+  const sameBook=regen&&st.last&&st.last.ver==='v7'&&st.ver==='v7';
+  if(!sameBook){delete body.events;delete body.life;delete body.v7_calc;delete body.feedback;delete body.failed}
+  if(st.ver==='v7'&&!sameBook&&st.bookOptions)Object.assign(body,st.bookOptions);
+  else if(st.ver==='v7'&&!sameBook){const x=v7extras();if(x.events.length)body.events=x.events;if(x.life)body.life=x.life;const calc={ayanamsa:(($('v7_ayanamsa')||{}).value||'lahiri'),node:(($('v7_node')||{}).value||'mean'),year:(($('v7_year')||{}).value||'sidereal')};body.v7_calc=calc}}
  catch(m){err(m);return}
  st.busy=true;$('go').classList.add('busy');$('load').classList.add('on');let i=0;$('loadt').textContent=LT[0];const iv=setInterval(()=>{$('loadt').textContent=LT[++i%LT.length]},1600);
  try{
   {const r=await fetch('/api/report',{method:'POST',headers:H(),body:JSON.stringify(body)});
   if(!r.ok){let m='Could not create the report. Please check the details and try again.';try{const j=await r.json();if(j.detail&&typeof j.detail==='string')m=j.detail;else if(Array.isArray(j.detail))m='Please check: '+j.detail.map(d=>d.loc.slice(-1)[0]).join(', ')}catch(e){}throw m}
   st.access=r.headers.get('X-KV3-Access')||'preview';st.have=r.headers.get('X-KV3-Have')||'none';st.html=await r.text();
+  delete body.feedback;delete body.failed;
+  if(body.ver==='v7')st.bookOptions={events:body.events,life:body.life,v7_calc:body.v7_calc};
   st.last=body;openSheet();setLock();if(st.access==='full')rememberPaid();else forgetOpen(body)}
  }catch(m){err(typeof m==='string'?m:'Network error. Please try again.')}
  finally{clearInterval(iv);st.busy=false;$('go').classList.remove('busy');$('load').classList.remove('on');if(st.genq){st.genq=false;generate(true)}}}
@@ -956,7 +1006,10 @@ function hookV7(d){if(!d)return;
   const matches=[...d.querySelectorAll('.v7tick:checked')].map(x=>({kind:x.dataset.kind,year:parseInt(x.dataset.year,10),month:parseInt(x.dataset.month,10)||undefined}));
   const failed=[...d.querySelectorAll('.v7miss:checked')].map(x=>({kind:x.dataset.kind,year:parseInt(x.dataset.year,10),month:parseInt(x.dataset.month,10)||undefined}));
   try{const r=await fetch('/api/v7/feedback',{method:'POST',headers:H(),body:JSON.stringify({report:st.last,matches,failed})});
-   const j=await r.json().catch(()=>({}));if(!r.ok)throw 0;toast(j.stored===false?'Matches applied for this rebuild only (not saved on the server).':'Matches saved. Rebuilding the report…');generate(true)}
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw 0;
+   if(j.stored===false){st.last.feedback=matches;st.last.failed=failed}
+   else{delete st.last.feedback;delete st.last.failed}
+   toast(j.stored===false?'Matches applied for this rebuild only (not saved on the server).':'Matches saved. Rebuilding the report…');generate(true)}
   catch(e){toast('Could not save the matches. Please try again.')}})}
 function openSheet(){const f=$('rep');F.hits=[];F.i=-1;f.onload=()=>{fit();try{const d=f.contentDocument;const b=d.querySelector('[data-kv3=unlock]');if(b)b.addEventListener('click',openPay);hookV7(d);d.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();findOpen()}});if(!$('findbar').hidden&&$('findq').value)findRun()}catch(e){}};f.srcdoc=st.html;lastFocus=document.activeElement;$('sheet').classList.add('on');$('sbg').classList.add('on');document.body.style.overflow='hidden';segs.lang2._set(st.lang);segs.ver2._set(st.ver);setTimeout(()=>$('close').focus(),50)}
 function closeSheet(){findClose();try{localStorage.removeItem(OPENK)}catch(e){}$('sheet').classList.remove('on');$('sbg').classList.remove('on');document.body.style.overflow='';stopAudio();setTimeout(()=>{if($('sheet').classList.contains('on'))return;$('rep').srcdoc='';st.html=null},RM.matches?0:650);lastFocus&&lastFocus.focus()}
@@ -1007,18 +1060,27 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()===
 /* ---- paid reports stay open: the birth details of a report this browser has unlocked are kept here (never on the server),
    so a refresh or a new site version reopens it, and "Your unlocked reports" can open it again ---- */
 const PAIDK='kv3_paid',OPENK='kv3_open';
-function paidKey(b,ver){return JSON.stringify([b.date,b.time,+(+b.lat).toFixed(4),+(+b.lon).toFixed(4),b.gender,ver])}
+function paidKey(b,ver){
+ const who=p=>p&&[p.date,p.time.length===5?p.time+':00':p.time,+Number(p.lat).toFixed(4),+Number(p.lon).toFixed(4),p.tz_name||p.tz,p.fold||0,p.clock||'',p.gender];
+ return JSON.stringify([2,ver,who(b),ver==='v6'?who(b.partner):null])
+}
 function paidList(){try{const a=JSON.parse(localStorage.getItem(PAIDK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.b&&x.k&&x.ver):[]}catch(e){return[]}}
-function rememberPaid(){if(!st.last)return;try{const b={...st.last};delete b.lang;delete b.ver;const k=paidKey(b,st.ver);
- const a=paidList().filter(x=>x.k!==k);a.unshift({k,b,ver:st.ver,lang:st.lang,label:String(b.name||'').slice(0,80),ts:Date.now()});
+function rememberPaid(){if(!st.last)return;try{const b={...st.last};delete b.lang;delete b.ver;delete b.feedback;delete b.failed;const k=paidKey(b,st.ver);
+ const a=paidList().filter(x=>paidKey(x.b,x.ver)!==k);a.unshift({k,b,ver:st.ver,lang:st.lang,label:String(b.name||'').slice(0,80),ts:Date.now()});
  localStorage.setItem(PAIDK,JSON.stringify(a.slice(0,12)));localStorage.setItem(OPENK,k);if(typeof renderSaved==='function')renderSaved()}catch(e){}}
 function forgetOpen(b){try{if(localStorage.getItem(OPENK)===paidKey(b,st.ver))localStorage.removeItem(OPENK)}catch(e){}}
-function openPaid(x){if(!x||!x.b)return;setVer(x.ver);if(x.lang){st.lang=x.lang;segs.lang._set(x.lang);segs.lang2._set(x.lang)}st.last={...x.b};generate(true)}
+function openPaid(x){if(!x||!x.b)return;st.bookOptions={};setVer(x.ver);if(x.lang){st.lang=x.lang;segs.lang._set(x.lang);segs.lang2._set(x.lang)}st.last={...x.b,ver:x.ver};generate(true)}
 /* ---- paywall: tokens live only in this browser; they hold no birth data ---- */
 const TK='kv3_unlocks';
+$('eraseDevice').onclick=()=>{
+ if(!confirm('Remove saved profiles, reports, unlocks and payment references from this browser? Keep your payment ID first. This cannot be undone.'))return;
+ try{
+   for(const key of ['kv3_saved_profiles',PAIDK,OPENK,TK,'kv3_upi','kv3_ask','kv3_ask_last','kv3_pan_place']) localStorage.removeItem(key);
+   location.reload();
+ }catch(e){toast('Could not remove all data. Clear site data in your browser settings.')}
+};
 function toks(){try{const n=Date.now()/1000;return JSON.parse(localStorage.getItem(TK)||'[]').filter(x=>x&&x.t&&x.exp>n+60)}catch(e){return[]}}
-function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);const rec={t,exp};const lb=st.last&&st.last.name;if(lb)rec.label=String(lb).slice(0,80);a.unshift(rec);localStorage.setItem(TK,JSON.stringify(a.slice(0,8)))}catch(e){}}
-(function(){const u=location.origin+'/';const t=encodeURIComponent('My birth chart, explained in plain words in English or Hindi: kundali.lifebook '+u);document.querySelectorAll('#wash,.washf').forEach(a=>a.href='https://wa.me/?text='+t)})();
+function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);const rec={t,exp};const lb=st.last&&st.last.name;if(lb)rec.label=String(lb).slice(0,80);a.unshift(rec);localStorage.setItem(TK,JSON.stringify(a.slice(0,12)))}catch(e){}}
 function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.length)h['X-Unlock-Token']=a.map(x=>x.t).join(',');return h}
 const locked=()=>st.access!=='full';
 const PR={v6:'599',v7:'699',v8:'499'};   /* every version is its own paid product; the server price table (/api/pay/config) overrides these */
@@ -1147,4 +1209,5 @@ $('paygo').onclick=async()=>{if(needAgree())return;const b=$('paygo');busy(b,tru
 
 document.getElementById('paidal').addEventListener('click',e=>{e.preventDefault();const u=document.getElementById('utr');u.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>u.focus({preventScroll:true}),250)});
 </script>
+<script>(function(){const u=location.origin+'/';const t=encodeURIComponent('My birth chart, explained in plain words in English or Hindi: kundali.lifebook '+u);document.querySelectorAll('#wash,.washf').forEach(a=>a.href='https://wa.me/?text='+t)})();</script>
 </body></html>

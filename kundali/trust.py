@@ -60,10 +60,9 @@ def settings_rows(c, opts=None):
     opts = opts or {}
     node = opts.get('node') or getattr(c, 'node', 'mean'); year = opts.get('year') or 'sidereal'
     ay = AYAN.get(opts.get('ayanamsa') or 'lahiri', AYAN['lahiri']); yr = YEAR.get(year, YEAR['sidereal'])
-    tz = c.tz; sign = '+' if tz >= 0 else '-'; a = abs(tz)
-    h = int(a); m = int(round((a - h) * 60)); s = 0
-    if m == 60: h += 1; m = 0
-    secs = round((a - h - m / 60) * 3600)
+    tz = c.tz; sign = '+' if tz >= 0 else '-'
+    h, remainder = divmod(round(abs(tz) * 3600), 3600)
+    m, secs = divmod(remainder, 60)
     tzs = f'UTC{sign}{h}:{m:02d}' + (f':{secs:02d}' if secs else '')
     war = getattr(c, 'war_corr', None)
     rows = [
@@ -82,4 +81,13 @@ def settings_rows(c, opts=None):
 def settings_html(c, T, P, opts=None):
     """A small table of the settings, for a report's method section."""
     rows = ''.join(f'<tr><td>{T(a, b)}</td><td>{P(x, y)}</td></tr>' for a, b, x, y in settings_rows(c, opts))
-    return f'<table class="t settings"><tbody>{rows}</tbody></table>'
+    table = f'<table class="t settings"><tbody>{rows}</tbody></table>'
+    differences = getattr(c, "position_discrepancies", None)
+    if differences is None:
+        return table
+    note = P("दोनों गणनाएँ स्विस एफेमेरिस पर आधारित हैं। हम राशि और अंश मिलाते हैं। लग्न और सूर्य से शनि तक के लिए अंतर 1 कला से कम और राहु व केतु के लिए 2 कला से कम होना चाहिए।",
+             "Both calculations use Swiss Ephemeris. We compare signs and longitudes. Signs must agree, with differences below 1 arcminute for the ascendant and Sun through Saturn, and below 2 arcminutes for Rahu and Ketu.")
+    if differences:
+        note += " " + P("कुछ स्थितियाँ अलग हैं या उपलब्ध नहीं हैं। कृपया उनकी जाँच करें।",
+                        "Some positions differ or are missing. Please review them.") + " " + ", ".join(differences)
+    return table + f'<p class="small">{note}</p>'

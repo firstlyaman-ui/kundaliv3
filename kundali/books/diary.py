@@ -38,7 +38,7 @@ CSS = """<style>
 def _x(s): return _h.escape(str(s), quote=False)
 
 
-def render(inp, L, now, E, F, R=None):
+def render(inp, L, now, E, F, R=None, *, preview=False):
     from ..v7.report_v7 import Lang
     from ..disclaimer import DISC_EN, DISC_HI, CONSULT
     is_hl = L == 'hl'
@@ -230,6 +230,7 @@ def render(inp, L, now, E, F, R=None):
         if tier == 2 and not hp:
             hp = [('कुल मिलाकर इस हिस्से को सामान्य से कम सहारा है: इस पर असर डालने वाले ग्रह इसके पक्ष से अधिक इसके विरोध में हैं।', 'Overall this part of the chart gets less support than usual: the planets that rule it and look at it work more against it than for it.')]
         tier = max(tier, 1 if hp else 0, 2 if len(hp) >= 3 else 0)   # the opening answer never contradicts the hard side below it
+        if preview: return tier, ''
         HP[key] = hp
         h0 = hs[0]; Lh = F.lord(h0)
         sgn = (F.lag + h0 - 1) % 12
@@ -354,8 +355,8 @@ def render(inp, L, now, E, F, R=None):
 
     chapters, tiers = [], {}
     for key in D.AREA_ORDER:
-        core, why = CORE[key]() if key in CORE else (None, None)
-        tier, html = essay(key, EXTRA[key]() if key in EXTRA else None, core, why)
+        core, why = CORE[key]() if not preview and key in CORE else (None, None)
+        tier, html = essay(key, EXTRA[key]() if not preview and key in EXTRA else None, core, why)
         tiers[key] = tier
         chapters.append((key, D.AREAS[key][0], html))
 
@@ -392,6 +393,25 @@ def render(inp, L, now, E, F, R=None):
           para(('आगे के पन्नों में हर बात का कारण और समय लिखा है। कुछ भी मीठा करके नहीं लिखा; जो कठिन है, उसे कठिन कहा गया है, ताकि आप उसकी तैयारी कर सकें।', 'The pages that follow give the reason and the timing for each of these. Nothing has been sweetened; what is hard is called hard, so that you can prepare for it.')),
           f'<p class="sign">{T("— आपकी जीवन-डायरी", "— Your Life Diary")}</p>']
     letter = f'<div class="sec letter" id="glance"><h2 class="h">{T("आपके लिए एक पत्र", "A letter for you")}</h2>{"".join(lt)}</div>'
+
+    rect = E.get('rect') or {}
+    bt = ((f'आपकी बताई घटनाओं से जन्म-समय जाँचा गया और {E["used"]:%H:%M} प्रयोग हुआ।', f'The birth time was checked against your life events, and {E["used"]:%H:%M} is used.') if rect.get('done') and rect.get('offset')
+          else ('जन्म-समय रिकॉर्ड से लिया गया है।', 'The birth time is taken from a record.') if inp.get('time_sure')
+          else ('जन्म-समय पक्का नहीं है; समय पर टिकी तारीख़ें कुछ सप्ताह आगे-पीछे हो सकती हैं।', 'The birth time is not confirmed; dates that depend on it can shift by a few weeks.'))
+    place = inp.get('place_short_en') or inp.get('place_en', ''); place_hi = inp.get('place_short_hi') or place
+    cover = (f'<div class="cover"><div class="brand">kundali.lifebook</div><h1>{T("जीवन-डायरी", "The Life Diary")}</h1><div class="who">{name}</div>'
+             f'<div class="meta">{lg.d(birth)} · {birth.hour:02d}:{birth.minute:02d} · {_x(T(place_hi, place))}</div>'
+             f'<p class="line">{P("आपकी कुंडली जो कुछ कहती है, एक लंबे पत्र की तरह, सीधी भाषा में।", "Everything your kundali says, written as one long letter, in plain words.")}</p></div>')
+    janma = (f'<div class="sec" id="janma"><h2 class="h">{T("जन्म विवरण", "Birth details")}</h2>'
+             f'<p>{T("नाम", "Name")}: <b>{name}</b> · {T("जन्म", "Born")}: {lg.d(birth)}, {birth.hour:02d}:{birth.minute:02d}, {_x(T(place_hi, place))}</p>'
+             f'<p>{T("उदय राशि (लग्न)", "Rising sign")}: <b>{T(*D.SIGN[F.lag])}</b> · {T("चंद्र राशि", "Moon sign")}: <b>{T(*D.SIGN[F.ms])}</b></p><p class="small">{P(*bt)}</p></div>')
+    if preview:
+        body = CSS + '<div class="dy">' + cover + letter + janma + '</div>'
+        html = page(_x(T(f'{nm_hi} · जीवन-डायरी', f'{nm_en} · The Life Diary')), body, 'en' if (L == 'en' or is_hl) else 'hi')
+        if is_hl:
+            from ..v7.authentic import hi_to_hinglish
+            return hi_to_hinglish(html)
+        return html
 
     # ---------------------------------------------------------------- the chapters of life (main periods)
     lc = [para(('ज्योतिष में जीवन लंबे अध्यायों में चलता है; हर अध्याय एक ग्रह का होता है, और उस ग्रह की आपकी कुंडली में जो भूमिका है, वही उन वर्षों का रंग तय करती है।', 'In astrology a life runs in long chapters; each belongs to one planet, and the role that planet plays in your chart sets the colour of those years.'))]
@@ -461,12 +481,8 @@ def render(inp, L, now, E, F, R=None):
     cl.append(para(('रत्न: यह डायरी कोई रत्न नहीं सुझाती। रत्न ग्रह के पूरे असर को बढ़ाता है, अच्छे और बुरे दोनों को; पहनना हो तो किसी जानकार को पूरी कुंडली दिखाकर ही पहनें।', 'Gemstones: this diary does not recommend one. A stone strengthens a planet\'s whole effect, good and bad; if you want one, wear it only after an expert has checked your full chart.'), 'small'))
     sec_close = ('closing', ('अंत में', 'In closing'), ''.join(cl))
 
-    rect = E.get('rect') or {}
-    bt = ((f'आपकी बताई घटनाओं से जन्म-समय जाँचा गया और {E["used"]:%H:%M} प्रयोग हुआ।', f'The birth time was checked against your life events, and {E["used"]:%H:%M} is used.') if rect.get('done') and rect.get('offset')
-          else ('जन्म-समय रिकॉर्ड से लिया गया है।', 'The birth time is taken from a record.') if inp.get('time_sure')
-          else ('जन्म-समय पक्का नहीं है; समय पर टिकी तारीख़ें कुछ सप्ताह आगे-पीछे हो सकती हैं।', 'The birth time is not confirmed; dates that depend on it can shift by a few weeks.'))
-    meth = [para(('यह डायरी नियमों से लिखी जाती है, किसी एआई से नहीं: एक ही जन्म-विवरण से हर बार वही डायरी बनती है। ग्रहों की स्थिति स्विस एफ़ेमेरिस से (लाहिरी अयनांश, पूरी राशि को एक भाव मानकर), और जीवन के अध्याय विंशोत्तरी दशा से गिने गए हैं। तारीख़ें वहाँ चुनी गई हैं जहाँ दशा, गोचर और एक दूसरी समय-प्रणाली (योगिनी दशा) एक साथ इशारा करते हैं।',
-                  'This diary is written by rules, not by an AI: the same birth details always give the same diary. Planet positions come from the Swiss Ephemeris (Lahiri ayanamsa, whole-sign houses), and the chapters of life are counted by Vimshottari dasha. Dates are chosen where the periods, the transits and a second timing system (Yogini dasha) point the same way.')),
+    meth = [para(('यह डायरी आपके जन्म विवरण और आज की तारीख के आधार पर तय नियमों से बनती है। ग्रहों की स्थिति स्विस एफ़ेमेरिस से (चुना हुआ अयनांश, पूरी राशि को एक भाव मानकर), और जीवन के अध्याय विंशोत्तरी दशा से गिने गए हैं। तारीख़ें वहाँ चुनी गई हैं जहाँ दशा, गोचर और एक दूसरी समय-प्रणाली (योगिनी दशा) एक साथ इशारा करते हैं।',
+                  'This diary uses calculation rules, your birth details and the date of the reading. Planet positions come from the Swiss Ephemeris (selected ayanamsa, whole-sign houses), and the chapters of life are counted by Vimshottari dasha. Dates are chosen where the periods, the transits and a second timing system (Yogini dasha) point the same way.')),
             para(bt)]
     from ..trust import settings_html, sensitivity, sensitivity_text
     _sn = sensitivity_text(sensitivity(F.c))
@@ -476,13 +492,6 @@ def render(inp, L, now, E, F, R=None):
     sec_meth = ('method', ('यह डायरी कैसे लिखी गई', 'How this diary was written'), ''.join(meth))
 
     # ---------------------------------------------------------------- assemble
-    place = inp.get('place_short_en') or inp.get('place_en', ''); place_hi = inp.get('place_short_hi') or place
-    cover = (f'<div class="cover"><div class="brand">kundali.lifebook</div><h1>{T("जीवन-डायरी", "The Life Diary")}</h1><div class="who">{name}</div>'
-             f'<div class="meta">{lg.d(birth)} · {birth.hour:02d}:{birth.minute:02d} · {_x(T(place_hi, place))}</div>'
-             f'<p class="line">{P("आपकी कुंडली जो कुछ कहती है, एक लंबे पत्र की तरह, सीधी भाषा में।", "Everything your kundali says, written as one long letter, in plain words.")}</p></div>')
-    janma = (f'<div class="sec" id="janma"><h2 class="h">{T("जन्म विवरण", "Birth details")}</h2>'
-             f'<p>{T("नाम", "Name")}: <b>{name}</b> · {T("जन्म", "Born")}: {lg.d(birth)}, {birth.hour:02d}:{birth.minute:02d}, {_x(T(place_hi, place))}</p>'
-             f'<p>{T("उदय राशि (लग्न)", "Rising sign")}: <b>{T(*D.SIGN[F.lag])}</b> · {T("चंद्र राशि", "Moon sign")}: <b>{T(*D.SIGN[F.ms])}</b></p><p class="small">{P(*bt)}</p></div>')
     parts = [sec_you] + chapters + [sec_life, sec_proof, sec_years, sec_close, sec_meth]
     secs, toc = [], []
     for n, (k, q, h) in enumerate(parts, start=1):

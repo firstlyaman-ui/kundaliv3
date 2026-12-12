@@ -267,7 +267,7 @@ def check(inp, base_local, window, answers, events, gender):
 
     # verdict on the lagna: is the recorded lagna the most likely one (or nearly)?
     rec_lag_p = lag.get(rec_lag, 0.0)
-    verified = rec_lag is not None and (rec_lag == best_lag or rec_lag_p >= 0.8 * best_lag_p)
+    verified = len(lag) > 1 and rec_lag is not None and (rec_lag == best_lag or rec_lag_p >= 0.8 * best_lag_p)
     # confidence in words. "High" needs dated events AND agreement between the answers and the events;
     # answers alone can at most give "medium".
     agree = (trait_lag is None or trait_lag == best_lag) and (event_lag is None or event_lag == best_lag)
@@ -276,6 +276,8 @@ def check(inp, base_local, window, answers, events, gender):
     elif ((nq >= 5 and sT >= 0.75) or (ne >= 2 and sE >= 0.75)) and best_lag_p >= 0.6 and agree:
         conf = 'medium'
     else:
+        conf = 'low'
+    if len(lag) == 1:
         conf = 'low'
     # the exact minutes inside a lagna need dated events; say how sharp the time window is
     precision = 'sharp' if (ne >= 3 and best['p'] >= 0.45) else 'rough'
@@ -291,7 +293,7 @@ def check(inp, base_local, window, answers, events, gender):
         return d
 
     top = ranked[:3]
-    out = dict(ok=True, window=window, step=step, answered=nq, events=ne, verified=verified, confidence=conf, precision=precision,
+    out = dict(ok=True, window=window, step=step, answered=nq, events=ne, verified=verified, single_lagna=len(lag) == 1, confidence=conf, precision=precision,
                agree=dict(answers=_sign(trait_lag) if trait_lag is not None else None, events=_sign(event_lag) if event_lag is not None else None),
                beats_chance=dict(answers=round(sT, 2), events=round(sE, 2)),
                lagnas=[dict(sign=_sign(k), lord=_pl(LORD[k]), prob=round(v, 4), recorded=(k == rec_lag)) for k, v in lag_rank if v >= 0.01],

@@ -9,7 +9,8 @@ def fyear(d): return d.year+(d-dt.datetime(d.year,1,1)).days/365.2425
 class Facts:
     def __init__(s,c,pj,tr,now):
         s.c=c; s.pj=pj; s.tr=tr; s.now=now
-        s.T=c.vimshottari(3)
+        from .v7.tech import vim_mode, norm_calc
+        s.T=c.vimshottari(3, mode=vim_mode(norm_calc(getattr(c, 'options', None))))
         s.age=(now-c.local).days/365.2425
         s.child=s.age<18
         s.lag=c.lagna; s.ms=c.sign('Moon'); s.ss=c.sign('Sun')

@@ -62,11 +62,6 @@ def merge_classic(hn, ho):
         if extra:
             gn2 = gn[:gn.rfind('</div></div>')] + extra + gn[gn.rfind('</div></div>'):]   # append inside the glossary grid
             hn = hn[:s_g] + gn2 + hn[s_g + len(gn):]
-    # dual-engine badge on the cover
-    b = re.search(r'<span class="cv-pill"><span class="gen">[^<]*(?:PyJHora|पायजेहोरा)[^<]*</span></span>', ho)
-    if b and '<div class="cv-badges">' in hn:
-        i = hn.find('<div class="cv-badges">'); e = hn.find('</div>', i)
-        hn = hn[:e] + b.group(0) + hn[e:]
     # Friendly 1-box quick-start guide before the first chart section (helps beginners read the charts)
     if 'id="gguide"' not in hn:
         is_hi = 'lang="hi"' in hn[:300]
@@ -160,13 +155,9 @@ V6_PRINT_CSS = """@page{margin:15mm 16mm 15mm 16mm} @media print{ .toc{break-aft
 # Customer-facing wording: the builders carry some internal checking language (tool names, "two works", test notes).
 # Rewritten here, once, on visible text only, for every part and language of the complete report.
 _CW = [(re.compile(a), b) for a, b in [
-    (r'Dual-engine verified \(Swiss Ephemeris \+ PyJHora\)', 'Checked by two independent calculations'),
-    (r'द्वि-इंजन सत्यापित \(स्विस एफ़ेमेरिस \+ पायजेहोरा\)', 'दो स्वतंत्र गणनाओं से जाँचा गया'),
     (r'cross-check with PyJHora', 'cross-check with a second calculation'),
     (r'PyJHora cross-check', 'Second calculation'),
     (r'PyJHora values shown', 'values from the second calculation shown'),
-    (r'two independent engines \(Swiss Ephemeris and PyJHora\)', 'two independent calculations'),
-    (r'with Swiss Ephemeris and PyJHora', 'with two independent calculations'),
     (r'Dual-engine check:', 'Double check:'),
     (r'dual-engine verification', 'a double check of the calculations'),
     (r'Shadbala from PyJHora; ', 'Shadbala: '),

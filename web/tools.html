@@ -77,8 +77,8 @@ canvas{width:100%;max-width:420px;height:auto;border-radius:18px;box-shadow:var(
 <header><a class="brand" href="/">kundali<span>.</span>lifebook</a>
  <div class="hd-r"><button class="btn sm" id="lang" type="button">हिंदी</button><button class="btn sm" id="theme" type="button" aria-label="Dark or light">◐</button></div></header>
 <h1 data-t="Free tools|मुफ़्त सुविधाएँ"></h1>
-<p class="lead" data-t="Today's Panchang for your town, questions about your own kundali, work that suits your chart, and a card to share. Nothing you type here is stored on our server.|आपके शहर का आज का पंचांग, अपनी कुंडली से सवाल, कुंडली के अनुसार काम, और साझा करने के लिए कार्ड। यहाँ लिखी कोई जानकारी हमारे सर्वर पर नहीं रखी जाती।"></p>
-<div class="tabs" role="tablist">
+<p class="lead" data-t="Today's Panchang for your town, questions about your own kundali, work that suits your chart, and a card to share. Your city is saved on this device. Ask shares data with an external AI service only with your consent.|आपके शहर का आज का पंचांग, अपनी कुंडली से सवाल, कुंडली के अनुसार काम, और साझा करने के लिए कार्ड। आपका शहर इस डिवाइस पर सहेजा जाता है। सवाल पूछने पर आपकी सहमति से ही जानकारी बाहरी एआई सेवा को भेजी जाती है।"></p>
+<div class="tabs" role="tablist" aria-label="Tools · सुविधा">
  <button role="tab" id="t-pan" aria-selected="true" data-t="Today's Panchang|आज का पंचांग"></button>
  <button role="tab" id="t-ask" aria-selected="false" data-t="Ask your kundali|कुंडली से पूछें"></button>
  <button role="tab" id="t-car" aria-selected="false" data-t="Career finder|करियर"></button>
@@ -103,7 +103,8 @@ canvas{width:100%;max-width:420px;height:auto;border-radius:18px;box-shadow:var(
   <div class="row"><div><label for="nm" data-t="Name|नाम"></label><input id="nm" maxlength="80" autocomplete="name"></div>
    <div><label for="gd" data-t="Gender|लिंग"></label><select id="gd"><option value="M" data-t="Male|पुरुष"></option><option value="F" data-t="Female|स्त्री"></option></select></div></div>
   <div class="row"><div><label for="bd" data-t="Date of birth|जन्म तिथि"></label><input type="date" id="bd"></div>
-   <div><label for="bt" data-t="Time of birth|जन्म समय"></label><input type="time" id="bt" step="60"></div></div>
+   <div><label for="bt" data-t="Time of birth|जन्म समय"></label><input type="time" id="bt" step="1"></div></div>
+   <div id="toolFoldBox" hidden><label for="toolFold" data-t="Repeated time|दो बार आने वाला समय"></label><select id="toolFold"><option value="">Choose occurrence</option><option value="0">First (earlier)</option><option value="1">Second (later)</option></select></div>
   <div class="place" style="margin:0 0 12px"><label for="bp" data-t="Birthplace|जन्म स्थान"></label><input id="bp" autocomplete="off"><div class="sug" id="bsug" hidden></div></div>
   <button class="btn primary" id="read" type="button" data-t="Read the chart|कुंडली पढ़ें"></button>
   <p class="err" id="werr" hidden></p>
@@ -117,7 +118,11 @@ canvas{width:100%;max-width:420px;height:auto;border-radius:18px;box-shadow:var(
   <p class="small muted" id="asknote"></p>
   <div class="chips" id="asksug"></div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
-  <div class="ask"><textarea id="q" maxlength="500" aria-label="Your question"></textarea><button class="btn primary" id="send" type="button" data-t="Ask|पूछें"></button></div>
+  <label class="small" style="display:flex;gap:8px;align-items:center;margin:8px 0">
+   <input type="checkbox" style="width:auto" id="aiConsent" aria-label="Allow AI sharing for this chart" aria-describedby="asknote">
+   <span data-t="Allow this sharing for this chart|इस कुंडली के लिए जानकारी भेजने की अनुमति दें"></span>
+  </label>
+  <div class="ask"><textarea aria-describedby="asknote" id="q" maxlength="500" aria-label="Your question"></textarea><button class="btn primary" id="send" type="button" data-t="Ask|पूछें"></button></div>
   <p class="small muted" id="left"></p>
  </div>
 </section>
@@ -151,13 +156,32 @@ function paint(){document.querySelectorAll('[data-t]').forEach(n=>{const [en,hi]
 $('lang').onclick=()=>{L=L==='hi'?'en':'hi';LS.set('kv3-tools-lang',L);paint()};
 /* tabs */
 const TABS={'t-pan':'p-pan','t-ask':'p-ask','t-car':'p-car','t-card':'p-card'};
-function tab(id){for(const t in TABS){$(t).setAttribute('aria-selected',t===id);$(TABS[t]).hidden=t!==id}$('p-who').hidden=id==='t-pan';
+function tab(id){for(const t in TABS){$(t).setAttribute('aria-selected',t===id);$(t).tabIndex=t===id?0:-1;$(TABS[t]).hidden=t!==id}$('p-who').hidden=id==='t-pan';
  if(id==='t-card'&&FACTS)drawCard();try{history.replaceState(null,'','#'+id.slice(2))}catch(e){}}
-for(const t in TABS)$(t).onclick=()=>tab(t);
+const tabIds=Object.keys(TABS);
+tabIds.forEach((id,i)=>{
+ const button=$(id),panel=$(TABS[id]);
+ button.setAttribute('aria-controls',panel.id);
+ panel.setAttribute('role','tabpanel');
+ panel.setAttribute('aria-labelledby',id);
+ button.onclick=()=>tab(id);
+ button.onkeydown=e=>{
+  const n=tabIds.length;
+  const next={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();
+  tab(tabIds[next]);
+  $(tabIds[next]).focus();
+ };
+});
+window.addEventListener('hashchange',()=>{
+ const id='t-'+location.hash.slice(1);
+ tab(TABS[id]?id:'t-pan');
+});
 /* place search (Open-Meteo geocoding, same as the main page) */
-function placeBox(inp,box,onPick){let tm,ctl;inp.addEventListener('input',()=>{clearTimeout(tm);inp._pl=null;const q=inp.value.trim();if(q.length<2){box.hidden=true;return}
+function placeBox(inp,box,onPick){let tm,ctl;inp.addEventListener('input',()=>{clearTimeout(tm);ctl&&ctl.abort();box.hidden=true;inp._pl=null;const q=inp.value.trim();if(q.length<2){box.hidden=true;return}
  tm=setTimeout(async()=>{ctl&&ctl.abort();ctl=new AbortController();try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q.split(',')[0])+'&count=8&language=en&format=json',{signal:ctl.signal});
- const j=await r.json();box.textContent='';(j.results||[]).forEach(x=>{const b=el('button',null,[x.name,x.admin1,x.country].filter(Boolean).join(', '));b.type='button';
+ const j=await r.json();if(inp.value.trim()!==q)return;box.textContent='';(j.results||[]).forEach(x=>{const b=el('button',null,[x.name,x.admin1,x.country].filter(Boolean).join(', '));b.type='button';
  b.onclick=()=>{inp.value=b.textContent;inp._pl={name:x.name,lat:x.latitude,lon:x.longitude,tz_name:x.timezone,country:x.country||''};box.hidden=true;onPick&&onPick(inp._pl)};box.appendChild(b)});
  box.hidden=!box.children.length}catch(e){}},250)});inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,200))}
 async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -168,7 +192,9 @@ let PAN=null;
 const today=new Date();$('pdate').value=new Date(today.getTime()-today.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const lastPl=LS.get('kv3_pan_place',null);if(lastPl&&lastPl.name){$('pplace').value=lastPl.name;$('pplace')._pl=lastPl}
 placeBox($('pplace'),$('psug'),pl=>LS.set('kv3_pan_place',pl));
-$('pgo').onclick=async()=>{const pl=$('pplace')._pl||{name:'Delhi',lat:28.6139,lon:77.209,tz_name:'Asia/Kolkata'};err('perr');$('pgo').disabled=true;
+$('pgo').onclick=async()=>{
+ if($('pplace').value.trim()&&!$('pplace')._pl)return err('perr',T('Choose your city from the suggestions.','सूची से अपना शहर चुनें।'));
+ const pl=$('pplace')._pl||{name:'Delhi',lat:28.6139,lon:77.209,tz_name:'Asia/Kolkata'};err('perr');$('pgo').disabled=true;
  try{PAN=await post('/api/panchang',{date:$('pdate').value,place:pl.name,lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name});showPan(PAN)}catch(e){err('perr',String(e))}finally{$('pgo').disabled=false}};
 function tile(k,v,s,cls){const t=el('div','tile'+(cls?' '+cls:''));t.appendChild(el('div','k',k));t.appendChild(el('div','v',v));if(s)t.appendChild(el('div','s',s));return t}
 const N=x=>Array.isArray(x)?(L==='hi'?x[0]:x[1]):x;
@@ -201,18 +227,23 @@ function showPan(p){const o=$('pout');o.textContent='';const c=el('div','card');
 let FACTS=null,ANS=null,PROMPT='',SERVER_AI=false,PERSON=null,KEY='';
 const saved=LS.get('kv3_saved_profiles',[]);const sv=Array.isArray(saved)?saved.filter(x=>x&&x.name&&x.date&&x.time&&x.place):[];
 if(sv.length){$('savedbox').hidden=false;sv.forEach(x=>{const o=el('option',null,x.label||x.name);o.value=x.id;$('saved').appendChild(o)})}
-$('usesaved').onclick=()=>{const x=sv.find(y=>y.id===$('saved').value);if(!x)return;$('nm').value=x.name;$('gd').value=x.gender==='F'?'F':'M';$('bd').value=x.date;$('bt').value=x.time.slice(0,5);
- const pl=x.place;$('bp').value=pl.name||'';$('bp')._pl={name:pl.name,lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name,tz:pl.tz,country:pl.country||''};readChart()};
+$('usesaved').onclick=()=>{const x=sv.find(y=>y.id===$('saved').value);if(!x)return;$('nm').value=x.name;$('gd').value=x.gender==='F'?'F':'M';$('bd').value=x.date;$('bt').value=x.time;$('toolFold').value=x.fold??'';$('toolFoldBox').hidden=x.fold==null;
+ const pl=x.place;$('bp').value=pl.name||'';$('bp')._pl={name:pl.name,lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name,tz:pl.tz,clock:x.clock,called:x.called,country:pl.country||''};readChart()};
 placeBox($('bp'),$('bsug'));
+for(const id of ['bt','bd','bp'])$(id).addEventListener('input',()=>{$('toolFold').value='';$('toolFoldBox').hidden=true});
 function person(){const name=$('nm').value.trim(),date=$('bd').value,time=$('bt').value,pl=$('bp')._pl;
  if(!name)throw T('Enter a name.','नाम लिखें।');if(!date)throw T('Enter the date of birth.','जन्म तिथि भरें।');if(!time)throw T('Enter the time of birth.','जन्म समय भरें।');
  if(!pl)throw T('Pick the birthplace from the list.','सूची से जन्म स्थान चुनें।');
- const p={name,gender:$('gd').value,date,time,place:pl.name,lat:pl.lat,lon:pl.lon,country:pl.country||''};if(pl.tz!=null&&pl.tz!=='')p.tz=Number(pl.tz);else p.tz_name=pl.tz_name||'Asia/Kolkata';return p}
+ const p={name,gender:$('gd').value,date,time,place:pl.name,lat:pl.lat,lon:pl.lon,country:pl.country||''};if(pl.clock)p.clock=pl.clock;if(pl.called)p.called=pl.called;
+ if($('toolFold').value!=='')p.fold=Number($('toolFold').value);
+ if(pl.tz!=null&&pl.tz!=='')p.tz=Number(pl.tz);
+ else if(/^[+-]?\d+(\.\d+)?$/.test(pl.tz_name))p.tz=Number(pl.tz_name);
+ else p.tz_name=pl.tz_name;return p}
 async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
 $('read').onclick=readChart;
 async function readChart(){err('werr');let p;try{p=person()}catch(e){err('werr',String(e));return}$('read').disabled=true;
  try{const j=await post('/api/facts',p);FACTS=j.facts;ANS=j.answers;PROMPT=j.prompt;SERVER_AI=!!j.server_ai;PERSON=p;KEY=await hash(PROMPT);
-  $('msgs').textContent='';HIST=[];showWho();showCareer();drawCard();askNote()}catch(e){err('werr',String(e))}finally{$('read').disabled=false}}
+  $('msgs').textContent='';HIST=[];$('aiConsent').checked=false;showWho();showCareer();drawCard();askNote()}catch(e){if(String(e).startsWith('Repeated ')){$('toolFoldBox').hidden=false;$('toolFold').focus()}err('werr',String(e))}finally{$('read').disabled=false}}
 function showWho(){const w=$('whoout');w.textContent='';w.hidden=false;const f=FACTS;
  [T('Lagna ','लग्न ')+N([f.lagna.hi,f.lagna.en]),T('Moon in ','चंद्र ')+N([f.moon.hi,f.moon.en]),N([f.nakshatra.hi,f.nakshatra.en])+' '+f.nakshatra.pada,
   f.dasha?T('Period: ','दशा: ')+f.dasha.md+(f.dasha.ad?' – '+f.dasha.ad:''):''].filter(Boolean).forEach(s=>w.appendChild(el('span','chip',s)))}
@@ -226,9 +257,11 @@ showCareer();
 const FREE='https://text.pollinations.ai/openai/chat/completions',CAP=10,GAP=45;let HIST=[],busy=false;
 function quota(){const d=new Date().toISOString().slice(0,10);let q=LS.get('kv3_ask',{});if(q.d!==d)q={d,n:{}};return q}
 function usedToday(){return (quota().n[KEY]||0)}
-function askNote(){$('asknote').textContent=SERVER_AI?T('Answers come from an AI that reads only the chart facts, never the birth details.','जवाब एक AI देता है जो केवल कुंडली की बातें पढ़ता है, जन्म विवरण नहीं।')
- :T('Answers come from a free AI service that reads only the chart facts, never the name or birth details. It is free, so it is limited: one question every 45 seconds and 10 questions per chart each day, and it can be busy. When it is busy you get a short answer straight from the chart.',
-   'जवाब एक मुफ़्त AI सेवा देती है जो केवल कुंडली की बातें पढ़ती है, नाम या जन्म विवरण नहीं। मुफ़्त होने से इसकी सीमा है: 45 सेकंड में एक सवाल और हर कुंडली के लिए दिन में 10 सवाल, और कभी यह व्यस्त भी रहती है। तब आपको कुंडली से सीधा छोटा जवाब मिलेगा।');
+function askNote(){
+ const who=SERVER_AI?T("our external AI provider via this server","हमारे सर्वर से बाहरी AI सेवा"): "Pollinations";
+ $('asknote').textContent=T(
+   "Asking sends your question, up to six recent messages and chart facts (including approximate age and periods) to "+who+". Keep personal details out of the chat.",
+   "पूछने पर आपका सवाल, हाल के अधिकतम छह संदेश और कुंडली के तथ्य (लगभग उम्र और दशाएँ भी) "+who+" को भेजे जाएँगे। निजी जानकारी न लिखें।");
  $('left').textContent=FACTS?T((CAP-usedToday())+' of '+CAP+' questions left today for this chart.','आज इस कुंडली के लिए '+CAP+' में से '+(CAP-usedToday())+' सवाल बचे हैं।'):T('Read a chart above to start.','शुरू करने के लिए ऊपर कुंडली पढ़ें।')}
 function sugg(){const s=$('asksug');s.textContent='';(L==='hi'?['मेरे लिए कौन सा काम सही है?','मेरी अभी की दशा का क्या मतलब है?','शादी के बारे में कुंडली क्या कहती है?','पैसे के लिए कौन से ग्रह अहम हैं?']
  :['What work suits me?','What does my current period mean?','What does the chart say about marriage?','Which planets matter most for money?']).forEach(t=>{const b=el('button',null,t);b.type='button';b.onclick=()=>{$('q').value=t;ask()};s.appendChild(b)})}
@@ -241,6 +274,7 @@ function topic(q){q=q.toLowerCase();const W={career:['career','job','work','busi
 function local(q){const a=ANS[topic(q)];return (L==='hi'||/[ऀ-ॿ]/.test(q))?a[1]:a[0]}
 $('send').onclick=ask;$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
 async function ask(){const q=$('q').value.trim();if(!q||busy)return;if(!FACTS){$('nm').focus();askNote();return}
+ if(!$('aiConsent').checked){$('aiConsent').focus();return}
  if(usedToday()>=CAP){say('note',T('You have used today’s 10 questions for this chart. Here is a short answer from the chart:','आज इस कुंडली के 10 सवाल पूरे हो गए। कुंडली से छोटा जवाब:'));say('ai',local(q));$('q').value='';return}
  const last=LS.get('kv3_ask_last',0),wait=Math.ceil(GAP-(Date.now()-last)/1000);
  if(!SERVER_AI&&wait>0){say('note',T('The free service takes one question every 45 seconds. Please ask again in '+wait+' seconds.','मुफ़्त सेवा 45 सेकंड में एक सवाल लेती है। '+wait+' सेकंड बाद फिर पूछें।'));return}
@@ -252,6 +286,7 @@ async function ask(){const q=$('q').value.trim();if(!q||busy)return;if(!FACTS){$
    if(r.ok){const t=await r.text();try{const j=JSON.parse(t);ans=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content}catch(e){ans=t}}}
  }catch(e){ans=null}
  ans=(ans||'').trim();
+ if(!m.isConnected){busy=false;$('send').disabled=false;return}
  if(ans){m.textContent=ans.slice(0,4000);HIST.push(q,ans.slice(0,1500));const qq=quota();qq.n[KEY]=(qq.n[KEY]||0)+1;LS.set('kv3_ask',qq)}
  else{m.textContent=local(q);say('note',T('The free AI service is busy right now, so this short answer comes straight from the chart. You can try the question again in a minute.','मुफ़्त AI सेवा अभी व्यस्त है, इसलिए यह छोटा जवाब सीधे कुंडली से है। एक मिनट बाद फिर पूछ सकते हैं।'))}
  busy=false;$('send').disabled=false;askNote()}

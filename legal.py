@@ -57,13 +57,15 @@ PRIVACY = f"""<p>The short version: we do not keep your birth details.</p>
 <h2>What we do with your details</h2>
 <ul><li><b>Birth details:</b> used in memory to build your report and discarded when it is sent back. We do not store them or the report.</li>
 <li><b>Saved profiles:</b> if you choose to save a profile, it stays in your own browser. Clear it from your browser at any time.</li>
-<li><b>Unlock:</b> after payment, a signed unlock token and the details of the report you unlocked are kept in your own browser, so the report opens again after a refresh or an update. Nothing of this is kept on our side; clear it from your browser at any time.</li></ul>
+<li><b>Unlock:</b> after payment, a signed unlock token and the details of the report you unlocked are kept in your own browser, so the report opens again after a refresh or an update. The browser keeps up to 12 recent reports and 12 unlock tokens. Use “Remove personal data” to erase local records. Keep your payment reference first. Access does not transfer automatically. If you lose it, contact support with your payment ID or UTR for a purchase check.</li></ul>
+<h2>Life Book feedback</h2>
+<p>When you save ticks, we store matching and missed event categories (which can include health), years and optional months against a keyed chart identifier. We use them to recalculate your reading. We stop using them after 90 days from the latest save and remove them in scheduled cleanup. Clear all ticks and save again to delete the current record, or <a href="/contact">contact support</a> for help.</p>
 <h2>Payments</h2>
 <ul><li><b>Razorpay:</b> card, UPI and netbanking are handled by Razorpay. We receive the payment id and status, not your card details.</li>
 <li><b>Manual UPI:</b> we keep the name you give, any contact detail you add, the UTR, the amount, the payment screenshot you upload and a code (hash) of the report details, so that we can check the payment and unlock your report. The screenshot is deleted 7 days after we decide, an undecided request after 14 days, and a decided request after 90 days.</li></ul>
 <h2>Other services your browser contacts</h2>
 <ul><li>Google Fonts (to show the fonts) and Open-Meteo (the place name you type is sent to find coordinates).</li>
-<li>Pollinations, a free AI service, only if you use “Ask your kundali” on the free tools page: your question and a short list of chart facts (signs, houses, planets and periods) go from your browser to that service. Your name, birth date, birth time and birthplace are not sent. We do not control how that service handles questions, so do not type personal details into the chat.</li>
+<li>Ask your kundali is optional. After you allow sharing, Pollinations or our configured external AI provider receives your question, up to six recent chat messages and chart facts including approximate age and planetary periods. If the service runs through our server, the server also receives your birth inputs to calculate those facts. We exclude the original name, place, date and time fields from the AI prompt. Anything you type can reach the provider. Keep private information out of questions. The provider controls its own retention.</li>
 <li>Microsoft’s online voice service, only if you press the speaker button in an unlocked report: the passage being read goes through our server to that service and comes back as audio. Nothing else is sent, and we do not keep the text or the audio.</li>
 <li>Razorpay, when you choose to pay with it.</li></ul>
 <h2>What we do not do</h2>

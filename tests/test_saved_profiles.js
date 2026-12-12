@@ -58,6 +58,16 @@ check("same name/date/time/gender updates instead of duplicating", () => {
   assert.equal(S.list()[0].place.lat, 26.85);
 });
 
+check("round trip preserves names, clock and both occurrences of a repeated time", () => {
+  const store = mem();
+  const record = {...sample(), called: "Ro", name_hi: "रोहित", clock: "bombay", fold: 0,
+                  partner: {...sample(), name: "Partner", fold: 1}};
+  const id = api.create(store).upsert(record).profile.id;
+  const saved = api.create(store).get(id);
+  for (const key of ["called", "name_hi", "clock", "fold"]) assert.strictEqual(saved[key], record[key]);
+  assert.strictEqual(saved.partner.fold, 1);
+});
+
 check("keeps a custom label on update when label is omitted", () => {
   const S = api.create(mem());
   const a = S.upsert(sample());
