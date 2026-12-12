@@ -18,7 +18,7 @@ for key in ("BLOB_READ_WRITE_TOKEN", "VERCEL_ENV", "KV3_AI_KEY", "KV3_AI_MODEL",
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 import app
-from kundali.snapshot import Snapshot, instant_utc
+from kundali.snapshot import Snapshot, instant_utc, from_facts
 
 client = TestClient(app.app)
 example = Snapshot.model_validate_json((ROOT / "integrations/kundali_mcp/example.json").read_bytes(), strict=True)
@@ -101,7 +101,12 @@ with patch("kundali.v7.report_v7.rectify", side_effect=adjust):
     assert shifted["chart"]["facts"]["lagna"]["en"] == "Gemini"
 
 # Same build and effective instant must reproduce the full data, including the exact timeline.
-direct = post("report",dict(changed,time="16:20:00")).json()["snapshot"]["chart"]
+corrected = dict(changed,time="16:20:00")
+# The original purchase remains bound to the original birth details.
+assert post("report",corrected).headers["x-kv3-access"] == "preview"
+inp = app.norm_input(app._inp(app.ReportReq(**corrected)))
+reference = app.compute(inp, dt.datetime(2024,5,20,12))
+direct = from_facts(reference[3],inp).chart.model_dump(mode="json")
 adjusted = shifted["snapshot"]["chart"]
 assert {**adjusted, "adjustment_seconds":0} == direct
 # A cross-platform reference can differ in the last digits of a double. Preserve all
