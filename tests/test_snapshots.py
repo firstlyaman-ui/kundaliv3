@@ -99,7 +99,19 @@ with patch("kundali.v7.report_v7.rectify", side_effect=adjust):
     shifted = post("report",changed).json()
     assert shifted["snapshot"]["chart"]["adjustment_seconds"] == 240
     assert shifted["chart"]["facts"]["lagna"]["en"] == "Gemini"
-    assert shifted["snapshot"]["chart"]["natal"] == sample.natal.model_dump(mode="json")
+
+# Same build and effective instant must reproduce the full data, including the exact timeline.
+direct = post("report",dict(changed,time="16:20:00")).json()["snapshot"]["chart"]
+adjusted = shifted["snapshot"]["chart"]
+assert {**adjusted, "adjustment_seconds":0} == direct
+# A cross-platform reference can differ in the last digits of a double. Preserve all
+# discrete fields exactly and require each longitude within 0.00036 arcseconds.
+expected = sample.natal.model_dump(mode="json")
+actual = direct["natal"]
+for ref, result in zip([expected["lagna"], *expected["planets"]], [actual["lagna"], *actual["planets"]], strict=True):
+    assert abs(ref.pop("absolute_degrees") - result.pop("absolute_degrees")) < 1e-7, (ref,result)
+assert actual == expected, (actual,expected)
+
 
 with patch.dict(os.environ, KV3_AI_KEY="test-only", KV3_AI_URL="https://test.invalid", KV3_AI_MODEL="fixture"):
     ctx = post("facts").json()

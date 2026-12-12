@@ -90,7 +90,7 @@ class Report:
         chain=max([k for k,(a,b) in T.items() if a<=c.local<b],key=len)
         o+=s.sec(1,'vim','विंशोत्तरी महादशा एवं अंतर्दशा',f'<p class="small" style="text-align:center">भोग्य दशा: <b>{PL_HI[md0]} {int(bal)} वर्ष {int((bal%1)*12)} मास {int(((bal%1)*12%1)*30.4375)} दिन</b> · जन्मकालीन दशा: {"–".join(PL_HI[k] for k in chain)} · नारंगी पंक्ति = वर्तमान</p>'+md_grid(c,T,s.NOW)+dasha_chain_table(c,T,s.NOW)+f'<p class="fn">जन्म से पहले समाप्त हुई अंतर्दशाएँ "—" से दिखाई गई हैं। आयु = उस महादशा के आरंभ एवं समाप्ति पर आयु (व = वर्ष, मा = मास)। {N.get("vim_fn","")}</p>')
         mds=P['adpd_mds']
-        o+=s.sec(1,'adpd','विंशोत्तरी अंतर्दशा एवं प्रत्यंतर दशाएँ',f'<p class="small" style="text-align:center">{N["adpd_intro"]} · प्रत्येक प्रत्यंतर की <b>आरंभ एवं समाप्ति</b>, दोनों तिथियाँ</p>'+adpd_grid(c,T,s.NOW,mds)+'<p class="fn">प्र. = प्रत्यंतर (संक्षेप: सू चं मं बु गु शु श रा के)। दशा-तिथियाँ अलग-अलग सॉफ़्टवेयर में प्रायः ±1 दिन भिन्न आती हैं; विवरण खंड 3 में।</p>',True)
+        o+=s.sec(1,'adpd','विंशोत्तरी अंतर्दशा एवं प्रत्यंतर दशाएँ',f'<p class="small" style="text-align:center">{N["adpd_intro"]} · प्रत्येक प्रत्यंतर की <b>आरंभ एवं समाप्ति</b>, दोनों तिथियाँ</p>'+adpd_grid(c,T,s.NOW,mds)+'<p class="fn">प्र. = प्रत्यंतर (संक्षेप: सू चं मं बु गु शु श रा के)। वर्ष की गणना और चंद्रमा की स्थिति के अनुसार दशा की तिथियाँ बदल सकती हैं। खंड 3 देखें।</p>',True)
         o+=s.sec(1,'yogini','योगिनी दशा',yogini_table(c,s.Y,s.NOW)+saral(N['yogini_saral']),True)
         t1,t2,cyc,segs=sadesati_tables(c,s.tr,s.pj,s.NOW)
         o+=s.sec(1,'sadetab','शनि की साढ़ेसाती एवं ढैया तालिका',t1+'<div class="kvh">ढैया (कंटक एवं अष्टम)</div>'+t2+f'<p class="fn">(व) = शनि वक्री होकर उस राशि में लौटा। अष्टकवर्ग में शनि के भिन्नाष्टक एवं सर्वाष्टक के अंक: अधिक अंक वाली राशि में शनि का भ्रमण अपेक्षाकृत सहज माना जाता है। {N["sade_fn"]}</p>',True)
@@ -109,7 +109,7 @@ class Report:
         o+=s.sec(3,'sarani','षोडशवर्ग सारणी','<div class="tight">'+vargas_tables(c)+'</div>',True)
         o+=s.sec(3,'gtable','गोचर तालिका',gochar_table(c,s.NOW,s.ING),True)
         if ver_html: o+=s.sec(3,'satyapan',s.P.get('ver_title','सत्यापन'),ver_html,True)
-        o+=s.sec(3,'dashanote','दशा तिथियों पर टिप्पणी (±1 दिन)',dashanote_html)
+        o+=s.sec(3,'dashanote','दशा की तिथियाँ क्यों बदल सकती हैं',dashanote_html)
         o+=s.sec(3,'shabdavali','संक्षिप्त शब्दावली',glossary_html(),True)
         meth=[*meth_extra,
               '<b>नैतिकता:</b> इस पत्रिका में भय उत्पन्न करने वाले शब्द, आयु-संबंधी कथन, तांत्रिक अनुष्ठान अथवा महँगे उपाय जानबूझकर नहीं दिए गए हैं; निर्माण के समय स्वचालित शब्द-जाँच की गई है।']

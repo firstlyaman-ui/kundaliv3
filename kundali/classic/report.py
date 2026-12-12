@@ -389,7 +389,7 @@ def k3args(R):
         rows.append([T('राहु (मध्यम नोड)','Rahu (mean node)'),f'{g(lg.sg(c.sign("Rahu")))} {dms(c.pos["Rahu"]%30)}',f'{g(lg.sg(int(rs["7"]//30)))} {dms(rs["7"]%30)}',ok(f'{dd:.1f}″') if dd<120 else warn(T(f'{dd:.0f}″ · नोड मॉडल',f'{dd:.0f}″ · node model'))])
     sav=sum(pj['sav']); rows.append([T('अष्टकवर्ग','Ashtakavarga'),T(f'सर्वाष्टक {sav}',f'SAV {sav}'),T(f'सर्वाष्टक {sav}',f'SAV {sav}'),ok(T('मेल','match')) if sav==337 else warn(str(sav))])
     rows.append([T('षड्बल','Shadbala'),'—',T('पायजेहोरा से','from PyJHora'),ok(T('पायजेहोरा के मान दिखाए','PyJHora values shown'))])
-    rows.append([T('विंशोत्तरी दशा','Vimshottari dasha'),T('वास्तविक नाक्षत्र वर्ष','true sidereal year'),'—',ok(T('±1 दिन सामान्य','±1 day is normal'))])
+    rows.append([T('विंशोत्तरी दशा','Vimshottari dasha'),T('वास्तविक नाक्षत्र वर्ष','true sidereal year'),'—',T('वर्ष का नियम जाँचें','Check year convention')])
     body=table([T('विषय','Item'),T('हमारी गणना (स्विस एफ़ेमेरिस)','Our calculation (Swiss Ephemeris)'),T('पायजेहोरा मिलान','PyJHora cross-check'),T('परिणाम','Result')],rows,'d')
     body += '<p class="fn">' + T("दोनों गणनाएँ स्विस एफ़ेमेरिस का उपयोग करती हैं। अंतर कोणीय सेकंड में हैं।","Both calculations use Swiss Ephemeris. Differences are in arcseconds. The table compares placements, not predictions.") + '</p>'
     k=R.F.cur_ad

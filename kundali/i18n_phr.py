@@ -300,7 +300,7 @@ D60 · षष्ट्यंश	D60 · Shashtyamsha
 विंशोत्तरी अंतर्दशा एवं प्रत्यंतर दशाएँ	Vimshottari Antardasha and Pratyantar dashas
 · प्रत्येक प्रत्यंतर की	· for each pratyantar,
 , दोनों तिथियाँ	, both dates
-प्र. = प्रत्यंतर (संक्षेप: सू चं मं बु गु शु श रा के)। दशा-तिथियाँ अलग-अलग सॉफ़्टवेयर में प्रायः ±1 दिन भिन्न आती हैं; विवरण खंड 3 में।	Prat. = pratyantar (abbreviations: Su Mo Ma Me Ju Ve Sa Ra Ke). Dasha dates often differ by ±1 day between software; details in Part 3.
+प्र. = प्रत्यंतर (संक्षेप: सू चं मं बु गु शु श रा के)। वर्ष की गणना और चंद्रमा की स्थिति के अनुसार दशा की तिथियाँ बदल सकती हैं। खंड 3 देखें।	Prat. = pratyantar (abbreviations: Su Mo Ma Me Ju Ve Sa Ra Ke). The year convention and Moon position can change the dates. See Part 3.
 योगिनी	Yogini
 अवधि	Duration
 शनि की साढ़ेसाती एवं ढैया तालिका	Saturn's Sade Sati and Dhaiya table
@@ -346,7 +346,7 @@ D60 · षष्ट्यंश	D60 · Shashtyamsha
 आगामी राशि-परिवर्तन (सटीक गणना, भारतीय मानक समय)	Upcoming sign changes (exact calculation, IST)
 दिनांक-समय	Date-time
 राशि परिवर्तन	Sign change
-दशा तिथियों पर टिप्पणी (±1 दिन)	Note on dasha dates (±1 day)
+दशा की तिथियाँ क्यों बदल सकती हैं	Why dasha dates may differ
 संक्षिप्त शब्दावली	Short glossary
 अस्वीकरण	Disclaimer
 © kundali.lifebook। सर्वाधिकार सुरक्षित (रिपोर्ट का पाठ एवं डिज़ाइन)।	© kundali.lifebook. All rights reserved (report text and design).
@@ -364,7 +364,7 @@ D60 · षष्ट्यंश	D60 · Shashtyamsha
 इससे कोई वादा, वारंटी या कानूनी बाध्यता नहीं बनती, और उपयोग आपके अपने जोखिम पर है।	It creates no promise, warranty or legal obligation, and you use it at your own risk.
 यह पत्रिका ज्योतिषीय गणना एवं परंपरागत सिद्धांतों पर आधारित मार्गदर्शन है; किसी चिकित्सकीय, कानूनी या आर्थिक निर्णय का आधार न बनाएँ।	This report is guidance based on astrological calculation and traditional principles; do not base any medical, legal or financial decision on it.
 कोई भी ग्रह भाव नहीं बदलता; राशि कुंडली और भाव चलित कुंडली एक जैसी हैं।	No planet changes house; the Rashi chart and the Bhava Chalit chart are the same.
-दशा तिथियों पर टिप्पणी (±1 दिन)	Note on dasha dates (±1 day)
+दशा की तिथियाँ क्यों बदल सकती हैं	Why dasha dates may differ
 जननी जन्म सौख्यानां वर्धनी कुल सम्पदाम्।	जननी जन्म सौख्यानां वर्धनी कुल सम्पदाम्।
 पदवी पूर्व पुण्यानां लिख्यते जन्म पत्रिका॥	पदवी पूर्व पुण्यानां लिख्यते जन्म पत्रिका॥
 ॥ श्री गणेशाय नमः ॥	॥ श्री गणेशाय नमः ॥
