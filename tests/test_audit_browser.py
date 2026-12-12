@@ -20,11 +20,16 @@ london = {"name":"London", "country":"United Kingdom", "latitude":51.51,
           "longitude":-0.12, "timezone":"Europe/London", "id":1}
 
 
+delhi = {"name":"Delhi", "country":"India", "latitude":28.6139,
+         "longitude":77.209, "timezone":"Asia/Kolkata","id":2}
+quick_requests = []
+
+
 def intercept(route):
     req = route.request
     path = urlsplit(req.url).path
     if req.url.startswith("https://geocoding-api.open-meteo.com/"):
-        return route.fulfill(json={"results":[london]})
+        return route.fulfill(json={"results":[delhi if "Delhi" in req.url else london]})
     if req.url.startswith("https://text.pollinations.ai/"):
         shared.append(req.post_data_json)
         return route.fulfill(json={"choices":[{"message":{"content":"Sample reply"}}]},
@@ -33,6 +38,8 @@ def intercept(route):
         return route.abort()
     if path == "/api/name_hi":
         names.append(req)
+    if path.startswith("/api/birth-tools/"):
+        quick_requests.append(req.post_data_json)
     if path == "/api/facts":
         facts_requests.append(req)
     if path == "/api/report" and not real_reports:
@@ -144,6 +151,37 @@ with sync_playwright() as pw:
     assert not page.is_checked("#aiConsent") and len(facts_requests)==previous and len(shared)==1
     assert not page.evaluate("sessionStorage.getItem('kv3_ask_chart_v1')")
     assert not page.evaluate("JSON.stringify(localStorage).includes('birth_utc')")
+    page.goto(origin+"/tools#names")
+    assert page.is_hidden("#nm") and page.is_hidden("#gd")
+    page.fill("#quickDate","2000-01-01")
+    page.fill("#quickTime","16:20:00")
+    page.fill("#quickPlace","Delhi")
+    page.wait_for_selector("#quickSug button")
+    page.press("#quickPlace","ArrowDown")
+    page.wait_for_timeout(250)
+    assert page.locator("#quickSug button:focus").is_visible()
+    page.keyboard.press("Enter")
+    page.click("#quickGo")
+    page.locator("#quickResult").get_by_text("Tara",exact=True).wait_for()
+    expected = page.inner_text("#quickResult")
+    assert "Swati" in expected and "Tarak" in expected
+    page.click("#quickGo")
+    page.locator("#quickResult").get_by_text("Tara",exact=True).wait_for()
+    assert page.inner_text("#quickResult") == expected
+    page.click("#t-gems")
+    assert not page.inner_text("#quickResult")
+    page.click("#quickGo")
+    page.locator("#quickResult").get_by_text("Emerald",exact=True).wait_for()
+    assert page.locator("#quickResult a").count()==4
+    page.click("#lang")
+    assert "पन्ना" in page.inner_text("#quickResult")
+    page.fill("#quickTime","16:16:00")
+    assert not page.inner_text("#quickResult")
+    page.click("#quickGo")
+    page.locator("#quickResult").get_by_text("हीरा",exact=True).wait_for()
+    assert len(quick_requests)==4 and len(shared)==1
+    assert all(set(q)=={"date","time","lat","lon","tz_name"} for q in quick_requests)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     browser.close()
 print("Partner switch, location changes, name POST, saved options and AI sharing verified")

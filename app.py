@@ -62,7 +62,7 @@ BODY_DEFAULT = 64_000
 # per-IP limits per instance: (requests, seconds)
 RATE = {"/api/report": (30, 60), "/api/pdf": (10, 60), "/api/tts": (8, 60), "/api/v7/": (20, 60), "/api/upi/request": (6, 600),
         "/api/upi/status": (60, 60), "/api/upi/quote": (30, 60), "/api/birthtime/": (20, 60),"/api/name_hi": (60, 60),"/api/coupon/": (20, 60), "/api/pay/": (30, 60), "/admin/login": (10, 60),
-        "/api/panchang": (30, 60), "/api/facts": (20, 60), "/api/ask": (10, 60)}
+        "/api/birth-tools/": (30, 60), "/api/panchang": (30, 60), "/api/facts": (20, 60), "/api/ask": (10, 60)}
 _hits, _hlock = {}, _th.Lock()
 def _rate_key(path):
     for k in RATE:

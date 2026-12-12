@@ -31,9 +31,13 @@ Try asking “Read get_chart. Give me the ascendant, D9 ascendant, Moon star and
 
 The synthetic Delhi chart uses 2000-01-01 16:20 IST at 28.6139 N, 77.209 E. Expect Gemini, Libra, Swati 4 and Saturn–Venus. The next period starts on June 25 in India, June 24 UTC. The chosen instant must include an offset or Z. Every interval includes its start and excludes its end. Queries before birth or beyond the calculated timeline return an error.
 
+## Two more lookups in version 1.1
+
+Use get_baby_names or get_gemstone with the ID from get_chart. The sample returns the sound ता (Ta), Tara and Tarak, and a symbolic Mercury association with emerald. Keep the distinction between the traditional sound and a listed alternative. Ask the assistant to quote the returned names and source notes without inventing other choices. The result comes from the selected snapshot’s settings and effective birth time. The standalone web tools default to Lahiri and the entered time.
+
 ## Use a private chart
 
-In a build with the snapshot feature, open a full unlocked report. Choose **Chart data** and **Download chart JSON**. Point the last argument at this private file. Restart the MCP process to change charts. Neither tool can select a file. The server loads once, checks the schema and checksum, and does no astronomical recalculation, network transfer or database lookup.
+In a build with the snapshot feature, open a full unlocked report. Choose **Chart data** and **Download chart JSON**. Point the last argument at this private file. Restart the MCP process to change charts. No tool can select a file. The server loads once, checks the schema and checksum, and does no astronomical recalculation, network transfer or database lookup.
 
 Treat the file as sensitive. It includes the effective birth instant, offset, any time adjustment, positions and full two-level Vimshottari timeline. Keep it outside source control, public folders and chat uploads. The MCP tools omit the birth instant, offset, input adjustment and full timeline. Planetary positions, period dates and the stable ID may still identify a person. The MCP host or its model provider may receive tool results. Use a trusted host with permission from the chart owner. Delete downloads separately from browser data.
 

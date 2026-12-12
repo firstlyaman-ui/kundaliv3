@@ -9,6 +9,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from kundali.birth_tools import baby_names, gemstone
 from kundali.snapshot import Snapshot, instant_utc, boundary_distance
 
 
@@ -23,7 +24,7 @@ def load_snapshot(path: Path):
 
 
 def make_server(snapshot: Snapshot):
-    server = MCPServer("KundaliV3", version="1.0.0", instructions=(
+    server = MCPServer("KundaliV3", version="1.1.0", instructions=(
         "Use get_chart to read the selected chart. Use its snapshot_id with get_dasha. "
         "Ask for an explicit timestamp and offset if needed. Report calculated facts as given. "
         "Keep astrological interpretation separate from measured facts."))
@@ -50,6 +51,24 @@ def make_server(snapshot: Snapshot):
             raise ToolError("Use an ISO instant with a UTC offset within the calculated lifetime.") from None
         return {"snapshot_id": snapshot_id, "as_of_utc": instant.isoformat(),
                 "options": chart.options.model_dump(), **period.model_dump(mode="json")}
+
+    @server.tool(annotations=readonly, structured_output=True)
+    def get_baby_names(snapshot_id: str) -> dict[str, Any]:
+        """Read the exact Moon sound, any alternative, and two name ideas for the selected birth chart."""
+        if snapshot_id != snapshot.snapshot_id:
+            raise ToolError("The selected chart has changed. Read get_chart again.")
+        n = chart.natal
+        return {"snapshot_id": snapshot_id, "options": chart.options.model_dump(),
+                **baby_names(n.nakshatra, n.pada)}
+
+    @server.tool(annotations=readonly, structured_output=True)
+    def get_gemstone(snapshot_id: str) -> dict[str, Any]:
+        """Traditional Lagna association only. Include the source list and note. Never prescribe a purchase."""
+        if snapshot_id != snapshot.snapshot_id:
+            raise ToolError("The selected chart has changed. Read get_chart again.")
+        asc = chart.natal.lagna
+        return {"snapshot_id": snapshot_id, "options": chart.options.model_dump(),
+                **gemstone(asc.sign, asc.absolute_degrees)}
 
     return server
 

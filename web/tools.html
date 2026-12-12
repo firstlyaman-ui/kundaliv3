@@ -71,24 +71,64 @@ canvas{width:100%;max-width:420px;height:auto;border-radius:18px;box-shadow:var(
 .err{color:var(--bad);font-weight:600;margin:8px 0 0}
 .foot{color:var(--muted);font-size:13px;margin-top:28px;text-align:center}
 @media (max-width:560px){.wrap{padding:12px 14px 70px}.card{padding:16px}}
+.tabs{flex-wrap:wrap;border-radius:20px}
+.tabs button{padding:11px 12px}
+.quick{max-width:570px;margin:0 auto 18px}
+.quick .hint{margin:0 0 18px}
+.quick .row>*{min-width:0}
+.quick input{min-width:0;max-width:100%}
+.quick .btn{width:100%;margin-top:16px}
+.quick #quickRepeat{margin-top:12px}
+.quick .result:not(:empty){margin-top:18px;border-top:1px solid var(--line2);padding-top:18px}
+.quick .result h3{font:600 28px/1.2 var(--serif);color:var(--acc);margin:4px 0 10px}
+.quick .suggestions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.quick .idea{background:var(--paper2);padding:14px;border-radius:15px;overflow-wrap:anywhere}
+.quick .idea b,.quick .idea span{display:block}.quick .idea b{font:600 22px/1.3 var(--serif)}
+.quick .result p{margin:8px 0}.quick summary{cursor:pointer;font-weight:600}
+.quick details a{display:block;padding:8px 0}
+@media(max-width:760px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{font-size:13px;line-height:1.2;white-space:normal;padding:9px 3px;min-height:44px}}
+@media(max-width:370px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
 <div class="wrap">
 <header><a class="brand" href="/">kundali<span>.</span>lifebook</a>
  <div class="hd-r"><button class="btn sm" id="lang" type="button">हिंदी</button><button class="btn sm" id="theme" type="button" aria-label="Dark or light">◐</button></div></header>
 <h1 data-t="Free tools|मुफ़्त सुविधाएँ"></h1>
-<p class="lead" data-t="Today's Panchang for your town, questions about your own kundali, work that suits your chart, and a card to share. Your city is saved on this device. Ask shares data with an external AI service only with your consent.|आपके शहर का आज का पंचांग, अपनी कुंडली से सवाल, कुंडली के अनुसार काम, और साझा करने के लिए कार्ड। आपका शहर इस डिवाइस पर सहेजा जाता है। सवाल पूछने पर आपकी सहमति से ही जानकारी बाहरी एआई सेवा को भेजी जाती है।"></p>
+<p class="lead" data-t="Choose a tool below. Only Ask uses external AI, with your consent.|नीचे सुविधा चुनें। केवल प्रश्न पूछने पर, आपकी सहमति से बाहरी एआई का इस्तेमाल होता है।"></p>
 <div class="tabs" role="tablist" aria-label="Tools · सुविधा">
  <button role="tab" id="t-pan" aria-selected="true" data-t="Today's Panchang|आज का पंचांग"></button>
  <button role="tab" id="t-ask" aria-selected="false" data-t="Ask your kundali|कुंडली से पूछें"></button>
  <button role="tab" id="t-car" aria-selected="false" data-t="Career finder|करियर"></button>
  <button role="tab" id="t-card" aria-selected="false" data-t="Share card|शेयर कार्ड"></button>
+ <button role="tab" id="t-names" aria-selected="false" data-t="Baby names|शिशु नाम"></button>
+ <button role="tab" id="t-gems" aria-selected="false" data-t="Gemstone guide|रत्न सुझाव"></button>
 </div>
 
+<section id="p-names" hidden></section>
+<section id="p-gems" hidden></section>
+<form class="card quick" id="quick" hidden autocomplete="off">
+ <h2 id="quickTitle"></h2>
+ <p class="muted small hint" id="quickHint"></p>
+ <div class="row">
+  <div><label for="quickDate" data-t="Date of birth|जन्म तिथि"></label><input id="quickDate" type="date" required></div>
+  <div><label for="quickTime" data-t="Birth time|जन्म समय"></label><input id="quickTime" type="time" step="1" required></div>
+ </div>
+ <div class="place"><label for="quickPlace" data-t="Birthplace|जन्म स्थान"></label>
+  <input id="quickPlace" autocomplete="off" aria-controls="quickSug" required>
+  <div id="quickSug" class="sug" hidden></div>
+ </div>
+ <div id="quickRepeat" hidden><label for="quickFold" data-t="This clock time occurred twice|घड़ी में यह समय दो बार आया था"></label>
+  <select id="quickFold"><option value="" data-t="Choose occurrence|समय चुनें"></option><option value="0" data-t="First (earlier)|पहली बार"></option><option value="1" data-t="Second (later)|दूसरी बार"></option></select>
+ </div>
+ <button type="submit" class="btn primary" id="quickGo">Show results</button>
+ <p id="quickError" role="alert" class="err" hidden></p>
+ <div class="result" id="quickResult" aria-live="polite" aria-atomic="true"></div>
+</form>
 <section id="p-pan">
  <div class="card">
   <div class="row"><div><label for="pdate" data-t="Date|तारीख़"></label><input type="date" id="pdate"></div>
   <div class="place"><label for="pplace" data-t="Town or city|शहर"></label><input id="pplace" autocomplete="off" placeholder="Delhi"><div class="sug" id="psug" hidden></div></div></div>
+  <p class="small muted" data-t="Your Panchang city is saved on this device.|पंचांग का शहर इस डिवाइस पर सहेजा जाता है।"></p>
   <button class="btn primary" id="pgo" type="button" data-t="Show Panchang|पंचांग देखें"></button><p class="err" id="perr" hidden></p>
  </div>
  <div id="pout"></div>
@@ -157,11 +197,16 @@ if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';root
 $('theme').onclick=()=>{th=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=th;try{localStorage.setItem('kv3-theme',th)}catch(e){}};
 function paint(){document.querySelectorAll('[data-t]').forEach(n=>{const [en,hi]=n.dataset.t.split('|');n.textContent=L==='hi'?hi:en});
  root.lang=L;$('lang').textContent=L==='hi'?'English':'हिंदी';$('q').placeholder=T('Type a question about this chart','इस कुंडली के बारे में सवाल लिखें');
- askNote();sugg();if(PAN)showPan(PAN);if(FACTS){showWho();showCareer();drawCard()}}
+ renderQuick();askNote();sugg();if(PAN)showPan(PAN);if(FACTS){showWho();showCareer();drawCard()}}
 $('lang').onclick=()=>{L=L==='hi'?'en':'hi';LS.set('kv3-tools-lang',L);paint()};
 /* tabs */
-const TABS={'t-pan':'p-pan','t-ask':'p-ask','t-car':'p-car','t-card':'p-card'};
-function tab(id){for(const t in TABS){$(t).setAttribute('aria-selected',t===id);$(t).tabIndex=t===id?0:-1;$(TABS[t]).hidden=t!==id}$('p-who').hidden=id==='t-pan';
+const TABS={'t-pan':'p-pan','t-ask':'p-ask','t-car':'p-car','t-card':'p-card','t-names':'p-names','t-gems':'p-gems'};
+function tab(id){for(const t in TABS){$(t).setAttribute('aria-selected',t===id);$(t).tabIndex=t===id?0:-1;$(TABS[t]).hidden=t!==id}const quick=id==='t-names'||id==='t-gems';
+ $('p-who').hidden=id==='t-pan'||quick;
+ if(quickMode!==id){resetQuick();quickMode=id}
+ $('quick').hidden=!quick;
+ if(quick){$(TABS[id]).appendChild($('quick'));renderQuick()}
+ if(id==='t-pan'&&!PAN)$('pgo').click();
  if(id==='t-card'&&FACTS)drawCard();try{history.replaceState(null,'','#'+id.slice(2))}catch(e){}}
 const tabIds=Object.keys(TABS);
 tabIds.forEach((id,i)=>{
@@ -187,10 +232,76 @@ window.addEventListener('hashchange',()=>{
 function placeBox(inp,box,onPick){let tm,ctl;inp.addEventListener('input',()=>{clearTimeout(tm);ctl&&ctl.abort();box.hidden=true;inp._pl=null;const q=inp.value.trim();if(q.length<2){box.hidden=true;return}
  tm=setTimeout(async()=>{ctl&&ctl.abort();ctl=new AbortController();try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q.split(',')[0])+'&count=8&language=en&format=json',{signal:ctl.signal});
  const j=await r.json();if(inp.value.trim()!==q)return;box.textContent='';(j.results||[]).forEach(x=>{const b=el('button',null,[x.name,x.admin1,x.country].filter(Boolean).join(', '));b.type='button';
- b.onclick=()=>{inp.value=b.textContent;inp._pl={name:x.name,lat:x.latitude,lon:x.longitude,tz_name:x.timezone,country:x.country||''};box.hidden=true;onPick&&onPick(inp._pl)};box.appendChild(b)});
- box.hidden=!box.children.length}catch(e){}},250)});inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,200))}
+ b.onclick=()=>{inp.value=b.textContent;inp._pl={name:x.name,lat:x.latitude,lon:x.longitude,tz_name:x.timezone,country:x.country||''};box.hidden=true;inp.focus();onPick&&onPick(inp._pl)};box.appendChild(b)});
+ box.hidden=!box.children.length||document.activeElement!==inp}catch(e){}},250)});
+ const wrap=inp.parentElement;
+ wrap.addEventListener('focusout',()=>setTimeout(()=>{if(!wrap.contains(document.activeElement))box.hidden=true},200));
+ wrap.addEventListener('keydown',e=>{
+  if(box.hidden)return;
+  if(e.key==='Escape'){box.hidden=true;inp.focus();return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();
+   if(e.key==='ArrowDown')(e.target===inp?box.firstElementChild:e.target.nextElementSibling||box.firstElementChild).focus();
+   else (e.target===inp?box.lastElementChild:e.target.previousElementSibling||inp).focus();
+  }
+ });
+}
 async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const d=j&&j.detail;throw(typeof d==='string'?d:(Array.isArray(d)&&d[0]&&d[0].msg)||(j&&j.message)||T('Something went wrong. Please try again.','कुछ गड़बड़ हुई। फिर कोशिश करें।'))}return j}
+let quickMode='',quickData=null,quickRequest=0;
+function resetQuick(){
+ quickRequest++;quickData=null;
+ $('quickResult').replaceChildren();err('quickError');$('quickGo').disabled=false;
+}
+function renderQuick(){
+ if(quickMode!=='t-names'&&quickMode!=='t-gems')return;
+ const names=quickMode==='t-names',j=quickData,out=$('quickResult');
+ $('quickTitle').textContent=names?T('Find a baby name','शिशु का नाम चुनें'):T('Your traditional gemstone','आपका पारंपरिक रत्न');
+ $('quickHint').textContent=names?T('Two name ideas from the Moon’s birth star and pada.','जन्म नक्षत्र और चरण से नाम के दो सुझाव।'):T('Find the stone traditionally linked to your rising sign’s ruler.','अपने लग्न के स्वामी से जुड़ा पारंपरिक रत्न जानें।');
+ $('quickGo').textContent=names?T('Suggest names','नाम सुझाएँ'):T('Find my gemstone','रत्न जानें');
+ out.replaceChildren();if(!j)return;
+ if(names){
+  out.append(el('div','small muted',T(j.nakshatra+' · Pada '+j.pada,j.nakshatra_hi+' · चरण '+j.pada)+T(' · Lahiri',' · लाहिड़ी')),
+             el('h3','',j.syllable+' · '+j.roman));
+  if(j.alternative)out.append(el('p','small',T('This initial is uncommon. The ideas below use ','यह अक्षर कम प्रचलित है। नीचे के नाम इस अक्षर से हैं — ')+j.alternative+'.'));
+  const list=el('div','suggestions');
+  for(const n of j.names){
+   const card=el('div','idea');card.append(el('b','',T(n.en,n.hi)),el('span','muted',T(n.hi,n.en)));list.append(card)
+  }
+  out.append(list)
+ }else{
+  out.append(el('div','small muted',T(j.lagna+' rising · '+j.ruler+' · Lahiri',j.lagna_hi+' लग्न · '+j.ruler_hi+' · लाहिड़ी')),
+             el('h3','',j.stone?T(j.stone,j.stone_hi):T('No verified match','स्रोतों में सहमति नहीं')));
+  if(j.near_boundary)out.append(el('p','',T('The rising sign is very close to changing. Check the exact birth time and location.','लग्न सीमा के बहुत पास है। जन्म का सही समय और स्थान जाँचें।')));
+  out.append(el('p','small muted',T(j.note,'यह पारंपरिक मान्यता है। स्वास्थ्य, धन या भविष्य पर लाभ का वैज्ञानिक प्रमाण नहीं है। खरीदना ज़रूरी नहीं है।')));
+  const detail=el('details','small');
+  detail.append(el('summary','',T('References checked','जाँचे गए स्रोत')+' ('+j.sources.length+')'));
+  detail.append(el('p','muted',T('The references cover traditional sign and planet associations only. Reviewed ','इन स्रोतों में ग्रह और रत्न का संबंध जाँचा गया है। जाँच की तारीख ')+j.reviewed));
+  for(const src of j.sources){const a=el('a','',src.publisher);a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';detail.append(a)}
+  out.append(detail)
+ }
+}
+function quickChange(){resetQuick();$('quickRepeat').hidden=true;$('quickFold').value=''}
+placeBox($('quickPlace'),$('quickSug'),quickChange);
+for(const id of ['quickDate','quickTime','quickPlace'])$(id).addEventListener('input',quickChange);
+$('quickFold').onchange=resetQuick;
+$('quick').onsubmit=async e=>{
+ e.preventDefault();resetQuick();
+ const pl=$('quickPlace')._pl;
+ if(!pl){err('quickError',T('Choose a birthplace from the list.','सूची से जन्म स्थान चुनें।'));return}
+ const q={date:$('quickDate').value,time:$('quickTime').value,lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name};
+ if($('quickFold').value!=='')q.fold=Number($('quickFold').value);
+ const current=quickRequest;$('quickGo').disabled=true;
+ try{
+  const data=await post('/api/birth-tools/'+quickMode.slice(2),q);
+  if(current!==quickRequest)return;
+  quickData=data;renderQuick();$('quickResult').scrollIntoView({block:'nearest'})
+ }catch(e){
+  if(current!==quickRequest)return;
+  if(String(e).startsWith('Repeated ')){$('quickRepeat').hidden=false;$('quickFold').focus()}
+  err('quickError',String(e))
+ }finally{if(current===quickRequest)$('quickGo').disabled=false}
+};
 function err(id,m){$(id).textContent=m||'';$(id).hidden=!m}
 /* ---------- Panchang ---------- */
 let PAN=null;
@@ -330,7 +441,7 @@ $('dl').onclick=()=>{if(!FACTS)return;const a=document.createElement('a');a.href
 $('share').onclick=async()=>{if(!FACTS)return;try{const b=await new Promise(r=>$('cv').toBlob(r,'image/png'));const file=new File([b],'my-kundali-card.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'My kundali'});else $('dl').click()}catch(e){}};
 /* start */
-sugg();paint();const h=(location.hash||'').slice(1);tab(TABS['t-'+h]?'t-'+h:'t-pan');if(!PAN)$('pgo').click();
+sugg();paint();const h=(location.hash||'').slice(1);tab(TABS['t-'+h]?'t-'+h:'t-pan');
 try{
  const key='kv3_ask_chart_v1',raw=sessionStorage.getItem(key);
  sessionStorage.removeItem(key);

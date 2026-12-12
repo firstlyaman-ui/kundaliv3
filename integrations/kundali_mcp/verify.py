@@ -13,7 +13,7 @@ async def run():
     async with stdio_client(params) as (read, write), ClientSession(read, write) as client:
         await client.initialize()
         tools = (await client.list_tools()).tools
-        assert {t.name for t in tools} == {"get_chart", "get_dasha"}
+        assert {t.name for t in tools} == {"get_chart", "get_dasha", "get_baby_names", "get_gemstone"}
         assert all(t.annotations.read_only_hint for t in tools)
 
         async def call(tool, **kwargs):
@@ -38,7 +38,13 @@ async def run():
         for snapshot_id, as_of in [("unknown", d["end_exclusive"]), (key, "invalid"), (key, "2026-12-12"),
                                    (key, "1999-12-31T00:00:00Z"), (key, "2120-01-01T00:00:00Z")]:
             assert (await client.call_tool("get_dasha", dict(snapshot_id=snapshot_id, as_of=as_of))).is_error
-        return chart, d, nxt
+        names = await call("get_baby_names", snapshot_id=key)
+        gem = await call("get_gemstone", snapshot_id=key)
+        assert names["syllable"] == "ता" and [n["en"] for n in names["names"]] == ["Tara","Tarak"]
+        assert gem["stone"] == "Emerald" and len(gem["sources"]) == 4
+        for tool in ("get_baby_names", "get_gemstone"):
+            assert (await client.call_tool(tool, {"snapshot_id":"other"})).is_error
+        return chart, d, nxt, names, gem
 
 
 async def main():

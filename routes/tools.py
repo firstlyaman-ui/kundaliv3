@@ -38,6 +38,35 @@ def api_panchang(r: PanchangReq):
     with calc_context(None):
         return JSONResponse(day_panchang(d, r.lat, r.lon, tz, r.place.strip() or f"{r.lat:.2f}, {r.lon:.2f}"), headers={"Cache-Control": "no-store"})
 
+class BirthToolReq(Person):
+    # Neither tool needs a name, sex or other personal profile information.
+    name: str = Field(default="Chart", min_length=1, max_length=80)
+    v7_calc: Options | None = None
+
+
+@router.post("/api/birth-tools/{tool}")
+def birth_tool(tool: str, p: BirthToolReq):
+    """Use only natal data, independent of the date of the reading."""
+    from kundali.birth_tools import baby_names, gemstone
+    from kundali.compute import make_chart
+    from kundali.engine import NAK, NAK_HI, SIGNS, SIGNS_HI, PL_HI
+    from kundali.v7.tech import calc_context
+    if tool not in ("names", "gems"):
+        raise HTTPException(404, "Unknown tool")
+    inp = _inp(p)
+    with calc_context(p.v7_calc.model_dump() if p.v7_calc else None) as opts:
+        c = make_chart("", inp["Y"], inp["M"], inp["D"], inp["h"], inp["mi"], inp["s"],
+                       inp["tz"], inp["lat"], inp["lon"], "", node=opts["node"])
+        if tool == "names":
+            moon = c.avakahada()
+            result = baby_names(NAK[moon["nak"]], moon["pada"])
+            result["nakshatra_hi"] = NAK_HI[moon["nak"]]
+        else:
+            result = gemstone(SIGNS[c.lagna], c.asc)
+            result.update(lagna_hi=SIGNS_HI[c.lagna], ruler_hi=PL_HI[result["ruler"]])
+        return JSONResponse({**result, "options": opts}, headers=NOSTORE)
+
+
 class FactsPerson(Person):
     v7_calc: Options | None = None
 
