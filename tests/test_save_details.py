@@ -43,8 +43,8 @@ check("checkbox label is in English and Hindi",
       "Save these details on this device." in html
       and "इन विवरणों को इस डिवाइस पर सहेजें।" in html)
 check("device-only note is in English and Hindi",
-      "Saved only in this browser, on this device. We never store them on our server." in html
-      and "केवल इस डिवाइस के ब्राउज़र में रहता है। हमारे सर्वर पर नहीं सहेजा जाता।" in html)
+      "Only in this browser. Never on our server." in html
+      and "केवल इस ब्राउज़र में, हमारे सर्वर पर नहीं।" in html)
 for eid, label in (
     ("savedpick", "Saved profiles picker"),
     ("saveduse", "Use button"),

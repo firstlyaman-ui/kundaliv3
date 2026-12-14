@@ -43,7 +43,8 @@ def make_report(ver: str, inp, L: str, now, comp, pages=None):
         html, R = fn(inp, build_L, now, comp, pages) if pages is not None else fn(inp, build_L, now, comp)
     if convert:
         html = html_to_hinglish(html)
-    return html, R
+    from .minimal import minimal
+    return minimal(ver, html), R
 
 
 def make_preview(ver, inp, L, now, comp):
@@ -55,9 +56,11 @@ def make_preview(ver, inp, L, now, comp):
             from .combined.merge import V6_PRINT_CSS, V6_TYPE_CSS, customer_words
             html, _ = build_html(inp, "hi" if L == "hl" else L, now, comp, preview=True)
             html = customer_words(html.replace("</head>", f"<style>{V6_PRINT_CSS}{V6_TYPE_CSS}</style></head>", 1))
-            return html_to_hinglish(html) if L == "hl" else html
+            from .minimal import minimal
+            return minimal("v6", html_to_hinglish(html) if L == "hl" else html)
         from .books.base import prepare
         from .books import lifebook, diary
         book = {"v7": lifebook, "v8": diary}[ver]
         prepared, E, F, R = prepare(inp, L, now, comp)
-        return book.render(prepared, L, now, E, F, R, preview=True)
+        from .minimal import minimal
+        return minimal(ver, book.render(prepared, L, now, E, F, R, preview=True))

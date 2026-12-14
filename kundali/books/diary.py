@@ -386,11 +386,11 @@ def render(inp, L, now, E, F, R=None, *, preview=False):
     lt = [para((f'प्रिय {first_hi},', f'Dear {first_en},')),
           para(J(fmt(('आपकी कुंडली में सबसे बड़ा सहारा {p} है, जो {h} की देखभाल करता है।', 'The biggest support in your chart is {p}, which looks after {h}.'), p=pn(strongest),
                      h=andlist([D.HOUSE_SHORT[h] for h in sh]) if sh else ('जीवन के कई हिस्सों', 'many parts of your life')),
-                 fmt(('आपके जीवन के सबसे सहज हिस्से हैं: {x}।', 'The easiest parts of your life are {x}.'), x=andlist([D.AREAS[k][3] for k in good])) if good else ('', ''),
+                 fmt(('कुंडली में सबसे कम रुकावट इन हिस्सों में दिखती है: {x}। इनकी भी अपनी चुनौतियाँ हैं, जो आगे लिखी हैं।', 'The chart shows the fewest obstacles in {x}. These still have their own challenges, which are written further on.'), x=andlist([D.AREAS[k][3] for k in good])) if good else ('', ''),
                  yoga_line)),
           para(J(('और आपकी कुंडली की सबसे बड़ी गाँठ यहाँ है:', 'And the biggest knot in your chart is this:'), D.ANSWER[knot][tiers[knot]])),
           para(cur_line),
-          para(('आगे के पन्नों में हर बात का कारण और समय लिखा है। कुछ भी मीठा करके नहीं लिखा; जो कठिन है, उसे कठिन कहा गया है, ताकि आप उसकी तैयारी कर सकें।', 'The pages that follow give the reason and the timing for each of these. Nothing has been sweetened; what is hard is called hard, so that you can prepare for it.')),
+          para(('आगे के पन्नों में हर बात का कारण और समय लिखा है, कठिन बातें भी, ताकि आप उनकी तैयारी कर सकें।', 'The pages that follow give the reason and the timing for each of these, the hard parts included, so that you can prepare for them.')),
           f'<p class="sign">{T("— आपकी जीवन-डायरी", "— Your Life Diary")}</p>']
     letter = f'<div class="sec letter" id="glance"><h2 class="h">{T("आपके लिए एक पत्र", "A letter for you")}</h2>{"".join(lt)}</div>'
 

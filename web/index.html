@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!doctype html><html lang="en" data-rl="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#FBF8F2">
 <title>kundali.lifebook · Vedic birth chart</title>
@@ -335,6 +335,15 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:1}
 .navlinks{display:none;gap:18px;margin-left:20px;font-size:13.5px;font-weight:600}.navlinks a{color:var(--ink2);text-decoration:none;transition:color .15s}.navlinks a:hover{color:var(--acc)}@media(min-width:860px){.navlinks{display:flex}}.trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tp{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink2);box-shadow:0 2px 8px -4px rgba(0,0,0,.08)}.tp svg{width:14px;height:14px;color:var(--acc);flex:none}.h2ico{display:inline-flex;align-items:center;gap:8px}.h2ico svg{width:20px;height:20px;color:var(--acc)}.fdisc{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--paper2);border-left:3.5px solid var(--acc);font-size:12.5px;line-height:1.55;color:var(--ink2)}
 /* type floor: helper and legal text never below 13px, hints at full colour (contrast ≥ 4.5:1) */
 .hint,.fine{font-size:13px!important;opacity:1!important}.vnote{font-size:13.5px}label{font-size:13px}footer.mat,.fdisc,.vpick-guide{font-size:13px}.hero .hero-hi{color:var(--muted);font-size:15px}
+
+/* simple layout: Hindi helper text only when a Hindi report is chosen */
+html[data-rl=en] body [lang=hi]:not(input):not(button):not(option),html[data-rl=en] .hionly{display:none!important}
+.hero h1{font-size:clamp(28px,4.4vw,40px)!important;line-height:1.12}
+.hero h1 span{font-style:normal}
+.hero p{font-size:16px}
+.toolstrip{margin-top:10px}.toolstrip a{border:0!important;background:none!important;padding:0!important;color:var(--acc)!important;text-decoration:underline;text-underline-offset:3px}
+.vlist button small{font-size:13px}
+.v7more>summary{font-size:14px}
 </style></head>
 <body>
 <a class="skip" href="#main">Skip to the form · फ़ॉर्म पर जाएँ</a>
@@ -355,14 +364,13 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:1}
 
 <main id="main" tabindex="-1">
  <section class="hero">
-  <h1>Your full <span>janma patrika</span>, in the language you read.</h1>
-  <p>Charts, dashas, yogas and simple remedies, in English, Hindi or both.</p>
-  <p>Your birth details and calculation settings determine the chart. Readings can change as time passes or when you add life events. Remedies are optional suggestions.</p>
-  <p lang="hi" class="hero-hi">कुंडली आपके जन्म विवरण और गणना की सेटिंग से बनती है। समय बीतने या जीवन की घटनाएँ जोड़ने पर फलादेश बदल सकता है। उपाय वैकल्पिक सुझाव हैं।</p>
-   <nav class="toolstrip" aria-label="Free tools"><span>Free tools · <span lang="hi">मुफ़्त</span>:</span><a href="/tools#pan">Today’s Panchang</a><a href="/tools#ask">Ask your kundali</a><a href="/tools#car">Career finder</a><a href="/tools#card">Share card</a><a href="/tools#names">Baby names</a><a href="/tools#gems">Gemstone guide</a></nav>
+  <h1>Your kundali, calculated exactly, written plainly.</h1>
+  <p>Enter your birth details, pick a report and read a free preview before you pay.</p>
+  <p lang="hi" class="hero-hi">जन्म विवरण भरें, रिपोर्ट चुनें और भुगतान से पहले मुफ़्त नमूना पढ़ें।</p>
+  <p class="toolstrip"><a href="/tools">Free tools: Panchang, baby names, career finder and more →</a></p>
  </section>
  <form class="card mat" id="form" novalidate autocomplete="off">
-  <h2 class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Birth details</h2>
+  <h2 class="h2ico">Birth details</h2>
   <div class="savedbox" id="savedwrap" hidden>
    <button type="button" class="link" id="eraseDevice">Remove personal data from this browser · इस ब्राउज़र से निजी डेटा हटाएँ</button>
    <div id="savedui" hidden>
@@ -388,15 +396,13 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:1}
    </div>
   </div>
   <div class="grid">
-   <div class="f w8"><label for="name">Full name</label><input id="name" required maxlength="80" placeholder="e.g. Rohit Agarwal" autocomplete="off"></div><div class="f w4"><label for="name_hi">Name in Hindi <span class="opt">(check the spelling)</span></label><input id="name_hi" maxlength="80" lang="hi" placeholder="अपने आप भरेगा" autocomplete="off"></div>
+   <div class="f w8"><label for="name">Full name</label><input id="name" required maxlength="80" placeholder="e.g. Rohit Agarwal" autocomplete="off"></div><div class="f w4 hionly"><label for="name_hi">Name in Hindi <span class="opt">(check the spelling)</span></label><input id="name_hi" maxlength="80" lang="hi" placeholder="अपने आप भरेगा" autocomplete="off"></div>
    <div class="f w4"><span class="lbl" id="gl">Gender</span>
     <div class="seg" role="radiogroup" aria-labelledby="gl" data-seg="gender" style="display:grid"><span class="thumb"></span>
      <button type="button" role="radio" aria-checked="true" data-v="M">Male</button><button type="button" role="radio" aria-checked="false" data-v="F">Female</button></div></div>
    <div class="f w4 half"><label for="date">Date of birth</label><input id="date" type="date" required min="1900-01-01"></div>
    <div class="f w4 half"><label for="time">Time of birth</label><input id="time" type="time" step="1" required></div>
    <div class="f w12" id="foldbox" hidden><label for="fold">Repeated local time when clocks turn back</label><select id="fold"><option value="">Choose occurrence</option><option value="0">First occurrence (earlier)</option><option value="1">Second occurrence (later)</option></select></div>
-   <label class="consent tsure" style="grid-column:1/-1;margin-top:2px"><input type="checkbox" id="tsure"> <span>Birth time is from a record (hospital or certificate). <span lang="hi">जन्म-समय रिकॉर्ड से है।</span> Adds the fine divisional charts (D10, D7, D4, D12, D60).</span></label>
-   <div class="btcta" style="grid-column:1/-1"><button type="button" class="link" id="btopen">Not sure of the birth time? Verify it with a few questions <span lang="hi">· जन्म-समय पक्का नहीं? कुछ प्रश्नों से जाँचें</span></button></div>
    <div class="f w12"><label for="place">Place of birth</label>
     <input id="place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug">
     <div class="sug glass" id="sug" role="listbox"></div>
@@ -407,15 +413,15 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:1}
     <div class="f w4 half"><label for="lon">Longitude (° E +)</label><input id="lon" inputmode="decimal" placeholder="83.3732"></div>
     <div class="f w4"><label for="tz">Time zone</label><input id="tz" placeholder="Asia/Kolkata or +5.5" value="Asia/Kolkata"></div>
     </div></div>
-   <details class="more" id="moreopts" style="grid-column:1/-1"><summary>More options <span class="opt">(optional: old births, name you are called by)</span> <span lang="hi">· अन्य विकल्प</span></summary>
+   <details class="more" id="moreopts" style="grid-column:1/-1"><summary>More options <span class="opt">(birth-time check, partner matching, old births)</span> <span lang="hi">· अन्य विकल्प</span></summary>
     <div class="grid">
+   <label class="consent tsure" style="grid-column:1/-1"><input type="checkbox" id="tsure"> <span>Birth time is from a record (hospital or certificate). <span lang="hi">जन्म-समय रिकॉर्ड से है।</span> Adds the fine divisional charts (D10, D7, D4, D12, D60).</span></label>
+   <div class="btcta" style="grid-column:1/-1"><button type="button" class="link" id="btopen">Not sure of the birth time? Verify it with a few questions <span lang="hi">· जन्म-समय पक्का नहीं? कुछ प्रश्नों से जाँचें</span></button></div>
      <div class="f w8"><label for="clock">Clock the birth time was written in <span class="opt">(only for old births)</span></label><select id="clock"><option value="" selected>Standard time of the place (IST in India)</option><option value="bombay">Bombay Time, +4:51 (Mumbai area, up to 1955)</option><option value="calcutta">Calcutta Time, +5:53:20 (Kolkata area, up to 1948)</option></select></div>
      <div class="f w4"><label for="called">Name you are called by <span class="opt">(optional, for numerology)</span></label><input id="called" maxlength="40" placeholder="e.g. Rohu" autocomplete="off"></div>
-    </div></details>
-  </div>
-  <div class="sw" style="margin-top:14px"><div><b>Add partner for guna milan</b><span>Ashtakoota matching (36 points) and a manglik check, added to the report.</span></div>
+  <div class="sw" style="grid-column:1/-1;margin-top:6px"><div><b>Add partner for guna milan</b><span>Ashtakoota matching (36 points) and a manglik check, added to the report.</span></div>
    <button type="button" class="tog" id="ptog" aria-controls="partner" role="switch" aria-checked="false" aria-label="Add partner"></button></div>
-  <div class="partner" id="partner" inert aria-hidden="true"><div class="grid">
+  <div class="partner" style="grid-column:1/-1" id="partner" inert aria-hidden="true"><div class="grid">
    <div class="f w12"><label for="p_name">Partner's name</label><input id="p_name" maxlength="80" placeholder="Full name"></div>
    <div class="f w4"><span class="lbl" id="pgl">Gender</span><div class="seg" role="radiogroup" aria-labelledby="pgl" data-seg="p_gender" style="display:grid"><span class="thumb"></span>
     <button type="button" role="radio" aria-checked="false" data-v="M">Male</button><button type="button" role="radio" aria-checked="true" data-v="F">Female</button></div></div>
@@ -425,15 +431,17 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:1}
    <div class="f w12"><label for="p_place">Place of birth</label><input id="p_place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p_sug">
     <div class="sug glass" id="p_sug" role="listbox"></div><div class="coords" id="p_coords"><span class="hint">Pick a place from the list.</span></div></div>
   </div></div>
-  <div class="vpick"><span class="lbl" id="vl">Report version <span lang="hi">· रिपोर्ट संस्करण</span></span>
+    </div></details>
+  </div>
+  <div class="vpick"><span class="lbl" id="vl">Choose a report <span lang="hi">· रिपोर्ट चुनें</span></span>
    <div class="vlist" role="radiogroup" aria-labelledby="vl" data-seg="ver">
-    <div class="vpick-guide" style="margin:0 0 10px;padding:9px 12px;border-radius:10px;background:rgba(140,74,39,.07);border:1px solid rgba(140,74,39,.22);font-size:12.5px;line-height:1.5"><b>Choose your report:</b> Pick <b>Complete Kundali Report</b> for charts, divisional tables, 12-house analysis, yogas, dashas &amp; plain-language summary organized under 5 clean topic heads. Pick <b>Life Book</b> for straight answers to life's questions, how hard the present is and when it eases, the next 10 years and 12 months. Pick <b>Life Diary</b> for everything your kundali says, chapter by chapter, in plain words. <span lang="hi"><b>रिपोर्ट चुनें:</b> कुंडलियाँ, तालिकाएँ, 12 भाव, योग, दशा और सरल सार के लिए <b>संपूर्ण जन्म-पत्रिका</b>; जीवन के सवालों के सीधे जवाब, अभी का समय कितना कठिन है और कब सुधरेगा, अगले 10 वर्ष और 12 महीने के लिए <b>जीवन-पुस्तक</b>; और कुंडली जो कुछ कहती है, अध्याय-दर-अध्याय सीधी भाषा में, उसके लिए <b>जीवन-डायरी</b> चुनें।</span></div>
-    <button type="button" role="radio" aria-checked="false" data-v="v8"><b>Life Diary <span lang="hi">· जीवन-डायरी</span> <span class="vp" data-pr="v8">· ₹499</span></b><small>Everything your kundali says, in plain words: who you are, every chapter of your life from birth to old age, every part of life in detail, and the next ten years year by year. Nothing sugar-coated. <span lang="hi">आपकी कुंडली जो कुछ कहती है, सीधी भाषा में: आप कौन हैं, जन्म से बुढ़ापे तक जीवन के अध्याय, जीवन का हर पक्ष विस्तार से, और अगले दस वर्ष वर्ष-दर-वर्ष। बिना मीठा किए।</span></small></button>
-    <button type="button" role="radio" aria-checked="true" data-v="v6"><b>Complete Kundali Report <span lang="hi">· संपूर्ण जन्म-पत्रिका</span> <span class="vp" data-pr="v6">· ₹599</span></b><small>Organized into 5 easy-to-read heads without long scrolling: Plain Summary, Charts &amp; Verification Tables, Life Areas &amp; 12 Houses, 10-Year Timing &amp; Dashas, and Yogas/Glossary. <span lang="hi">बिना लंबी स्क्रॉलिंग के 5 साफ़ खंडों में: सरल सार, कुंडलियाँ व सत्यापन तालिकाएँ, जीवन क्षेत्र व 12 भाव, 10-वर्षीय दशा-समय और योग/शब्दावली।</span></small></button>
-    <button type="button" role="radio" aria-checked="false" data-v="v7"><b>Life Book <span lang="hi">· जीवन-पुस्तक</span> <span class="vp" data-pr="v7">· ₹699</span></b><small>Straight answers on money, career, marriage, health and more; how hard your present time is and when it eases; the next 10 years and 12 months; your numbers; simple practices. No charts, no jargon. <span lang="hi">पैसा, करियर, विवाह, स्वास्थ्य आदि पर सीधे जवाब; अभी का समय कितना कठिन है और कब सुधरेगा; अगले 10 वर्ष और 12 महीने; आपके अंक; सरल उपाय। बिना चार्ट, बिना कठिन शब्द।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v8"><b>Life Diary <span lang="hi">· जीवन-डायरी</span> <span class="vp" data-pr="v8">· ₹499</span></b><small>Everything your chart says, chapter by chapter, in plain words. <span lang="hi">आपकी कुंडली की हर बात, अध्याय-दर-अध्याय, सीधी भाषा में।</span></small></button>
+    <button type="button" role="radio" aria-checked="true" data-v="v6"><b>Complete Kundali Report <span lang="hi">· संपूर्ण जन्म-पत्रिका</span> <span class="vp" data-pr="v6">· ₹599</span></b><small>The full traditional kundali: charts, tables, dashas, yogas and a reading of every house. <span lang="hi">पूरी पारंपरिक कुंडली: चार्ट, तालिकाएँ, दशा, योग और हर भाव का फल।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v7"><b>Life Book <span lang="hi">· जीवन-पुस्तक</span> <span class="vp" data-pr="v7">· ₹699</span></b><small>Direct answers on money, career, marriage and health, with the next 10 years. <span lang="hi">पैसा, करियर, विवाह और स्वास्थ्य पर सीधे जवाब, अगले 10 वर्षों के साथ।</span></small></button>
    </div>
-   <p class="vnote" id="vnote">Each report is a separate purchase (incl. all taxes), with a free preview. An unlock opens only that report. One-time unlock per chart across English, Hindi, Hinglish and Bilingual. <span lang="hi">हर रिपोर्ट अलग खरीदनी होती है (सभी कर सहित), मुफ़्त नमूने के साथ। अनलॉक केवल उसी रिपोर्ट को खोलता है। एक चार्ट के लिए एक बार का अनलॉक, सभी भाषाओं में।</span></p>
+   <p class="vnote" id="vnote">Free preview first. Each report is a one-time purchase for this chart, incl. taxes, in every language. <span lang="hi">पहले मुफ़्त नमूना। हर रिपोर्ट इस चार्ट के लिए एक बार की खरीद है, कर सहित, सभी भाषाओं में।</span></p>
    <div class="v7box" id="v7box" hidden>
+    <details class="more v7more"><summary>Optional: add past life events and a few facts to check the birth time <span lang="hi">· वैकल्पिक: जन्म-समय जाँच के लिए घटनाएँ</span></summary>
     <span class="lbl">Life events for birth-time check <span lang="hi">· जन्म-समय जाँच के लिए जीवन की घटनाएँ</span> <em>(optional · वैकल्पिक)</em></span>
     <p class="vnote">Add up to 6 past events and how sure you are of each date, in plain words. The book searches about ±2 hours around your birth time and may gently adjust it. Without events the book still works and says the time was not checked. <span lang="hi">6 तक पिछली घटनाएँ और हर तारीख का भरोसा, सादी भाषा में जोड़ें। पुस्तक जन्म-समय के लगभग ±2 घंटे में खोज कर समय को कोमलता से मिला सकती है। घटनाओं के बिना भी पुस्तक बनती है और बताती है कि समय जाँचा नहीं गया।</span></p>
     <div class="evlist" id="evlist"></div>
@@ -456,22 +464,17 @@ footer .copy{display:block;margin-top:8px;font-size:12px;opacity:1}
       <label>Year length <span lang="hi">· वर्ष</span><select id="v7_year"><option value="sidereal" selected>True sidereal year (default)</option><option value="mean365">365.25 days</option><option value="360">360 days</option></select></label>
      </div>
     </details>
+    </details>
    </div></div>
   <div class="err" id="err" role="alert"></div>
-  <label class="consent savelocal"><input type="checkbox" id="savelocal"> <span>Save these details on this device. <span lang="hi">इन विवरणों को इस डिवाइस पर सहेजें।</span><small>Saved only in this browser, on this device. We never store them on our server. <span lang="hi">केवल इस डिवाइस के ब्राउज़र में रहता है। हमारे सर्वर पर नहीं सहेजा जाता।</span></small></span></label>
+  <label class="consent savelocal"><input type="checkbox" id="savelocal"> <span>Save these details on this device. <span lang="hi">इन विवरणों को इस डिवाइस पर सहेजें।</span><small>Only in this browser. Never on our server. <span lang="hi">केवल इस ब्राउज़र में, हमारे सर्वर पर नहीं।</span></small></span></label>
   <div class="actions">
-   <div class="note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Computed on the fly and discarded on our server. Saving on this device is optional. <span lang="hi">हमारे सर्वर पर नहीं रखा जाता। इस डिवाइस पर सहेजना वैकल्पिक है।</span></div>
    <button class="btn primary" id="go" type="submit"><span class="spin"></span><span class="t">Create my report</span></button>
   </div>
  </form>
- <section class="feat">
-  <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Complete Charts &amp; Life Book</b>Lagna, Navamsha, 12 houses, Dashas, Yogas, Shadbala, and plain-word chapters.</div>
-  <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>4 Language Modes</b>Read in English, हिंदी, conversational Hinglish, or Bilingual side by side.</div>
-  <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print-Ready A4 PDF</b>Clean page numbering, topic-head tabs, and instant PDF export.</div>
- </section>
 </main>
 <footer class="mat">
- <b>Privacy.</b> Your birth details are used in memory to build the report and discarded; they are never stored on our servers. A saved profile stays in your own browser. If you pay by UPI we keep only what is needed to check the payment (your name, a one-way code of the birth details, the UTR, the screenshot and any contact you add) and delete it on a schedule. The place you type is sent to Open-Meteo to find coordinates. No account, no ads, no tracking. <a href="/privacy">Privacy</a>.<br>
+ <p class="fpriv"><b>Privacy.</b> Your birth details are used to build the report and then discarded; they are never stored on our servers. If you pay by UPI we keep only what is needed to check the payment, and delete it on a schedule. No account, no ads, no tracking. <a href="/privacy">Privacy</a>.</p>
  <div class="fdisc" id="site-disclaimer"><b>For entertainment only.</b> Astrology is a traditional belief, not science. Reports are computer-generated and are not medical, legal, financial or psychological advice. No promise, guarantee or legal obligation is created by this site or any report; use it at your own risk. <span lang="hi"><b>केवल मनोरंजन के लिए।</b> ज्योतिष एक पारंपरिक विश्वास है, विज्ञान नहीं। रिपोर्ट कंप्यूटर से बनती है और चिकित्सा, कानूनी, आर्थिक या मनोवैज्ञानिक सलाह नहीं है। इस साइट या किसी रिपोर्ट से कोई वादा, गारंटी या कानूनी बाध्यता नहीं बनती; अपने विवेक और जोखिम पर उपयोग करें।</span></div>
  <span class="legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a><a href="/contact">Contact</a><a class="oss" href="/licence">Open-source licence</a></span>
  <span class="share"><a class="washf" href="https://wa.me/" target="_blank" rel="noopener">Share kundali.lifebook on WhatsApp</a></span>
@@ -790,7 +793,7 @@ const RM=matchMedia('(prefers-reduced-motion:reduce)');
 /* segmented controls with a sliding glass thumb */
 function segInit(seg){const k=seg.dataset.seg,th=seg.querySelector('.thumb'),bs=[...seg.querySelectorAll('button')];
  const place=()=>{if(!th)return;const b=bs.find(x=>x.getAttribute('aria-checked')==='true')||bs[0];th.style.width=b.offsetWidth+'px';th.style.transform=`translateX(${b.offsetLeft-3}px)`;seg.style.setProperty('--tx',`translateX(${b.offsetLeft-3}px)`)};
- seg._set=v=>{bs.forEach(b=>b.setAttribute('aria-checked',b.dataset.v===v));st[k]=v;place()};
+ seg._set=v=>{bs.forEach(b=>b.setAttribute('aria-checked',b.dataset.v===v));st[k]=v;if(k==='lang')document.documentElement.dataset.rl=v;place()};
  bs.forEach(b=>{b.addEventListener('pointerdown',()=>seg.classList.add('pressing'));b.addEventListener('click',()=>{seg._set(b.dataset.v);seg.dispatchEvent(new CustomEvent('change',{detail:b.dataset.v}))})});
  addEventListener('pointerup',()=>seg.classList.remove('pressing'));
  seg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=bs.findIndex(x=>x.getAttribute('aria-checked')==='true');const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.click();n.focus()});

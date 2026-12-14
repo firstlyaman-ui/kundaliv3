@@ -65,7 +65,7 @@ LAGNA=[
 # RASHI (moon sign): (hi, en) about mind/emotions
 RASHI=[
 ("मेष राशि का चंद्रमा मन को उत्साही, अधीर एवं स्पष्ट बनाता है; भावनाएँ जल्दी उठती हैं और जल्दी शांत भी हो जाती हैं।","Moon in Aries makes the mind enthusiastic, impatient and direct; feelings rise quickly and settle quickly."),
-("वृषभ राशि (चंद्र की उच्च राशि) का चंद्रमा मन को स्थिर, संतोषी एवं सुख-प्रिय बनाता है; भावनात्मक धैर्य उत्तम रहता है।","Moon in Taurus (its exaltation sign) makes the mind steady, contented and comfort-loving; emotional patience is excellent."),
+("वृषभ राशि (चंद्र की उच्च राशि) का चंद्रमा मन को स्थिर, संतोषी एवं सुख-प्रिय बनाता है; भावनात्मक धैर्य अच्छा रहता है।","Moon in Taurus (its exaltation sign) makes the mind steady, contented and comfort-loving; emotional patience is good."),
 ("मिथुन राशि का चंद्रमा मन को जिज्ञासु, बातूनी एवं बहु-रुचि वाला बनाता है; विचार तेज़ी से बदलते हैं।","Moon in Gemini makes the mind curious, talkative and interested in many things; thoughts change quickly."),
 ("कर्क राशि (चंद्र की स्वराशि) का चंद्रमा मन को भावुक, ममतामय एवं परिवार-केंद्रित बनाता है।","Moon in Cancer (its own sign) makes the mind emotional, nurturing and family-centred."),
 ("सिंह राशि का चंद्रमा मन को स्वाभिमानी, उदार एवं सम्मान चाहने वाला बनाता है।","Moon in Leo makes the mind proud, generous and in need of respect."),

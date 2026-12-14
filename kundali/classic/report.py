@@ -272,7 +272,7 @@ def khand2(R):
         o+=sec(2,h['key'],g(h['title']),R.render_head(h),newpage=h['key']==first_topic)
         if h['key']=='vivah' and getattr(R,'partner',None) and not child:
             gt,gb=guna_sec(R); o+=sec(2,'guna',g(gt),gb)
-    y=X['yoga']; body=f'<p class="formal">{g(y["formal"])}</p>'+''.join(h3(g(a))+f'<p class="formal">{g(b)}</p>' for a,b in y['sub'])+saral(g(y['saral']))+sujhav(g(y['sujhav']))
+    y=X['yoga']; body=''.join(f'<p class="formal">{g(p)}</p>' for p in (y['formal'] if isinstance(y['formal'],list) else [y['formal']]))+''.join(h3(g(a))+f'<p class="formal">{g(b)}</p>' for a,b in y['sub'])+saral(g(y['saral']))+sujhav(g(y['sujhav']))
     o+=sec(2,'yoga',g(y['title']),body,True)
     body=f'<p class="formal">{g(X["dosha_intro"])}</p>'+caution(T(CAUTION['dosha'],CAUTION_EN['dosha']))
     o+=sec(2,'dosha',T('दोष विचार एवं परिहार','Doshas and their remedies'),body,True)

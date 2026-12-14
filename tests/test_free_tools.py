@@ -20,7 +20,7 @@ check("tools page loads", r.status_code == 200 and "Ask your kundali" in r.text)
 check("tools page allows only its own scripts", all(h in csp for h in re.findall(r"'sha256-[^']+'", A.CSP_TOOLS)) and "unsafe-eval" not in csp)
 check("tools page may reach the free chat service and place search, nothing else", "https://text.pollinations.ai" in csp and "geocoding-api.open-meteo.com" in csp and "razorpay" not in csp)
 check("the main page does not allow the chat service", "pollinations" not in A.CSP_APP)
-check("home page links to the tools", "/tools#ask" in c.get("/").text)
+check("home page links to the tools", 'href="/tools' in c.get("/").text)
 
 # Panchang: rahu kaal, yamaganda and gulika fall in the right eighth of the day for every weekday
 start = dt.date(2026, 12, 7)   # a Monday
