@@ -321,7 +321,7 @@ def sadesati_tables(c,tr,pj,now):
     rows=[];cls=[]
     for i,cy in enumerate(cycles):
         a=cy[0][1]; b=cy[-1][2]
-        rows.append([f'<b>{names[i] if i<len(names) else str(i+1)+"वाँ"} चक्र की साढ़ेसाती</b>','',f'<b>{d_bi(a)}</b>'+(' <span class="small">(जन्म से पूर्व आरंभ)</span>' if a==birth else ''),f'<b>{d_bi(b)}</b>',ymd_t(a,b),'']); cls.append('now' if a<=now<b else '')
+        rows.append([f'<b>{names[i] if i<len(names) else str(i+1)+"वाँ"} चक्र की समय-सीमा (बीच में विराम संभव)</b>','',f'<b>{d_bi(a)}</b>'+(' <span class="small">(जन्म से पूर्व आरंभ)</span>' if a==birth else ''),f'<b>{d_bi(b)}</b>','—','']); cls.append('')
         for sg,s,e,r in cy:
             rows.append([f'&nbsp;&nbsp;{ss[sg]}',f'{SH[sg]}'+(' (व)' if r else ''),d_bi(s),d_bi(e),ymd_t(s,e),f'{bs[sg]} / {sav[sg]}']); cls.append('now' if s<=now<e else '')
     t1=table(['साढ़ेसाती चक्र','शनि का गोचर','प्रारंभ तिथि','समाप्ति तिथि','अंतराल (व-मा-दि)','अष्टकवर्ग (शनि / सर्व)'],rows,'d',rowcls=cls)

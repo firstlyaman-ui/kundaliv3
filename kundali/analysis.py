@@ -180,7 +180,7 @@ class Facts:
         for sg in segs:
             k=kind(sg[0])
             if k and k[0]=='sade':
-                if curspan and (sg[1]-curspan[1]).days<=3*365: curspan[1]=sg[2]
+                if curspan and sg[1]==curspan[1]: curspan[1]=sg[2]
                 else:
                     curspan=[sg[1],sg[2]]; spans.append(curspan)
         spans=[sp for sp in spans if sp[1]>s.c.local]

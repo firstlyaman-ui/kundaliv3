@@ -8,6 +8,7 @@ Every route that needs a report (the reader, the PDF, the calendar) calls make_r
 the list of products live here once instead of being repeated at each route."""
 import re
 
+from .report_palette import apply_report_palette
 from .combined.merge import build_html_v6_all
 from .books.build import build_lifebook, build_diary
 
@@ -43,7 +44,7 @@ def make_report(ver: str, inp, L: str, now, comp, pages=None):
         html, R = fn(inp, build_L, now, comp, pages) if pages is not None else fn(inp, build_L, now, comp)
     if convert:
         html = html_to_hinglish(html)
-    return html, R
+    return apply_report_palette(html, ver), R
 
 
 def make_preview(ver, inp, L, now, comp):
@@ -55,9 +56,9 @@ def make_preview(ver, inp, L, now, comp):
             from .combined.merge import V6_PRINT_CSS, V6_TYPE_CSS, customer_words
             html, _ = build_html(inp, "hi" if L == "hl" else L, now, comp, preview=True)
             html = customer_words(html.replace("</head>", f"<style>{V6_PRINT_CSS}{V6_TYPE_CSS}</style></head>", 1))
-            return html_to_hinglish(html) if L == "hl" else html
+            return apply_report_palette(html_to_hinglish(html) if L == "hl" else html, ver)
         from .books.base import prepare
         from .books import lifebook, diary
         book = {"v7": lifebook, "v8": diary}[ver]
         prepared, E, F, R = prepare(inp, L, now, comp)
-        return book.render(prepared, L, now, E, F, R, preview=True)
+        return apply_report_palette(book.render(prepared, L, now, E, F, R, preview=True), ver)

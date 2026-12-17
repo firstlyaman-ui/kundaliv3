@@ -102,7 +102,7 @@ class Reading:
         k = st.get('kind')
         if not k: return dict(on=False, next=st.get('next'), last=st.get('last'))
         kind, phase = k
-        end = st['now'][1] if (kind == 'sade' and st.get('now')) else (st['cur'][2] if st.get('cur') else None)
+        end = st['cur'][2] if st.get('cur') else None
         return dict(on=True, kind=kind, phase=phase, end=end, start=(st['now'][0] if st.get('now') else None), next=st.get('next'))
 
     # ---------------------------------------------------------------- hard period
@@ -125,9 +125,9 @@ class Reading:
             kind, phase, end = sat['kind'], sat['phase'], sat['end']
             if kind == 'sade':
                 w = 1.0 if phase == 2 else 0.7
-                ph = {1: ('पहला चरण', 'first phase'), 2: ('बीच का, सबसे भारी चरण', 'middle and heaviest phase'), 3: ('अंतिम चरण', 'last phase')}[phase]
-                fac.append((w, end, (f'शनि की साढ़ेसाती का {ph[0]} चल रहा है ({_d_hi(end)} तक): ज़िम्मेदारी, थकान, देरी और अकेलेपन का भाव।',
-                                     f'Saturn’s seven-and-a-half-year phase (sade sati) is in its {ph[1]} (until {_d_en(end)}): duty, tiredness, delay and a feeling of being alone.')))
+                ph = {1: ('पहला चरण', 'first phase'), 2: ('बीच का चरण', 'middle phase'), 3: ('अंतिम चरण', 'last phase')}[phase]
+                fac.append((w, end, (f'शनि की साढ़ेसाती का {ph[0]} चल रहा है (इस गोचर की अगली सीमा: {_d_hi(end)})। परंपरा इसे ज़िम्मेदारियों और दिनचर्या पर विचार का समय मानती है; बीच में विराम या चरण बदल सकता है।',
+                                     f'Saturn’s seven-and-a-half-year phase (sade sati) is in its {ph[1]} (next transit boundary: {_d_en(end)}). Tradition treats it as a prompt to reflect on responsibilities and routine; a pause or change of phase can follow.')))
             elif kind == 'ashtam':
                 fac.append((1.0, end, (f'शनि चंद्र राशि से आठवें घर में है ({_d_hi(end)} तक): अचानक रुकावटें, स्वास्थ्य और मन पर दबाव।',
                                        f'Saturn is passing the 8th sign from your Moon (until {_d_en(end)}): sudden obstacles and pressure on health and mind.')))
@@ -339,10 +339,10 @@ def _special(s, key):
     elif key == 'health':
         LL = F.LL
         if F.h_of(LL) in DUSTHANA:
-            L.append(('आपके शरीर का ग्रह कठिन स्थान में है: स्वास्थ्य पर जल्दी असर पड़ता है, इसलिए नियमित जाँच और दिनचर्या ज़रूरी।', 'The planet of your body sits in a difficult house: health is affected easily, so regular check-ups and routine matter.')); adj -= 0.8
+            L.append(('आपके शरीर का ग्रह कठिन स्थान में है: यह पारंपरिक संकेत दिनचर्या पर विचार के लिए है, स्वास्थ्य-जाँच का आधार नहीं।', 'The planet of your body sits in a difficult house: tradition treats this as a prompt to reflect on routine, not a reason for medical screening.')); adj -= 0.8
         for hh in (6, 8):
             if F.h_of(F.lord(hh)) == 1:
-                L.append(('रोग या अचानक बदलाव का ग्रह शरीर के स्थान में है: छोटी समस्या को भी टालें नहीं।', 'The planet of illness or sudden change sits in the body area: do not ignore even small problems.')); adj -= 0.6
+                L.append(('षष्ठ या अष्टम भाव का स्वामी लग्न में है; यह पारंपरिक स्थान-विवरण है, रोग का संकेत नहीं।', 'A ruler of the sixth or eighth house is in the first; this is a traditional placement, not a sign of illness.')); adj -= 0.6
     elif key == 'foreign':
         if F.h_of('Rahu') in (12, 9, 7, 4) or F.h_of(F.lord(12)) in (1, 9, 10, 4):
             L.append(('कुंडली में विदेश से जुड़ने या जन्म-स्थान से दूर बसने का योग स्पष्ट है।', 'The chart clearly shows foreign links or settling far from the birthplace.')); adj += 0.8

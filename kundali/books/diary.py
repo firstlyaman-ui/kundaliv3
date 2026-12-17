@@ -180,7 +180,7 @@ def render(inp, L, now, E, F, R=None, *, preview=False):
         if key == 'money' and F.P[F.lord(12)]['house'] in (2, 11):
             out.append(('ख़र्च का स्वामी ग्रह कमाई और बचत वाले हिस्से में बैठा है: जितना आता है, उसका बड़ा हिस्सा किसी न किसी रास्ते निकल जाता है।', 'The planet of expenses sits in the part of your chart for earning and saving: a large share of what comes in finds a way out.'))
         if key == 'health' and F.strong(F.LL) <= -1:
-            out.append(('आपकी कुंडली का मुख्य ग्रह (लग्न का स्वामी) दबा हुआ है: शरीर की ताक़त और रोग-प्रतिरोध पर नियमित ध्यान चाहिए।', 'The main planet of your chart (the ruler of the rising sign) is held down: your stamina and resistance to illness need regular attention.'))
+            out.append(('आपकी कुंडली का मुख्य ग्रह (लग्न का स्वामी) दबा हुआ है: परंपरा इसे दिनचर्या पर विचार का संकेत मानती है, रोग-प्रतिरोध का माप नहीं।', 'The main planet of your chart (the ruler of the rising sign) is held down: tradition treats this as a prompt to reflect on routine, not a measure of immunity.'))
         return out[:4]
 
     def li(items): return '<ul>' + ''.join(f'<li>{P(*i)}</li>' for i in items) + '</ul>' if items else ''
@@ -296,9 +296,7 @@ def render(inp, L, now, E, F, R=None, *, preview=False):
 
     def health_extra():
         parts = [D.BODY[F.lag], D.BODY[(F.lag + 5) % 12]]
-        pl = [D.HEALTH_PL[p] for p in dict.fromkeys(F.occ(1) + F.occ(6) + F.occ(8))][:3]
-        bits = [fmt(('ध्यान देने वाले अंग: {b}।', 'Parts of the body to watch: {b}.'), b=andlist(parts))]
-        if pl: bits.append(fmt(('जिन परेशानियों की ओर कुंडली झुकती है: {x}।', 'The kinds of trouble the chart leans towards: {x}.'), x=andlist(pl)))
+        bits = [fmt(('परंपरा में प्रतीक रूप से जुड़े अंग: {b}।', 'Body areas symbolically associated in this tradition: {b}.'), b=andlist(parts)), ('ये चिकित्सकीय जोखिम नहीं हैं।', 'These are not medical risk indicators.')]
         return [para(J(*bits))]
 
     def family_extra():
@@ -339,11 +337,10 @@ def render(inp, L, now, E, F, R=None, *, preview=False):
         L6 = F.lord(6)
         occ = list(dict.fromkeys(F.occ(1) + F.occ(6) + F.occ(8)))
         out = [para(J(fmt(('आपके शरीर का ग्रह, यानी उदय राशि का स्वामी, {p} है।', 'The planet of your body, the ruler of your rising sign, is {p}.'), p=pn(F.LL)), placed(F.LL),
-                      ('शरीर की ताक़त और ठीक होने की गति इसी ग्रह की हालत पर टिकती है।', 'How much stamina you have, and how fast you recover, rests on this planet\'s condition.'))),
-               para(fmt(('रोग वाले हिस्से का स्वामी {p} {h} वाले हिस्से में है; बीमारी अक्सर इन्हीं बातों से जुड़कर आती है।', 'The ruler of the part of the chart for illness, {p}, sits in the part for {h}; illness often arrives tied to these matters.'), p=pn(L6), h=D.HOUSE[F.P[L6]['house']]))]
+                      ('यह एक पारंपरिक प्रतीक है; इससे ताक़त या ठीक होने की गति का अनुमान नहीं लगाया जा सकता।', 'This is a traditional symbol, not a measure of stamina or recovery.'))),
+               para(fmt(('रोग वाले हिस्से का स्वामी {p} {h} वाले हिस्से में है; यह पारंपरिक संबंध है, बीमारी का कारण नहीं।', 'The ruler of the part of the chart for illness, {p}, sits in the part for {h}; this is a traditional association, not a cause of illness.'), p=pn(L6), h=D.HOUSE[F.P[L6]['house']]))]
         parts = [D.BODY[F.lag], D.BODY[(F.lag + 5) % 12]]
-        bits = [fmt(('ध्यान देने वाले अंग: {b}।', 'Parts of the body to watch: {b}.'), b=andlist(parts))]
-        if occ: bits.append(fmt(('जिन परेशानियों की ओर कुंडली झुकती है: {x}।', 'The kinds of trouble the chart leans towards: {x}.'), x=andlist([D.HEALTH_PL[q] for q in occ][:3])))
+        bits = [fmt(('परंपरा में प्रतीक रूप से जुड़े अंग: {b}।', 'Body areas symbolically associated in this tradition: {b}.'), b=andlist(parts)), ('ये चिकित्सकीय जोखिम नहीं हैं।', 'These are not medical risk indicators.')]
         out.append(para(J(*bits)))
         return out, facts_of(F.LL) + [fmt(('6ठे भाव का स्वामी: {p}', 'ruler of house 6: {p}'), p=pn(L6))] + ([fmt(('1, 6, 8 भाव में: {ps}', 'in houses 1, 6 and 8: {ps}'), ps=andlist([pn(q) for q in occ]))] if occ else [])
 
@@ -448,18 +445,18 @@ def render(inp, L, now, E, F, R=None, *, preview=False):
     # ---------------------------------------------------------------- proof: dated turns already behind
     pr = [(k, w) for k, w in WIN if w['end'] <= NOW and w.get('conf') == 'high' and k != 'health'][-8:]
     if len(pr) < 4: pr = [(k, w) for k, w in WIN if w['end'] <= NOW and w.get('conf') in ('high', 'medium') and k != 'health'][-8:]
-    pf = [para(('ये वे मोड़ हैं जो कुंडली आपके बीते जीवन में चिह्नित करती है। देखिए इनमें से कितने आपके जीवन से मेल खाते हैं: जितने अधिक मिलें, आगे की तारीख़ें उतनी ही भरोसेमंद। अगर बहुत कम मिलें, तो जन्म-समय दोबारा जाँचना ठीक रहेगा।',
-                'These are the turns the chart marks in the life you have already lived. See how many you recognise: the more that match, the more you can trust the dates ahead. If very few match, it is worth checking the birth time again.'))]
+    pf = [para(('ये वे मोड़ हैं जो कुंडली आपके बीते जीवन में चिह्नित करती है। देखिए इनमें से कितने आपके जीवन से मेल खाते हैं: कुछ विवरण परिचित लग सकते हैं, पर ऐसा मेल आगे की तारीख़ों या जन्म-समय की पुष्टि नहीं करता।',
+                'These are the turns the chart marks in the life you have already lived. See how many you recognise: a match does not validate future dates or confirm a birth time.'))]
     for k, w in pr:
         pf.append(f'<p>• <b>{P(*rng(w["start"], w["end"]))}</b> ({T("उम्र", "age")} {age(w["mid"])}): {P(*D.KIND[k])}.</p>')
     sec_proof = ('proof', ('कुंडली ने बीते जीवन में क्या दिखाया?', 'What did the chart show in the life already lived?'), ''.join(pf))
 
     # ---------------------------------------------------------------- the next ten years
-    yb = [para(('हर वर्ष एक जन्मदिन से अगले जन्मदिन तक गिना गया है।', 'Each year runs from one birthday to the next.'))]
+    yb = [para(('हर ज्योतिषीय वर्ष सूर्य की जन्म-स्थिति पर एक वापसी से अगली वापसी तक गिना गया है; तारीख़ जन्मदिन से अलग हो सकती है। यहाँ उप-काल का केवल वही हिस्सा दिखाया गया है जो उस वर्ष के भीतर आता है।', 'Each astrological year runs from one sidereal solar return to the next, so its date may differ from the civil birthday. Each sub-period shows only the portion that falls within that year.'))]
     for y in [y for y in (E.get('years') or []) if y['end'] > NOW][:10]:
         grade = (y.get('g') or {}).get('grade', 'average')
         subs = [(k[-1], max(s_, y['start']), min(e_, y['end'])) for k, s_, e_ in SUB if e_ > y['start'] and s_ < y['end']]
-        sp = [fmt(('{n}, जिसमें ध्यान {h} पर रहता है', '{n}, when attention goes to {h}'), n=subname(q, rng(s_, e_)),
+        sp = [fmt(('{n}, जिसमें ध्यान {h} पर रहता है', '{n}, when attention goes to {h}'), n=subname(q, (f'{HI.d(s_)} से {HI.d(e_)}', f'{EN.d(s_)} to {EN.d(e_)}')),
                   h=semis([D.HOUSE_SHORT[h] for h in (houses_of(q) or [F.P[q]['house']])][:2])) for q, s_, e_ in subs]
         bits = [turn(D.YEAR_FEEL.get(grade, D.YEAR_FEEL['average']), ('year', grade)), J(('इस वर्ष चलने वाले दौर:', 'The stretches running this year:'), J(semis(sp) if len(sp) < 2 else (' और '.join(x[0] for x in sp), '; and '.join(x[1] for x in sp)), ('।', '.'), sep=''), sep=' ')]
         try:

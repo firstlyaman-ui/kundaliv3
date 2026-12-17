@@ -302,7 +302,7 @@ def _sign_at(name, when, tz):
 
 
 def _periods_in_houses(cc, name, houses_from_ref, ref_sign, start, end):
-    """Inclusive periods when `name` transits signs that are `houses_from_ref` from ref_sign."""
+    """Half-open periods when `name` transits signs that are `houses_from_ref` from ref_sign."""
     wanted = {(ref_sign + h - 1) % 12 for h in houses_from_ref}
     try:
         ing = cc.ingresses(name, start - dt.timedelta(days=400), end + dt.timedelta(days=400), step=4.0)
@@ -317,7 +317,7 @@ def _periods_in_houses(cc, name, houses_from_ref, ref_sign, start, end):
     out = []
     for i, (when, sg) in enumerate(events[:-1]):
         nxt = events[i + 1][0]
-        if sg in wanted:
+        if sg in wanted and when < nxt:
             if out and out[-1]["end"] == when and out[-1]["sign"] == sg:
                 out[-1]["end"] = nxt
             else:
@@ -1028,7 +1028,7 @@ def sade_sati_table(cc, birth, now, until_age=84):
             rows.append({
                 "kind_en": kind_en, "kind_hi": kind_hi, "sign": sg,
                 "start": s_dt, "end": e_dt,
-                "active": (s_dt <= now <= e_dt),
+                "active": (s_dt <= now < e_dt),
             })
     except Exception:
         _skipped()
@@ -1163,6 +1163,6 @@ def chara_dasha_rows(cc, C, birth, now, until_age=84):
             "planets": occ,
             "start": s_dt,
             "end": e_dt,
-            "active": (s_dt <= now <= e_dt),
+            "active": (s_dt <= now < e_dt),
         })
     return out

@@ -118,7 +118,7 @@ def make_P(F,R,lg,inp):
         shodash_fn=g(t('बालक के लिए वर्ग कुंडलियाँ केवल संकेत हैं।' if child else 'नवांश (D9) एवं दशमांश (D10) सबसे अधिक उपयोग होने वाली वर्ग कुंडलियाँ हैं।',
                        'For a child, divisional charts are indications only.' if child else 'Navamsha (D9) and dashamsha (D10) are the most used divisional charts.')),
         vim_fn='',adpd_intro=g(t(adi_hi,adi_en)),yogini_saral=g(t(ys_hi,ys_en)),
-        sade_fn=g(t('तिथियाँ सटीक मूल-खोज (सेकंड-स्तर) से निकाली गई हैं। '+sf_hi,'Dates come from an exact root search (to the second). '+sf_en)),
+        sade_fn=g(t('गोचर का समय संख्यात्मक अनुमान है, निकटतम सेकंड तक। '+sf_hi,'Ingress times are numerical estimates, rounded to the second. '+sf_en)),
         sudarshan_saral=g(t(su_hi,su_en)))
     yes='हाँ'
     P=dict(hdr=lg.plain(hdr_hi,hdr_en),hdr_html=g(t(hdr_hi,hdr_en)),gender=g(t(gen_hi,gen_en)),time_t=g(t(time_hi,time_en)),
@@ -282,7 +282,7 @@ def khand2(R):
         o+=sec(2,h['key'],g(h['title']),R.render_head(h),newpage=h['key']==first_topic)
         if h['key']=='vivah' and getattr(R,'partner',None) and not child:
             gt,gb=guna_sec(R); o+=sec(2,'guna',g(gt),gb)
-    y=X['yoga']; body=f'<p class="formal">{g(y["formal"])}</p>'+''.join(h3(g(a))+f'<p class="formal">{g(b)}</p>' for a,b in y['sub'])+saral(g(y['saral']))+sujhav(g(y['sujhav']))
+    y=X['yoga']; body=''.join(f'<p class="formal">{g(p)}</p>' for p in (y["formal"] if isinstance(y["formal"],list) else [y["formal"]]))+''.join(h3(g(a))+f'<p class="formal">{g(b)}</p>' for a,b in y['sub'])+saral(g(y['saral']))+sujhav(g(y['sujhav']))
     o+=sec(2,'yoga',g(y['title']),body,True)
     body=f'<p class="formal">{g(X["dosha_intro"])}</p>'+caution(T(CAUTION['dosha'],CAUTION_EN['dosha']))
     o+=sec(2,'dosha',T('दोष विचार एवं परिहार','Doshas and their remedies'),body,True)

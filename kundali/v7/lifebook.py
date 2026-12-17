@@ -1046,18 +1046,18 @@ def render(lg, inp, L, now, cc, D, C, sav, kp, rect, base, used, birth,
     area_hi = area_l[1] if isinstance(area_l, (list, tuple)) else str(area_l)
     a6_en = area_6[0] if isinstance(area_6, (list, tuple)) else str(area_6)
     a6_hi = area_6[1] if isinstance(area_6, (list, tuple)) else str(area_6)
-    hl = [f'<div class="prose"><p class="note">{P("यह अध्याय रोग का नाम या मृत्यु नहीं बताता। यहाँ वे समय हैं जब स्वास्थ्य पर ध्यान चाहिए, और शरीर के वे क्षेत्र जिन पर दबाव अधिक पड़ सकता है। चिंता हो तो चिकित्सक से सलाह लें।", "This chapter does not name a disease or predict death. It names periods when health needs attention, and body areas that may come under strain. If you are worried, consult a doctor.")}</p>']
+    hl = [f'<div class="prose"><p class="note">{P("यह अध्याय पारंपरिक ज्योतिषीय व्याख्या है। इससे बीमारी, शरीर के जोखिम या स्वास्थ्य का समय निर्धारित नहीं होता। लक्षण या चिंता हो तो चिकित्सक से सलाह लें।", "This chapter describes a traditional astrological interpretation. It cannot identify illness, assess health risk or predict when care is needed. Consult a clinician if you have symptoms or concerns.")}</p>']
     hl.append(f'<p>{P(f"सामान्य रूप से {area_hi} और {a6_hi} पर नियमित ध्यान अच्छा रहता है — थकान, नींद और भोजन की आदतें सबसे पहले।", f"In a general way, the {area_en} and the {a6_en} are worth regular care — starting with tiredness, sleep and how you eat.")}</p>')
     sixth = (tech or {}).get("sixth")
     if sixth:
         hl.append(f'<p>{P(sixth[0], sixth[1])}</p>')
     if hwins:
         spans = "; ".join(f'{lg.ym(w["start"])}–{lg.ym(w["end"])}' for w in hwins[:5])
-        hl.append(f'<p>{P("इन अवधियों में स्वास्थ्य पर ध्यान चाहिए: " + spans + "। इन दिनों बोझ कम करें, और यदि कुछ गलत लगे तो चिकित्सक से मिलें।", "Periods that ask for more care of your health: " + spans + ". In those months, reduce the load, and if something feels wrong, consult a doctor.")}</p>')
+        hl.append(f'<p>{P("परंपरा में दिनचर्या पर विचार के लिए ये समय दिखाए गए हैं: " + spans + "। लक्षण हों तो तिथि की परवाह किए बिना चिकित्सकीय सलाह लें।", "Traditional windows for reflecting on your routine: " + spans + ". Seek medical advice for symptoms regardless of these dates.")}</p>')
     if (life or {}).get("health") in ("ongoing", "past_major"):
         hl.append(f'<p>{P("आपने स्वास्थ्य का उल्लेख किया है। ज्योतिष चिकित्सा का विकल्प नहीं है; इसे केवल यह याद दिलाने दें कि विश्राम और जाँच भी कर्तव्य हैं।", "You have mentioned your health. Astrology is not a substitute for medicine; let this only remind you that rest and check-ups are also a duty.")}</p>')
     if sade_on:
-        hl.append(f'<p class="lb-d">{P("शनि के इस मौसम में कई लोग अधिक थकान महसूस करते हैं। यह संकेत है कि शरीर से कम, नियमितता से अधिक काम लें।", "In this Saturn season many people feel more tired than usual. That is a sign to ask less of the body, and more of a regular routine.")}</p>')
+        hl.append(f'<p class="lb-d">{P("परंपरा में शनि की इस अवधि को संतुलित दिनचर्या की याद मान सकते हैं। इससे थकान का अनुमान नहीं लगाया जा सकता।", "In this tradition, a Saturn period can be used as a reminder to keep a manageable routine. It does not predict fatigue.")}</p>')
     hl.append("</div>")
     hl.append(_guidance(
         lg,

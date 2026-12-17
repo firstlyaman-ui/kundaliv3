@@ -305,7 +305,7 @@ class Gen:
             if len(e)>=6: sar.append(_f(s.t(e[4],e[5]),**k))
         sar=list(dict.fromkeys(sar))[:3]
         h=dict(key='yoga',title=s.t('कुंडली के शुभ योग','Auspicious yogas in the chart'),
-          formal=[s.t(f"इस कुंडली में शास्त्रीय नियमों से {len(Y)} योग पहचाने गए हैं। योग तभी पूर्ण फल देते हैं जब उनसे जुड़े ग्रहों की दशा चले और ग्रह बलवान हों।",f"{len(Y)} yogas were identified by classical rules. A yoga gives full results when the dasha of its planets runs and they are strong.") if Y else
+          formal=[s.t(f"इस कुंडली में शास्त्रीय नियमों से {len(Y)} योग पहचाने गए हैं। परंपरा में इन योगों की व्याख्या में संबंधित दशा और ग्रह-बल को भी देखा जाता है; ये निश्चित परिणाम नहीं हैं।",f"{len(Y)} yogas were identified by classical rules. Traditional interpretation also considers the relevant dashas and planetary strength; these patterns do not guarantee outcomes.") if Y else
                   s.t("इस कुंडली में कोई प्रमुख शास्त्रीय योग स्पष्ट रूप से नहीं बनता; इसका अर्थ कमज़ोरी नहीं है, फल भावों एवं दशाओं से मिलते हैं।","No major classical yoga forms clearly in this chart; that is not a weakness, results come through the houses and dashas.")],
           sub=sub, saral=' '.join(sar) if sar else s.t("आपकी सफलता का आधार नियमित परिश्रम एवं सही समय है।","Your success rests on steady effort and good timing."),
           sujhav=s.t("जिन योगों के ग्रहों की दशा अभी चल रही है, उनके विषयों पर सबसे अधिक ध्यान दें।","Focus most on the yogas whose planets' dasha is running now."))
@@ -389,9 +389,10 @@ class Gen:
             else: nm=s.t(DHAIYA[k[0]][0],DHAIYA[k[0]][1]); ef=s.t(DHAIYA[k[0]][2],DHAIYA[k[0]][3])
             nm+=f" · {s.sg(seg[0])}"
             st0=max(seg[1],s.c.local)
-            hit=[r for r in raw if r[0]==nm and (st0-r[2]).days<400]
-            if hit: hit[-1][2]=max(hit[-1][2],seg[2])
-            else: raw.append([nm,st0,seg[2],ef])
+            if raw and raw[-1][0]==nm and raw[-1][2]==st0:
+                raw[-1][2]=seg[2]
+            else:
+                raw.append([nm,st0,seg[2],ef])
         raw.sort(key=lambda r:r[1])
         for r in raw:
             if r[1]<=s.now<r[2]: nowi=len(rows)
@@ -399,7 +400,7 @@ class Gen:
         if S['kind']:
             k=S['kind']
             if k[0]=='sade':
-                sp=S['now']; v=s.t(f"वर्तमान में साढ़ेसाती का {SADE_PH[k[1]][0]} चल रहा है; पूरी साढ़ेसाती {dl_(s,sp[0])} से {dl_(s,sp[1])} तक है।",f"Sade sati is running now, {SADE_PH[k[1]][1].lower()}; the whole sade sati spans {dl_(s,sp[0])} to {dl_(s,sp[1])}."); ok=False
+                sp=S['now']; v=s.t(f"वर्तमान में साढ़ेसाती का {SADE_PH[k[1]][0]} चल रहा है; यह निरंतर अवधि {dl_(s,sp[0])} से {dl_(s,sp[1])} तक है।",f"Sade sati is running now, {SADE_PH[k[1]][1].lower()}; this uninterrupted window runs from {dl_(s,sp[0])} to {dl_(s,sp[1])}."); ok=False
             else:
                 v=s.t(f"वर्तमान में {DHAIYA[k[0]][0]} चल रही है ({dl_(s,S['cur'][2])} तक)।",f"{DHAIYA[k[0]][1]} is running now (until {dl_(s,S['cur'][2])})."); ok=False
         else:
@@ -409,7 +410,7 @@ class Gen:
                 sg_,kk=dn[0]; v+=' '+s.t(f"अगली {DHAIYA[kk[0]][0]} {dl_(s,sg_[1])} से है।",f"The next {DHAIYA[kk[0]][1]} begins on {dl_(s,sg_[1])}.")
             if ns: v+=' '+s.t(f"अगली साढ़ेसाती {dl_(s,ns[0])} से आरंभ होगी।",f"The next sade sati begins on {dl_(s,ns[0])}.")
         if S['last'] and not S['kind']:
-            v+=' '+s.t(f"पिछली साढ़ेसाती {dmy(S['last'][1])} को समाप्त हो चुकी है।",f"The last sade sati ended on {dmy(S['last'][1])}.")
+            v+=' '+s.t(f"पिछली सक्रिय अवधि {dmy(S['last'][1])} को समाप्त हो चुकी है।",f"The last active sade sati window ended on {dmy(S['last'][1])}.")
         saral=s.t("शनि की साढ़ेसाती परिश्रम, अनुशासन एवं धैर्य का समय है; इसे भय का कारण न मानें। जीवन में प्रायः दो-तीन बार साढ़ेसाती आती है और बहुत से लोग इसी समय में मज़बूत नींव बनाते हैं।",
                   "Sade sati is a period of hard work, discipline and patience; do not treat it as a cause for fear. It usually comes two or three times in life, and many people build strong foundations during it.")
         suj=s.t(f"शनिवार को {REMEDY['Saturn'][1][0]}; {REMEDY['Saturn'][0][0]}।",f"On Saturdays, {REMEDY['Saturn'][1][1].replace('On Saturdays, ','')}; {s.lc(REMEDY['Saturn'][0][1])}.")
