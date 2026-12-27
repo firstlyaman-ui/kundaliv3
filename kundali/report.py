@@ -403,12 +403,22 @@ def norm_input(inp):
     inp['country_hi']=inp.get('country_hi') or ('भारत' if inp['country_en']=='India' else _name_hi(inp['country_en']))
     return inp
 
+_DISPLAY_FIELDS = ('name_en', 'name_hi', 'place_en', 'place_hi', 'place_short_en', 'place_short_hi', 'country_en', 'country_hi')
+def escape_display(inp):
+    """Copy of a normalised report input with every user-supplied name/place escaped for HTML (text and attributes)."""
+    out = dict(inp)
+    for k in _DISPLAY_FIELDS:
+        if isinstance(out.get(k), str): out[k] = esc(out[k])
+    return out
+
 def build_html(inp,L='en',now=None,computed=None,pages=None):
     inp=norm_input(inp); now=now or dt.datetime.now()
     c,pj,tr,F=computed or compute(inp,now)
+    inp=escape_display(inp)   # names/places are user input: escape before they go into the report HTML
     partner=None
     if inp.get('partner'):
         q=dict(inp['partner']); q['name_en']=' '.join(w[:1].upper()+w[1:] for w in q['name_en'].split()); q['name_hi']=q.get('name_hi') or _name_hi(q['name_en'])
+        q=escape_display(q)
         pc=make_chart(q['name_en'],q['Y'],q['M'],q['D'],q['h'],q['mi'],q.get('s',0),q['tz'],q['lat'],q['lon'],q.get('place_en',''))
         partner=dict(av=pc.avakahada(),name_hi=q['name_hi'],name_en=q['name_en'],gender=q['gender'],c=pc)
     if L=='bi':

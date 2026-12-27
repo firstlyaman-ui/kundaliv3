@@ -3,7 +3,7 @@
 Rule wording follows the confidence of each rule: two-source rules are stated, single-source and soften rules are
 said softly, disagreeing rules show both views in one line. Never-print rules are never printed."""
 import json, os, re, datetime as dt
-from ..report import Lg, compute, norm_input, make_P, WebReport, _fix_caution, PILL
+from ..report import Lg, compute, norm_input, escape_display, make_P, WebReport, _fix_caution, PILL
 from ..interp.gen import build_X
 from .refguard import find_refs
 from ..render_v3 import css, h2, h3, saral, sujhav, caution, verdict, khand, kv, table, north_chart_v3, om_ornament, MAROON
@@ -333,6 +333,7 @@ CONSULT = ('यह कंप्यूटर द्वारा बनी रि�
 def build_html_v4(inp, L='en', now=None, computed=None):
     inp = norm_input(inp); now = now or dt.datetime.now()
     c, pj, tr, F = computed or compute(inp, now)
+    inp = escape_display(inp)   # names/places are user input: escape before they go into the report HTML
     lg = Lg(L); t = lg.t; g = lg.g
     T = lambda hi, en: g(t(hi, en))
     Xh = _fix_caution(build_X(F, 'hi', inp['name_hi'], inp['name_en'], inp['gender']), 'hi')
