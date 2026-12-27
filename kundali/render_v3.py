@@ -1,3 +1,4 @@
+import html
 """Report Version 3 design layer (reusable): janam-patri look.
 Red rounded frame + gold hairline on every page (via @page background SVG), ॐ medallion header (margin box),
 named pages per खंड for the running section title, footer with brand name / page / V3 / PRIVATE.
@@ -181,7 +182,7 @@ h2.h+*,h3+*,.kvh+*{{break-before:avoid}}
 .lifebar div.nar{{font-size:0}}
 .qa,.shloka-box,.cv-saujanya{{max-width:100%}} .lifeaxis span{{width:max-content;display:block}} .lifeaxis span span{{display:inline;position:static;transform:none!important;width:auto}}
 """
-def esc(s): return s
+def esc(s): return html.escape(str(s), quote=True)
 def table(head,rows,cls='d',first_left=True,rowcls=None,colstyle=None):
     h='<tr>'+''.join(f'<th{" class=l" if (j==0 and first_left) else ""}>{x}</th>' for j,x in enumerate(head))+'</tr>'
     b=''

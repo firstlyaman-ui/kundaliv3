@@ -9,7 +9,11 @@ def _key_titles(R,L):
     if L=='en': out=[(k,tr_text(t) or t) for k,t in out]
     return out
 def build_pdf(inp,L,now,comp,out_pdf,max_pass=4,ver='v3',head_extra=''):
-    d=tempfile.mkdtemp(); hp=os.path.join(d,'r.html'); pages={}
+    with tempfile.TemporaryDirectory() as d:
+        return _build_pdf(d,inp,L,now,comp,out_pdf,max_pass,ver,head_extra)
+
+def _build_pdf(d,inp,L,now,comp,out_pdf,max_pass=4,ver='v3',head_extra=''):
+    hp=os.path.join(d,'r.html'); pages={}
     if ver=='v4':   # V4 has no page-numbered contents page: one pass
         from .v4.report_v4 import build_html_v4
         html,R=build_html_v4(inp,L,now,comp)
