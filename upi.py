@@ -10,7 +10,7 @@ What is stored (Vercel Blob, private store; local folder when developing):
   kv3/sess/<id>          live admin sessions (deleted on sign-out; expire after 2 hours)
 Never stored: date, time or place of birth, or any other birth detail.
 Retention: pending requests 14 days; screenshots 7 days after the decision; decided requests 90 days."""
-import os, re, json, time, hmac, hashlib, secrets, html, logging, urllib.parse, datetime as dt
+import os, re, json, time, contextlib, hmac, hashlib, secrets, html, logging, urllib.parse, datetime as dt
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
@@ -210,10 +210,42 @@ def create_request(bh, name, utr, contact, shot: bytes, paise=PRICE_P, coupon=No
     rec = {"id": rid, "ts": int(_now()), "h": bh, "name": name[:80], "utr": utr, "contact": (contact or "")[:120],
            "amount": amt(paise), "paise": int(paise), "list_price": pay.PRICES[product] // 100, "coupon": coupon, "shot": kind[0],
            "product": product, "grants": pay.canon(product)}
-    st.put(f"kv3/req/{rid}/shot.{kind[0]}", shot, kind[1])
-    st.put(f"kv3/req/{rid}/r.json", json.dumps(rec).encode(), "application/json")
-    st.put(f"kv3/utr/{_uk(utr)}/{rid}", b"1", "text/plain")
+    try:
+        st.put(f"kv3/req/{rid}/shot.{kind[0]}", shot, kind[1])
+        st.put(f"kv3/req/{rid}/r.json", json.dumps(rec).encode(), "application/json")
+    except Exception:
+        # Partial write: remove whatever this request wrote and free the UTR again, but only if this request still owns the claim.
+        _rollback_request(st, rid, utr)
+        raise
+    try:
+        st.put(f"kv3/utr/{_uk(utr)}/{rid}", b"1", "text/plain")
+    except Exception:
+        # The request itself is saved and the claim already guards the UTR; the duplicate index is only a lookup aid.
+        logging.getLogger("kv3.upi").warning("duplicate-UTR index not written for request %s", rid, exc_info=True)
     return rid
+
+def _rollback_request(st, rid, utr):
+    """Best effort: delete the files of a request that was not fully saved, then release its UTR claim if it still owns it."""
+    log = logging.getLogger("kv3.upi")
+    try:
+        left = st.list(f"kv3/req/{rid}/")
+        if left: st.delete(left)
+    except Exception:
+        log.warning("rollback could not remove files of request %s", rid, exc_info=True)
+    try:
+        _release_claim(st, utr, rid)
+    except Exception:
+        log.warning("rollback could not release the UTR claim of request %s", rid, exc_info=True)
+
+def _release_claim(st, utr, rid):
+    """Delete the UTR claim only when it belongs to request rid (a newer request may have claimed the UTR since)."""
+    gone = []
+    for k in (_uk(utr), _uk_old(utr)):
+        path = f"kv3/utrclaim/{k}"
+        for b in st.list(path):
+            if b["pathname"] == path and (st.get(path) or b"").decode(errors="replace") == rid:
+                gone.append(b)
+    if gone: st.delete(gone)
 
 def _decision(st, rid, items=None):
     items = items if items is not None else st.list(f"kv3/req/{rid}/")
@@ -283,7 +315,7 @@ def decide(rid, decision):
         if not owner and len(dup_ids(st, rec["utr"])) > 1: return "duplicate", None     # requests made before the claim existed
         if rec.get("coupon"):
             res = _take_coupon_use(st, rec["coupon"]["code"], "upi_" + rid)
-            if res is not True: return "limit", res
+            if res is not True: return ("busy" if res.get("busy") else "limit"), res
             cref = (norm_code(rec["coupon"]["code"]), "upi_" + rid)
         old = (st.get(f"kv3/utrused/{_uk_old(rec['utr'])}") or b"").decode()
         if old and old != rid:                # used under the key from before the change
@@ -297,12 +329,61 @@ def decide(rid, decision):
         if not dj or json.loads(dj).get("decision") != "approved": _drop_use(st, cref)
     return ("ok" if ok else "already"), None
 
+import threading as _threading
+_coupon_locks = {}
+_coupon_locks_guard = _threading.Lock()
+COUPON_LOCK_TTL = 30          # seconds; a lock left behind by a crashed instance is taken over after this
+class CouponBusy(Exception): pass
+
+@contextlib.contextmanager
+def _coupon_lock(st, code, wait=10.0):
+    """Serialise counting for one coupon across threads (in-process lock) and instances (create-only blob
+    kv3/clock/<CODE>, which only one writer can create). Gives up with CouponBusy after `wait` seconds."""
+    code = norm_code(code)
+    with _coupon_locks_guard: lk = _coupon_locks.setdefault(code, _threading.Lock())
+    if not lk.acquire(timeout=wait): raise CouponBusy(code)
+    path, token, held = f"kv3/clock/{code}", f"{secrets.token_hex(8)}:{int(_now())}", False
+    try:
+        end = time.monotonic() + wait
+        while True:
+            try:
+                if st.put(path, token.encode(), "text/plain"): held = True; break
+            except Exception:
+                logging.getLogger("kv3.upi").warning("coupon lock write failed", exc_info=True)
+            cur = (st.get(path) or b"").decode(errors="replace")
+            try: age = _now() - int(cur.rsplit(":", 1)[1])
+            except (ValueError, IndexError): age = None
+            if cur and age is not None and age > COUPON_LOCK_TTL:      # stale lock from a crashed holder
+                st.delete([b for b in st.list(path) if b["pathname"] == path])
+                if time.monotonic() > end: raise CouponBusy(code)
+                continue
+            if time.monotonic() > end: raise CouponBusy(code)
+            time.sleep(0.05)
+        yield
+    finally:
+        if held:
+            try:
+                if (st.get(path) or b"").decode(errors="replace") == token:
+                    st.delete([b for b in st.list(path) if b["pathname"] == path])
+            except Exception:
+                logging.getLogger("kv3.upi").warning("coupon lock release failed", exc_info=True)
+        lk.release()
+
 def _drop_use(st, cref):
     if cref: st.delete(st.list(f"kv3/cuse/{cref[0]}/{cref[1]}"))
 def _take_coupon_use(st, code, ref):
     """Count one use of a coupon for ref. True, or {code, uses, max} when the coupon is already at its limit.
     Coupons with no limit (or deleted since the request was made) are counted exactly as before."""
     code = norm_code(code)
+    c = get_coupon(code, st)
+    mu = int(c["max_uses"]) if c and c.get("max_uses") else None
+    if mu is None: return _take_coupon_use_locked(st, code, ref)
+    try:
+        with _coupon_lock(st, code): return _take_coupon_use_locked(st, code, ref)
+    except CouponBusy:
+        return {"code": code, "uses": coupon_uses(code, st), "max": mu, "busy": True}
+
+def _take_coupon_use_locked(st, code, ref):
     c = get_coupon(code, st)
     mu = int(c["max_uses"]) if c and c.get("max_uses") else None
     mine = f"kv3/cuse/{code}/{ref}"
@@ -380,7 +461,14 @@ def cleanup(st=None):
         n, d = r["files"], r["decision"]
         if d is None and now - r["ts"] > PENDING_TTL or d and now - d["ts"] > DECIDED_TTL:
             gone += list(n.values()) + [b for k in (_uk(r['utr']), r['utr']) for b in st.list(f"kv3/utr/{k}/{r['id']}")]
-            if d is None or d["decision"] == "rejected": gone += [b for k in (_uk(r['utr']), _uk_old(r['utr'])) for b in st.list(f"kv3/utrclaim/{k}")]
+            if d is None or d["decision"] == "rejected":
+                # Only drop the UTR claim if this expired request still owns it: after a rejection the same UTR may
+                # have been submitted again, and that newer request's claim must stay.
+                for k in (_uk(r['utr']), _uk_old(r['utr'])):
+                    path = f"kv3/utrclaim/{k}"
+                    for b in st.list(path):
+                        if b["pathname"] == path and (st.get(path) or b"").decode(errors="replace") == r["id"]:
+                            gone.append(b)
         elif d and now - d["ts"] > SHOT_TTL:
             gone += [b for k, b in n.items() if k.startswith("shot.")]
     for rid, n in by.items():   # half-written requests (no r.json) older than a day
@@ -608,11 +696,22 @@ def record_use(code, ref):
 def claim_free(code, ref):
     """100%-off coupons: count the use first, then re-check the limit (best effort against races)."""
     st = store(); code = norm_code(code)
+    if not st or not get_coupon(code, st): return False
+    try:
+        with _coupon_lock(st, code): return _claim_free_locked(st, code, ref)
+    except CouponBusy:
+        return False
+
+def _claim_free_locked(st, code, ref):
     c = get_coupon(code, st)
     if not c: return False
-    st.put(f"kv3/cuse/{code}/{ref}", b"1", "text/plain")
-    if c.get("max_uses") and coupon_uses(code, st) > int(c["max_uses"]):
-        st.delete(st.list(f"kv3/cuse/{code}/{ref}")); return False
+    mine = f"kv3/cuse/{code}/{ref}"
+    if any(b["pathname"] == mine for b in st.list(f"kv3/cuse/{code}/")): return True   # retry of the same unlock: already counted
+    mu = int(c["max_uses"]) if c.get("max_uses") else None
+    if mu is not None and coupon_uses(code, st) >= mu: return False
+    st.put(mine, b"1", "text/plain")
+    if mu is not None and coupon_uses(code, st) > mu:
+        st.delete([b for b in st.list(mine) if b["pathname"] == mine]); return False
     return True
 def save_coupon(code, ctype, value, expires=None, max_uses=None, note="", enabled=True, overwrite=False, created=None):
     st = store(); code = norm_code(code)

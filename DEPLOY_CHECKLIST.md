@@ -20,10 +20,11 @@ Required
 - PAYMENT_MODE: "upi", "razorpay" or "both". Never "demo" in production. See PAYMENTS.md to switch Razorpay on.
 - UPI_ID and UPI_PAYEE_NAME for UPI; or RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET for Razorpay.
 - BLOB_READ_WRITE_TOKEN: Vercel Blob (stores payment requests).
+- CRON_SECRET: long random string. The nightly clean-up job (/api/cron/cleanup) rejects every request without it, so old payment records are never deleted if it is missing. Vercel sends it as `Authorization: Bearer <CRON_SECRET>` when it calls the cron.
 Shown on the Contact page (set what applies; unset values are simply not shown)
 - OWNER_NAME, CONTACT_EMAIL, CONTACT_PHONE, OWNER_ADDRESS, SUPPORT_HOURS, GSTIN
 Optional
-- CRON_SECRET (cleanup job). Do NOT set ALLOW_DEMO in production.
+- Do NOT set ALLOW_DEMO in production.
 
 ## Vercel Firewall rate limits (the in-app limiter is per instance)
 Add rules for /admin/login, /api/upi/*, /api/pay/*, /api/coupon/*, /api/name_hi. Start with 10 per minute per IP on /admin/login and 30 per minute on the others.
