@@ -27,11 +27,16 @@ _J=None
 def _jhora():
     global _J
     if _J is None:
-        with contextlib.redirect_stdout(io.StringIO()):
-            from jhora.panchanga import drik
-            from jhora import utils
-            from jhora.horoscope.chart import charts, strength, ashtakavarga
-        _J=(drik,utils,charts,strength,ashtakavarga)
+        # redirect_stdout swaps the process-wide sys.stdout, so load under the shared calculation lock:
+        # concurrent requests (including sav_of in the life book) then never see or restore each other's stdout.
+        from .engine import CALC_LOCK
+        with CALC_LOCK:
+            if _J is None:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    from jhora.panchanga import drik
+                    from jhora import utils
+                    from jhora.horoscope.chart import charts, strength, ashtakavarga
+                _J=(drik,utils,charts,strength,ashtakavarga)
     return _J
 def pyjhora_data(Y,M,D,h,mi,s,tz,lat,lon,opts=None):
     from .v7.tech import AYANAMSA_JH, norm_calc

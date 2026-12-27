@@ -1,5 +1,6 @@
 """Payments: Razorpay orders and checks, the demo unlock, the webhook, coupons and manual UPI requests.
 Split out of app.py so the main file holds only the report routes. Every amount is decided here, on the server."""
+import hashlib, hmac
 from fastapi import APIRouter
 from app import (BaseModel, Field, JSONResponse, NOSTORE, Query, ReportReq, Request, Response, _BTN, _b64, _grants, _ip, logging, os, pay, re, upi)
 
@@ -164,7 +165,8 @@ def coupon_free(f: FreeReq, request: Request):
     if err == "unknown": upi.coupon_failed(_ip(request))
     if err or not terms: return JSONResponse({"error": err or "unknown", "message": CP_MSG.get(err or "unknown")}, 400, headers=NOSTORE)
     if p != 0: return JSONResponse({"error": "not_free", "final": upi.amt(p)}, 400, headers=NOSTORE)
-    ref = "free_" + os.urandom(6).hex()
+    # Same chart + product + coupon always gets the same ref, so a retried request reuses its counted use instead of adding one.
+    ref = "free_" + hmac.new(pay._secret(), f"free|{terms['code']}|{prod}|".encode() + str(pay.bind_hash(f.report)).encode(), hashlib.sha256).hexdigest()[:16]
     if not upi.claim_free(terms["code"], ref): return JSONResponse({"error": "exhausted", "message": CP_MSG["exhausted"]}, 400, headers=NOSTORE)
     ver = pay.canon(prod)
     tok, exp = pay.issue_unlock(pay.bind_hash(f.report), ref, ver)

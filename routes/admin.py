@@ -86,7 +86,8 @@ async def admin_decide(request: Request):
         msg = upi.limit_msg(info, rj.get("paise"), int(rj.get("list_price", upi.PRICE)) * 100)
     else:
         msg = {"ok": f"Request {rid[:8]}… {act}.", "already": "That request was already decided.", "missing": "Request not found.",
-               "duplicate": "Not approved: this UTR is already used by another request. One UTR can unlock only one report."}[res]
+               "duplicate": "Not approved: this UTR is already used by another request. One UTR can unlock only one report.",
+               "busy": "Not approved yet: this coupon is being updated by another approval. The request is still pending; try again in a moment."}.get(res, "Nothing changed.")
     return _redir("/admin?" + _up.urlencode({"f": f.get("f", "pending"), "m": msg}))
 
 @router.get("/admin/shot/{rid}")
