@@ -64,6 +64,10 @@ try:
         page.fill("#lon", "80.9462")
         page.fill("#tz", "Asia/Kolkata")
         page.fill("#place", "Lucknow")
+        assert page.locator("#manual").is_visible()
+        assert page.locator("#lat").input_value() == "26.8467"
+        assert page.locator("#lon").input_value() == "80.9462"
+        assert page.locator("#tz").input_value() == "Asia/Kolkata"
         page.locator('[data-seg=ver] button[data-v=v7]').click()
         if lang != "en":
             page.locator(f'[data-seg=lang] button[data-v={lang}]').click()

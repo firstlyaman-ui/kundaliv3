@@ -188,8 +188,16 @@ with sync_playwright() as pw:
     page.wait_for_selector("#quickSug button")
     page.press("#quickPlace","ArrowDown")
     page.wait_for_timeout(250)
-    assert page.locator("#quickSug button:focus").is_visible()
+    # The accessible combobox keeps DOM focus on the input and moves active option
+    # via aria-activedescendant, instead of adding each suggestion to the Tab order.
+    assert page.locator("#quickPlace").evaluate("e=>e===document.activeElement")
+    active = page.locator("#quickPlace").get_attribute("aria-activedescendant")
+    assert active
+    option = page.locator("#"+active)
+    assert option.is_visible() and option.get_attribute("role") == "option"
+    assert option.get_attribute("aria-selected") == "true"
     page.keyboard.press("Enter")
+    assert page.locator("#quickPlace").evaluate("e=>e._pl && e._pl.name==='Delhi'")
     page.click("#quickGo")
     page.locator("#quickResult").get_by_text("Tara",exact=True).wait_for()
     expected = page.inner_text("#quickResult")
