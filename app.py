@@ -16,7 +16,7 @@ from fastapi import FastAPI, HTTPException, Request, Query
 sys.path.insert(0, str(ROOT))
 import pay, legal
 from fastapi.responses import HTMLResponse, Response, JSONResponse, RedirectResponse
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import Literal
 import logging
 logging.basicConfig(level=logging.INFO)
@@ -125,6 +125,25 @@ async def _oops(request: Request, exc: Exception):
     logging.getLogger("kv3").exception("unhandled error")
     return JSONResponse({"error": "server_error", "detail": "Something went wrong. Please try again."}, 500, headers=NOSTORE)
 
+def _named_offset(day, hour, minute, second, tz_name, fold, label="birth"):
+    """Resolve a real local instant, including a repeated or nonexistent civil time."""
+    try:
+        zone = ZoneInfo(tz_name)
+        local = dt.datetime.combine(day, dt.time(hour, minute, second))
+        choices = {}
+        for occurrence in (0, 1):
+            aware = local.replace(tzinfo=zone, fold=occurrence)
+            back = aware.astimezone(dt.timezone.utc).astimezone(zone)
+            if back.replace(tzinfo=None) == local and back.fold == occurrence:
+                choices[occurrence] = aware.utcoffset().total_seconds() / 3600
+    except (ValueError, KeyError, OSError):
+        raise ValueError("Unknown time zone")
+    if not choices:
+        raise ValueError("This local time did not exist when clocks changed. Check the recorded time.")
+    if len(choices) > 1 and fold is None:
+        raise ValueError(f"Repeated {label} time. Choose the first or second occurrence beside the birth time.")
+    return choices.get(fold, next(iter(choices.values())))
+
 class Person(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     gender: str = Field(default="M", max_length=8)                 # M / F
@@ -166,6 +185,22 @@ class Person(BaseModel):
         if d.year < 1900: raise ValueError("Births before 1900 are not supported.")
         if d > dt.date.today() + dt.timedelta(days=1): raise ValueError("The birth date is in the future.")
         return v
+
+    @model_validator(mode="after")
+    def _consistent_zone(self):
+        # A named zone is bound by existing v2 unlocks. An explicit offset may
+        # accompany it only if it represents that same local instant.
+        # Keep both fields unchanged for existing v1/v2 fingerprints.
+        if self.tz_name and self.tz is not None:
+            hh, mm, *ss = map(int, self.time.split(":"))
+            if hh > 23 or mm > 59 or any(v > 59 for v in ss):
+                raise ValueError("Invalid date or time")
+            named = _named_offset(dt.date.fromisoformat(self.date), hh, mm,
+                                  ss[0] if ss else 0, self.tz_name, self.fold)
+            if abs(self.tz - named) * 3600 > 0.5:
+                raise ValueError("UTC offset does not match the named time zone for this birth time.")
+        return self
+
 
 class LifeEvent(BaseModel):
     """V7 only: one known past event for birth-time rectification. Not stored; not part of the chart fingerprint."""
@@ -221,24 +256,16 @@ def _inp(p: Person, *, partner=False):
     tz = p.tz
     if tz is None and not p.tz_name and (p.country or "").strip().lower() not in ("india", "in"):
         raise HTTPException(422, "Please specify the time zone or UTC offset for the birthplace.")
-    if tz is None:
+    if tz is None or p.tz_name:
         try:
-            z = ZoneInfo(p.tz_name or "Asia/Kolkata")
-            local = dt.datetime.combine(d, dt.time(hh, mm, ss[0] if ss else 0))
-            choices = {}
-            for fold in (0, 1):
-                aware = local.replace(tzinfo=z, fold=fold)
-                back = aware.astimezone(dt.timezone.utc).astimezone(z)
-                if back.replace(tzinfo=None) == local and back.fold == fold:
-                    choices[fold] = aware.utcoffset().total_seconds() / 3600
-            if not choices:
-                raise HTTPException(422, "This local time did not exist when clocks changed. Check the recorded time.")
-            if len(choices) > 1 and p.fold is None:
-                label = "partner" if partner else "birth"
-                raise HTTPException(422, f"Repeated {label} time. Choose the first or second occurrence beside the birth time.")
-            tz = choices.get(p.fold, choices[0])
-        except (ValueError, KeyError, OSError):   # ZoneInfoNotFoundError is a KeyError
-            raise HTTPException(422, "Unknown time zone")
+            named = _named_offset(d, hh, mm, ss[0] if ss else 0,
+                                  p.tz_name or "Asia/Kolkata", p.fold,
+                                  "partner" if partner else "birth")
+            if tz is not None and abs(tz - named) * 3600 > 0.5:
+                raise ValueError("UTC offset does not match the named time zone for this birth time.")
+            tz = named
+        except ValueError as exc:
+            raise HTTPException(422, str(exc))
     if p.clock == "bombay" and d.year <= 1955:
         tz = 4 + 51 / 60
     elif p.clock == "calcutta" and d.year <= 1948:

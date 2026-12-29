@@ -171,5 +171,9 @@ def api_ask(r: SnapshotAsk | AskReq, request: Request):
     return JSONResponse({"answer": text[:4000]}, headers=NOSTORE)
 
 @router.get("/tools", response_class=HTMLResponse)
-def tools_page():
-    return HTMLResponse(TOOLS_HTML, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_TOOLS})
+def tools_page(request: Request):
+    from app import _site
+    from html import escape
+    url = escape(_site(request) + "/tools", quote=True)
+    page = TOOLS_HTML.replace("</head>", f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}"></head>', 1)
+    return HTMLResponse(page, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_TOOLS})
