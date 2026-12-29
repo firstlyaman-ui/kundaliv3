@@ -120,6 +120,12 @@ def _secure(resp, path):
 async def _bad_input(request: Request, exc: RequestValidationError):
     """422 with field names and messages only: the submitted values (birth data) are never echoed back."""
     return JSONResponse({"detail": [{"loc": list(e.get("loc", ())), "msg": str(e.get("msg", ""))[:120]} for e in exc.errors()][:20]}, 422, headers=NOSTORE)
+
+from kundali.engine import SunriseUnavailable
+@app.exception_handler(SunriseUnavailable)
+async def _no_sunrise(request: Request, exc: SunriseUnavailable):
+    return JSONResponse({"error": "sunrise_unavailable", "detail": str(exc)}, 422, headers=NOSTORE)
+
 @app.exception_handler(Exception)
 async def _oops(request: Request, exc: Exception):
     logging.getLogger("kv3").exception("unhandled error")

@@ -60,15 +60,29 @@ if eph is not None:
                "Jupiter": "jupiter barycenter", "Saturn": "saturn barycenter"}
     tol = {"Moon": 0.01}   # degrees; Moon moves fastest. Everything else within 0.005 deg (18 arc seconds)
     worst = {}
+    # Swiss calc_ut uses UT (UT1). The UTC comparison above deliberately
+    # includes historical civil-time scale differences (especially pre-UTC
+    # dates); this second comparison holds the UT1 instant fixed to isolate
+    # planetary ephemeris/model agreement. No chart settings are changed.
+    worst_ut1 = {}
     for k in range(24):
         y = 1900 + k * 6; mo = 1 + (k * 5) % 12; dd = 1 + (k * 11) % 27; hh = (k * 7) % 24
         t = ts.utc(y, mo, dd, hh); j = jd(y, mo, dd, hh, 0)
+        t_ut1 = ts.ut1_jd(j)
         for name, key in targets.items():
             lon = earth.at(t).observe(eph[key]).apparent().frame_latlon(ecliptic_frame)[1].degrees
             d = abs(off(tropical(j, name), lon))
             worst[name] = max(worst.get(name, 0), d)
+            lon_ut1 = earth.at(t_ut1).observe(eph[key]).apparent().frame_latlon(ecliptic_frame)[1].degrees
+            d_ut1 = abs(off(tropical(j, name), lon_ut1))
+            worst_ut1[name] = max(worst_ut1.get(name, 0), d_ut1)
     for name, d in worst.items():
         check(f"{name} matches NASA JPL on 24 dates, 1900-2038", d < tol.get(name, 0.005), f"worst {d * 3600:.1f} arc sec")
+    for name, d in worst_ut1.items():
+        # A little room for independent libraries' Delta-T and precession
+        # models, especially predictions beyond the last observed date.
+        check(f"{name} matches NASA JPL at the same UT1 on 24 dates",
+              d * 3600 < (3.6 if name == 'Moon' else .72), f"worst {d * 3600:.3f} arc sec")
 
 print(f"\n{'ALL PASSED' if not fails else str(fails) + ' FAILED'}")
 sys.exit(1 if fails else 0)

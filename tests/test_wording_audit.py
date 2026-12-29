@@ -26,7 +26,9 @@ check("Complete Kundali does not promise a happy marriage with three demanding p
 check("no fixed-fate marriage line", "shows real strain in marriage" not in v7 and "असली तनाव" not in T["v7", "hi"])
 check("weak grade text has no 'clearly shown'", "clearly shown here" not in v7)
 check("mind line speaks of a tendency", "real weight in the chart" not in v7)
-check("health advice points to the list above it", "named below" not in v7 and "listed above" in v7)
+check("health section does not forecast illness or treatment from chart positions",
+      "named below" not in v7 and "Planetary positions cannot determine disease" in v7 and
+      "Speak to a clinician about health concerns" in v7)
 check("money question does not assume problems", "money problems" not in v7)
 check("main period sentence reads as a sentence", "In this phase " not in v7)
 check("friendship is stated one way", "natural friends" not in v7)

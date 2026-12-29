@@ -10,22 +10,11 @@ from . import texts as X
 from .numerology import numerology, NUM, PYEAR, rel_text, PLANET, numerology_plus, personal_month, LOSHU_ROWS, PLANE_TXT, MISSING_TXT, PMONTH
 from .style import page
 from .reading import X_PL
+from . import lifebook_guide as G
 
-Q = {
-    'money': ('क्या मेरा धन बढ़ेगा और टिकेगा?', 'Will my money grow and stay steady?'),
-    'career': ('मेरे काम और करियर का क्या होगा?', 'What will happen with my work and career?'),
-    'marriage': ('विवाह और रिश्ते के बारे में कुंडली क्या कहती है?', 'What does my chart say about marriage and my relationship?'),
-    'health': ('मेरी सेहत कैसी रहेगी?', 'How will my health be?'),
-    'mind': ('मेरे मन को शांति कब मिलेगी?', 'When will my mind find peace?'),
-    'conflict': ('विरोधी, केस और कर्ज़ से कब छुटकारा मिलेगा?', 'When will I be free of opponents, cases and debt?'),
-    'children': ('संतान के बारे में क्या लिखा है?', 'What is written about children?'),
-    'family': ('परिवार: माता, पिता, भाई-बहन', 'Family: mother, father, brothers and sisters'),
-    'property': ('क्या मेरा अपना घर या ज़मीन होगी?', 'Will I have my own home or land?'),
-    'foreign': ('क्या विदेश जाने या बसने का योग है?', 'Is there a chance to go or settle abroad?'),
-    'education': ('पढ़ाई और कौशल में आगे क्या?', 'What next in education and skills?'),
-}
-ORDER = ['money', 'career', 'marriage', 'health', 'mind', 'conflict', 'children', 'family', 'property', 'foreign', 'education']
-CONF = {'high': ('स्पष्ट', 'clear'), 'medium': ('संभावित', 'likely'), 'low': ('संभव', 'possible')}
+Q = G.QUESTIONS
+ORDER = ['career', 'money', 'marriage', 'education', 'children', 'family', 'property', 'foreign', 'health', 'mind', 'conflict']
+CONF = {'high': ('स्पष्ट', 'stronger indication'), 'medium': ('संभावित', 'moderate indication'), 'low': ('संभव', 'weaker indication')}
 
 
 def _ord_en(n): return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
@@ -83,7 +72,7 @@ def render(inp, L, now, E, F, R, *, preview=False):
     hard = R.hard(); cur = R.current()
     md = cur[0] if cur else None; ad = cur[1] if len(cur) > 1 else None
     areas = {a['key']: a for a in R.all_areas()}
-    rank = sorted((a for a in areas.values() if a['key'] in ('money', 'career', 'marriage', 'health', 'mind', 'children', 'property', 'conflict', 'education', 'foreign')),
+    rank = sorted((a for a in areas.values() if a['key'] in (('education',) if F.child else ('money', 'career', 'marriage', 'property', 'conflict', 'education', 'foreign'))),
                   key=lambda a: a['score'])
     worst = [a for a in rank if a['level'] in ('hard', 'weak')][:3]
     best = [a for a in rank[::-1] if a['level'] in ('very strong', 'strong')][:3]
@@ -94,22 +83,30 @@ def render(inp, L, now, E, F, R, *, preview=False):
     cover = (f'<div class="v7cover"><div class="cover"><div class="brand">kundali.lifebook</div>'
              f'<h1>{T("जीवन-पुस्तक", "Life Book")}</h1><div class="who">{name}</div>'
              f'<div class="meta">{lg.d(birth)} · {birth.hour:02d}:{birth.minute:02d} · {_x(T(place_hi, place))}</div>'
-             f'<p class="line">{P("यह पुस्तक आपकी कुंडली को सीधी भाषा में पढ़ती है: अभी क्या चल रहा है, क्यों, कब तक, और आप क्या कर सकते हैं। अच्छी बातें भी, कठिन बातें भी।", "This book reads your chart in plain words: what is happening now, why, for how long, and what you can do. The good parts and the hard parts.")}</p>'
+             f'<p class="line">{P("यह पुस्तक आपकी कुंडली के पारंपरिक संकेत, समय-काल और जीवन के मुख्य सवाल सरल भाषा में समझाती है। गणना की तिथियाँ निश्चित हो सकती हैं, लेकिन भविष्य की घटनाएँ नहीं।", "This book explains traditional chart indications, calculated periods and everyday life questions in plain words. Calculated dates do not guarantee future events.")}</p>'
              f'</div></div>')
 
     # ---------------------------------------------------------------- one page: your life right now (free)
     lvl = hard['level']
     until = hard.get('until')
-    hc = (f'<div class="hardcard l{lvl}"><div class="small">{T("अभी का समय", "Right now")}</div>'
-          f'<div class="big">{T(*X.HARD_LEVEL[lvl])} {T("दबाव", "pressure")}</div><p>{P(*X.HARD_TEXT[lvl])}</p>'
-          + (f'<p class="until">{T("कब हल्का होगा: ", "Eases from: ")}{ym(until)}</p>' if until else '') + '</div>')
+    level_copy = {
+        0: ('कोई प्रमुख कठिन संकेत नहीं', 'No major difficult indication'),
+        1: ('कुछ कठिन पारंपरिक संकेत', 'Some difficult indications'),
+        2: ('कई कठिन पारंपरिक संकेत', 'Several difficult indications'),
+    }
+    hc = (f'<div class="hardcard l{lvl}"><div class="small">{T("वर्तमान गणना", "Current traditional reading")}</div>'
+          f'<div class="big">{T(*level_copy[lvl])}</div><p>{P("यह ज्योतिषीय नियमों से निकला संकेत है, आपकी परिस्थिति या मन की दशा का आकलन नहीं।", "This is a rule-based astrological indication, not an assessment of your circumstances or feelings.")}</p>'
+          + (f'<p class="until">{T("अगली संभावित बदलाव की अवधि: ", "Next possible shift in themes: ")}{ym(until)}</p>' if until else '') + '</div>')
     tops = (f'<div class="grid2"><div class="card"><h3>{T("आपकी कुंडली के मज़बूत पक्ष", "Strongest parts of your chart")}</h3><ul>'
             + (''.join(f'<li>{T(*a["title"])} {pill(a["level"])}</li>' for a in best) or f'<li>{T("कोई पक्ष बहुत मज़बूत नहीं; कई पक्ष मिले-जुले हैं।", "No area stands out as strong; many are mixed.")}</li>') + '</ul></div>'
             f'<div class="card"><h3>{T("जहाँ सबसे अधिक संघर्ष है", "Where the chart shows most struggle")}</h3><ul>'
-            + (''.join(f'<li>{T(*a["title"])} {pill(a["level"])}</li>' for a in worst) or f'<li>{T("दूसरों की तुलना में कोई पक्ष कमज़ोर या कठिन नहीं।", "Compared with most people, no area is weak or hard.")}</li>') + '</ul></div></div>')
+            + (''.join(f'<li>{T(*a["title"])} {pill(a["level"])}</li>' for a in worst) or f'<li>{T("दूसरों की तुलना में कोई पक्ष कमज़ोर या कठिन नहीं।", "No area in this comparison is marked weak or hard.")}</li>') + '</ul></div></div>')
     nxt = next((p for p in R.periods_ahead(10) if p[1] > E['now'] and p[3] == 'good'), None)
     nxt_line = (P(f'अगला अच्छा दौर: {X_PL(nxt[0])[0]} की उप-दशा, {rng(nxt[1], nxt[2])}।', f'Next favourable stretch: the {nxt[0]} sub-period, {rng(nxt[1], nxt[2])}.')
-                if nxt else P('अगले दस वर्ष में कोई बहुत अनुकूल उप-दशा नहीं दिखती; प्रगति धीमी पर लगातार मेहनत से होगी।', 'No strongly favourable sub-period shows in the next ten years; progress will come slowly, through steady effort.'))
+                if nxt else P('अगले दस वर्षों में इस गणना में कोई उप-दशा विशेष अनुकूल नहीं मानी गई है। इसका अर्थ अवसरों का न होना नहीं है।', 'This calculation does not rate a sub-period as strongly favourable in the next ten years. That does not rule out opportunities.'))
+    if F.child:
+        tops = f'<div class="card"><h3>{T("बच्चे के लिए देखभाल", "Supporting a child")}</h3><p>{P("इस उम्र में बच्चे की अपनी रुचि, खेल, सीखना और विकास सबसे ज़रूरी हैं। कुंडली के अंक या ग्रह-काल बच्चे की क्षमता, खुशी या भविष्य तय नहीं करते।", "At this age, the child’s interests, play, learning and development matter most. Chart scores and planetary periods do not determine their ability, happiness or future.")}</p></div>'
+        hc = nxt_line = ''
     # strengths first: the first thing a reader sees is what the chart gives them, then the present pressure
     glance = S('glance', 'एक पृष्ठ में: अभी आपका जीवन', 'On one page: your life right now', tops + hc + f'<p class="note">{nxt_line}</p>')
 
@@ -121,7 +118,7 @@ def render(inp, L, now, E, F, R, *, preview=False):
     elif inp.get('time_sure'):
         bt = P('आपने बताया कि जन्म-समय रिकॉर्ड से है।', 'You said the birth time is from a record.')
     else:
-        bt = P('जन्म-समय पक्का नहीं है: समय से जुड़ी तारीखें कुछ सप्ताह आगे-पीछे हो सकती हैं। कुछ पुरानी घटनाएँ डालकर समय जाँच सकते हैं।', 'The birth time is not confirmed: dates that depend on it can shift by a few weeks. You can check the time by adding a few past events.')
+        bt = P('जन्म-समय पक्का नहीं है; लग्न, भाव और समय से जुड़ी तिथियाँ बदल सकती हैं। सही रिकॉर्ड को प्राथमिकता दें।', 'The birth time is not confirmed; the rising sign, houses and period dates may change. Prioritise an accurate birth record.')
     lag = F.lag
     janma = S('janma', 'जन्म विवरण', 'Birth details',
               f'<div class="grid2"><div><p>{T("नाम", "Name")}: <b>{name}</b></p><p>{T("जन्म", "Born")}: {lg.d(birth)}, {birth.strftime("%H:%M:%S" if birth.second else "%H:%M")}, {_x(T(place_hi, place))}</p>'
@@ -140,86 +137,126 @@ def render(inp, L, now, E, F, R, *, preview=False):
             return hi_to_hinglish(html)
         return html
 
+    guide = S('reader-guide', 'आपके मुख्य सवाल: पहले यहाँ पढ़ें', 'Your key questions: start here', G.summary(F, R, E, areas, T, P, lg, rng))
+
     # ---------------------------------------------------------------- 1. now and why
     now_b = []
     if md:
-        now_b.append(f'<p>{P(f"आपके जीवन का यह बड़ा अध्याय {X_PL(md[0])[0]} की मुख्य दशा है ({rng(md[1], md[2])})। इस दौर में {X.PERIOD_THEME[md[0]][0]}", f"The big chapter of your life now is the main period of {md[0]} ({rng(md[1], md[2])}). What this phase brings: {X.PERIOD_THEME[md[0]][1]}")} {tpill(md[3])}</p>')
+        now_b.append(f'<p>{P(f"आपके जीवन का यह बड़ा अध्याय {X_PL(md[0])[0]} की मुख्य दशा है ({rng(md[1], md[2])})। इस दौर में {X.PERIOD_THEME[md[0]][0]}", f"The current calculated main period of {md[0]} ({rng(md[1], md[2])}). Traditional themes: {X.PERIOD_THEME[md[0]][1]}")} {tpill(md[3])}</p>')
         ar = R.areas_of(md[0])
-        if ar: now_b.append(f'<p>{P("यह दशा जीवन के इन हिस्सों को सक्रिय करती है: " + ", ".join(a[0] for a in ar) + "।", "This period switches on these parts of life: " + ", ".join(a[1] for a in ar) + ".")}</p>')
+        if ar and not F.child: now_b.append(f'<p>{P("यह दशा जीवन के इन हिस्सों को सक्रिय करती है: " + ", ".join(a[0] for a in ar) + "।", "This period switches on these parts of life: " + ", ".join(a[1] for a in ar) + ".")}</p>')
     if ad:
         now_b.append(f'<p>{P(f"उसके भीतर अभी {X_PL(ad[0])[0]} की उप-दशा चल रही है ({rng(ad[1], ad[2])}): {X.PERIOD_THEME[ad[0]][0]}", f"Inside it, the sub-period of {ad[0]} is running ({rng(ad[1], ad[2])}): {X.PERIOD_THEME[ad[0]][1]}")} {tpill(ad[3])}</p>')
         if md: now_b.append(f'<p>{P(*_pair_line(R, md[0], ad[0]))}</p>')
-    if hard['reasons']:
-        now_b.append(f'<h3>{T("दबाव क्यों है", "Why the pressure")}</h3>' + ul(hard['reasons']))
+    if F.child:
+        now_b.append(f'<p>{P("बच्चे के ग्रह-काल गणितीय कैलेंडर हैं, विकास या भविष्य की घटनाओं का माप नहीं।", "A child’s planetary periods form a calculated calendar, not a measure of development or future events.")}</p>')
+    elif hard['reasons']:
+        now_b.append(f'<h3>{T("इस अवधि के पारंपरिक संकेत", "Themes behind the period")}</h3>' + ul(hard['reasons']))
     else:
-        now_b.append(f'<p>{P("इस समय कोई बड़ा कठिन कारक सक्रिय नहीं है।", "No major hard factor is active right now.")}</p>')
+        now_b.append(f'<p>{P("इस गणना की पारंपरिक पद्धति में अभी कोई बड़ा कठिन कारक चिह्नित नहीं हुआ।", "The report has not flagged a major difficult factor in its traditional scoring model.")}</p>')
+    if F.child:
+        now_b = [f'<p>{P("बच्चे की वर्तमान दशा की गणितीय तिथियाँ ऊपर हैं। इन्हें अच्छे-बुरे भविष्य का संकेत न मानें।", "The calculated dates of the child’s current periods are above. Do not treat them as good or bad forecasts.")}</p>']
     sat = R.saturn()
-    if sat and not sat.get('on') and sat.get('next'):
+    if sat and sat.get('kind') != 'sade' and sat.get('next'):
         a, b = sat['next']
-        now_b.append(f'<p class="small">{P(f"शनि की अगली साढ़ेसाती: {rng(a, b)}।", f"Saturn’s next seven-and-a-half-year phase (sade sati): {rng(a, b)}.")}</p>')
-    s1 = S('now', 'अभी क्या चल रहा है, और क्यों', 'What is happening now, and why', ''.join(now_b))
+        now_b.append(f'<p class="small">{P(f"शनि की साढ़ेसाती का अगला गणितीय कालखंड: {rng(a, b)}।", f"Next calculated Sade Sati interval (pauses are possible): {rng(a, b)}.")}</p>')
+    s1 = S('now', 'वर्तमान ग्रह-काल और उनका अर्थ', 'Current planetary periods and their meaning', ''.join(now_b))
 
     # ---------------------------------------------------------------- 2. when it gets better
     rows = []
     for p, a, b, tone, sc, m in R.periods_ahead(10, with_main=True):
         isnow = a <= E['now'] < b
         who = T(f'{X_PL(m)[0]} – {X_PL(p)[0]}', f'{m} – {p}') if m != p else T(*X_PL(p))
-        rows.append(f'<tr class="{"now" if isnow else ""}"><td>{rng(a, b)}</td><td>{who}</td><td>{tpill(tone)}</td><td>{P(*X.PERIOD_THEME[p])}</td></tr>')
-    tl = (f'<table class="t"><thead><tr><th>{T("कब", "When")}</th><th>{T("ग्रह", "Planet")}</th><th>{T("कैसा", "How it feels")}</th><th>{T("क्या आगे आता है", "What comes forward")}</th></tr></thead>'
+        detail_cols = '' if F.child else f'<td>{tpill(tone)}</td><td>{P(*X.PERIOD_THEME[p])}</td>'
+        rows.append(f'<tr class="{"now" if isnow else ""}"><td>{rng(a, b)}</td><td>{who}</td>{detail_cols}</tr>')
+    detail_heads = '' if F.child else f'<th>{T("पारंपरिक संकेत", "Traditional rating")}</th><th>{T("विषय", "Theme")}</th>'
+    tl = (f'<table class="t"><thead><tr><th>{T("कब", "When")}</th><th>{T("ग्रह", "Planet")}</th>{detail_heads}</tr></thead>'
           f'<tbody>{"".join(rows)}</tbody></table>')
     yrs = [y for y in (E.get('years') or []) if y['end'] > E['now']][:6]
     yg = {'strong': ('अच्छा', 'Good'), 'average': ('सामान्य', 'Average'), 'weak': ('कठिन', 'Hard')}
     ytab = ''
-    if yrs:
+    if yrs and not F.child:
         ytab = (f'<h3>{T("जन्मदिन से जन्मदिन: अगले वर्ष", "Birthday to birthday: the next years")}</h3><table class="t"><tbody>'
                 + ''.join(f'<tr class="{"now" if y.get("now") else ""}"><td>{lg.d(y["start"])} – {lg.d(y["end"])}</td><td><span class="pill m-{(y.get("g") or {}).get("grade", "average")}">{T(*yg.get((y.get("g") or {}).get("grade", "average"), yg["average"]))}</span></td></tr>' for y in yrs)
                 + '</tbody></table>')
     ics = f'<p><a class="icsbtn" href="#" data-kv3="ics">{T("मुख्य तिथियाँ कैलेंडर में डाउनलोड करें", "Download a calendar of the key dates")}</a></p>'
-    s2 = S('ahead', 'कब बेहतर होगा: अगले दस वर्ष', 'When it gets better: the next ten years',
-           f'<p>{P("नीचे हर उप-दशा है: मुख्य दशा और उप-दशा के ग्रह, आपकी कुंडली के लिए वह कैसी है, और उसमें क्या आगे आता है। कैसी है, यह दोनों ग्रहों को साथ पढ़कर तय होता है: उप-दशा का ग्रह मुख्य दशा के ग्रह से किस स्थान पर है, और दोनों मित्र हैं या नहीं। हरा = अनुकूल, पीला = मिला-जुला, लाल = कठिन।", "Below is every sub-period: the main-period and sub-period planets, how it tends to feel for your chart, and what it brings forward. How it feels comes from reading the two planets together: where the sub-period planet sits counted from the main-period planet, and whether the two are friends. Green = favourable, yellow = mixed, red = difficult.")}</p>'
+    if F.child:
+        ics = ''
+    s2 = S('ahead', 'अगले दस वर्ष: ग्रह-काल', 'The next ten years: planetary periods',
+           f'<p>{P("नीचे हर उप-दशा है: मुख्य दशा और उप-दशा के ग्रह, आपकी कुंडली के लिए वह कैसी है, और उसमें क्या आगे आता है। कैसी है, यह दोनों ग्रहों को साथ पढ़कर तय होता है: उप-दशा का ग्रह मुख्य दशा के ग्रह से किस स्थान पर है, और दोनों मित्र हैं या नहीं। हरा = अनुकूल, पीला = मिला-जुला, लाल = कठिन।", "Below is every sub-period: the main-period and sub-period planets, how it tends to feel for your chart, and what it brings forward. How it feels comes from reading the two planets together: where the sub-period planet sits counted from the main-period planet, and whether the two are friends. Green = favourable indication, yellow = mixed, red = difficult. These are traditional ratings, not predictions of outcomes.")}</p>'
            + tl + ytab + ics)
 
+    if F.child:
+        s2 = S('ahead', 'अगले दस वर्ष: ग्रह-काल', 'The next ten years: planetary periods',
+               f'<p>{P("नीचे मुख्य दशा और उप-दशा के गणितीय समय हैं। बच्चे के भविष्य या क्षमता पर कोई अनुमान नहीं लगाया गया है।", "Below are calculated main and sub-periods. No prediction is made about a child’s future or abilities.")}</p>' + tl)
+
     # ---------------------------------------------------------------- 3. your questions answered
-    qa = [f'<p>{P("हर प्रश्न का उत्तर एक ही क्रम में: सीधा उत्तर, कुंडली में कारण, कब, क्या करें और किससे बचें।", "Each question is answered in the same order: the straight answer, the reasons in your chart, when, and what to do and avoid.")}</p>']
+    qa = [f'<p>{P("हर विषय में पारंपरिक संकेत, कुंडली की गणना, जहाँ उचित हो समय-काल और एक व्यावहारिक कदम है। ये विचार करने के संकेत हैं, वादे नहीं।", "Each topic explains the traditional reading, its chart detail, calculated periods where relevant, and a practical step. These are prompts for reflection, not promises.")}</p>']
     for key in ORDER:
+        if F.child and key not in ('education', 'family', 'health', 'mind'):
+            qa.append(f'<div class="card" id="q-{key}"><h3>{T(*Q[key])}</h3><p>{P("वयस्क होने पर विचार करें।", "Revisit in adulthood.")}</p></div>')
+            continue
+        if F.child and key == 'family':
+            qa.append(f'<div class="card" id="q-family"><h3>{T("परिवार का सहयोग", "Family support")}</h3><p>{P(*G.TOPICS["family"][3:])}</p><p class="small">{G.anchor(F,"family",T,P)}</p></div>')
+            continue
+        if F.child and key == 'education':
+            qa.append(f'<div class="card" id="q-education"><h3>{T(*Q["education"])}</h3><p>{P("बच्चे की रुचि को खेल, पढ़ने, चित्र, संगीत और गतिविधियों में समझें। तुलना करने या भविष्य की नौकरी तय करने के बजाय प्रयास को सराहें।", "Explore a child’s interests through play, reading, art, music and activities. Praise effort rather than comparing the child or deciding a future profession.")}</p><p class="small">{G.anchor(F,"education",T,P)}</p></div>')
+            continue
         if key == 'family':
-            blocks = []
-            for fk in ('mother', 'father', 'siblings'):
+            blocks = [f'<p>{P("परिवार के रिश्तों पर विचार करें; कुंडली माता-पिता, भाई-बहन के स्वास्थ्य या जीवन की घटनाएँ तय नहीं करती।", "Use these family themes for reflection; a chart cannot determine relatives’ health or life events.")}</p>']
+            for fk, h in (('mother', 4), ('father', 9), ('siblings', 3)):
                 a = areas[fk]
-                nx = a['next'][:2]
-                blocks.append(f'<h3>{T(*a["title"])} {pill(a["level"])}</h3><p>{P(*a["verdict"])}</p>' + ul(a['lines'][:3], 'why')
-                              + (f'<p class="small">{T("ध्यान देने योग्य समय: ", "Times to note: ")}{", ".join(rng(w["start"], w["end"]) for w in nx)}</p>' if nx else ''))
+                pl = F.lord(h); where = F.h_of(pl)
+                action = {
+                    'mother': ('रिश्ते में समय और सम्मान के लिए जगह बनाएँ।', 'Make space for time and respect in the relationship.'),
+                    'father': ('बातचीत खुली रखें और ज़रूरत पर भरोसेमंद सहयोग लें।', 'Keep communication open and seek trusted support as needed.'),
+                    'siblings': ('संपत्ति और पैसे के फैसले में लिखित सहमति और निष्पक्षता रखें।', 'Use written agreements and fairness in property or money decisions.'),
+                }[fk]
+                blocks.append(f'<h3>{T(*a["title"])}</h3><p class="small">{P(f"{h}वें भाव का स्वामी {X_PL(pl)[0]} {where}वें भाव में है।", f"House {h} is ruled by {pl}, placed in house {where}.")}</p><p>{P(*action)}</p>')
             qa.append(f'<div class="card" id="q-family"><h3>{T(*Q["family"])}</h3>{"".join(blocks)}</div>')
             continue
         a = areas[key]
+        if key in ('health', 'mind', 'children'):
+            _, _, _, action_hi, action_en = G.TOPICS[key]
+            if F.child and key == 'health':
+                action_hi, action_en = 'बच्चे की उम्र के अनुसार दिनचर्या और नियमित देखभाल रखें। सेहत के सवाल बाल-चिकित्सक से पूछें।', 'Support age-appropriate routines and routine care; ask a paediatrician about health questions.'
+            elif F.child and key == 'mind':
+                action_hi, action_en = 'बच्चे को सुरक्षित माहौल और अपनी बातें कहने का मौका दें। चिंता होने पर योग्य बाल-विशेषज्ञ से सलाह लें।', 'Offer a safe environment and space to express feelings; seek qualified child-specialist support for concerns.'
+            heading = T('कुंडली की गणना', 'Calculated chart detail')
+            if key == 'children':
+                limitation = P('संतान का होना, संख्या, समय, लिंग, स्वास्थ्य या भविष्य कुंडली से तय नहीं किया जा सकता। यह विषय परंपरा में देखभाल और पारिवारिक ज़िम्मेदारियों से जुड़ा है।', 'A chart cannot reliably determine whether, when or how many children you will have, their sex, health or future. In tradition this topic is associated with nurturing and family responsibility.')
+            elif key == 'health':
+                limitation = P('ग्रहों की स्थिति से बीमारी, स्वास्थ्य का स्तर, शरीर के जोखिम या इलाज का समय नहीं जाना जा सकता। स्वास्थ्य से जुड़ी चिंता पर डॉक्टर की सलाह लें।', 'Planetary positions cannot determine disease, health status, vulnerable organs or the timing of treatment. Speak to a clinician about health concerns.')
+            else:
+                limitation = P('कुंडली भावनात्मक स्वास्थ्य या मानसिक बीमारी का निदान नहीं करती। अनुभव और परिस्थिति हर व्यक्ति के अलग होते हैं।', 'A chart cannot diagnose emotional or mental health. Circumstances and experiences differ from person to person.')
+            body = (f'<p class="answer">{limitation}</p><h3>{heading}</h3><p>{G.anchor(F,key,T,P)}</p>'
+                    f'<div class="do"><b>{T("व्यावहारिक कदम", "Practical step")}</b>{P(action_hi,action_en)}</div>')
+            qa.append(f'<div class="card" id="q-{key}"><h3>{T(*Q[key])}</h3>{body}</div>')
+            continue
         nx = a['next'][:3]
         when = ''
         if nx:
-            lab = (T('आपके विवाह के लिए अच्छे समय', 'Good times for your marriage') if key == 'marriage' and married else T('सबसे स्पष्ट खिड़कियाँ', 'Clearest windows'))
-            if key in ('health',): lab = T('सावधानी के समय (जाँच कराएँ)', 'Times to be careful (get checked)')
+            lab = (T('रिश्ते के विषय से जुड़ी अवधियाँ', 'Periods linked to relationship themes') if key == 'marriage' and married else T('गणना में ध्यान देने योग्य समय', 'Periods highlighted by this model'))
             if key in ('conflict',): lab = T('तंगी और दबाव के समय', 'Lean, high-pressure times')
             when += f'<p><b>{lab}:</b> ' + '; '.join(f'{rng(w["start"], w["end"])} ({T(*CONF.get(w.get("conf"), CONF["low"]))})' for w in nx) + '</p>'
         per = [x for x in a.get('periods') or [] if x[2] > E['now']][:4]
         if per:
-            when += (f'<p><b>{T("जो दशाएँ इस पक्ष को सक्रिय करती हैं", "Periods that switch this area on")}:</b> '
+            when += (f'<p><b>{T("जो दशाएँ इस पक्ष को सक्रिय करती हैं", "Periods linked to this area")}:</b> '
                      + '; '.join(f'{T(*X_PL(p))} {rng(a_, b_)} {tpill(t)}' for p, a_, b_, t in per) + '</p>')
         if not when and X.AREA[key]['win']:
-            when = f'<p>{P("अगले दस वर्ष में इसके लिए कोई स्पष्ट खिड़की नहीं दिखती। इसका अर्थ यह नहीं कि कुछ नहीं होगा; अर्थ यह है कि परिणाम आपके प्रयास पर अधिक टिका है।", "No clear window for this shows in the next ten years. That does not mean nothing will happen; it means the result rests more on your own effort.")}</p>'
+            when = f'<p>{P("अगले दस वर्षों की गणना में कोई खास अवधि चिह्नित नहीं हुई। इसका अर्थ यह नहीं कि जीवन में घटना नहीं हो सकती।", "No specific interval is highlighted here by the ten-year timing model. It cannot rule out a real-life event.")}</p>'
         if when: when = f'<h3>{T("कब", "When")}</h3>' + when
-        grp = 0 if a['level'] in ('very strong', 'strong') else 1 if a['level'] == 'mixed' else 2
-        ans = X.ANSWER.get(key)
-        body = ((f'<p class="answer"><b>{T("सीधा उत्तर", "Straight answer")}:</b> {P(*ans[grp])}</p>' if ans else '')
-                + f'<p class="verdict">{pill(a["level"])} {P(*a["verdict"])}</p>'
+        label = G.LEVEL_TEXT.get(a['level'], G.LEVEL_TEXT['mixed'])
+        body = (f'<p class="answer"><b>{T("पारंपरिक संकेत", "Traditional indication")}:</b> {T(*label)}.</p>'
+                + f'<p class="verdict">{G.anchor(F, key, T, P)}</p>'
                 f'<h3>{T("कुंडली में कारण", "Why, in your chart")}</h3>' + ul(a['lines'], 'why') + when)
-        if key == 'health' and a.get('body'):
-            body += f'<p><b>{T("शरीर के हिस्से जिन पर ध्यान दें", "Parts of the body to look after")}:</b> {", ".join(T(*b) for b in a["body"])}</p>'
-        if a.get('advice'):
-            do, avoid = a['advice']
-            body += f'<div class="do"><b>{T("क्या करें", "Do")}</b>{P(*do)}</div><div class="avoid"><b>{T("किससे बचें", "Avoid")}</b>{P(*avoid)}</div>'
+        if key in G.TOPICS:
+            action = G.TOPICS[key][3:]
+            body += f'<div class="do"><b>{T("व्यावहारिक कदम", "Practical step")}</b>{P(*action)}</div>'
         qa.append(f'<div class="card" id="q-{key}"><h3>{T(*Q[key])}</h3>{body}</div>')
     try:
         from ..v7.authentic import partner_match_block
-        if (E.get('tech') or {}).get('match'): qa.append(partner_match_block(E['tech']['match'], P, T))
+        if not F.child and (E.get('tech') or {}).get('match'): qa.append(partner_match_block(E['tech']['match'], P, T))
     except Exception:
         _skipped()
         pass
@@ -234,6 +271,9 @@ def render(inp, L, now, E, F, R, *, preview=False):
         tip_n[g] = tip_n.get(g, -1) + 1
         lord = m.get('lord')
         th = X.MONTH_LORD.get(lord)
+        if F.child:
+            cells.append(f'<div class="m"><b>{ym(m["start"])}</b><p class="small">{T("काल का ग्रह", "Period planet")}: {T(*X_PL(lord)) if lord else "—"}</p></div>')
+            continue
         cells.append(f'<div class="m"><b>{ym(m["start"])}</b><span class="pill m-{g}">{T(*X.MONTH_GRADE.get(g, X.MONTH_GRADE["average"]))}</span>'
                      + (f'<p class="small"><b>{T(*X_PL(lord))}:</b> {P(*th)}</p>' if th else '')
                      + f'<p class="small">{P(*X.pick(X.MONTH_TIP.get(g, X.MONTH_TIP["average"]), tip_n[g]))}</p></div>')
@@ -242,20 +282,31 @@ def render(inp, L, now, E, F, R, *, preview=False):
            f'<p>{P("हर महीना आपके जन्मदिन-वर्ष के हिसाब से है (महीना जन्म-तिथि से शुरू होता है)।", "Each month is counted from your birthday-year (a month starts on your birth date).")}</p>'
            f'<div class="months">{"".join(cells)}</div>')
 
+    if F.child:
+        s4 = S('months', 'अगले 12 महीने', 'The next 12 months',
+               f'<p>{P("यह गणितीय माह-क्रम है। हर महीने बच्चे की रुचि, आराम, पढ़ाई और खेल के लिए जगह दें।", "This is the calculated month sequence. Make room for interests, rest, learning and play each month.")}</p><div class="months">{"".join(cells)}</div>')
+
     # ---------------------------------------------------------------- 5. who you are
     self_a = areas['self']
     you = [f'<p>{P(LAGNA_HI.get(lag, ""), LAGNA_EN.get(lag, ""))}</p>', f'<p class="verdict">{pill(self_a["level"])} {P(*self_a["verdict"])}</p>', ul(self_a['lines'], 'why')]
     you.append(f'<p>{P("याद रखें: कुंडली प्रवृत्ति बताती है। आपके फैसले, मेहनत और आदतें उसी प्रवृत्ति को आकार देते हैं।", "Remember: the chart shows tendencies. Your decisions, effort and habits shape them.")}</p>')
     from ..career import find as _career, render as _career_html
     from .numerology import mulank as _mul
-    you.append(f'<h3>{T("आपके लिए उपयुक्त काम", "Work that suits you")}</h3>' + _career_html(_career(F.c, _mul(birth.date() if hasattr(birth, "date") else birth)), T, P))
+    if F.child:
+        you = [f'<p>{P("इस उम्र में बच्चे को किसी निश्चित स्वभाव या प्रतिभा के लेबल में न बाँधें। उसकी रुचि, प्रयास और विकास को समय दें।", "Do not give a child a fixed personality or talent label. Allow their interests, effort and development to unfold.")}</p>']
+    else:
+        you.append(f'<h3>{T("आपके लिए उपयुक्त काम", "Work that suits you")}</h3>' + _career_html(_career(F.c, _mul(birth.date() if hasattr(birth, "date") else birth)), T, P))
     s5 = S('you', 'आप कौन हैं', 'Who you are', ''.join(you))
 
     # ---------------------------------------------------------------- 6. numbers
     nmr = numerology(birth, nm_en, F.LL, F, E['now'])
     nmr.update(numerology_plus(birth, nm_en, inp.get('called_name')))
     nmr['month_now'] = personal_month(birth.date() if hasattr(birth, 'date') else birth, E['now'].year, E['now'].month)
-    s6 = S('numbers', 'आपके अंक (अंक-ज्योतिष)', 'Your numbers (numerology)', numbers_block(nmr, T, P, lg))
+    s_patterns = S('patterns', 'योग, दोष और क्या करें', 'Yogas, doshas and what to do', G.patterns(F, T, P))
+    number_body = numbers_block(nmr, T, P, lg) if not F.child else (
+        f'<p>{P("जन्मांक और भाग्यांक केवल अंक-ज्योतिष की गणना हैं, बच्चे की योग्यता या भविष्य का आकलन नहीं।", "The birth number and life-path number are numerology calculations only, not measures of a child’s ability or future.")}</p>'
+        f'<p>{T("मूलांक", "Birth number")}: {nmr["mulank"]} · {T("भाग्यांक", "Life-path number")}: {nmr["bhagyank"]}</p>')
+    s6 = S('numbers', 'आपके अंक (अंक-ज्योतिष)', 'Your numbers (numerology)', number_body)
 
     # ---------------------------------------------------------------- 7. practices
     pls = []
@@ -269,14 +320,16 @@ def render(inp, L, now, E, F, R, *, preview=False):
     for i, p in enumerate(pls[:3], 1):
         why = (T('अभी चल रही दशा का ग्रह', 'planet of the current period') if any(c[0] == p for c in cur[:2]) else T('आपकी कुंडली का कमज़ोर ग्रह', 'a weak planet in your chart'))
         pr.append(f'<div class="card"><h3>{T(*X_PL(p))} · <span class="small">{why}</span></h3><p>{P(*X.REMEDY[p])}</p></div>')
-    pr.append(f'<p class="note">{P("रत्न: यह पुस्तक कोई रत्न नहीं सुझाती। रत्न ग्रह के पूरे प्रभाव को बढ़ाता है, अच्छे और बुरे दोनों को। किसी भरोसेमंद जानकार की पूरी जाँच के बिना, और उस ग्रह की कठिन दशा में, रत्न न पहनें।", "Gemstones: this book does not recommend one. A stone strengthens a planet’s whole effect, good and bad. Do not wear one without a full check by someone you trust, and never during a hard period of that planet.")}</p>')
+    pr.append(f'<p class="note">{P("रत्न: यह पुस्तक कोई रत्न नहीं सुझाती। रत्न पहनने से ग्रहों के प्रभाव या जीवन की घटनाएँ बदलती हैं, इसका वैज्ञानिक प्रमाण नहीं है।", "Gemstones: this book does not recommend one. There is no scientific evidence that wearing gemstones changes planetary effects or life events.")}</p>')
+    if F.child:
+        pr = [f'<p>{P("बच्चे के लिए खेल, पर्याप्त आराम, पढ़ने का समय और स्नेहपूर्ण देखभाल सबसे ज़रूरी हैं। कोई रत्न या खर्चीला उपाय ज़रूरी नहीं है।", "Play, good rest, learning time and caring relationships matter most for a child. No gemstone or costly remedy is needed.")}</p>']
     s7 = S('practices', 'सादे अभ्यास', 'Simple practices', ''.join(pr))
 
     # ---------------------------------------------------------------- 8. what felt true + past check (kept from the earlier Life Book)
-    s8 = S('feedback', 'क्या सच लगा', 'What felt true', _ticks(E, T, P))
+    s8 = S('feedback', 'क्या सच लगा', 'What felt true', _ticks(E, T, P) if not F.child else f'<p>{P("बच्चे के लिए जीवन की घटनाओं का मिलान नहीं दिखाया जाता।", "Life-event matching is not displayed for a child.")}</p>')
     try:
         from ..v7.appendix import render_verify
-        s9 = S('verify', 'बीते वर्षों की जाँच', 'A check of past years', render_verify(lg, E['allw'], (E.get('tech') or {}).get('failed') or [], E['now']))
+        s9 = S('verify', 'बीते वर्षों की जाँच', 'A check of past years', render_verify(lg, E['allw'], (E.get('tech') or {}).get('failed') or [], E['now']) if not F.child else f'<p>{P("इस उम्र में घटना-मिलान की जगह जन्म विवरण और रिकॉर्ड की जाँच करें।", "At this age, check the birth details against records rather than matching life events.")}</p>')
     except Exception:
         _skipped()
         s9 = ''
@@ -290,17 +343,19 @@ def render(inp, L, now, E, F, R, *, preview=False):
             + (f'<p class="small">{P(*sens)}</p>' if sens else '') + meth)
     s10 = S('method', 'यह पुस्तक कैसे बनी', 'How this book was made', meth)
 
-    toc_items = [('now', ('अभी क्या चल रहा है', 'What is happening now')), ('ahead', ('कब बेहतर होगा', 'When it gets better')),
+    glossary = S('glossary', 'आसान शब्दों में ज्योतिष', 'Astrology terms in plain words', G.glossary(T, P))
+
+    toc_items = [('reader-guide', ('मुख्य सवाल', 'Start here: key questions')), ('now', ('अभी क्या चल रहा है', 'What is happening now')), ('ahead', ('अगले दस वर्ष', 'The next ten years')),
                  ('answers', ('आपके प्रश्न', 'Your questions')), ('months', ('अगले 12 महीने', 'The next 12 months')), ('you', ('आप कौन हैं', 'Who you are')),
-                 ('numbers', ('आपके अंक', 'Your numbers')), ('practices', ('सादे अभ्यास', 'Simple practices')), ('feedback', ('क्या सच लगा', 'What felt true')),
-                 ('verify', ('बीते वर्षों की जाँच', 'A check of past years')), ('method', ('यह पुस्तक कैसे बनी', 'How this book was made'))]
+                 ('patterns', ('योग और दोष', 'Yogas and doshas')), ('numbers', ('आपके अंक', 'Your numbers')), ('practices', ('सादे अभ्यास', 'Simple practices')), ('feedback', ('क्या सच लगा', 'What felt true')),
+                 ('verify', ('बीते वर्षों की जाँच', 'A check of past years')), ('glossary', ('सरल शब्दावली', 'Plain-language glossary')), ('method', ('यह पुस्तक कैसे बनी', 'How this book was made'))]
     toc = f'<div class="sec toc"><h3>{T("इस पुस्तक में", "In this book")}</h3><ol>' + ''.join(f'<li><a href="#{k}">{T(*t)}</a></li>' for k, t in toc_items) + '</ol></div>'
 
-    body = cover + glance + janma + toc + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + s9 + s10
+    body = cover + glance + janma + toc + guide + s1 + s2 + s3 + s4 + s5 + s_patterns + s6 + s7 + s8 + s9 + glossary + s10
     data = {"name": nm_en, "years": [int(y["start"].year) for y in yrs]}
     body += f'<div id="v7data" hidden>{_x(json.dumps(data, ensure_ascii=False))}</div>'
     title = T(f'{nm_hi} · जीवन-पुस्तक', f'{nm_en} · Life Book')
-    html = page(_x(title), body, 'en' if (L == 'en' or is_hl) else 'hi')
+    html = page(_x(title), body, 'en' if (L == 'en' or is_hl) else 'hi').replace("</head>", f"<style>{G.CSS}</style></head>", 1)
     if is_hl:
         from ..v7.authentic import hi_to_hinglish
         html = hi_to_hinglish(html)
@@ -323,7 +378,7 @@ def numbers_block(n, T, P, lg):
     out.append(f'<h3>{T("स्वभाव", "Nature")} ({m})</h3><p>{P(*d["nature"])}</p>'
                f'<div class="do"><b>{T("ताकत", "Strength")}</b>{P(*d["good"])}</div><div class="avoid"><b>{T("कमज़ोरी", "Weakness")}</b>{P(*d["bad"])}</div>'
                f'<p><b>{T("काम", "Work")}:</b> {P(*NUM[b]["work"])}</p><p><b>{T("धन", "Money")}:</b> {P(*NUM[b]["money"])}</p>'
-               f'<p><b>{T("स्वास्थ्य", "Health")}:</b> {P(*d["health"])}</p>')
+               f'<p><b>{T("स्वास्थ्य", "Health")}:</b> {P("अंकों से बीमारी या शरीर के किसी अंग का जोखिम ज्ञात नहीं होता। स्वास्थ्य के लिए योग्य डॉक्टर की सलाह लें।", "Numbers cannot indicate disease or a vulnerable body part. Consult a qualified clinician about health concerns.")}</p>')
     r = rel_text(n['rel_mb'])
     out.append(f'<p>{P(f"आपका मूलांक {m} और भाग्यांक {b} {r[0]}।", f"Your birth number {m} and life-path number {b} {r[1]}.")} '
                + (P('इसलिए जो आप चाहते हैं और जो जीवन देता है, उनमें खिंचाव रहता है; धैर्य से काम लें।', 'So what you want and what life hands you can pull apart; work with patience.') if n['rel_mb'] == 'enemy' else '') + '</p>')
@@ -408,5 +463,5 @@ def _ticks(E, T, P):
                 add(kd, w['start'].year, w['start'].month, any(m.get('kind') == kd and int(m.get('year') or 0) == w['start'].year for m in feedback))
     if not ticks:
         ticks.append(f'<p>{P("जब पिछले समय आपके जीवन से मेल खाएँ, यहाँ चिह्न लगा सकेंगे।", "When a past period matches your life, you can tick it here.")}</p>')
-    return (f'<div class="fb"><p>{P("नीचे बीते समय की खिड़कियाँ हैं। जो आपके जीवन से मिलें, उन्हें चुनें: पुस्तक जन्म-समय की जाँच दोबारा करेगी और तारीखें सुधरेंगी। चिह्नों के विषय (स्वास्थ्य सहित) और तारीखें कुंडली के साथ 90 दिन रखी जाती हैं। हटाने के लिए सभी चिह्न हटाकर सहेजें।", "Below are past windows. Tick the ones that matched your life: the book re-checks the birth time and recalculates the dates using your feedback. Saving links event categories (including health) and dates to this chart for 90 days. Clear every tick and save to remove them.")}</p>'
+    return (f'<div class="fb"><p>{P("नीचे बीते समय की खिड़कियाँ हैं। जो आपके जीवन से मिलें, उन्हें चुनें: पुस्तक जन्म-समय की जाँच दोबारा करेगी और तारीखें सुधरेंगी। चिह्नों के विषय (स्वास्थ्य सहित) और तारीखें कुंडली के साथ 90 दिन रखी जाती हैं। हटाने के लिए सभी चिह्न हटाकर सहेजें।", "Below are past windows. Tick the ones that matched your life: the book re-estimates the birth time using your feedback, not a verified birth record. Saving links event categories (including health) and dates to this chart for 90 days. Clear every tick and save to remove them.")}</p>'
             + ''.join(ticks[:20]) + f'<p><button type="button" class="icsbtn" data-kv3="feedback">{T("चिह्न सहेजें और पुस्तक फिर बनाएँ", "Save these ticks and rebuild the book")}</button></p></div>')

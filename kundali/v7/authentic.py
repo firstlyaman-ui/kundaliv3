@@ -812,7 +812,7 @@ def pratyantar_and_sky_block(tech, lg, P, T):
                 f"<td>{T('लग्न से ' + str(s['house_lagna']) + 'वाँ', 'House ' + str(s['house_lagna']) + ' (Lagna)')} / {T('राशि से ' + str(s['house_moon']) + 'वाँ', 'H' + str(s['house_moon']) + ' (Moon)')}</td></tr>"
             )
         bits.append(
-            f'<h4 style="margin-top:10px">{T("आज का आकाश (वर्तमान गोचर)", "Today’s Sky (Current 9-Planet Transits)")}</h4>'
+            f'<h4 style="margin-top:10px">{T("आज का आकाश (दोपहर 12 बजे, भारतीय समय)", "Today’s Sky (12:00 IST, UTC+05:30)")}</h4>'
             f'<table class="v7tb"><thead><tr><th>{T("ग्रह", "Planet")}</th><th>{T("राशि · अंश", "Sign · Deg")}</th><th>{T("कुंडली में स्थान", "House Position")}</th></tr></thead><tbody>{"".join(srows)}</tbody></table>'
         )
     return '<div class="auth-card">' + "".join(bits) + '</div>'

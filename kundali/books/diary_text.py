@@ -205,31 +205,16 @@ PLANET_ROLE = {'Sun': ('आत्मविश्वास, पद, पिता,
                'Ketu': ('अलगाव, खोज, आध्यात्म, अचानक अंत और भीतर की ओर मुड़ना', 'detachment, research, the spiritual, sudden endings and turning inward')}
 
 PERIOD_TONE = {
-    'good': [('ये वर्ष आपके पक्ष में चलते हैं: प्रयास का फल मिलता है, और इस दौर में बनाई चीज़ें आगे काम आती हैं।',
-              'These years run in your favour: effort is rewarded, and what you build in this stretch keeps serving you later.'),
-             ('यह दौर साथ देता है: मेहनत जल्दी दिखती है, और लोग आपकी बात सुनते हैं।',
-              'This stretch works with you: hard work shows sooner, and people listen to what you say.'),
-             ('यह अनुकूल समय है: जो नींव अभी डालेंगे, वह लंबे समय तक टिकेगी।',
-              'This is a supportive time: a foundation laid now tends to last a long while.')],
-    'mixed': [('ये वर्ष मिले-जुले हैं: एक तरफ़ कुछ बनता है, दूसरी तरफ़ कुछ खिसकता है। फल इस पर टिकता है कि आप किस बात पर ध्यान देते हैं।',
-               'These years are mixed: something gets built on one side while something slips on another. The result depends on what you give your attention to.'),
-              ('इस दौर में अच्छे और कठिन दोनों पल आते हैं; एक-एक कदम सोचकर उठाना यहाँ सबसे काम आता है।',
-               'This stretch brings both good and hard moments; taking one considered step at a time helps most here.'),
-              ('यह दौर बीच का है: कुछ काम आसानी से बनते हैं, कुछ में धैर्य चाहिए।',
-               'This stretch sits in the middle: some things come easily, others need patience.')],
-    'hard': [('ये वर्ष भारी हैं: दबाव, देरी या नुक़सान के दौर आते हैं, और आसान रास्ता अक्सर ग़लत निकलता है। यही वर्ष सबसे गहरा सबक़ भी देते हैं।',
-              'These years are heavy: phases of pressure, delay or loss come, and the easy way out often turns out to be the wrong one. These are also the years that teach the most.'),
-             ('यह दौर कसौटी का है: काम धीरे बनते हैं, इसलिए बड़े दाँव से बचें और जो है उसे संभालें।',
-              'This stretch tests you: things move slowly, so avoid big gambles and look after what you already have.'),
-             ('इस समय बोझ अधिक रहता है; नियमित दिनचर्या और भरोसेमंद लोग इसे हल्का करते हैं।',
-              'The load is heavier at this time; a steady routine and people you trust make it lighter.')]}
+    'good': [('परंपरा इस अवधि को अपेक्षाकृत सहायक मानती है। वास्तविक अवसर और अपनी तैयारी देखें।', 'The traditional reading treats this period as comparatively supportive. Check actual opportunities and your preparation.')],
+    'mixed': [('इस अवधि में मिले-जुले पारंपरिक संकेत हैं। जो आपके नियंत्रण में है, उस पर ध्यान दें।', 'The traditional signals are mixed. Focus on what you can control.')],
+    'hard': [('परंपरा इस अवधि में सावधानी और नियमितता का विषय पढ़ती है। यह नुकसान या परेशानी की गारंटी नहीं है।', 'The traditional reading emphasises care and consistency here. It does not guarantee hardship or loss.')]}
 
-STAGE = [(0, 12, ('बचपन में इसका असर घर, माता-पिता और स्वास्थ्य के रास्ते महसूस होता है।', 'In childhood this is felt through home, parents and health.')),
-         (12, 22, ('इस उम्र में इसका असर पढ़ाई, दोस्तों और आत्मविश्वास पर सबसे अधिक दिखता है।', 'At this age it shows most in studies, friendships and self-confidence.')),
-         (22, 35, ('इस उम्र में इसका असर काम की शुरुआत, पैसे और रिश्तों पर सबसे अधिक पड़ता है।', 'At this age it lands most on starting work, money and relationships.')),
-         (35, 50, ('इस उम्र में इसका असर करियर की ऊँचाई, परिवार की ज़िम्मेदारी और स्वास्थ्य की पहली चेतावनियों पर पड़ता है।', 'At this age it lands on how high your career goes, family duties, and the first warnings from your health.')),
-         (50, 65, ('इस उम्र में इसका असर संचय, संतान के जीवन और शरीर की देखभाल पर पड़ता है।', 'At this age it lands on what you have saved, your children\'s lives and the care of your body.')),
-         (65, 200, ('इस उम्र में इसका असर स्वास्थ्य, मन की शांति और परिवार से रिश्ते पर पड़ता है।', 'At this age it lands on health, peace of mind and your bond with family.'))]
+STAGE = [(0, 12, ('बचपन में घर, खेल और सीखने के अवसर पर विचार करें।', 'In childhood, consider home, play and opportunities to learn.')),
+         (12, 22, ('इस उम्र में पढ़ाई, दोस्ती और आत्मविश्वास पर विचार करें।', 'At this age, reflect on education, friendships and confidence.')),
+         (22, 35, ('इस उम्र में काम, आमदनी और रिश्तों के विकल्पों पर विचार करें।', 'At this age, consider options for work, income and relationships.')),
+         (35, 50, ('इस उम्र में काम और परिवार की वास्तविक ज़िम्मेदारियों पर विचार करें।', 'At this age, reflect on your actual work and family responsibilities.')),
+         (50, 65, ('इस उम्र में संचय, परिवार और दिनचर्या की ज़रूरतें समझें।', 'At this age, consider savings, family and day-to-day needs.')),
+         (65, 200, ('इस उम्र में अपनी पसंद, दिनचर्या और रिश्तों पर ध्यान दें।', 'At this age, reflect on personal choices, routines and relationships.'))]
 
 # ---------------------------------------------------------------- life areas: the question, the plain answer, what helps
 # key: (question, houses, natural planet, noun used inside LINK/OCC sentences)
@@ -251,65 +236,87 @@ AREA_ORDER = ['mind', 'family', 'education', 'career', 'money', 'marriage', 'chi
 
 # Opening answer of each chapter, by how the chart leans (0 = it supports, 1 = it is divided, 2 = it is against).
 ANSWER = {
-    'mind': [('आपका मन भीतर से मज़बूत है: दबाव आता है, पर यह संभल जाता है। आपकी मानसिक शांति ज़्यादातर आपके अपने हाथ में है।', 'Your mind is strong at its core: pressure comes, but it recovers. Your peace of mind is mostly in your own hands.'),
-             ('आपका मन संवेदनशील है: अच्छे समय में शांत और साफ़, पर दबाव में जल्दी डगमगाता है। इसे नियमित देखभाल चाहिए, जैसे शरीर को।', 'Your mind is sensitive: calm and clear in good times, but it wobbles quickly under pressure. It needs regular care, the way a body does.'),
-             ('आपका मन आपकी कुंडली का सबसे भारी हिस्सा है: चिंता, उदासी या बेचैनी के दौर आते हैं, और आपको इसके लिए जान-बूझकर सहारा बनाना होगा। यह कमज़ोरी नहीं, ज़िम्मेदारी है।', 'Your mind carries the heaviest load in your chart: phases of worry, low mood or restlessness come, and you will need to build support for it deliberately. That is not weakness; it is a responsibility.')],
-    'family': [('आपका परिवार आपकी जड़ है: माता-पिता से सहारा मिलता है और घर से आप ताक़त लेकर निकलते हैं।', 'Your family is your root: your parents support you and you draw strength from home.'),
-               ('परिवार में अपनापन भी है और खिंचाव भी: कुछ रिश्ते सहारा देते हैं, कुछ में दूरी या ज़िम्मेदारी का बोझ रहता है।', 'There is both warmth and strain in your family: some bonds hold you up, others carry distance or a weight of duty.'),
-               ('परिवार आपके लिए आसान विषय नहीं है: किसी माता-पिता या भाई-बहन से दूरी, झगड़ा या कमी महसूस होती है, और आपको अपना सहारा ख़ुद बनाना पड़ता है।', 'Family is not an easy subject for you: there is distance, conflict or a gap with a parent or sibling, and you have to build your own support.')],
-    'education': [('पढ़ाई आपकी ताक़त है: समझ तेज़ है, और सही विषय मिलने पर आप उसमें आगे निकल जाते हैं।', 'Learning is a strength: your understanding is quick, and with the right subject you move ahead of others.'),
-                  ('पढ़ाई ठीक चलती है पर एकसार नहीं: कुछ वर्षों में मन लगता है, कुछ में टूटता है। विषय का चुनाव सबसे अहम है।', 'Studies go reasonably but not evenly: some years your mind is in it, some years it breaks off. Choosing the subject matters most.'),
-                  ('पढ़ाई में रुकावट या बीच में बदलाव की संभावना है: ध्यान भटकता है या हालात साथ नहीं देते। आपकी असली सीख किताब से अधिक अनुभव से आती है।', 'There is a real chance of breaks or changes in your education: focus wanders or circumstances do not help. Your real learning comes more from experience than from books.')],
-    'career': [('करियर आपकी कुंडली का मज़बूत हिस्सा है: आप ऊपर जाने के लिए बने हैं, और सही समय पर बड़ा क़दम उठाने से पद और पहचान दोनों मिलते हैं।', 'Career is one of the solid parts of your chart: you are built to rise, and taking the big step at the right time brings both position and recognition.'),
-               ('करियर धीरे-धीरे बनता है: ऊपर-नीचे के दौर आते हैं, पर टिके रहने पर अच्छी जगह पहुँचते हैं। जल्दी-जल्दी बदलाव इसे नुक़सान पहुँचाता है।', 'Your career builds slowly: there are ups and downs, but staying the course gets you to a good place. Changing too often is what damages it.'),
-               ('करियर में संघर्ष साफ़ दिखता है: रुकावट, बदलाव या मेहनत के बराबर पहचान न मिलना। आपको एक हुनर में गहराई और धैर्य से अपनी जगह बनानी होगी।', 'Struggle shows plainly in your career: blocks, changes, or recognition that does not match the effort. You will have to make your place through depth in one skill and patience.')],
-    'money': [('पैसा आपकी कुंडली में अच्छी तरह आता है: कमाई के रास्ते बनते हैं और सही आदतों से धन टिकता भी है।', 'Money comes well in your chart: ways of earning open up, and with the right habits it also stays.'),
-              ('पैसा आता है पर ठहरता कम है: कमाई ठीक रहती है, पर ख़र्च, परिवार या अचानक ज़रूरतें इसे खा जाती हैं। बचत आपकी आदत से बनेगी, भाग्य से नहीं।', 'Money comes, but it does not sit still: earning is fair, but spending, family needs or sudden demands eat into it. Savings will come from habit, not luck.'),
-              ('पैसे में खिंचाव साफ़ है: कमाई में रुकावट, कर्ज़ या भरोसे में नुक़सान के दौर आते हैं। धन धीरे-धीरे और सावधानी से ही बनेगा।', 'Strain on money is plain: there are phases of blocked income, debt or losses through trusting wrongly. Wealth will build only slowly and carefully.')],
-    'marriage': [('विवाह आपकी कुंडली में सहारा देने वाला है: साथी समझदार मिलता है और रिश्ता समय के साथ गहराता है।', 'Marriage is supportive in your chart: the partner is sensible, and the bond deepens with time.'),
-                 ('विवाह होगा और टिकेगा, पर मेहनत माँगेगा: देरी, मतभेद या दूरी के दौर आते हैं, और दोनों को झुकना सीखना होगा।', 'Marriage will happen and last, but it asks for work: phases of delay, disagreement or distance come, and both of you will need to learn to bend.'),
-                 ('विवाह आपकी कुंडली का कठिन हिस्सा है: देरी, तनाव या टूटने का ख़तरा साफ़ है। जल्दबाज़ी में चुनाव सबसे बड़ी ग़लती होगी; मिलान और समझ दोनों ज़रूरी हैं।', 'Marriage is a hard part of your chart: the risk of delay, strain or a break is plain. A rushed choice would be the biggest mistake; matching and understanding both matter.')],
-    'children': [('संतान का सुख कुंडली में साफ़ है: बच्चे आपके जीवन में ख़ुशी और गर्व लाते हैं।', 'The chart clearly promises joy from children: they bring happiness and pride into your life.'),
-                 ('संतान का सुख है, पर देरी या चिंता के साथ: बच्चों के स्वास्थ्य, पढ़ाई या दूरी को लेकर मन लगा रहता है।', 'Children are promised, but with delay or worry: their health, studies or distance keep your mind occupied.'),
-                 ('संतान के मामले में देरी या कठिनाई साफ़ दिखती है: यह सही समय पर डॉक्टर की सलाह और धैर्य का विषय है, और कुंडली दरवाज़ा पूरी तरह बंद नहीं करती।', 'Delay or difficulty with children shows plainly: it is a matter for timely medical advice and patience, and the chart does not close the door completely.')],
+    'mind': [('शांति और समझ आपके लिए उपयोगी विषय हैं। अपने मन को सहारा देने वाली आदतों पर ध्यान दें।', 'This reading emphasises reflection and steadiness. Notice the habits that help you feel grounded.'),
+             ('यह पढ़ाई मन के लिए संतुलित संकेत देती है। आराम और ज़िम्मेदारियों के बीच अपनी ज़रूरतों को समझना उपयोगी हो सकता है।', 'The chart reading is mixed here. Notice how you balance rest, responsibilities and emotional needs.'),
+             ('परंपरा इस विषय को अधिक ध्यान देने वाला मानती है। कुंडली मानसिक स्वास्थ्य का आकलन नहीं करती; अपनी वास्तविक भावनाओं और सहायता की ज़रूरत पर ध्यान दें।', 'This traditional reading places extra emphasis on emotional support. It cannot assess mental health; take your actual feelings and need for support seriously.')],
+    'family': [('परंपरा इस हिस्से को परिवार में सहयोग और जुड़ाव पर विचार करने का संकेत मानती है।', 'The traditional reading emphasises connection and support within the family.'),
+               ('परिवार में सहयोग और अलग-अलग अपेक्षाएँ, दोनों पर विचार करना उपयोगी हो सकता है।', 'The reading highlights both cooperation and different expectations within the family.'),
+               ('परिवार के मामले में सीमाएँ, बातचीत और भरोसेमंद सहारे पर अधिक ध्यान देने का संकेत है।', 'This reading puts extra emphasis on boundaries, communication and dependable support.')],
+    'education': [('यह पढ़ाई सीखने और कौशल विकसित करने पर सकारात्मक ध्यान देती है।', 'The reading places a positive emphasis on learning and building skills.'),
+                  ('पढ़ाई में रुचि और नियमित अभ्यास के बीच संतुलन पर ध्यान देना उपयोगी हो सकता है।', 'The reading highlights the value of balancing interest with regular practice.'),
+                  ('अपनी गति से सीखने, छोटे लक्ष्य बनाने और सहायता लेने पर अधिक ध्यान दें।', 'This reading emphasises learning at your own pace, setting small goals and seeking support.')],
+    'career': [('काम और ज़िम्मेदारी इस कुंडली की व्याख्या में सहायक विषय हैं; अपने कौशल को पहचान और अनुभव से जोड़ें।', 'Work and responsibility are supportive themes in this reading. Connect your skills with experience and visible results.'),
+               ('करियर का संकेत मिला-जुला है; लगातार सीखना और अवसरों की व्यावहारिक जाँच करना उपयोगी हो सकता है।', 'The career reading is mixed. Keep learning and assess real opportunities carefully.'),
+               ('काम में धैर्य, कौशल और स्पष्ट अपेक्षाओं पर अधिक ध्यान देने का संकेत है। यह नौकरी खोने या पदोन्नति का पूर्वानुमान नहीं है।', 'The reading puts extra emphasis on patience, skills and clear expectations at work. It cannot predict job loss or promotion.')],
+    'money': [('आमदनी और बचत इस पढ़ाई में सहायक विषय हैं; उन्हें वास्तविक बजट और खर्च के रिकॉर्ड से समझें।', 'Income and saving are supportive themes here; understand them through a real budget and spending record.'),
+              ('कमाई और खर्च के संतुलन पर ध्यान देना उपयोगी हो सकता है।', 'The reading highlights balancing income and spending.'),
+              ('पैसे के मामले में बजट, कर्ज़ और ज़िम्मेदारियों की समीक्षा पर अधिक ध्यान दें। कुंडली लाभ या हानि नहीं बता सकती।', 'This reading places extra focus on budgeting, debt and obligations. A chart cannot predict gains or losses.')],
+    'marriage': [('रिश्तों में सहयोग और समझ इस पढ़ाई के सहायक विषय हैं। साथी का वास्तविक स्वभाव और सहमति ज़रूरी हैं।', 'Cooperation and understanding are supportive themes. A real partner’s wishes and consent matter more than a chart.'),
+                 ('रिश्तों में बातचीत और अपेक्षाओं पर ध्यान देने का संकेत है। विवाह होगा या टिकेगा, यह कुंडली से तय नहीं होता।', 'The reading emphasises conversation and expectations. A chart cannot establish whether marriage will happen or last.'),
+                 ('रिश्तों में भरोसे, सीमाओं और मतभेदों को समझने पर अधिक ध्यान दें। यह देरी या अलगाव की भविष्यवाणी नहीं है।', 'This reading places extra emphasis on trust, boundaries and handling differences. It is not a prediction of delay or separation.')],
+    'children': [('परंपरा इस हिस्से को देखभाल, सीखने और परिवार के योगदान से जोड़ती है।', 'Tradition associates this part of the chart with care, learning and family support.'),
+                 ('परिवार और बच्चों की ज़रूरतों को सुनने तथा अपेक्षाएँ सहज रखने पर विचार करें।', 'The reading invites reflection on listening to family needs and keeping expectations flexible.'),
+                 ('परिवार की योजनाओं में धैर्य और व्यावहारिक सहायता पर ध्यान दें। यह संतान होने, स्वास्थ्य या प्रजनन क्षमता का संकेत नहीं है।', 'This reading emphasises patience and practical support in family plans. It cannot predict children, health or fertility.')],
     'health': [('परंपरा इस हिस्से को संतुलित दिनचर्या पर विचार करने के लिए पढ़ती है।', 'Tradition reads this part as a prompt to reflect on a balanced routine.'),
                ('सेहत का आकलन कुंडली से नहीं होता; आराम और दिनचर्या की व्यावहारिक ज़रूरतों पर विचार करें।', 'A chart cannot assess health; consider what your routine and rest actually need.'),
                ('यह पारंपरिक विषय है, बीमारी या ठीक होने का पूर्वानुमान नहीं। चिंता हो तो चिकित्सक से सलाह लें।', 'This is a traditional theme, not a prediction of illness or recovery. Seek clinical advice if concerned.')],
-    'home': [('घर और संपत्ति का सुख अच्छा है: अपना घर बनता है और घर से मन को सुकून मिलता है।', 'Home and property are well supported: a home of your own comes, and home gives you peace.'),
-             ('घर-संपत्ति मिलती है पर देर से या मेहनत से: घर बदलने, किराये या क़ानूनी काग़ज़ के झंझट बीच में आ सकते हैं।', 'Home and property come, but late or with effort: moves, renting or legal paperwork may get in the way.'),
-             ('घर और संपत्ति में खिंचाव है: घर से दूरी, घर में अशांति, या ज़मीन-जायदाद के विवाद की संभावना है। काग़ज़ पक्के किए बिना कुछ न ख़रीदें।', 'There is strain around home and property: distance from home, unrest at home, or disputes over land are possible. Buy nothing without clean paperwork.')],
-    'conflict': [('विरोधियों पर आप भारी पड़ते हैं: प्रतियोगिता, मुक़दमे और कर्ज़ में आप अंत में जीतते या उबरते हैं।', 'You have the upper hand over rivals: in competition, court cases and debt you win or recover in the end.'),
-                 ('विवाद और कर्ज़ बीच-बीच में आते हैं: ये संभल जाते हैं, पर समय, पैसा और मन की शांति लेते हैं।', 'Disputes and debts come now and then: they can be handled, but they cost time, money and peace of mind.'),
-                 ('विवाद, कर्ज़ या छिपे विरोधी आपकी कुंडली में साफ़ हैं: इनसे बचाव ही सबसे अच्छा इलाज है। हर लेन-देन लिखित में रखें।', 'Disputes, debt or hidden opponents show plainly in your chart: avoiding them is the best cure. Keep every transaction in writing.')],
-    'foreign': [('घर से दूर जाना आपके लिए लाभ का रास्ता है: दूसरे शहर या विदेश में काम और पहचान बनती है।', 'Going away from home is a path of gain for you: work and recognition grow in another city or abroad.'),
-                ('यात्रा और दूरी जीवन में आती है, पर टिकाऊ बसाव निश्चित नहीं: कुछ वर्ष बाहर, फिर लौटना भी संभव है।', 'Travel and distance come into your life, but a permanent move is not certain: some years away and a return are both possible.'),
-                ('विदेश या दूर जाना आपके लिए आसान नहीं: रुकावट, ख़र्च या वहाँ अकेलापन आता है। जड़ से जुड़े रहकर बढ़ना आपके लिए अधिक सुरक्षित है।', 'Moving abroad or far away does not come easily: there are blocks, costs or loneliness there. Growing while staying near your roots is safer for you.')],
-    'faith': [('भाग्य आपके साथ चलता है: सही समय पर मदद आती है, और विश्वास आपको टिकाए रखता है।', 'Luck walks with you: help comes at the right time, and faith keeps you steady.'),
-              ('भाग्य साथ देता है, पर देर से: पहले मेहनत, फिर फल। विश्वास के दौर भी आते हैं और सवालों के भी।', 'Luck helps, but late: effort first, reward after. There are phases of faith and phases of doubt.'),
-              ('भाग्य पर भरोसा करके बैठना आपके लिए काम नहीं करता: जो मिलता है वह अपने प्रयास से। भीतर की शांति आपको जान-बूझकर ढूँढनी होगी।', 'Sitting back and trusting luck does not work for you: what you get comes from your own effort. Inner peace is something you will have to seek deliberately.')],
+    'home': [('घर और सुविधाएँ इस पढ़ाई में सहायक विषय हैं। अपनी ज़रूरत और बजट पर विचार करें।', 'Home and comfort are supportive themes here. Consider your actual needs and budget.'),
+             ('घर, रहने की जगह और ज़िम्मेदारियों में संतुलन पर ध्यान देने का संकेत है।', 'The reading highlights the balance between home, living arrangements and responsibilities.'),
+             ('घर-संपत्ति के मामले में तैयारी, दस्तावेज़ों और बातचीत को प्राथमिकता दें। यह विवाद या खरीद की भविष्यवाणी नहीं है।', 'This reading emphasises preparation, documents and communication around property. It does not predict a purchase or dispute.')],
+    'conflict': [('परंपरा इस हिस्से को समस्याओं को व्यवस्थित ढंग से सुलझाने से जोड़ती है।', 'Tradition connects this part of the chart with organised problem-solving.'),
+                 ('विवाद और ज़िम्मेदारियों में स्पष्ट बातचीत और रिकॉर्ड रखना उपयोगी हो सकता है।', 'The reading highlights clear communication and records when handling disputes or obligations.'),
+                 ('विवाद और कर्ज़ से जुड़े निर्णयों में तथ्य और ज़रूरत पड़ने पर पेशेवर सलाह लें। कुंडली कानूनी परिणाम नहीं बताती।', 'Review the facts and seek professional advice when needed for disputes or debt. A chart cannot predict a legal outcome.')],
+    'foreign': [('यह पढ़ाई नई जगहों, यात्रा और अनुभव का विषय सामने लाती है।', 'This reading highlights new places, travel and experiences.'),
+                ('घर और नई जगह के बीच विकल्पों पर विचार करने का संकेत है।', 'The reading highlights weighing the options between home and a new location.'),
+                ('दूर जाने की योजना में संसाधन, काग़ज़ और सहारे की जाँच पर अधिक ध्यान दें। यह यात्रा रुकने की भविष्यवाणी नहीं है।', 'This reading emphasises resources, paperwork and support when planning a move. It does not predict whether travel will succeed.')],
+    'faith': [('विश्वास, सीखना और चिंतन इस पढ़ाई में सहायक विषय हैं।', 'Faith, learning and reflection are supportive themes here.'),
+              ('विश्वास और व्यावहारिक मेहनत के बीच संतुलन पर विचार करें।', 'The reading highlights a balance between faith and practical effort.'),
+              ('अपने मूल्यों, अनुभव और वास्तविक विकल्पों पर ध्यान देने का संकेत है।', 'The reading places extra emphasis on your values, experience and real choices.')],
+}
+# Reader's short index. The long chapter still contains all timing evidence.
+QUICK = {
+    'mind': (('मन की शांति और भावनाएँ', 'Emotional balance and peace of mind'), ('अपने अनुभव में देखें कि आराम, बातचीत और दिनचर्या कैसे मदद कर सकते हैं।', 'Notice how rest, conversation and routine can help in your actual life.')),
+    'career': (('काम: नौकरी या अपना काम?', 'Career: job or business?'), ('अपने कौशल, आमदनी और विकल्पों की एक छोटी सूची बनाएँ।', 'List your skills, income needs and realistic options.')),
+    'marriage': (('विवाह और रिश्ते', 'Marriage and relationships'), ('अपेक्षाओं, मूल्यों और सहमति पर खुलकर बात करें।', 'Talk openly about expectations, values and consent.')),
+    'money': (('कमाई, बचत और कर्ज़', 'Income, savings and debt'), ('मासिक आमदनी, खर्च और देनदारी लिखें; बड़े निर्णय वास्तविक हिसाब पर लें।', 'Write down actual income, expenses and debts; base decisions on the numbers.')),
+    'family': (('परिवार और माता-पिता', 'Family and parents'), ('परिवार में एक ऐसा विषय चुनें जिस पर बातचीत की ज़रूरत है।', 'Choose one family topic that would benefit from a conversation.')),
+    'education': (('पढ़ाई और कौशल', 'Education and skills'), ('सीखने का एक लक्ष्य चुनें और हर सप्ताह उसकी प्रगति देखें।', 'Choose one learning goal and review progress weekly.')),
+    'children': (('संतान और देखभाल', 'Children and caregiving'), ('परिवार की अपनी परिस्थिति और बच्चों की ज़रूरतों को प्राथमिकता दें।', 'Prioritise your actual circumstances and each child’s needs.')),
+    'home': (('घर और संपत्ति', 'Home and property'), ('ज़रूरतें, बजट और दस्तावेज़ जाँचें।', 'Check needs, affordability and documents.')),
+    'foreign': (('यात्रा और जगह बदलना', 'Travel and relocation'), ('वीज़ा, काम, रहने की जगह और खर्च की वास्तविक जानकारी जुटाएँ।', 'Check visa, work, housing and costs in the real world.')),
+    'health': (('सेहत और दिनचर्या', 'Well-being and routine'), ('अपनी वास्तविक सेहत पर ध्यान दें और चिंता हो तो चिकित्सक से सलाह लें।', 'Pay attention to your actual health and seek clinical advice if concerned.')),
+}
+
+CHILD_GUIDE = {
+    'mind': (('बच्चे के मन को समझने का सबसे अच्छा तरीका उसे समय के साथ सुनना और देखना है; कुंडली मानसिक स्थिति या व्यक्तित्व नहीं बता सकती।', 'Know a child by listening and observing over time. A chart cannot determine their mental state or personality.'),
+             ('सुरक्षित माहौल, पसंद का खेल, आराम और धैर्य से बातचीत के अवसर दें।', 'Provide a safe environment, enjoyable play, rest and patient conversation.')),
+    'family': (('माता-पिता और परिवार से बच्चे का रिश्ता वास्तविक अनुभव, भरोसे और देखभाल पर बढ़ता है।', 'A child’s bonds with parents and family grow through real experience, trust and care.'),
+               ('बच्चे की उम्र के अनुसार समय दें, साथ खेलें और उसकी भावनाओं का सम्मान करें।', 'Make age-appropriate time for play, connection and respect for feelings.')),
+    'education': (('हर बच्चा अलग गति से सीखता है। ग्रहों की स्थिति से पढ़ाई की क्षमता या भविष्य तय नहीं होता।', 'Each child learns at their own pace; planetary positions cannot determine educational ability or outcomes.'),
+                  ('खेल, कहानी, चित्र, संगीत और बातचीत जैसे अलग अनुभव दें; बच्चे की अपनी रुचि देखें।', 'Offer experiences such as play, stories, art, music and conversation; observe the child’s interests.')),
+    'health': (('कुंडली से बच्चे की सेहत या विकास का आकलन नहीं होता।', 'A chart cannot assess a child’s health or development.'),
+               ('बच्चे की उम्र और वास्तविक ज़रूरतों के अनुसार दिनचर्या रखें; किसी चिंता में बाल चिकित्सक से सलाह लें।', 'Keep routines appropriate to the child’s age and actual needs; consult a paediatric clinician for concerns.')),
 }
 
 HELP = {
-    'mind': ('रोज़ एक ही समय पर सोना-जागना, सुबह थोड़ी धूप और टहलना, और किसी एक भरोसेमंद व्यक्ति से मन की बात कहना आपकी सबसे बड़ी दवा है। रात में फ़ोन और अकेले में देर तक सोचते रहने से बचें। अगर उदासी दो हफ़्ते से अधिक टिके, तो डॉक्टर से बात करें।',
-             'Sleeping and waking at the same time every day, some morning sun and a walk, and telling one trusted person what is on your mind are your best medicine. Avoid the phone at night and long brooding alone. If low mood lasts more than two weeks, talk to a doctor.'),
+    'mind': ('रोज़ एक ही समय पर सोना-जागना, सुबह थोड़ी धूप और टहलना, और किसी एक भरोसेमंद व्यक्ति से मन की बात कहना सहायक आदतें हो सकती हैं। रात में फ़ोन और अकेले में देर तक सोचते रहने से बचें। यदि मन की स्थिति चिंता दे रही है, तो योग्य विशेषज्ञ से बात करें।',
+             'Sleeping and waking at the same time every day, some morning sun and a walk, and telling one trusted person what is on your mind are possible supportive habits. Avoid the phone at night and long brooding alone. If you are concerned about your well-being, speak to a qualified professional.'),
     'family': ('माता-पिता से बात करने का एक नियमित समय रखें, पुरानी शिकायतें बार-बार न दोहराएँ, और भाई-बहन से पैसे का लेन-देन लिखित में रखें।',
                'Keep a regular time to speak with your parents, do not keep repeating old complaints, and keep money dealings with siblings in writing.'),
     'education': ('एक विषय चुनकर उसमें गहराई तक जाइए, पढ़ा हुआ किसी को समझाकर देखिए, और जिन वर्षों में मन टूटे उनमें पढ़ाई छोड़ने के बजाय गति धीमी कीजिए।',
                   'Choose one subject and go deep, test what you learn by explaining it to someone, and in the years when your mind breaks off, slow down rather than quit.'),
-    'career': ('एक हुनर में ऐसे गहरे जाइए कि लोग उसके लिए आपको ढूँढें; बदलाव या पदोन्नति की कोशिश अच्छे दौर में कीजिए; कठिन दौर में ग़ुस्से में नौकरी मत छोड़िए; और अपने संपर्क गरम रखिए।',
-               'Go so deep into one skill that people look for you because of it; try for a change or promotion in a good stretch; never quit in anger during a hard stretch; and keep your contacts warm.'),
-    'money': ('हर महीने कमाई का एक तय हिस्सा पहले बचाइए; सबसे महँगा कर्ज़ पहले चुकाइए; बिना काग़ज़ के उधार मत दीजिए; किसी के कर्ज़ की गारंटी मत लीजिए; और जल्दी अमीर बनाने वाली योजनाओं से दूर रहिए।',
-              'Save a fixed share of income first every month; clear the most expensive debt first; never lend without paperwork; never stand guarantee for anyone\'s loan; and stay away from get-rich-quick schemes.'),
-    'marriage': ('रिश्ते की शुरुआत में ही उम्मीदें साफ़ बोल दीजिए; विवाह से पहले व्यक्ति का स्वभाव, परिवार और पैसे की आदतें जान लीजिए; झगड़ा उसी दिन सुलझाइए; और तीसरे व्यक्ति को बीच में मत लाइए।',
-                 'Say your expectations plainly at the start; before marriage, really learn the person\'s nature, family and money habits; settle a quarrel the same day; and never bring a third person into it.'),
-    'children': ('सही समय पर डॉक्टर की सलाह लीजिए, बच्चों को अपनी अधूरी इच्छाओं का बोझ मत बनाइए, और उनसे रोज़ बात करने का समय रखिए।',
-                 'Take medical advice in good time, do not load your children with your own unfinished wishes, and keep a daily time to talk with them.'),
-    'health': ('साल में एक बार पूरी जाँच, रोज़ टहलना, समय पर खाना और नींद, और नीचे बताए अंगों पर विशेष ध्यान। छोटी परेशानी को टालते न जाएँ।',
-               'A full check-up once a year, a daily walk, regular meals and sleep, and special care for the parts of the body named here. Do not keep putting off small complaints.'),
+    'career': ('एक हुनर में ऐसे गहरे जाइए कि लोग उसके लिए आपको ढूँढें; बदलाव से पहले वास्तविक अवसरों की तुलना और सलाह लें; पेशेवर संपर्क बनाए रखें।',
+               'Go so deep into one skill that people look for you because of it; compare real opportunities, seek feedback before a change, and stay in touch with professional contacts.'),
+    'money': ('वास्तविक आमदनी, खर्च और कर्ज़ का हिसाब रखें। किसी निवेश या कर्ज़ का बड़ा निर्णय करते समय शर्तें और जोखिम समझें; ज़रूरत हो तो योग्य सलाह लें।',
+              'Keep a record of actual income, expenses and debts. Understand terms and risks before major financial decisions; seek qualified advice if needed.'),
+    'marriage': ('रिश्ते की शुरुआत में ही उम्मीदें साफ़ बोल दीजिए; विवाह से पहले व्यक्ति का स्वभाव, परिवार और पैसे की आदतें जान लीजिए; मतभेद में सुरक्षित और सम्मानजनक ढंग से बातचीत करें। ज़रूरत हो तो भरोसेमंद सहायता या योग्य परामर्श लें।',
+                 'Say your expectations plainly at the start; before marriage, really learn the person\'s nature, family and money habits; discuss differences safely and respectfully, and seek trusted support or qualified counselling if needed.'),
+    'children': ('बच्चों की ज़रूरतें सुनिए, उन पर अपनी अपेक्षाओं का बोझ न डालें। परिवार नियोजन या स्वास्थ्य की चिंता में योग्य चिकित्सक की सलाह लें।', 'Listen to children’s needs rather than impose your expectations. For family planning or health concerns, consult a qualified clinician.'),
+    'health': ('अपनी ज़रूरत के अनुसार नींद, खाना और गतिविधि पर ध्यान दें। स्वास्थ्य की जाँच कब करनी है, यह चिकित्सक से तय करें; कुंडली से नहीं।', 'Consider your real needs for rest, meals and activity. Discuss any screening or medical concerns with a clinician, not a chart.'),
     'home': ('घर या ज़मीन ख़रीदने से पहले काग़ज़ पूरी तरह जाँचिए, घर के बड़ों से सलाह लीजिए, और अपनी पहुँच से बड़ा कर्ज़ लेकर घर मत ख़रीदिए।',
              'Check the papers fully before buying a home or land, take advice from the elders of the house, and do not buy with a loan bigger than you can carry.'),
-    'conflict': ('हर लेन-देन लिखित रखें, बहस को अदालत तक जाने से पहले बातचीत से सुलझाएँ, और जिन पर पूरा भरोसा नहीं उनसे राज़ न बाँटें।',
-                 'Keep every deal in writing, settle arguments by talking before they reach court, and do not share secrets with people you do not fully trust.'),
+    'conflict': ('लेन-देन का रिकॉर्ड रखें और ज़रूरत पड़ने पर उचित कानूनी सहायता लें।',
+                 'Keep records of transactions and obtain appropriate legal assistance if needed.'),
     'foreign': ('बाहर जाने से पहले काग़ज़, नौकरी और रहने की व्यवस्था पक्की कीजिए; और जहाँ भी रहें, घर-परिवार से नियमित संपर्क रखिए।',
                 'Before moving, settle the paperwork, the job and the place to stay; and wherever you live, keep in regular touch with home.'),
     'faith': ('रोज़ कुछ मिनट शांत बैठिए, किसी गुरु या बड़े का आदर कीजिए, और बिना दिखावे के दान या सेवा का एक नियमित काम रखिए।',
@@ -361,20 +368,21 @@ HEALTH_PL = {'Sun': ('गर्मी, ब्लड-प्रेशर, दि�
              'Ketu': ('अचानक की परेशानी, संक्रमण, ऑपरेशन और छिपे कारणों वाले रोग', 'sudden complaints, infections, surgery and illness with hidden causes')}
 
 # ---------------------------------------------------------------- the dated past and the windows ahead
-KIND = {'marriage': ('विवाह या कोई गंभीर रिश्ता', 'a marriage or a serious relationship'), 'job': ('काम या करियर में बदलाव', 'a change in work or career'),
+KIND = {'marriage': ('रिश्तों पर चिंतन', 'relationships and communication'), 'job': ('काम या करियर में बदलाव', 'a change in work or career'),
         'child': ('संतान या संतान की इच्छा से जुड़ी घटना', 'an event around children or the wish for a child'), 'property': ('घर, ज़मीन या वाहन', 'a home, land or a vehicle'),
         'move': ('शहर बदलना या विदेश में समय', 'a change of city or time spent abroad'), 'education': ('पढ़ाई का कोई बड़ा मोड़', 'a turning point in studies'),
         'father': ('पिता या पिता के पक्ष से जुड़ी घटना', 'an event involving your father or his side of the family'), 'mother': ('माँ या माँ के पक्ष से जुड़ी घटना', 'an event involving your mother or her side of the family'),
         'siblings': ('भाई-बहन से जुड़ी घटना', 'an event involving your brothers or sisters'), 'children': ('संतान से जुड़ी घटना', 'an event involving your children'),
-        'income': ('आमदनी में बढ़त', 'a rise in income'), 'lean': ('तंगी, दबाव या नुक़सान का दौर', 'a stretch of strain, pressure or loss'), 'health': ('स्वास्थ्य पर ध्यान देने का समय', 'a time to look after your health')}
+        'income': ('आमदनी और संसाधनों की समीक्षा', 'income and resources'), 'lean': ('ज़िम्मेदारी और खर्च की समीक्षा', 'reviewing obligations or expenses'), 'health': ('स्वास्थ्य पर ध्यान देने का समय', 'a time to look after your health')}
 AREA_KINDS = {'marriage': ('marriage',), 'career': ('job',), 'children': ('child', 'children'), 'home': ('property', 'mother'), 'foreign': ('move',),
               'education': ('education',), 'family': ('father', 'mother', 'siblings'), 'money': ('income', 'lean'), 'health': ('health',)}
 
-SATURN_PHASE = {11: ('साढ़ेसाती शुरू होती है (पहला ढाई साल): ख़र्च, नींद और मन पर बोझ बढ़ता है; बड़े जोखिम टालें।', 'the first stretch of Saturn\'s seven-and-a-half-year test (sade sati) begins: spending, sleep and the mind come under strain; avoid big risks'),
-                0: ('साढ़ेसाती का बीच का और सबसे भारी हिस्सा चल रहा है: शरीर, मन और प्रतिष्ठा पर दबाव; हर क़दम धीरे और सोचकर।', 'the middle and heaviest stretch of Saturn\'s seven-and-a-half-year test (sade sati) is running: pressure on body, mind and standing; take every step slowly'),
-                1: ('साढ़ेसाती का अंतिम हिस्सा चल रहा है: पैसे और परिवार पर बोझ, पर दबाव अब उतरने लगा है।', 'the last stretch of Saturn\'s seven-and-a-half-year test (sade sati) is running: strain on money and family, but the pressure is lifting'),
-                7: ('शनि आपकी चंद्र राशि से आठवें घर से गुज़र रहा है: अचानक रुकावट, स्वास्थ्य और छिपी परेशानियाँ; जोखिम और नया कर्ज़ टालें।', 'Saturn is crossing the eighth place from your Moon: sudden blocks, health and hidden troubles; avoid risks and new debt'),
-                3: ('शनि आपकी चंद्र राशि से चौथे घर से गुज़र रहा है: घर, माँ और मन की शांति पर दबाव; घर या वाहन के बड़े फ़ैसले सोचकर लें।', 'Saturn is crossing the fourth place from your Moon: pressure on home, mother and peace of mind; think hard before big home or vehicle decisions')}
+SATURN_PHASE = {
+    11: ('वर्ष के मध्य में शनि चंद्र राशि से पहले की राशि में है (साढ़ेसाती का पहला चरण)।', 'at the midpoint Saturn is in the sign before the Moon (first stage of Sade Sati)'),
+    0: ('वर्ष के मध्य में शनि चंद्र राशि में है (साढ़ेसाती का मध्य चरण)।', 'at the midpoint Saturn is in the Moon sign (middle stage of Sade Sati)'),
+    1: ('वर्ष के मध्य में शनि चंद्र राशि के बाद की राशि में है (साढ़ेसाती का अंतिम चरण)।', 'at the midpoint Saturn is in the sign after the Moon (final stage of Sade Sati)'),
+    7: ('वर्ष के मध्य में शनि चंद्र राशि से आठवीं राशि में है।', 'at the midpoint Saturn is in the eighth sign from the Moon'),
+    3: ('वर्ष के मध्य में शनि चंद्र राशि से चौथी राशि में है।', 'at the midpoint Saturn is in the fourth sign from the Moon')}
 
 REMEDY = {'Sun': ('सूर्योदय के समय सूर्य को जल अर्पित करें, पिता या बड़ों का आदर करें, और समय के पाबंद रहें।', 'Offer water to the rising Sun, respect your father and elders, and be punctual.'),
           'Moon': ('सोमवार को दूध या चावल दान करें, माँ से रोज़ बात करें, और रात को फ़ोन से दूर रहें।', 'Give milk or rice on Mondays, speak with your mother daily, and keep away from the phone at night.'),
@@ -398,24 +406,12 @@ MOON_WITH = {'Sun': ('सूर्य आपके चंद्रमा के 
 
 
 # Wordings used in turn wherever the same line would otherwise repeat in one diary.
-LOOK_BACK = [('बीते समय में कुंडली ने ये समय चिह्नित किए; अगर इनमें से कुछ सच में हुआ था, तो आगे की तारीख़ों पर भरोसा बढ़ता है:',
-              'Looking back, the chart marked these times; if some of them really happened, you can trust the dates ahead more:'),
-             ('पिछले वर्षों में ये समय इसी विषय से जुड़े थे; इन्हें अपनी याद से मिलाकर देखिए:',
-              'In past years these times were tied to this subject; check them against what you remember:'),
-             ('पीछे मुड़कर देखें तो ये दौर इस विषय के लिए अहम थे; जो मेल खाएँ, वे आगे की तारीख़ों को पक्का करते हैं:',
-              'Looking back, these stretches mattered for this subject; the ones that match your memory make the dates ahead firmer:')]
-NO_KNOT = [('इस हिस्से में कोई गहरी गाँठ नहीं है। जो कठिनाई आती है, वह समय के दौर से आती है, कुंडली की बनावट से नहीं।',
-            'There is no deep knot in this part of your chart. Whatever difficulty comes, comes from the timing of periods, not from how the chart is built.'),
-           ('यहाँ कुंडली में कोई स्थायी रुकावट नहीं दिखती; जो अड़चन आए, वह किसी दौर के साथ आती और जाती है।',
-            'The chart shows no lasting block here; any hurdle that comes arrives and leaves with a particular period.'),
-           ('इस विषय की बनावट साफ़ है; परेशानी आए तो वह समय की होती है और समय के साथ हटती है।',
-            'The make-up for this subject is clear; if trouble comes, it belongs to the timing and passes with it.')]
-YEAR_FEEL = {'strong': [('यह आगे के वर्षों में आसान वर्षों में से है: जो काम टल रहे थे उन्हें इसी वर्ष आगे बढ़ाइए।', 'This is one of the easier years ahead: move forward with what you have been putting off.'),
-                        ('यह वर्ष साथ देता है: नई शुरुआत और बड़े फ़ैसलों के लिए अच्छा समय है।', 'This year is on your side: a good time for fresh starts and bigger decisions.'),
-                        ('यह खुला वर्ष है: रुके काम चल पड़ते हैं, इसलिए योजनाओं को अमल में लाइए।', 'This is an open year: stalled work starts moving, so put plans into action.')],
-             'average': [('यह सामान्य वर्ष है: न बहुत भारी, न बहुत हल्का; नतीजा आपकी तैयारी पर टिकेगा।', 'This is an ordinary year: neither heavy nor light; the result will depend on your preparation.'),
-                         ('यह संतुलित वर्ष है: स्थिर कदम और नियमित मेहनत यहाँ अच्छा फल देते हैं।', 'This is a balanced year: steady steps and regular effort pay off well here.'),
-                         ('यह बीच का वर्ष है: बड़ा उतार-चढ़ाव नहीं, इसलिए धीरे-धीरे आगे बढ़ने का समय है।', 'This is a middling year: no big swings, so it is a time to move ahead gradually.')],
-             'weak': [('यह भारी वर्ष है: बड़े जोखिम, नया कर्ज़ और जल्दबाज़ी के फ़ैसले टालिए, और शरीर-मन की देखभाल बढ़ाइए।', 'This is a heavier year: put off big risks, new debt and hasty decisions, and take more care of body and mind.'),
-                      ('यह कसा हुआ वर्ष है: खर्च पर नज़र रखिए और बड़े बदलाव अगले अच्छे दौर तक रोकिए।', 'This is a tight year: watch spending and hold big changes until the next good stretch.'),
-                      ('यह धीमा वर्ष है: धैर्य रखिए, सेहत को पहले रखिए, और नए बोझ कम लीजिए।', 'This is a slow year: be patient, put health first, and take on fewer new burdens.')]}
+LOOK_BACK = [('बीते समय में पारंपरिक गणना ने ये अवधि चिह्नित कीं। यह भविष्य की पुष्टि नहीं है:', 'The traditional timing method marked these past periods. This does not validate the future:'),
+             ('इन अवधियों को अपनी यादों से तुलना करें, लेकिन मेल न भी खाए तो सामान्य है:', 'Compare these periods with what you remember, but it is normal if they do not match:'),
+             ('इन बीते समयों को सिर्फ़ चिंतन के लिए देखें; ये घटनाओं का प्रमाण नहीं हैं:', 'Use these past dates only for reflection; they are not evidence of events:')]
+
+NO_KNOT = [('इस विषय में कोई खास कठिन नियम नहीं मिला। इससे वास्तविक जीवन में परेशानी न होने का निष्कर्ष नहीं निकलता।', 'No particular challenging rule appeared here. This does not establish that real life will be free of difficulties.')]
+
+YEAR_FEEL = {'strong': [('गणना में इस ज्योतिषीय वर्ष के लिए अधिक सहायक पारंपरिक संकेत हैं। यह परिणाम की गारंटी नहीं है।', 'This astrological year has more supportive traditional indicators in the calculation. It is not a promise of results.')],
+             'average': [('इस ज्योतिषीय वर्ष के पारंपरिक संकेत मिले-जुले हैं; वास्तविक परिस्थिति को प्राथमिकता दें।', 'This astrological year has mixed traditional indicators; prioritise your actual circumstances.')],
+             'weak': [('इस ज्योतिषीय वर्ष की व्याख्या में तैयारी और आराम पर ध्यान दिया गया है। यह कठिन घटनाओं की भविष्यवाणी नहीं है।', 'This astrological year is traditionally read with an emphasis on preparation and rest. It does not predict difficult events.')]}

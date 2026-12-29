@@ -16,6 +16,10 @@ CALC_LOCK = RLock()
 SID_MODE = ContextVar("sidereal_mode", default=swe.SIDM_LAHIRI)
 NODE_MODE = ContextVar("node_mode", default="mean")
 
+
+class SunriseUnavailable(ValueError):
+    """A sunrise-based Panchang cannot be constructed for this date and place."""
+
 def configure_ephemeris():
     swe.set_ephe_path(EPHE_DIR)
     swe.set_sid_mode(SID_MODE.get())
@@ -65,13 +69,30 @@ def nak_of(lon):
     star, quarter = divmod(sector(lon, 108), 4)
     return star, quarter + 1
 
+def nak_progress(lon):
+    """Return the same lunar mansion as nak_of(), and progress in [0, 1).
+
+    Directly truncating lon * 3 / 40 can round up just before a boundary.
+    Use the quarter-aware index first, then its actual represented edges.
+    """
+    lon = lon % 360
+    n, _ = nak_of(lon)
+    a, b = n * 360 / 27, (n + 1) * 360 / 27
+    return n, min(math.nextafter(1.0, 0.0), max(0.0, (lon - a) / (b - a)))
+
 def body(jd,name):
     if name=='Ketu':
         x=body(jd,'Rahu'); return ((x[0]+180)%360, x[1])
     if name=='TrueKetu':
         x=body(jd,'TrueRahu'); return ((x[0]+180)%360, x[1])
     if name=='Rahu' and NODE_MODE.get()=='true': name='TrueRahu'
-    r=swe.calc_ut(jd,IDS[name],FL)[0]; return (r[0], r[3])
+    r, source_flags=swe.calc_ut(jd,IDS[name],FL)
+    # The physical planet data are shipped with this app. Swiss Ephemeris
+    # otherwise silently falls back to a less precise built-in model when
+    # those tables are missing; never label that result as a verified chart.
+    if name in PL[:7] and not (source_flags & swe.FLG_SWIEPH):
+        raise RuntimeError('Swiss Ephemeris planetary data unavailable; cannot verify positions.')
+    return (r[0], r[3])
 def asc_of(jd,lat,lon): return swe.houses_ex(jd,lat,lon,b'W',swe.FLG_SIDEREAL)[1]
 
 def sub_lords(lon, levels=3):
@@ -144,8 +165,9 @@ class Chart:
     def sign(self,p): return int((self.asc if p=='Asc' else self.pos[p])//30)
     def house(self,p): return (self.sign(p)-self.lagna)%12+1
     def retro(self,p):
-        if p in('Rahu','Ketu'): return True
         if p in('Sun','Moon'): return False
+        # Mean lunar nodes regress, but the true (osculating) node can briefly
+        # move direct. The technical chart/snapshot must use actual speed.
         return self.speed[p]<0
     def combust(self,p):
         if p in('Sun','Rahu','Ketu'): return False
@@ -241,15 +263,23 @@ class Chart:
         # sunrise/sunset (Hindu: centre of disc, no refraction AND upper limb with refraction both available)
         geo=(self.lon,self.lat,0)
         day0=swe.julday(*self.local.timetuple()[:3],0)-self.tz/24
-        def rs(flag,which):
-            return swe.rise_trans(day0,swe.SUN,which|flag,geo,1013.25,25)[1][0]
+        def rs(flag,which,start=day0):
+            status,times = swe.rise_trans(start,swe.SUN,which|flag,geo,1013.25,25)
+            # Swiss reports -2 when the Sun does not rise/set (including
+            # near-polar dates inside the nominal 66.5-degree latitude limit).
+            # A zero Julian date here is not a midnight or sunrise value.
+            if status != 0 or not math.isfinite(times[0]) or times[0] <= 0:
+                raise SunriseUnavailable('Sunrise or sunset is unavailable for this date and place. A sunrise-based Panchang cannot be calculated.')
+            return times[0]
         sr_up=rs(0,swe.CALC_RISE); ss_up=rs(0,swe.CALC_SET)
         sr_c=rs(swe.BIT_DISC_CENTER|swe.BIT_NO_REFRACTION,swe.CALC_RISE); ss_c=rs(swe.BIT_DISC_CENTER|swe.BIT_NO_REFRACTION,swe.CALC_SET)
-        next_sr=swe.rise_trans(day0+1,swe.SUN,swe.CALC_RISE,geo,1013.25,25)[1][0]
+        next_sr=rs(0,swe.CALC_RISE,day0+1)
+        # The detailed report also needs the following centre-of-disc sunrise.
+        rs(swe.BIT_DISC_CENTER|swe.BIT_NO_REFRACTION,swe.CALC_RISE,day0+1)
         VARA=['सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार','रविवार']; VARA_EN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
         # one convention throughout: the Hindu day starts at sunrise of the disc centre (no refraction), as the reports state
         wd=self.local.weekday(); jwd=wd if self.jd>=sr_c else (wd-1)%7
-        day_sr=sr_c if self.jd>=sr_c else swe.rise_trans(day0-1,swe.SUN,swe.CALC_RISE|swe.BIT_DISC_CENTER|swe.BIT_NO_REFRACTION,geo,1013.25,25)[1][0]
+        day_sr=sr_c if self.jd>=sr_c else rs(swe.BIT_DISC_CENTER|swe.BIT_NO_REFRACTION,swe.CALC_RISE,day0-1)
         isht=(self.jd-day_sr)*24*2.5  # ghati from the sunrise that began this Hindu day (never negative)
         # Moon star entry/exit, bhayat/bhabhog
         nlen=40/3; ns=nak_of(mo)[0]*nlen
@@ -313,7 +343,7 @@ class Chart:
             if abs(d)<1e-8: break
         return j
     def vimshottari(self,levels=3,mode='truesid',horizon=120):
-        mo=self.pos['Moon']; nk=mo*3/40; i=int(nk)%9; frac=nk-int(nk)
+        n,frac=nak_progress(self.pos['Moon']); i=n%9
         startY=-frac*VY[VIM[i]]; out=[]
         def rec(li,sy,ly,lvl,path):
             cur=sy
@@ -371,7 +401,7 @@ class Chart:
 YOGINI=[('Mangala','मंगला','Moon',1),('Pingala','पिंगला','Sun',2),('Dhanya','धान्या','Jupiter',3),('Bhramari','भ्रामरी','Mars',4),
         ('Bhadrika','भद्रिका','Mercury',5),('Ulka','उल्का','Saturn',6),('Siddha','सिद्धा','Venus',7),('Sankata','संकटा','Rahu',8)]
 def yogini(chart,levels=2,cycles=2,mode='truesid'):
-    mo=chart.pos['Moon']; nk=mo*3/40; n=int(nk); frac=nk-n
+    n,frac=nak_progress(chart.pos['Moon'])
     i=((n+1)+3)%8-1   # (nakshatra number + 3) mod 8, 1-based; 0 -> 8th
     if i<0: i=7
     y0=YOGINI[i][3]; cur=-frac*y0; out=[]

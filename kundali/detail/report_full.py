@@ -265,13 +265,15 @@ def build_full(inp, L='en', now=None, computed=None, pages=None):
     S('panchang', 2, 'जन्म के समय पंचांग और स्वभाव', 'Panchang at birth and your nature', b2)
 
     # ---------------- 3 planet table
-    b3 = P(f'नीचे हर {term("graha")} की {term("rashi")}, अंश, नक्षत्र-पद, {term("bhava")}, चाल और बल-स्थिति है। {GL.name("rahu_ketu")} छाया ग्रह (चंद्र-पात) हैं और सदा वक्री चलते हैं।',
-           f'Below are each {term("graha")}’s {term("rashi")}, degree, nakshatra and pada, {term("bhava")}, motion and dignity. {GL.name("rahu_ketu")} are the shadow points (lunar nodes) and always move backward.')
+    node_note = ('राहु-केतु चंद्र-पात हैं। मध्यम नोड पीछे चलता है।', 'Rahu and Ketu are lunar nodes; the mean node moves backward.') if c.node == 'mean' else (
+        'राहु-केतु चंद्र-पात हैं। सत्य नोड कभी-कभी आगे भी चलता है।', 'Rahu and Ketu are lunar nodes; the true node can briefly move forward.')
+    b3 = P(f'नीचे हर {term("graha")} की {term("rashi")}, अंश, नक्षत्र-पद, {term("bhava")}, चाल और बल-स्थिति है। {node_note[0]}',
+           f'Below are each {term("graha")}’s {term("rashi")}, degree, nakshatra and pada, {term("bhava")}, motion and dignity. {node_note[1]}')
     rows3 = [[f'<b>{T("लग्न", "Lagna")}</b>', sg(c.lagna), dms(c.asc), f'{nk(int(c.asc // (40/3)))} {int((c.asc % (40/3)) // (10/3)) + 1}', '1', '—', '—', '—']]
     for p in PL:
         lon = c.pos[p]; nn = int(lon // (40 / 3)); pp = int((lon % (40 / 3)) // (10 / 3)) + 1
         mk = []
-        if p in ('Rahu', 'Ketu'): mk.append(T('सदा वक्री', 'always R'))
+        if p in ('Rahu', 'Ketu'): mk.append(T('वक्री', 'R') if c.retro(p) else T('मार्गी', 'direct'))
         elif c.retro(p): mk.append('R' if L != 'hi' else 'व')
         if c.combust(p): mk.append('C' if L != 'hi' else 'अ')
         rows3.append([f'<b>{pl(p)}</b>', sg(c.sign(p)), dms(lon), f'{nk(nn)} {pp}', str(c.house(p)), ', '.join(mk) or '—', dig_t(p), owns_txt(p)])

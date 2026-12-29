@@ -23,6 +23,21 @@ def apply_report_palette(html, version):
   body :is(.sujhav,.verdict){background:var(--report-tint);border-color:var(--report-border);color:var(--report-ink)}
   body .sujhav .l{color:var(--report-accent)}
   body a:focus-visible,body button:focus-visible{outline:2px solid var(--report-accent);outline-offset:3px}
+  body table.settings{width:100%%;border-collapse:collapse;table-layout:fixed;max-width:100%%;margin:0 0 1.25rem}
+  body table.settings td{padding:.65rem .7rem;vertical-align:top;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid var(--report-border)}
+  body table.settings td:first-child{width:39%%;font-weight:650;color:var(--report-accent)}
+  body table.settings tr:nth-child(odd){background:var(--report-tint)}
+  body table.settings + p,body table.settings + p + p{line-height:1.65;color:var(--report-ink);max-width:75ch}
+  body :is(.sec,.card,.hardcard,.settings-box){min-width:0}
+  body :is(h1,h2,h3){overflow-wrap:break-word}
+}
+@media screen and (max-width:640px){
+  body :is(.sec,.card,.hardcard,.settings-box){max-width:100%%}
+  body table.settings td{padding:.6rem .4rem;font-size:.85rem}
+  body table.settings td:first-child{width:42%%}
+  body .settings td .bien{white-space:normal}
+  body .sec a{overflow-wrap:anywhere}
+  body :is(.chart,.cv-chart) svg{max-width:100%%;height:auto}
 }
 @media print{
   :root{--paper:#fff;--card:#fff;--ink:#151515;--muted:#343434;--line:#aaa;--acc:#262626;--gold:#262626}

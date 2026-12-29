@@ -67,8 +67,8 @@ def merge_classic(hn, ho):
         is_hi = 'lang="hi"' in hn[:300]
         m_t = re.search(r'<title>(.*?)</title>', hn[:1200])
         is_bi = bool(m_t and '·' in m_t.group(1) and re.search(r'[\u0900-\u097F]', m_t.group(1)) and re.search(r'[A-Za-z]', m_t.group(1)))
-        g_en = '<b>How to read this report:</b> Start with <b>At a Glance</b> for your rising sign, Moon sign, and current life period (Dasha). Use the charts as a visual map, and check the <b>Verification Table</b> at the end to see both calculation engines agree.'
-        g_hi = '<b>इस रिपोर्ट को कैसे पढ़ें:</b> शुरुआत <b>एक नज़र में</b> खंड से करें—यहाँ आपका लग्न, राशि और वर्तमान दशा साफ़ दी है। कुंडली चित्र नक्शे की तरह हैं, और अंत की <b>सत्यापन तालिका</b> दिखाती है कि दोनों गणना इंजन एकमत हैं।'
+        g_en = '<b>How to read this report:</b> Start with <b>At a Glance</b> for your rising sign, Moon sign, and current life period (Dasha). Use the charts as a visual map, and check the <b>Verification Table</b> at the end for the calculation comparison and any discrepancies.'
+        g_hi = '<b>इस रिपोर्ट को कैसे पढ़ें:</b> शुरुआत <b>एक नज़र में</b> खंड से करें—यहाँ आपका लग्न, राशि और वर्तमान दशा साफ़ दी है। कुंडली चित्र नक्शे की तरह हैं, और अंत की <b>सत्यापन तालिका</b> में गणनाओं की तुलना और कोई अंतर देखें।'
         g_body = f'{g_hi}<br>{g_en}' if is_bi else (g_hi if is_hi else g_en)
         guide = f'<div id="gguide" style="margin:5mm 0;padding:3.5mm 4.5mm;border-left:3.5px solid #8c4a27;background:#fbf7ee;border-radius:4px;font-size:10pt;line-height:1.55;break-inside:avoid">{g_body}</div>'
         gi = hn.find('id="glance"')
@@ -213,8 +213,57 @@ def build_html_v6_all(inp, L='en', now=None, computed=None, pages=None):
     for c_old, c_new in V6_COLOURS: out = re.sub(c_old, c_new, out, flags=re.I)
     out = out.replace('</head>', f'<style>{V6_PRINT_CSS}{V6_TYPE_CSS}</style></head>', 1)
     out = customer_words(out)
+    out = _prioritize_plain_topics(out, R)
+    # The paid report alone gets a reader-first orientation. Reuse R from the
+    # classic builder; no second ephemeris calculation or preview data.
+    out = _add_reader_guide(out, R, L)
     out = _add_settings(out, inp, L, now, computed)
     return out, R5
+
+
+def _prioritize_plain_topics(out, R):
+    """Read the simple answer and practical suggestion before its chart details.
+
+    Limit reordering to the life-topic sections with one summary. Move whole
+    rendered boxes, including cautions, without rewriting or dropping facts.
+    """
+    for topic in R.X['TOPIC']:
+        start, sec = _sec(out, topic['key'])
+        if start < 0 or sec.count('<div class="saral">') != 1:
+            continue
+        boxes = []
+        for name in ('saral', 'caution', 'sujhav'):
+            tag = f'<div class="{name}">'
+            if sec.count(tag) == 1:
+                boxes.append(_block(sec, sec.find(tag)))
+        if not boxes:
+            continue
+        rest = sec
+        for box in boxes:
+            rest = rest.replace(box, '', 1)
+        heading_end = rest.find('</h2>')
+        if heading_end < 0:
+            continue
+        heading_end += len('</h2>')
+        section = rest[:heading_end] + ''.join(boxes) + rest[heading_end:]
+        out = out[:start] + section + out[start+len(sec):]
+    # Match the paid report's reading order in its opening instructions.
+    out = out.replace('खंड 2 के हर शीर्षक में पहले शास्त्रीय शैली का वाक्य है, फिर <b>"सरल शब्दों में"</b> उसका आसान अर्थ, और अंत में <b>सुझाव</b>।',
+                      'खंड 2 में पहले <b>"सरल शब्दों में"</b> और <b>सुझाव</b> देखें। शास्त्रीय विवरण में कुंडली के आधार को समझें।')
+    return out.replace('Each head in Part 2 first gives the classical statement, then <b>"In simple words"</b>, and finally a <b>Suggestion</b>.',
+                       'In Part 2, look for <b>"In simple words"</b> and the <b>Suggestion</b> first. The classical explanation shows the chart basis.')
+
+
+def _add_reader_guide(out, R, L):
+    from .reader_guide import GUIDE_CSS, render_reader_guide
+    # Insert immediately after the cover. Avoid the preview-only classic path.
+    start = out.find('<div class="cover">')
+    if start < 0:
+        return out
+    cover = _block(out, start)
+    end = start + len(cover)
+    out = out[:end] + render_reader_guide(R, L) + out[end:]
+    return out.replace('</head>', f'<style id="v6-reader-guide-style">{GUIDE_CSS}</style></head>', 1)
 
 
 def _add_settings(out, inp, L, now, computed):

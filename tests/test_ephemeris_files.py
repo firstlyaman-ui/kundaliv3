@@ -13,10 +13,13 @@ def check(name, cond, extra=""):
 
 for f in ("sepl_18.se1", "semo_18.se1"):
     check(f"data file {f} is shipped", (Path(E.EPHE_DIR) / f).stat().st_size > 500_000)
-for y in (1800, 1900, 1990, 2026, 2120):
+for y in (1800, 1900, 1990, 2026, 2084, 2120, 2146):
     jd = swe.julday(y, 6, 1, 6.0)
-    for name, pid in (("Sun", swe.SUN), ("Moon", swe.MOON), ("Saturn", swe.SATURN)):
+    for name in E.PL[:7]:
+        pid = E.IDS[name]
         _, ret = swe.calc_ut(jd, pid, E.FL)
         check(f"{name} {y} uses the exact files", bool(ret & swe.FLG_SWIEPH) and not ret & swe.FLG_MOSEPH, hex(ret))
+        # Also verify the production wrapper accepts the supported date.
+        E.body(jd, name)
 print("ALL PASS" if not fails else f"{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

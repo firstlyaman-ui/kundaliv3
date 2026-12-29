@@ -997,7 +997,7 @@ def todays_sky(cc, now):
                 "planet": pln,
                 "sign": sg,
                 "deg": round(lon % 30, 1),
-                "retro": (spd < 0 and pln not in ("Rahu", "Ketu")),
+                "retro": spd < 0,
                 "house_lagna": ((sg - lag) % 12) + 1,
                 "house_moon": ((sg - moon_sg) % 12) + 1,
             })

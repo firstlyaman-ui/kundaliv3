@@ -105,8 +105,9 @@ def chart_facts(F, numbers=None):
             if own: bits.append('rules house ' + ' and '.join(str(h) for h in own))
         else:
             if P['dig'] in ('exalted', 'debilitated'): bits.append(P['dig'])
+            bits.append(f"{c.node} lunar node; {'retrograde' if c.retro(p) else 'direct'} motion")
         pl.append(dict(p=p, p_hi=PL_HI[p], sign=SIGNS[P['sign']], sign_hi=SIGNS_HI[P['sign']], house=P['house'], dig=P['dig'],
-                       retro=bool(P['retro']), combust=bool(P['combust']), text=', '.join(bits)))
+                       retro=bool(c.retro(p)), combust=bool(P['combust']), text=', '.join(bits)))
     houses = []
     for h in range(1, 13):
         occ = F.occ(h)

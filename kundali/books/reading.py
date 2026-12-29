@@ -303,16 +303,16 @@ def _special(s, key):
     elif key == 'career':
         ys = [y for y in F.yogas() if y[0] in ('raja', 'dharmakarma', 'yogakaraka')]
         if ys:
-            L.append(('कुंडली में पद और सफलता देने वाले योग हैं: अपनी दशा आने पर करियर में स्पष्ट उछाल दिखता है।',
-                      'The chart has combinations for rank and success: when their period comes, there is a clear rise in career.'))
+            L.append(('कुंडली में काम और ज़िम्मेदारी से जुड़े पारंपरिक योग हैं। उनकी दशा में अवसरों पर ध्यान दें, लेकिन सफलता आपके प्रयास और परिस्थितियों पर भी निर्भर करती है।',
+                      'The chart has traditional combinations associated with work and responsibility. Their periods can be a reminder to look for opportunities, not a promise of career growth.'))
             adj += 0.6
         jvb = s.E.get('jvb') or {}
         if jvb.get('side') == 'business':
-            L.append(('कुंडली नौकरी से अधिक अपने व्यवसाय या स्वतंत्र काम की ओर झुकती है; पर शुरुआत अनुभव लेकर करें।',
-                      'The chart leans towards your own business or independent work rather than a job; but start only after gaining experience.'))
-        elif jvb.get('side') == 'job':
-            L.append(('कुंडली अपने व्यवसाय से अधिक नौकरी या संस्था में काम के पक्ष में है; व्यवसाय करें तो साझेदार के साथ।',
-                      'The chart favours a job or working in an organisation over your own business; if you do business, do it with a partner.'))
+            L.append(('पारंपरिक तुलना अपने व्यवसाय या स्वतंत्र काम की ओर झुकती है। निर्णय से पहले अनुभव, खर्च और वास्तविक अवसरों की तुलना करें।',
+                      'The traditional comparison leans toward business or independent work. Compare your experience, costs and real opportunities before deciding.'))
+        elif jvb.get('side') in ('service', 'job'):
+            L.append(('पारंपरिक तुलना नौकरी या संस्था में काम की ओर झुकती है। यह व्यापार को नहीं रोकती; कौशल, आय की ज़रूरत और जोखिम को ध्यान में रखें।',
+                      'The traditional comparison leans toward employment or organisational work. It does not rule out a business; consider skills, income needs and risk.'))
     elif key == 'mind':
         mo = F.P['Moon']
         for p, (hi, en) in (('Saturn', ('चंद्र के साथ शनि: मन पर भारीपन, उदासी और ज़िम्मेदारी का बोझ। यह एक झुकाव है, भाग्य का फ़ैसला नहीं: नियमित दिनचर्या और किसी से मन की बात कहना बहुत मदद करता है।', 'Saturn with the Moon: heaviness on the mind, low mood and a burden of duty. It is a tendency, not a fixed fate: a steady routine and talking things out help a great deal.')),
@@ -335,7 +335,7 @@ def _special(s, key):
             adj -= 0.4
     elif key == 'children':
         if F.P['Jupiter']['dig'] == 'debilitated' or s.strong('Jupiter') <= -1:
-            L.append(('संतान के स्वाभाविक ग्रह गुरु के कमज़ोर होने से संतान में देरी संभव है; समय पर चिकित्सा जाँच कराएँ।', 'With Jupiter, the natural planet for children, weak, a delay in children is possible; get timely medical check-ups.')); adj -= 0.4
+            L.append(('परंपरा में गुरु को संतान और देखभाल से जोड़ते हैं। इस ग्रह-स्थिति से संतान होने की संभावना, समय या स्वास्थ्य तय नहीं होता।', 'Tradition links Jupiter with children and nurturing. This placement cannot determine fertility, timing of pregnancy or health.')); adj -= 0.4
     elif key == 'health':
         LL = F.LL
         if F.h_of(LL) in DUSTHANA:
@@ -345,10 +345,10 @@ def _special(s, key):
                 L.append(('षष्ठ या अष्टम भाव का स्वामी लग्न में है; यह पारंपरिक स्थान-विवरण है, रोग का संकेत नहीं।', 'A ruler of the sixth or eighth house is in the first; this is a traditional placement, not a sign of illness.')); adj -= 0.6
     elif key == 'foreign':
         if F.h_of('Rahu') in (12, 9, 7, 4) or F.h_of(F.lord(12)) in (1, 9, 10, 4):
-            L.append(('कुंडली में विदेश से जुड़ने या जन्म-स्थान से दूर बसने का योग स्पष्ट है।', 'The chart clearly shows foreign links or settling far from the birthplace.')); adj += 0.8
+            L.append(('परंपरा इस ग्रह-स्थिति को यात्रा या जन्म-स्थान से दूर रहने की संभावना पर विचार से जोड़ती है। वास्तविक अवसर और संसाधन देखें।', 'Tradition associates this placement with travel or living away from the birthplace. Consider real opportunities and resources.')); adj += 0.8
     elif key == 'conflict':
         if any(p in F.occ(6) for p in ('Saturn', 'Mars', 'Rahu', 'Sun')):
-            L.append(('विरोधियों और प्रतियोगिता में आपका पक्ष मज़बूत है: अंत में आप भारी पड़ते हैं।', 'You hold the upper hand against opponents and competition: in the end you prevail.')); adj += 0.5
+            L.append(('इस ग्रह-स्थिति को परंपरा प्रतिस्पर्धा और संघर्ष में प्रयास से जोड़ती है। तैयारी और निष्पक्ष समाधान पर ध्यान दें।', 'Tradition associates this placement with effort in competition and conflict. Focus on preparation and fair resolution.')); adj += 0.5
     return L, adj, cap
 
 
