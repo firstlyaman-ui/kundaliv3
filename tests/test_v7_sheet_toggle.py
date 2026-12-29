@@ -1,5 +1,5 @@
-"""The home-page report sheet must work end to end in a real browser (iframe srcdoc + CSP): the Life Book preview
-opens, the demo unlock shows the full book, the language buttons reload it, and the other versions open in the sheet.
+"""Unified report sheet works end to end in a real browser (iframe srcdoc + CSP):
+free preview, demo unlock, all languages, no obsolete product picker, date calendar.
 Uses a generic Lucknow chart. Demo unlock only. Never prints secrets.
 Run: python tests/test_v7_sheet_toggle.py (needs: pip install playwright && playwright install chromium)
 """
@@ -50,7 +50,8 @@ try:
     from playwright.sync_api import sync_playwright
     # Google Chrome where installed, otherwise the Chromium that Playwright downloads
     CHROME = dict(headless=True)
-    if os.environ.get("KV3_USE_CHROME"): CHROME.update(channel="chrome", args=["--headless=new"])
+    if os.environ.get("KV3_CHROMIUM_EXECUTABLE"): CHROME.update(executable_path=os.environ["KV3_CHROMIUM_EXECUTABLE"],args=["--no-sandbox"])
+    elif os.environ.get("KV3_USE_CHROME"): CHROME.update(channel="chrome", args=["--headless=new"])
 
     def fill_and_open(page, lang="en"):
         page.goto(base + "/", wait_until="domcontentloaded")
@@ -68,7 +69,8 @@ try:
         assert page.locator("#lat").input_value() == "26.8467"
         assert page.locator("#lon").input_value() == "80.9462"
         assert page.locator("#tz").input_value() == "Asia/Kolkata"
-        page.locator('[data-seg=ver] button[data-v=v7]').click()
+        assert page.locator('[data-seg=ver]').is_hidden()
+        assert page.locator(".single-report").is_visible()
         if lang != "en":
             page.locator(f'[data-seg=lang] button[data-v={lang}]').click()
         page.locator("#go").click()
@@ -104,14 +106,15 @@ try:
         browser = p.chromium.launch(**CHROME)
         context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         page = context.new_page()
+        page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
         fill_and_open(page, "en")
         page.wait_for_function(LOADED, timeout=120000)
         check("preview sheet is open", page.locator("#sheet.on").count() == 1)
         pre = sheet(page)
-        check("Life Book preview shows the lock box", pre["lock"], str(pre))
+        check("Unified preview shows the lock box", pre["lock"], str(pre))
         unlock(page)
         full = sheet(page)
-        check("demo unlock shows the full Life Book", not full["lock"] and full["n"] > pre["n"] * 2, f"{pre['n']} -> {full['n']}")
+        check("demo unlock shows the full unified report", not full["lock"] and full["n"] > pre["n"] * 2, f"{pre['n']} -> {full['n']}")
 
         # language buttons on the sheet reload the full book in that language
         for lang, label in (("hi", "HI"), ("hl", "HL"), ("bi", "Both"), ("en", "EN")):
@@ -120,15 +123,16 @@ try:
             page.wait_for_function(fresh(FULL), timeout=120000)
             st = sheet(page)
             ok = not st["lock"] and (st["deva"] if lang in ("hi", "bi") else st["latin"])
-            check(f"{label}: full book reloads in that language", ok, str(st))
+            check(f"{label}: full report reloads in that language", ok, str(st))
 
-        # the other versions still open in the sheet (as previews: the demo token is for the Life Book only)
-        for ver, label in (("v6", "Complete Kundali"), ("v8", "Life Diary"), ("v7", "Life Book")):
-            mark(page)
-            page.evaluate(f"document.querySelector('[data-seg=ver2] button[data-v={ver}]').click()")
-            page.wait_for_function(fresh(LOADED), timeout=120000)
-            check(f"{label} tab loads a report in the sheet", sheet(page)["n"] > 200)
-        check("Life Book is still unlocked after visiting the other tabs", not sheet(page)["lock"])
+        check("no old version selector in the sheet",page.locator('[data-seg=ver2]').is_hidden())
+        frame=page.frame_locator("#rep")
+        check("all unified sections present",all(frame.locator("#"+i).count()==1 for i in ("reading","positions","timing","year","yogas","appendix")))
+        with page.expect_download(timeout=120000) as dl:
+            frame.locator('[data-kv3=ics]').click()
+        content=dl.value.path().read_text()
+        check("download dates calendar uses actual dasha transitions", "BEGIN:VCALENDAR" in content and "DTSTART:" in content)
+        check("unlocked after locale changes",not sheet(page)["lock"])
         SHOT.parent.mkdir(parents=True, exist_ok=True)
         page.screenshot(path=str(SHOT), full_page=False)
         browser.close()

@@ -42,9 +42,10 @@ r = client.post("/api/name_hi", json={"name":"Sample"})
 assert r.status_code == 200 and "no-store" in r.headers["cache-control"]
 assert client.get("/api/name_hi").status_code == 405
 assert len({client.get(p).text.split("<title>")[1].split("</title>")[0]
-            for p in ["/", "/lifebook", "/diary", "/report"]}) == 4
+            for p in ["/lifebook", "/diary", "/report"]}) == 1
+assert "ONE CHART-BASED REPORT" in client.get("/").text
 for v, slug in [("v6","report"),("v7","lifebook"),("v8","diary")]:
-    assert 'rel="canonical" href="http://testserver/'+slug+'"' in client.get("/"+v).text
+    assert 'rel="canonical" href="http://testserver/report"' in client.get("/"+v).text
     with patch.object(app, "make_report", side_effect=AssertionError("full builder called for a preview")):
         preview = client.post("/api/report", json={**ny, "fold": 0, "ver": v})
         assert preview.status_code == 200 and preview.headers["x-kv3-access"] == "preview"

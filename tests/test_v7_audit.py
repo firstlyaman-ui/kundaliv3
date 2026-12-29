@@ -263,7 +263,7 @@ tc = TestClient(_app.app)
 home = tc.get("/").text
 check("home has V7 advanced calculation options",
       'id="v7_ayanamsa"' in home and 'id="v7_node"' in home and 'id="v7_year"' in home and "Lahiri" in home)
-check("home still prices V7 at ₹699", "699" in home)
+check("legacy V7 SKU retained but no V7 price on new public offer", pay.PRICES["v7"] == 69900 and 'data-pr="v7"' not in home)
 body = {**R, "ver": "v7", "lang": "en"}
 prev = tc.post("/api/report", json=body)
 check("V7 preview is 200 and gated", prev.status_code == 200 and prev.headers.get("X-KV3-Access") == "preview")

@@ -307,11 +307,13 @@ def _periods_in_houses(cc, name, houses_from_ref, ref_sign, start, end):
     try:
         ing = cc.ingresses(name, start - dt.timedelta(days=400), end + dt.timedelta(days=400), step=4.0)
     except Exception:
+        # A failed ingress calculation is not evidence that a planet spends
+        # the entire requested interval in one sign.
         _skipped()
-        ing = []
-    # Build occupancy from natal-time sign plus ingresses
-    t0 = start
-    cur = _sign_at(name, start, cc.tz)
+        return []
+    # Start with the sign at the actual interval timestamp, not noon.
+    # The birth or requested boundary can occur after a same-day ingress.
+    cur = int(cc.lon_at(name, start)[0] // 30)
     events = [(start, cur)] + [(w, s1) for w, s0, s1 in ing if start <= w <= end]
     events.append((end, cur))
     out = []
