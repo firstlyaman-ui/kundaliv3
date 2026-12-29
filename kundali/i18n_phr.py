@@ -308,6 +308,14 @@ D60 · षष्ट्यंश	D60 · Shashtyamsha
 प्रथम चक्र की साढ़ेसाती	Sade Sati – 1st cycle
 द्वितीय चक्र की साढ़ेसाती	Sade Sati – 2nd cycle
 तृतीय चक्र की साढ़ेसाती	Sade Sati – 3rd cycle
+प्रथम चक्र की समय-सीमा (बीच में विराम संभव)	Sade Sati cycle 1 window (pauses possible)
+द्वितीय चक्र की समय-सीमा (बीच में विराम संभव)	Sade Sati cycle 2 window (pauses possible)
+तृतीय चक्र की समय-सीमा (बीच में विराम संभव)	Sade Sati cycle 3 window (pauses possible)
+चतुर्थ चक्र की समय-सीमा (बीच में विराम संभव)	Sade Sati cycle 4 window (pauses possible)
+पंचम चक्र की समय-सीमा (बीच में विराम संभव)	Sade Sati cycle 5 window (pauses possible)
+षष्ठ चक्र की समय-सीमा (बीच में विराम संभव)	Sade Sati cycle 6 window (pauses possible)
+सप्तम चक्र की समय-सीमा (बीच में विराम संभव)	Sade Sati cycle 7 window (pauses possible)
+अष्टम चक्र की समय-सीमा (बीच में विराम संभव)	Sade Sati cycle 8 window (pauses possible)
 ढैया (कंटक एवं अष्टम)	Dhaiya (Kantaka and Ashtama)
 (व) = शनि वक्री होकर उस राशि में लौटा। अष्टकवर्ग में शनि के भिन्नाष्टक एवं सर्वाष्टक के अंक: अधिक अंक वाली राशि में शनि का भ्रमण अपेक्षाकृत सहज माना जाता है।	(R) = Saturn returned to that sign while retrograde. Ashtakavarga points are Saturn's bhinnashtaka and the sarvashtaka: Saturn's transit is considered easier through a sign with more points.
 आंतरिक वृत्त: जन्म (लग्न) कुंडली · मध्य वृत्त: चंद्र कुंडली · बाह्य वृत्त: सूर्य कुंडली · अंक = राशि क्रमांक	Inner ring: birth (lagna) chart · middle ring: Moon chart · outer ring: Sun chart · number = sign number

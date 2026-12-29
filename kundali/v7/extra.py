@@ -650,71 +650,74 @@ def _fb_key(tok):
 
 
 def _fb_key2(bh):
-    """Ticks belong to the chart, so they stay whatever other reports this browser unlocks later."""
+    """Legacy shared-chart key; retained only for cleanup/testing, never read by the current feedback store."""
     import pay
     return 'kv3/v7fb2/' + hmac.new(pay._secret(), b'v7fb2|' + str(bh).encode(), hashlib.sha256).hexdigest()[:32]
 
 
-def _fb_read(st, tok, bh):
-    raw = st.get(_fb_key2(bh)) if bh else None
-    if not raw and tok:
-        raw = st.get(_fb_key(tok))
+def _fb_entitlement_key(pid, bh):
+    """Current feedback key: verified paid entitlement AND chart. No raw token/payment ID in the object path."""
+    import pay
+    if not isinstance(pid, str) or not 0 < len(pid) <= 128 or pid.startswith("free_") or not isinstance(bh, str) or not bh:
+        return None
+    material = json.dumps([pid, bh], separators=(",", ":")).encode()
+    return 'kv3/v7fb2/entitlement/' + hmac.new(pay._secret(), b'v7fb-entitlement-v1|' + material, hashlib.sha256).hexdigest()[:32]
+
+
+def _fb_read(st, pid, bh):
+    key = _fb_entitlement_key(pid, bh)
+    raw = st.get(key) if key else None
     if raw:
         import upi
         try:
-            if time.time() - int(json.loads(raw).get("ts", 0)) >= upi.FEEDBACK_TTL:
+            j = json.loads(raw)
+            if time.time() - int(j.get("ts", 0)) >= upi.FEEDBACK_TTL:
+                return None
+            if not hmac.compare_digest(str(j.get("h", "")), bh):
                 return None
         except (ValueError, TypeError, AttributeError):
             return None
     return raw
 
 
-def save_feedback(tok, bh, matches, failed=None):
+def save_feedback(pid, bh, matches, failed=None):
     import upi
+    key = _fb_entitlement_key(pid, bh)
+    if not key:
+        return False
     st = upi.store()
     if not st:
         return False
     if not matches and not failed:
-        keys = {_fb_key2(bh), _fb_key(tok)}
-        items = [b for key in keys for b in st.list(key) if b['pathname'] == key]
+        items = [b for b in st.list(key) if b['pathname'] == key]
         if items:
             st.delete(items)
         return True
     body = json.dumps({'h': bh, 'matches': (matches or [])[:20], 'failed': (failed or [])[:20], 'ts': int(time.time())}, ensure_ascii=False).encode()
-    return st.put(_fb_key2(bh), body, 'application/json', overwrite=True)
+    return st.put(key, body, 'application/json', overwrite=True)
 
 
-def load_feedback(tok, bh):
+def _load_entitlement_feedback(pid, bh, field):
     import upi
-    st = upi.store()
-    if not st or not (tok or bh):
+    if not _fb_entitlement_key(pid, bh):
         return []
-    raw = _fb_read(st, tok, bh)
+    st = upi.store()
+    if not st:
+        return []
+    raw = _fb_read(st, pid, bh)
     if not raw:
         return []
     try:
-        j = json.loads(raw.decode() if isinstance(raw, bytes) else raw)
-    except Exception:
+        j = json.loads(raw)
+        return list(j.get(field) or [])[:20]
+    except (ValueError, TypeError, AttributeError):
         _skipped()
         return []
-    if j.get('h') and bh and not hmac.compare_digest(str(j.get('h')), str(bh)):
-        return []
-    return list(j.get('matches') or [])
 
 
-def load_failed(tok, bh):
-    import upi
-    st = upi.store()
-    if not st or not (tok or bh):
-        return []
-    raw = _fb_read(st, tok, bh)
-    if not raw:
-        return []
-    try:
-        j = json.loads(raw.decode() if isinstance(raw, bytes) else raw)
-    except Exception:
-        _skipped()
-        return []
-    if j.get('h') and bh and not hmac.compare_digest(str(j.get('h')), str(bh)):
-        return []
-    return list(j.get('failed') or [])
+def load_feedback(pid, bh):
+    return _load_entitlement_feedback(pid, bh, "matches")
+
+
+def load_failed(pid, bh):
+    return _load_entitlement_feedback(pid, bh, "failed")

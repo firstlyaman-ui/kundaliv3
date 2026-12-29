@@ -57,6 +57,12 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.route("**/*", intercept)
     page.goto(origin)
+    assert page.locator("#sheet").evaluate("e=>e.inert") and page.locator("#pay").evaluate("e=>e.inert")
+    assert page.locator("#sheet").get_attribute("aria-hidden") == "true"
+    assert page.locator("#pay").get_attribute("aria-hidden") == "true"
+    page.click("#go")
+    assert page.locator("#name").evaluate("e=>e===document.activeElement")
+    assert page.locator("#name").get_attribute("aria-invalid") == "true"
     assert not page.get_by_role("textbox", name="Partner's name").count()
     assert page.locator("#p_name").is_disabled()
     page.click("#ptog")
@@ -74,6 +80,20 @@ with sync_playwright() as pw:
     assert page.locator("#manual").is_hidden()
     page.click("#go")
     page.wait_for_selector("#sheet.on")
+    assert not page.locator("#sheet").evaluate("e=>e.inert")
+    assert page.locator("#main").evaluate("e=>e.inert")
+    assert page.locator("#pdf").get_attribute("aria-label") == "Download or print PDF"
+    page.click("#findbtn")
+    page.wait_for_selector("#findbar", state="visible")
+    stool, findbar, frame = [page.locator(sel).bounding_box() for sel in (".stool", "#findbar", ".frame")]
+    assert stool and findbar and frame
+    assert findbar["y"] >= stool["y"] + stool["height"] - 1
+    assert frame["y"] >= findbar["y"] + findbar["height"] - 1
+    page.press("#findq","Escape")
+    assert page.locator("#findbar").is_hidden() and page.locator("#sheet").get_attribute("aria-hidden") == "false"
+    page.click("#close")
+    assert page.locator("#sheet").evaluate("e=>e.inert")
+    assert not page.locator("#main").evaluate("e=>e.inert")
     assert names and all(r.method=="POST" and "?" not in r.url for r in names)
     assert reports[0]["tz_name"] == "Europe/London" and reports[0]["lat"] == 51.51
     assert reports[0]["lon"] == -0.12 and "partner" not in reports[0]
@@ -100,6 +120,9 @@ with sync_playwright() as pw:
     page.fill("#pplace","London")
     page.click("#pgo")
     assert "suggestions" in page.inner_text("#perr")
+    page.fill("#pplace","")
+    page.click("#pgo")
+    assert "suggestions" in page.inner_text("#perr")  # no silent fallback after edit
     page.press("#t-pan","ArrowRight")
     assert page.locator("#t-ask").get_attribute("aria-selected") == "true"
     assert page.locator("#t-ask").evaluate("e=>e===document.activeElement")
@@ -119,6 +142,12 @@ with sync_playwright() as pw:
     page.click("#send")
     page.get_by_text("Sample reply").wait_for()
     assert len(shared)==1 and shared[0]["messages"][-1]["content"]=="Which houses?"
+    page.fill("#bt","17:31")
+    assert page.locator("#whoout").is_hidden()
+    assert page.locator("#send").is_disabled()
+    assert page.locator("#aiConsent").is_disabled() and not page.locator("#aiConsent").is_checked()
+    assert page.locator("#dl").is_disabled() and page.locator("#share").is_disabled()
+    assert len(shared)==1
     # Opt-in JSON response from a real unlocked report, then the actual one-time Ask handoff.
     real_reports = True
     body = dict(name="Site Check", date="2000-01-01", time="16:18:25", place="Delhi",

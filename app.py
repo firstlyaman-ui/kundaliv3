@@ -175,7 +175,7 @@ class LifeEvent(BaseModel):
     certainty: str | None = Field(default=None, pattern=r"^(sure|fairly|approx)$")
 
 class FeedbackTick(BaseModel):
-    """V7 only: a past window the buyer ticked as matching their life. Stored against the unlock token only."""
+    """V7 only: a past window the buyer ticked as matching their life. Stored against a verified paid entitlement and chart only."""
     kind: str = Field(pattern=r"^(marriage|job|child|property|move|education|parent|health|father|mother|siblings|children|income|lean)$")
     year: int = Field(ge=1800, le=2100)
     month: int | None = Field(default=None, ge=1, le=12)
@@ -335,6 +335,18 @@ def _unlocked(req: Request, r=None):
     if r is None: return bool(grants)
     return _is_full(_serve_ver(r.ver, grants), grants)
 
+def _feedback_entitlement(req: Request, r):
+    """Verified, chart-bound Life Book payment ID. Free coupons share deterministic IDs, so never persist their feedback."""
+    keys = pay.bind_keys(r)
+    for tok in _tokens(req):
+        payload = pay._open(tok, "unlock")
+        pid = payload.get("pid") if payload else None
+        if (isinstance(pid, str) and 0 < len(pid) <= 128
+                and not pid.startswith("free_") and pay.token_ver(tok, keys) == "v7"):
+            return pid
+    return None
+
+
 def _block(h, start):
     """Return the balanced <div>...</div> starting at index start."""
     i, depth = start, 0
@@ -397,17 +409,16 @@ def _with_unlock(html, L, product, titles=None):
 
 
 def _v7_feedback(inp, r, request):
-    """Merge token-stored ticks with any ticks in the request. No birth details are stored."""
+    """Merge entitlement-scoped ticks with any ticks in the request. No birth details are stored."""
     if r.feedback is not None or r.failed is not None:
         # This rebuild has the user's complete selection, including cleared ticks.
         return inp
     try:
         from kundali.v7.extra import load_feedback, load_failed
-        tok = request.headers.get("X-Unlock-Token") or ""
+        pid = _feedback_entitlement(request, r) if _unlocked(request, r) else None
         bh = pay.bind_hash(r)
-        ok = _unlocked(request, r)   # ticks are read back only for a browser that holds this chart's unlock
-        stored = load_feedback(tok, bh) if ok else []
-        stored_failed = load_failed(tok, bh) if ok else []
+        stored = load_feedback(pid, bh) if pid else []
+        stored_failed = load_failed(pid, bh) if pid else []
     except Exception:
         logging.getLogger("kv3").warning("saved life-event ticks could not be read; using the request only", exc_info=True)
         stored, stored_failed = [], []
@@ -491,13 +502,13 @@ def v7_feedback(body: V7FeedbackReq, request: Request):
         return JSONResponse({"error": "not_v7"}, 400, headers=NOSTORE)
     if not _unlocked(request, r):
         return JSONResponse({"error": "locked", "detail": "Unlock the Life Book to send matches."}, 402, headers=NOSTORE)
-    tok = request.headers.get("X-Unlock-Token") or ""
+    pid = _feedback_entitlement(request, r)
     matches = [m.model_dump() for m in (body.matches or [])][:20]
     failed = [m.model_dump() for m in (body.failed or [])][:20]
     from kundali.v7.extra import save_feedback
     stored = False
     try:
-        stored = bool(save_feedback(tok, pay.bind_hash(r), matches, failed=failed))
+        stored = bool(save_feedback(pid, pay.bind_hash(r), matches, failed=failed)) if pid else False
     except Exception:
         logging.getLogger("kv3").warning("life-event ticks not saved", exc_info=True)
         stored = False
