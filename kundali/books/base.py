@@ -21,5 +21,6 @@ def prepare(inp, L, now=None, computed=None):
             q = dict(inp, Y=used.year, M=used.month, D=used.day, h=used.hour, mi=used.minute, s=used.second)
             computed = compute(q, now)
         F = computed[3]
+        F.marital_status = "unspecified" if getattr(F,"child",False) else (inp.get("marital_status") or "unspecified")
         R = Reading(F, E, inp.get('gender', 'M'), now)
     return inp, E, F, R

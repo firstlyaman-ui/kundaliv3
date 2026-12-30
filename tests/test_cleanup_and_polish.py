@@ -17,14 +17,14 @@ c = TestClient(app.app)
 for p in ("/v9", "/v10x", "/v9.5"):
     r = c.get(p, follow_redirects=False); check(f"{p} (an old product page) redirects permanently to /v6", r.status_code == 301 and r.headers.get("location") == "/v6")
 check("/v6 and /v7 pages load", c.get("/v6").status_code == 200 and c.get("/v7").status_code == 200)
-check("BUILD has only the three live products", set(app.BUILD) == {"v6", "v7", "v8"})
+check("BUILD retains historical report engines", set(app.BUILD) == {"v6", "v7", "v8"})
 check("/v8 and /diary pages load", c.get("/v8").status_code == 200 and c.get("/diary").status_code == 200)
 for src in ("build_plain", "build_detail", "build_classic", "build_book", "build_part_plain"):
     check(f"app.py no longer imports {src}", src not in open(os.path.join(ROOT, "app.py"), encoding="utf-8").read().split("BUILD =")[0])
 check("web/parts (stale index fragments) is gone", not os.path.exists(os.path.join(ROOT, "web", "parts")))
 body = dict(name="T", gender="M", date="1990-05-17", time="10:30", place="Lucknow", lat=26.85, lon=80.95, tz=5.5, lang="en")
 for v in ("v6", "v7", "v9", "legacy", "x"):
-    r = c.post("/api/report", json=dict(body, ver=v)); check(f"report request for name {v!r} works", r.status_code == 200 and "kv3lock" in r.text)
+    r = c.post("/api/report", json=dict(body, ver=v)); check(f"report request for name {v!r} works", r.status_code == 200 and ("no longer available" in r.text if v=="v7" else "kv3lock" in r.text))
 # install support
 m = c.get("/manifest.webmanifest"); check("manifest is served", m.status_code == 200 and m.json()["short_name"] == "kundali.lifebook" and len(m.json()["icons"]) == 3)
 for n in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):

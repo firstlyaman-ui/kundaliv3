@@ -18,14 +18,17 @@ def pay_config():
                                  "name": upi.payee() or None, "uri": upi.upi_uri()},
                          "coupons": upi.store() is not None,
                          "amount": pay.PRICE_PAISE, "currency": "INR", "label": _BTN[pay.SALE_VER], "per_version": True,
-                         "prices": {k: upi.amt(v) for k, v in pay.PRICES.items()}}, headers=NOSTORE)
+                         "prices": {k: upi.amt(v) for k, v in pay.PRICES.items() if k in pay.ON_SALE}}, headers=NOSTORE)
 
 # ---- product (all on the server) ----
-PRODUCTS = tuple(pay.PRICES)          # on sale: the complete report and the life book
+PRODUCTS = pay.ON_SALE  # Life Book is retired; historical tokens remain valid.
+def _sale_product(product):
+    return (product or "").strip().lower()
 def _effective(product, r, request, proof_ids=()):
     """(product, error). Each version is its own product with its own price. Someone who already holds this
     version for this chart has nothing to buy; holding another version changes nothing."""
-    product = pay.canon(product)
+    product = _sale_product(product)
+    if product == "v7": return None, "retired_product"
     if product not in PRODUCTS: return None, "bad_product"
     if r is not None and product in _grants(request, r): return None, "already_" + product
     return product, None
@@ -71,7 +74,8 @@ def pay_demo(r: ReportReq, product: str = Query("v6", max_length=8)):
     """DEMO only (no Razorpay keys configured): no money is charged. Disabled once keys exist."""
     if not upi.demo_allowed():
         return JSONResponse({"error": "not_demo"}, 403, headers=NOSTORE)
-    product = pay.canon(product)
+    product = _sale_product(product)
+    if product == "v7": return JSONResponse({"error": "retired_product"}, 400, headers=NOSTORE)
     if product not in PRODUCTS: return JSONResponse({"error": "bad_product"}, 400, headers=NOSTORE)
     ver = pay.canon(product)
     tok, exp = pay.issue_unlock(pay.bind_hash(r), "demo_" + os.urandom(6).hex(), ver)
@@ -119,7 +123,7 @@ def coupon_check(c: CouponReq, request: Request):
                          "free": p == 0, "label": (f'{terms["value"]}% off' if terms["type"] == "percent" else f'₹{terms["value"]} off'),
                          "expires": terms.get("expires"),
                          "upi_uri": upi.upi_uri(p, prod) if p else None}, headers=NOSTORE)
-PROD_MSG = {"bad_product": "This product is not on sale.", **{"already_" + k: "This report is already unlocked for this chart." for k in pay.PRICES}}
+PROD_MSG = {"retired_product": "Life Book is no longer sold. Existing purchases can still be reopened.", "bad_product": "This product is not on sale.", **{"already_" + k: "This report is already unlocked for this chart." for k in pay.PRICES}}
 
 class QuoteReq(BaseModel):
     report: ReportReq
@@ -176,7 +180,8 @@ def coupon_free(f: FreeReq, request: Request):
 def upi_qr(coupon: str = Query("", max_length=40), q: str = Query("", max_length=600), product: str = Query("", max_length=8)):
     """?q=<signed quote> (any product; the amount inside was computed and signed by the server) or, without q,
     the selected product from ?product= (default: the Complete Kundali Report), optionally with ?coupon=."""
-    prod = pay.canon(product) if product else pay.SALE_VER
+    prod = _sale_product(product) if product else pay.SALE_VER
+    if prod not in PRODUCTS: return JSONResponse({"error": "retired_product" if prod == "v7" else "bad_product"}, 400, headers=NOSTORE)
     if q:
         qt = pay.open_quote(q)
         if not qt: return JSONResponse({"error": "bad_quote"}, 400, headers=NOSTORE)
@@ -200,6 +205,9 @@ class UpiReq(BaseModel):
     proof_ids: list[str] = Field(default_factory=list, max_length=5)
 @router.post("/api/upi/request")
 def upi_request(u: UpiReq, request: Request):
+    if _sale_product(u.product) not in PRODUCTS:
+        err = "retired_product" if _sale_product(u.product) == "v7" else "bad_product"
+        return JSONResponse({"error": err, "detail": PROD_MSG[err]}, 400, headers=NOSTORE)
     if not u.consent:
         return JSONResponse({"error": "consent", "detail": "Please tick the box to agree to the Terms, Privacy and Refund policy."}, 400, headers=NOSTORE)
     why = upi.status_info()

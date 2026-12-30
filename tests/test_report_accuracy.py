@@ -38,7 +38,7 @@ class Accuracy(unittest.TestCase):
                          [False, True])
 
     def test_yoga_paragraphs(self):
-        for file in ('kundali/classic/report.py','kundali/report.py'):
+        for file in ('kundali/report.py',):
             lines=(ROOT/file).read_text().splitlines()
             line=next(l.strip() for l in lines if "y=X['yoga']" in l)
             statement=ast.parse(line).body[1]

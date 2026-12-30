@@ -6,7 +6,7 @@ import os, sys, subprocess, shutil, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BROWSER = {"test_audit_browser.py", "test_v7_sheet_toggle.py", "test_unlock_reopen.py"}
+BROWSER = {"test_audit_browser.py", "test_v7_sheet_toggle.py", "test_unlock_reopen.py", "test_marital_status_browser.py"}
 only = [a for a in sys.argv[1:] if not a.startswith("-")]
 
 def run(cmd, name):

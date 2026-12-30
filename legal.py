@@ -43,7 +43,7 @@ TERMS = f"""<p><b>{SERVICE} is for entertainment and general information only.</
 <h2>4. Your details</h2>
 <p>You are responsible for the details you enter; a different birth time or place gives a different report. Enter only your own details, or those of someone who agreed.</p>
 <h2>5. Payment</h2>
-<p>The price in Indian rupees is shown before you pay and includes all taxes. A payment unlocks one report for the birth details you entered, on the device you used, as shown at checkout. See <a href="/refund">Refunds</a>.</p>
+<p>Basic Kundali / Janma Patrika (₹599) and Life Diary (₹499) are the two reports available for new purchases. The previous Life Book is no longer sold; existing valid unlocks and pending payment confirmations remain supported. The price in Indian rupees is shown before you pay and includes all taxes. A payment unlocks one report for the birth details you entered, on the device you used, as shown at checkout. See <a href="/refund">Refunds</a>.</p>
 <h2>6. Content</h2>
 <p>The report text and design belong to {SERVICE}. You may keep and print your own report. Please do not copy, resell or scrape the service. The software is open source: see the <a href="/licence">licence</a>.</p>
 <h2>7. Changes and law</h2>
@@ -56,6 +56,7 @@ REFUND = f"""<p>A report is digital and is delivered as soon as you pay, so a pa
 PRIVACY = f"""<p>The short version: we do not keep your birth details.</p>
 <h2>What we do with your details</h2>
 <ul><li><b>Birth details:</b> used in memory to build your report and discarded when it is sent back. We do not store them or the report.</li>
+<li><b>Optional marital status:</b> adults may leave it blank or choose a status to make the report wording relevant. It does not alter the birth chart, payment or access token. It is processed only for the report and is not stored by the server; saved profiles and purchased reports retain the chosen setting locally in your own browser. Children receive no adult marital context.</li>
 <li><b>Saved profiles:</b> if you choose to save a profile, it stays in your own browser. Clear it from your browser at any time.</li>
 <li><b>Unlock:</b> after payment, a signed unlock token and the details of the report you unlocked are kept in your own browser, so the report opens again after a refresh or an update. The browser keeps up to 12 recent reports and 12 unlock tokens. Use “Remove personal data” to erase local records. Keep your payment reference first. Access does not transfer automatically. If you lose it, contact support with your payment ID or UTR for a purchase check.</li></ul>
 <h2>Life Book feedback</h2>

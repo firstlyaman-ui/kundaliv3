@@ -27,26 +27,21 @@ os.environ["ADMIN_PASSWORD"] = secrets.token_hex(8)
 os.environ["PAYMENT_MODE"] = "demo"
 os.environ.pop("UPI_ID", None)
 
-port = free_port()
-env = os.environ.copy()
-env["PYTHONPATH"] = str(ROOT)
-proc = subprocess.Popen(
-    [sys.executable,
-     "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
-    cwd=str(ROOT), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-)
-base = f"http://127.0.0.1:{port}"
-try:
-    import urllib.request
-    for _ in range(40):
-        try:
-            urllib.request.urlopen(base + "/api/pay/config", timeout=1)
-            break
-        except Exception:
-            time.sleep(0.25)
-    else:
-        raise SystemExit("server did not start")
+# Exercise the actual FastAPI responses through browser interception, so the
+# same tests can run in CI where random loopback ports are restricted.
+from fastapi.testclient import TestClient
+from app import app as application
+base = "https://testserver"
+client = TestClient(application, base_url=base)
+def intercept(route):
+    req = route.request
+    if not req.url.startswith(base + "/"):
+        return route.abort()
+    res = client.request(req.method, req.url, content=req.post_data_buffer,
+                         headers={k:v for k,v in req.headers.items() if k.startswith("x-") or k in ("content-type", "origin", "referer", "cookie")})
+    route.fulfill(status=res.status_code, body=res.content, headers=dict(res.headers))
 
+try:
     from playwright.sync_api import sync_playwright
     # Google Chrome where installed, otherwise the Chromium that Playwright downloads
     CHROME = dict(headless=True)
@@ -68,7 +63,7 @@ try:
         assert page.locator("#lat").input_value() == "26.8467"
         assert page.locator("#lon").input_value() == "80.9462"
         assert page.locator("#tz").input_value() == "Asia/Kolkata"
-        page.locator('[data-seg=ver] button[data-v=v7]').click()
+        page.locator('[data-seg=ver] button[data-v=v8]').click()
         if lang != "en":
             page.locator(f'[data-seg=lang] button[data-v={lang}]').click()
         page.locator("#go").click()
@@ -104,11 +99,12 @@ try:
         browser = p.chromium.launch(**CHROME)
         context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         page = context.new_page()
+        page.route("**/*", intercept)
         fill_and_open(page, "en")
         page.wait_for_function(LOADED, timeout=120000)
         unlock(page)
         full = sheet(page)
-        check("demo unlock shows the full Life Book", not full["lock"], str(full))
+        check("demo unlock shows the full Life Diary", not full["lock"], str(full))
 
         # refresh: the same report opens again, unlocked, with nothing typed
         page.reload(wait_until="domcontentloaded")
@@ -150,10 +146,6 @@ try:
         page.screenshot(path=str(SHOT), full_page=False)
         browser.close()
 finally:
-    proc.send_signal(signal.SIGINT)
-    try:
-        proc.wait(timeout=10)
-    except Exception:
-        proc.kill()
+    client.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} failed: " + ", ".join(fails))
 sys.exit(1 if fails else 0)

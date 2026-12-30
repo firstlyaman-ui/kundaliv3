@@ -45,9 +45,13 @@ cfg = c.get("/api/pay/config").json()
 check("config: Razorpay and UPI both on, no free demo", cfg["methods"] == {"upi": True, "razorpay": True} and not cfg["demo"])
 check("config: only the public key id is sent to the browser", cfg["key_id"] == "rzp_test_standin" and KS not in json.dumps(cfg))
 
-o = c.post("/api/pay/order?product=v7", json=R).json()
-check("order: created with the server's price for the Life Book", sent and sent[-1]["body"]["amount"] == pay.PRICES["v7"], o)
-check("order: Razorpay is called with the secret on the server only", sent[-1]["auth"] == ("rzp_test_standin", KS) and KS not in json.dumps(o))
+check("retired V7 order refused before the provider call", c.post("/api/pay/order?product=v7", json=R).status_code == 400 and not sent)
+o6 = c.post("/api/pay/order?product=v6", json=R).json()
+check("order: created at server Basic Kundali price", sent and sent[-1]["body"]["amount"] == pay.PRICES["v6"], o6)
+check("order: Razorpay is called with the secret on the server only", sent[-1]["auth"] == ("rzp_test_standin", KS) and KS not in json.dumps(o6))
+# Emulate an order received before retirement, without making a new provider order.
+import time
+o = {"order_id": "legacy_order", "order_token": pay._sign({"o":"legacy_order","h":pay.bind_hash(app.ReportReq(**R)),"c":"","p":"v7","exp":int(time.time())+60}, "order")}
 
 def sig(order_id, pid, key=KS): return hmac.new(key.encode(), f"{order_id}|{pid}".encode(), hashlib.sha256).hexdigest()
 pid = "pay_" + secrets.token_hex(6)

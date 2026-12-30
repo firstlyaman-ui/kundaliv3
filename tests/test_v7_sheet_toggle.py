@@ -1,4 +1,4 @@
-"""The home-page report sheet must work end to end in a real browser (iframe srcdoc + CSP): the Life Book preview
+"""The home-page report sheet must work end to end in a real browser (iframe srcdoc + CSP): the Life Diary preview
 opens, the demo unlock shows the full book, the language buttons reload it, and the other versions open in the sheet.
 Uses a generic Lucknow chart. Demo unlock only. Never prints secrets.
 Run: python tests/test_v7_sheet_toggle.py (needs: pip install playwright && playwright install chromium)
@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-SHOT = Path(os.environ.get("KV3_SHOT_DIR", tempfile.gettempdir())) / "kv3-v7-detailed-390.png"
+SHOT = Path(os.environ.get("KV3_SHOT_DIR", tempfile.gettempdir())) / "kv3-v8-detailed-390.png"
 fails = []
 
 def check(name, cond, extra=""):
@@ -27,26 +27,21 @@ os.environ["ADMIN_PASSWORD"] = secrets.token_hex(8)
 os.environ["PAYMENT_MODE"] = "demo"
 os.environ.pop("UPI_ID", None)
 
-port = free_port()
-env = os.environ.copy()
-env["PYTHONPATH"] = str(ROOT)
-proc = subprocess.Popen(
-    [sys.executable,
-     "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
-    cwd=str(ROOT), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-)
-base = f"http://127.0.0.1:{port}"
-try:
-    import urllib.request
-    for _ in range(40):
-        try:
-            urllib.request.urlopen(base + "/api/pay/config", timeout=1)
-            break
-        except Exception:
-            time.sleep(0.25)
-    else:
-        raise SystemExit("server did not start")
+# Exercise the actual FastAPI responses through browser interception, so the
+# same tests can run in CI where random loopback ports are restricted.
+from fastapi.testclient import TestClient
+from app import app as application
+base = "https://testserver"
+client = TestClient(application, base_url=base)
+def intercept(route):
+    req = route.request
+    if not req.url.startswith(base + "/"):
+        return route.abort()
+    res = client.request(req.method, req.url, content=req.post_data_buffer,
+                         headers={k:v for k,v in req.headers.items() if k.startswith("x-") or k in ("content-type", "origin", "referer", "cookie")})
+    route.fulfill(status=res.status_code, body=res.content, headers=dict(res.headers))
 
+try:
     from playwright.sync_api import sync_playwright
     # Google Chrome where installed, otherwise the Chromium that Playwright downloads
     CHROME = dict(headless=True)
@@ -68,7 +63,7 @@ try:
         assert page.locator("#lat").input_value() == "26.8467"
         assert page.locator("#lon").input_value() == "80.9462"
         assert page.locator("#tz").input_value() == "Asia/Kolkata"
-        page.locator('[data-seg=ver] button[data-v=v7]').click()
+        page.locator('[data-seg=ver] button[data-v=v8]').click()
         if lang != "en":
             page.locator(f'[data-seg=lang] button[data-v={lang}]').click()
         page.locator("#go").click()
@@ -104,14 +99,15 @@ try:
         browser = p.chromium.launch(**CHROME)
         context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         page = context.new_page()
+        page.route("**/*", intercept)
         fill_and_open(page, "en")
         page.wait_for_function(LOADED, timeout=120000)
         check("preview sheet is open", page.locator("#sheet.on").count() == 1)
         pre = sheet(page)
-        check("Life Book preview shows the lock box", pre["lock"], str(pre))
+        check("Life Diary preview shows the lock box", pre["lock"], str(pre))
         unlock(page)
         full = sheet(page)
-        check("demo unlock shows the full Life Book", not full["lock"] and full["n"] > pre["n"] * 2, f"{pre['n']} -> {full['n']}")
+        check("demo unlock shows the full Life Diary", not full["lock"] and full["n"] > pre["n"] * 2, f"{pre['n']} -> {full['n']}")
 
         # language buttons on the sheet reload the full book in that language
         for lang, label in (("hi", "HI"), ("hl", "HL"), ("bi", "Both"), ("en", "EN")):
@@ -122,21 +118,17 @@ try:
             ok = not st["lock"] and (st["deva"] if lang in ("hi", "bi") else st["latin"])
             check(f"{label}: full book reloads in that language", ok, str(st))
 
-        # the other versions still open in the sheet (as previews: the demo token is for the Life Book only)
-        for ver, label in (("v6", "Complete Kundali"), ("v8", "Life Diary"), ("v7", "Life Book")):
+        # the other versions still open in the sheet (as previews: the demo token is for the Life Diary only)
+        for ver, label in (("v6", "Basic Kundali"), ("v8", "Life Diary")):
             mark(page)
             page.evaluate(f"document.querySelector('[data-seg=ver2] button[data-v={ver}]').click()")
             page.wait_for_function(fresh(LOADED), timeout=120000)
             check(f"{label} tab loads a report in the sheet", sheet(page)["n"] > 200)
-        check("Life Book is still unlocked after visiting the other tabs", not sheet(page)["lock"])
+        check("Life Diary is still unlocked after visiting the other tabs", not sheet(page)["lock"])
         SHOT.parent.mkdir(parents=True, exist_ok=True)
         page.screenshot(path=str(SHOT), full_page=False)
         browser.close()
 finally:
-    proc.send_signal(signal.SIGINT)
-    try:
-        proc.wait(timeout=10)
-    except Exception:
-        proc.kill()
+    client.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} failed: " + ", ".join(fails))
 sys.exit(1 if fails else 0)

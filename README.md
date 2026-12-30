@@ -1,7 +1,7 @@
 # kundali.lifebook
 
 Vedic birth-chart (kundali) web app: calculates a chart, shows free tools (Panchang, matching and more), and sells
-two reports, the complete kundali report and the life book. Payments are manual UPI by default, with Razorpay ready
+two reports, Basic Kundali / Janma Patrika (V6, ₹599) and Life Diary (V8, ₹499). The retired Life Book (V7) remains accessible only to existing purchases. Payments are manual UPI by default, with Razorpay ready
 to switch on (see [PAYMENTS.md](PAYMENTS.md)).
 
 The live site is deployed from the **`lifebook-live`** branch. `master` holds an older version of the app.

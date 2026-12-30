@@ -48,21 +48,17 @@ check("race: 6 parallel approvals never exceed limit 1", out.count("ok") <= 1 an
 p = req(None)
 check("no coupon: approve ok, no use", upi.decide(p, "approved")[0] == "ok")
 
-# admin page + route, through a real local server
-import subprocess, time, requests as rq
+# admin page + route through the real ASGI app (no loopback port needed in CI).
+from fastapi.testclient import TestClient
+import app
 assert upi.save_coupon("LIM3", "flat", 51, max_uses=1) == "ok"
 x, y = req("LIM3"), req("LIM3")
 assert upi.decide(x, "approved")[0] == "ok"
-port = 8000 + secrets.randbelow(900)
-srv = subprocess.Popen([sys.executable, "-m", "uvicorn", "app:app", "--port", str(port), "--log-level", "warning"], cwd=ROOT, env=os.environ)
-try:
-    base = f"http://127.0.0.1:{port}"
-    for _ in range(100):
-        try: rq.get(base + "/admin", timeout=1); break
-        except Exception: time.sleep(0.3)
-    s_ = rq.Session(); H = {"origin": base}
+base = "http://testserver"
+H = {"origin": base}
+with TestClient(app.app, base_url=base) as s_:
     tok = re.search(r'name="csrf" value="([^"]+)"', s_.get(base + "/admin").text)[1]
-    r = s_.post(base + "/admin/login", data={"password": pw, "csrf": tok}, headers=H, allow_redirects=False)
+    r = s_.post(base + "/admin/login", data={"password": pw, "csrf": tok}, headers=H, follow_redirects=False)
     check("admin login", r.status_code == 303)
     page = s_.get(base + "/admin").text
     check("list shows limit warning", "Coupon LIM3 is at its use limit (1/1)" in page and "remaining ₹51" in page)
@@ -73,6 +69,4 @@ try:
     r = s_.post(base + "/admin/decide", data={"id": y, "action": "reject", "f": "pending", "csrf": tok}, headers=H)
     check("route: reject works, no use", "rejected" in r.text and upi.coupon_uses("LIM3") == 1)
     check("no warning on decided request", "LIM3 is at its use limit" not in s_.get(base + "/admin?f=all").text)
-finally:
-    srv.terminate()
 print(f"\n{len(fails)} failed" if fails else "\nALL PASSED"); sys.exit(1 if fails else 0)

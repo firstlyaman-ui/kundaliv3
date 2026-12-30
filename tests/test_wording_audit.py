@@ -35,7 +35,12 @@ check("friendship is stated one way", "natural friends" not in v7)
 check("no career jargon in the Life Book", "Amatyakaraka" not in v7 and "(D10)" not in v7)
 check("diary verb agrees with two planets", "Saturn and Rahu sits" not in v8 and "शनि और राहु बैठा है" not in T["v8", "hi"])
 check("diary lists ruled houses as a sentence", not re.search(r"it rules [^,.]*; ", v8))
-check("Jupiter's backward return is marked", "returns for a few months while moving backwards (R)" in v6)
+# Revised Basic deliberately omits the old transit table. Preserve the real
+# backward-ingress regression with the underlying calculation, not stale copy.
+jupiter = comp[2]["Jupiter"]
+check("Jupiter's backward return is retained in calculated ingress data",
+      any((a-b)%12 == 1 for _,a,b in jupiter) and
+      all((b-a)%12 in (1,11) for _,a,b in jupiter))
 check("no sentence repeated more than three times in the Life Book",
       max(__import__("collections").Counter(s.strip() for s in v7.split("\n") if len(s.strip()) > 60).values()) <= 3)
 print(f"{len(fails)} FAILED" if fails else "all passed"); sys.exit(1 if fails else 0)

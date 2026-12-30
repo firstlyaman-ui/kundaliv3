@@ -106,7 +106,7 @@ with sync_playwright() as pw:
     page.wait_for_selector("#sheet.on")
     for key in ("life","events","v7_calc"):
         assert reports[-1][key] == stored[key]
-    for group, value in (("lang2", "hi"), ("ver2", "v6"), ("ver2", "v7")):
+    for group, value in (("lang2", "hi"), ("ver2", "v6")):
         with page.expect_response(origin+"/api/report"):
             page.locator(f'[data-seg="{group}"] button[data-v="{value}"]').click()
         page.wait_for_selector("#load:not(.on)", state="attached")
@@ -116,6 +116,11 @@ with sync_playwright() as pw:
                 assert key not in reports[-1]
             else:
                 assert reports[-1][key] == stored[key]
+    page.click("#close")
+    page.click("#unlockslist button")
+    page.wait_for_selector("#sheet.on")
+    for key in ("life","events","v7_calc"):
+        assert reports[-1][key] == stored[key]
     page.goto(origin+"/tools#pan")
     page.fill("#pplace","London")
     page.click("#pgo")

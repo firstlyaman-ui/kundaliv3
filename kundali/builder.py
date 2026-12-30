@@ -1,8 +1,8 @@
 """The one place every paid report is built.
 
-The three products stay separate (people buy them separately):
+Two new-sale reports with a shared plain-language reading and an optional technical appendix:
   v6  Complete Kundali  (kundali.combined.merge)
-  v7  Life Book         (kundali.books.build)
+  v7  Life Book         (historical access only)
   v8  Life Diary        (kundali.books.build)
 Every route that needs a report (the reader, the PDF, the calendar) calls make_report, so language handling and
 the list of products live here once instead of being repeated at each route."""
@@ -21,11 +21,12 @@ def html_to_hinglish(html: str) -> str:
     """Turn visible Devanagari text in a report into conversational Hinglish, leaving tags, styles, scripts and
     SVG untouched."""
     from .v7.authentic import hi_to_hinglish
+    html=html.replace("केवल हिंदी","Hinglish").replace("केवल हिन्दी","Hinglish")
     parts = re.split(r'(<style\b[^>]*>.*?</style>|<script\b[^>]*>.*?</script>|<[^>]+>)', html, flags=re.S | re.I)
     for i in range(0, len(parts), 2):
         if parts[i] and re.search(r'[ऀ-ॿ]', parts[i]):
             parts[i] = hi_to_hinglish(parts[i])
-    out = ''.join(parts)
+    out = ''.join(parts).replace('daॉktar','doctor').replace('Daॉktar','Doctor')
     return re.sub(r'<html\s+lang="hi"', '<html lang="en"', out, count=1)
 
 
@@ -52,10 +53,8 @@ def make_preview(ver, inp, L, now, comp):
     from .v7.tech import calc_context
     with calc_context(inp.get("v7_calc") if ver in BOOKS else None):
         if ver == "v6":
-            from .report import build_html
-            from .combined.merge import V6_PRINT_CSS, V6_TYPE_CSS, customer_words
-            html, _ = build_html(inp, "hi" if L == "hl" else L, now, comp, preview=True)
-            html = customer_words(html.replace("</head>", f"<style>{V6_PRINT_CSS}{V6_TYPE_CSS}</style></head>", 1))
+            from .combined.merge import build_basic_preview
+            html, _ = build_basic_preview(inp, "hi" if L == "hl" else L, now, comp)
             return apply_report_palette(html_to_hinglish(html) if L == "hl" else html, ver)
         from .books.base import prepare
         from .books import lifebook, diary

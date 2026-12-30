@@ -22,7 +22,7 @@ import logging
 logging.basicConfig(level=logging.INFO)
 from kundali.report import compute, norm_input
 from kundali.builder import BUILD, BOOKS, make_report, make_preview   # every paid report is built here
-# Three products are sold: "v6" (complete report), "v7" (life book) and "v8" (life diary). Any other name, or an old token, means the complete report (pay.canon).
+# Historical products (only v6/v8 sold): "v6" (complete report), "v7" (life book) and "v8" (life diary). Any other name, or an old token, means the complete report (pay.canon).
 
 app = FastAPI(title="kundali.lifebook", docs_url=None, redoc_url=None, openapi_url=None)
 NOSTORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
@@ -234,6 +234,7 @@ class ReportReq(Person):
     # Any name that is not a current product is read as the complete report (pay.canon), so old pages and tokens keep working.
     ver: str = Field(default="v6", pattern=r"^[a-z0-9.]{1,8}$")
     partner: Person | None = None
+    marital_status: Literal["unspecified", "unmarried", "married", "separated", "divorced", "widowed"] = "unspecified"  # optional life context, never part of the chart/payment identity
     time_sure: bool = False   # birth time from a record; enables D10/D7/D4/D12/D60. Not part of the chart fingerprint
     events: list[LifeEvent] | None = Field(default=None, max_length=6)   # V7 rectification events (optional)
     life: LifeAnswers | None = None                                      # V7 questionnaire (optional)
@@ -327,8 +328,27 @@ def _build(r: ReportReq, pages=None, *, request=None):
         inp["failed"] = [m.model_dump() for m in (r.failed or [])]
         inp["v7_calc"] = dict(r.v7_calc) if r.v7_calc else None
     now = _chart_now(inp, request)
+    birth = dt.date(inp["Y"], inp["M"], inp["D"])
+    def adult_on(day):
+        return (day.year - birth.year - ((day.month, day.day) < (birth.month, birth.day))) >= 18
+    adult = adult_on(now.date()) and adult_on(dt.date.today())
+    inp["marital_status"] = r.marital_status if adult else "unspecified"
+    if not adult:
+        # Retain the original request for payment identity, but never present adult relationship
+        # details in a child report. Historical questionnaires are still supported.
+        inp.pop("partner", None)
+        if "life" in inp:
+            inp["life"].pop("marital", None)
+            inp["life"].pop("children", None)
     inp = norm_input(inp)
     comp = compute(inp, now)
+    if getattr(comp[3], "child", False):
+        inp["marital_status"] = "unspecified"
+        inp.pop("partner", None)
+        if "life" in inp:
+            inp["life"].pop("marital", None)
+            inp["life"].pop("children", None)
+    comp[3].marital_status = inp["marital_status"]
     if request and request.headers.get("X-KV3-As-Of") and now < comp[0].local:
         raise HTTPException(422, "Choose a time after birth.")
     if getattr(comp[3], "cur_md", True) is None:   # the 120-year Vimshottari cycle (which starts part-way through the birth dasha) has ended
@@ -425,7 +445,7 @@ def _with_unlock(html, L, product, titles=None):
     head, body = html.split("<body>", 1)
     if titles is None:
         topics = {
-            "v6": [("Divisional charts", "वर्ग कुंडलियाँ"), ("Twelve houses", "बारह भाव"), ("Yogas", "योग"), ("Dasha tables", "दशा तालिकाएँ")],
+            "v6": [("Personality and strengths", "स्वभाव और खूबियाँ"), ("Work and money", "काम और धन"), ("Relationships and family", "रिश्ते और परिवार"), ("Five-year outlook", "आगामी पाँच साल")],
             "v7": [("Current periods", "वर्तमान दशाएँ"), ("Career and money", "काम और धन"), ("Relationships", "रिश्ते"), ("Year ahead", "आने वाला साल")],
             "v8": [("Your personality", "आपका व्यक्तित्व"), ("Life chapters", "जीवन के अध्याय"), ("Family", "परिवार"), ("Coming years", "आने वाले वर्ष")],
         }
@@ -434,6 +454,9 @@ def _with_unlock(html, L, product, titles=None):
          "hi": ("पूरी पत्रिका लॉक है", "सभी खंड, PDF डाउनलोड एवं ऑडियो।"),
          "hl": ("Poori report lock hai", "Saare adhyay, PDF download aur audio."),
          "bi": ("पूरी पत्रिका लॉक है · The full report is locked", "All chapters, PDF and audio · सभी खंड, PDF और ऑडियो")}[L]
+    if product == "v6":
+        t = (t[0], {"en": "Includes the complete reading and a PDF.", "hi": "पूरी व्याख्या और PDF डाउनलोड।",
+                    "hl": "Poori vyakhya aur PDF download.", "bi": "Complete reading and PDF · पूरी व्याख्या और PDF"}[L])
     tease = (f'<div class="kv3lock" id="kv3lock"><h3>🔒 {t[0]}</h3><p class="sub">{t[1]}</p><ol aria-hidden="true">'
              + "".join(f"<li>{x}</li>" for x in titles) + '</ol><div class="cta"><button type="button" '
              f'data-kv3="unlock" data-product="{product}">{_BTN[product] if L in ("en", "hl") else _BTN_HI[product] + " · " + _BTN[product] if L == "bi" else _BTN_HI[product]}</button></div>'
@@ -473,6 +496,12 @@ def _v7_feedback(inp, r, request):
 def report(r: ReportReq, request: Request):
     grants = _grants(request, r); sv = _serve_ver(r.ver, grants)
     full = _is_full(sv, grants)
+    if sv == "v7" and not full:
+        notice = {"en": "Life Book is no longer available for new purchases. Use the exact birth details and this browser’s saved unlock to reopen a previously purchased report.",
+                  "hi": "जीवन-पुस्तक की नई खरीद बंद है। पहले खरीदी हुई रिपोर्ट खोलने के लिए वही जन्म-विवरण और इस ब्राउज़र का अनलॉक इस्तेमाल करें।",
+                  "hl": "Life Book ab nayi kharid ke liye uplabdh nahin hai. Purani kharidi report kholne ke liye wahi janm vivaran aur isi browser ka unlock use karein.",
+                  "bi": "Life Book is retired. Use the original birth details and saved unlock to reopen your purchase. · जीवन-पुस्तक की नई खरीद बंद है।"}.get(r.lang, "Life Book is retired. Existing purchases can still be reopened.")
+        return HTMLResponse(f'<html><head><meta name="robots" content="noindex"></head><body><p>{notice}</p></body></html>', headers={**NOSTORE, "X-KV3-Access": "preview", "X-KV3-Ver": "v7", "X-KV3-Have": ",".join(sorted(grants)) or "none"})
     inp, L, now, comp = _build(r, request=request)
     if sv == "v7" and full:
         inp = _v7_feedback(inp, r, request)
@@ -683,7 +712,7 @@ def robots(request: Request):
     return Response("User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /licence\nDisallow: /license\n"
                     f"Sitemap: {_site(request)}/sitemap.xml\n", media_type="text/plain", headers={"Cache-Control": "public, max-age=3600"})
 
-SITEMAP_PATHS = ("/", "/lifebook", "/diary", "/report", "/tools", "/terms", "/privacy", "/refund", "/contact")
+SITEMAP_PATHS = ("/", "/diary", "/report", "/tools", "/terms", "/privacy", "/refund", "/contact")
 
 @app.get("/sitemap.xml", include_in_schema=False)
 def sitemap(request: Request):
@@ -694,8 +723,8 @@ def sitemap(request: Request):
 
 
 PRODUCT_META = {
-    "/report": ("Complete Kundali Report", "Explore your Vedic birth chart, divisional charts, planetary strengths, yogas and Vimshottari periods."),
-    "/lifebook": ("Your Life Book", "Read about work, relationships and upcoming life periods with optional birth-time and calculation settings."),
+    "/report": ("Basic Kundali / Janma Patrika", "Understand personality, life themes and traditional timing in everyday language, with a short calculation note and optional partner matching."),
+    "/lifebook": ("Life Book – existing purchases", "This report is retired. Reopen an existing purchase using the same birth details."),
     "/diary": ("Your Life Diary", "Follow the chapters of your birth chart in a personal letter, from early life through later years."),
 }
 
@@ -731,7 +760,9 @@ def _serve_app_html(request: Request):
         h = re.sub(r"<h1>.*?</h1>\s*<p>.*?</p>", f"<h1>{title}</h1><p>{intro}</p>", h, count=1)
     h = h.replace('content="/icons/share.png"', f'content="{base}/icons/share.png"', 1)
     h = h.replace("</head>", f'<link rel="canonical" href="{base}{path}"><meta property="og:url" content="{base}{path}"></head>', 1)
-    return HTMLResponse(h, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_APP})
+    if path == "/lifebook":
+        h = h.replace("</head>", '<meta name="robots" content="noindex,follow"></head>', 1)
+    return HTMLResponse(h, headers={"Cache-Control": "public, max-age=300", "Content-Security-Policy": CSP_APP, **({"X-Robots-Tag": "noindex, follow"} if path == "/lifebook" else {})})
 
 @app.get("/v6/", response_class=HTMLResponse, include_in_schema=False)
 def version_page(request: Request):

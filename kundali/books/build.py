@@ -26,7 +26,13 @@ def build_lifebook(inp, L='en', now=None, computed=None, pages=None):
 
 
 def build_diary(inp, L='en', now=None, computed=None, pages=None):
-    from .diary import render
+    from .diary import render, prepare_topics, calendar, outlook_years
     now = now or dt.datetime.now()
     inp, E, F, R = prepare(inp, L, now, computed)
-    return render(inp, L, now, E, F, R), _meta(E, F)
+    report_now = E.get("now") or now
+    status = F.marital_status
+    topics = prepare_topics(F, report_now, status)
+    # V8 has no independent forecast windows; metadata and calendar share the
+    # exact periods printed in the report. Do not generate the old v7 calendar.
+    M = Meta(); M.facts = F; M.ics = calendar(topics, report_now, getattr(F, "child", False), outlook_years(E, report_now), status)
+    return render(inp, L, now, E, F, R, topics=topics), M

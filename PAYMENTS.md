@@ -1,5 +1,7 @@
 # Payments
 
+New sale catalogue: Basic Kundali / Janma Patrika ₹599 and Life Diary ₹499. Life Book is retired; historical UPI approvals, signed Razorpay orders and valid paid unlocks remain compatible.
+
 Today (live): manual UPI. The customer pays to the UPI ID, enters the 12-digit UTR, and you approve it at /admin.
 
 Ready and tested, switched off: Razorpay (card, UPI, netbanking, wallets) as the main way to pay, with manual UPI

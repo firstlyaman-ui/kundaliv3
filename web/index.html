@@ -3,7 +3,7 @@
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#FBF8F2">
 <title>kundali.lifebook · Vedic birth chart</title>
 <meta name="description" content="kundali.lifebook: a full Vedic birth chart (janma patrika) in English, Hindi, Hinglish or bilingual. Traditional Vedic chart and report.">
-<meta property="og:type" content="website"><meta property="og:title" content="kundali.lifebook · Vedic birth chart"><meta property="og:description" content="A full Vedic birth chart and life book in English, Hindi, Hinglish or bilingual. Traditional Vedic interpretation."><meta property="og:site_name" content="kundali.lifebook"><meta property="og:image" content="/icons/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="kundali.lifebook: your Vedic birth chart, explained in plain words"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="kundali.lifebook · Vedic birth chart"><meta property="og:description" content="A Basic Kundali and Life Diary in English, Hindi, Hinglish or bilingual. Traditional Vedic interpretation."><meta property="og:site_name" content="kundali.lifebook"><meta property="og:image" content="/icons/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="kundali.lifebook: your Vedic birth chart, explained in plain words"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236E1428' transform='rotate(-4 32 32)'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff'%3E%E0%A5%90%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -391,7 +391,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
 <main id="main" tabindex="-1">
  <section class="hero"><div class="hero-kicker">KUNDALI · A KEDIA LABS PROJECT</div>
   <h1>Your <span>janma patrika</span>, thoughtfully explained.</h1>
-  <p>Explore your Vedic birth chart, dashas, yogas and optional traditional practices. Four report languages: English, Hindi, Hinglish and bilingual.</p>
+  <p>Read about personality, work, money, relationships and important life periods in plain language. Four report languages: English, Hindi, Hinglish and bilingual.</p>
   <p class="hero-caveat"><b>Free report preview.</b> Full reports are individually unlockable. Astrology is a traditional belief for reflection and entertainment, not scientific or guaranteed prediction.</p><p>Your birth details and calculation settings determine the chart. Readings can change as time passes or when you add life events. Remedies are optional suggestions.</p>
   <p lang="hi" class="hero-hi">कुंडली आपके जन्म विवरण और गणना की सेटिंग से बनती है। समय बीतने या जीवन की घटनाएँ जोड़ने पर फलादेश बदल सकता है। उपाय वैकल्पिक सुझाव हैं।</p>
    <div class="hero-actions"><a class="btn primary" href="#form">Start your free preview</a><a class="btn" href="#free-tools">Explore free tools</a></div>
@@ -430,7 +430,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
    <div class="f w4 half"><label for="date">Date of birth</label><input id="date" type="date" required min="1900-01-01"></div>
    <div class="f w4 half"><label for="time">Time of birth</label><input id="time" type="time" step="1" required></div>
    <div class="f w12" id="foldbox" hidden><label for="fold">Repeated local time when clocks turn back</label><select id="fold"><option value="">Choose occurrence</option><option value="0">First occurrence (earlier)</option><option value="1">Second occurrence (later)</option></select></div>
-   <label class="consent tsure" style="grid-column:1/-1;margin-top:2px"><input type="checkbox" id="tsure"> <span>Birth time is from a record (hospital or certificate). <span lang="hi">जन्म-समय रिकॉर्ड से है।</span> Adds the fine divisional charts (D10, D7, D4, D12, D60).</span></label>
+   <label class="consent tsure" style="grid-column:1/-1;margin-top:2px"><input type="checkbox" id="tsure"> <span>Birth time is from a record (hospital or certificate). <span lang="hi">जन्म-समय रिकॉर्ड से है।</span> Helps us use the recorded time for a more precise traditional interpretation.</span></label>
    <div class="btcta" style="grid-column:1/-1"><button type="button" class="link" id="btopen">Not sure of the birth time? Explore traditional time-window suggestions <span lang="hi">· जन्म-समय पक्का नहीं? पारंपरिक समय-अनुमान देखें</span></button></div>
    <div class="f w12"><label for="place">Place of birth</label>
     <input id="place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug">
@@ -448,7 +448,20 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
      <div class="f w4"><label for="called">Name you are called by <span class="opt">(optional, for numerology)</span></label><input id="called" maxlength="40" placeholder="e.g. Rohu" autocomplete="off"></div>
     </div></details>
   </div>
-  <div class="stage-label"><span class="stage-num" aria-hidden="true">02</span><h2>Optional information</h2></div><div class="sw" style="margin-top:14px"><div><b>Add partner for guna milan</b><span>Ashtakoota matching (36 points) and a manglik check, added to the report.</span></div>
+  <div class="stage-label"><span class="stage-num" aria-hidden="true">02</span><h2>Optional information</h2></div>
+  <div class="f w12" id="maritalBox" hidden style="margin-top:14px">
+    <label for="marital_status">Marital status <span lang="hi">· वैवाहिक स्थिति</span> <span class="opt">(optional · वैकल्पिक)</span></label>
+    <select id="marital_status" aria-describedby="maritalHint" autocomplete="off">
+      <option value="unspecified" selected>Prefer not to say · बताना नहीं चाहते</option>
+      <option value="unmarried">Unmarried · अविवाहित</option>
+      <option value="married">Married · विवाहित</option>
+      <option value="separated">Separated · अलग रह रहे हैं</option>
+      <option value="divorced">Divorced · तलाक़शुदा</option>
+      <option value="widowed">Widowed · विधवा/विधुर</option>
+    </select>
+    <p class="hint" id="maritalHint">Optional. Helps keep the relationship reading relevant. It does not change the birth chart or price. If you save a profile or open a purchased report, this choice is kept only in this browser. <span lang="hi">यह केवल रिश्तों की व्याख्या के लिए है, कुंडली या मूल्य नहीं बदलता।</span></p>
+  </div>
+  <div class="sw" id="partnerSwitch" style="margin-top:14px"><div><b>Optional partner matching</b><span>Basic Kundali includes a traditional compatibility assessment (guna milan and manglik check). Life Diary does not include matching. </span></div>
    <button type="button" class="tog" id="ptog" aria-controls="partner" role="switch" aria-checked="false" aria-label="Add partner"></button></div>
   <div class="partner" id="partner" inert aria-hidden="true"><div class="grid">
    <div class="f w12"><label for="p_name">Partner's name</label><input id="p_name" maxlength="80" placeholder="Full name"></div>
@@ -462,11 +475,10 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
   </div></div>
   <div class="vpick"><div class="stage-label"><span class="stage-num" aria-hidden="true">03</span><h2>Choose your report</h2></div><span class="lbl" id="vl">Report version <span lang="hi">· रिपोर्ट संस्करण</span></span>
    <div class="vlist" role="radiogroup" aria-labelledby="vl" data-seg="ver">
-    <button type="button" role="radio" aria-checked="false" data-v="v8"><b>Life Diary <span lang="hi">· जीवन-डायरी</span> <span class="vp" data-pr="v8">· ₹499</span></b><span class="report-kicker">DETAILED LIFE READING</span><small>Chapter-by-chapter traditional interpretation across life areas, with a year-by-year ten-year reading. <span lang="hi">जीवन के क्षेत्रों की अध्याय-दर-अध्याय पारंपरिक व्याख्या और अगले दस वर्ष का वर्षवार विवरण।</span></small></button>
-    <button type="button" role="radio" aria-checked="true" data-v="v6"><b>Complete Kundali Report <span lang="hi">· संपूर्ण जन्म-पत्रिका</span> <span class="vp" data-pr="v6">· ₹599</span></b><span class="report-kicker">CHARTS &amp; TABLES</span><small>Five organized heads: plain summary, charts and verification tables, 12 houses, ten-year traditional dasha timing, yogas and glossary. <span lang="hi">पाँच खंड: सरल सार, कुंडलियाँ व तालिकाएँ, 12 भाव, दस वर्ष की दशा और योग/शब्दावली।</span></small></button>
-    <button type="button" role="radio" aria-checked="false" data-v="v7"><b>Life Book <span lang="hi">· जीवन-पुस्तक</span> <span class="vp" data-pr="v7">· ₹699</span></b><span class="report-kicker">PLAIN-LANGUAGE READING</span><small>Traditional reflections on life questions and periods, next ten years and twelve months, numbers and optional practices. <span lang="hi">जीवन के सवालों और समय की पारंपरिक व्याख्या, अगले दस वर्ष और बारह महीने, अंक और वैकल्पिक उपाय।</span></small></button>
+    <button type="button" role="radio" aria-checked="false" data-v="v8"><b>Life Diary <span lang="hi">· जीवन-डायरी</span> <span class="vp" data-pr="v8">· ₹499</span></b><span class="report-kicker">DETAILED LIFE READING</span><small>Detailed chapters on personality, work, money, family and relationships, with traditional timing for the next ten years. <span lang="hi">जीवन के क्षेत्रों की अध्याय-दर-अध्याय पारंपरिक व्याख्या और अगले दस वर्ष का वर्षवार विवरण।</span></small></button>
+    <button type="button" role="radio" aria-checked="true" data-v="v6"><b>Basic Kundali / Janma Patrika <span lang="hi">· संपूर्ण जन्म-पत्रिका</span> <span class="vp" data-pr="v6">· ₹599</span></b><span class="report-kicker">TRADITIONAL BIRTH REPORT</span><small>A traditional birth report explained in everyday words, covering personality, important life themes and timing. A short note explains the calculation basis. Optional partner matching is included. <span lang="hi">व्यक्तित्व, जीवन के महत्वपूर्ण विषय और समय की सरल व्याख्या। गणना का संक्षिप्त आधार और वैकल्पिक विवाह-मिलान भी शामिल है।</span></small></button>
    </div>
-   <p class="vnote" id="vnote">Each report is a separate purchase (incl. all taxes), with a free preview. An unlock opens only that report. One-time unlock per chart across English, Hindi, Hinglish and Bilingual. <span lang="hi">हर रिपोर्ट अलग खरीदनी होती है (सभी कर सहित), मुफ़्त नमूने के साथ। अनलॉक केवल उसी रिपोर्ट को खोलता है। एक चार्ट के लिए एक बार का अनलॉक, सभी भाषाओं में।</span></p>
+   <p class="vnote" id="recoveryNotice" hidden>Reopen an existing Life Book purchase. New Life Book purchases are closed. <button class="btn ghost" type="button" id="exitRecovery">Choose Basic Kundali instead</button></p><p class="vnote" id="vnote">Each report is a separate purchase (incl. all taxes), with a free preview. An unlock opens only that report. One-time unlock per chart across English, Hindi, Hinglish and Bilingual. <span lang="hi">हर रिपोर्ट अलग खरीदनी होती है (सभी कर सहित), मुफ़्त नमूने के साथ। अनलॉक केवल उसी रिपोर्ट को खोलता है। एक चार्ट के लिए एक बार का अनलॉक, सभी भाषाओं में।</span></p>
    <div class="v7box" id="v7box" hidden>
     <span class="lbl">Life events for birth-time check <span lang="hi">· जन्म-समय जाँच के लिए जीवन की घटनाएँ</span> <em>(optional · वैकल्पिक)</em></span>
     <p class="vnote">Add up to 6 past events and how sure you are of each date, in plain words. The book searches about ±2 hours around your birth time and may gently adjust it. Without events the book still works and says the time was not checked. <span lang="hi">6 तक पिछली घटनाएँ और हर तारीख का भरोसा, सादी भाषा में जोड़ें। पुस्तक जन्म-समय के लगभग ±2 घंटे में खोज कर समय को कोमलता से मिला सकती है। घटनाओं के बिना भी पुस्तक बनती है और बताती है कि समय जाँचा नहीं गया।</span></p>
@@ -476,12 +488,11 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
     <p class="vnote">Used only so the report does not predict things that are already untrue for you. Not stored. <span lang="hi">केवल इसलिए कि रिपोर्ट ऐसी बात न कहे जो आपके लिए पहले से ग़लत है। सहेजा नहीं जाता।</span></p>
     <div class="lq">
      <label>Work <span lang="hi">· काम</span><select id="lq_job"><option value="">—</option><option value="salaried">Salaried job · नौकरी</option><option value="business">Business · व्यापार</option><option value="student">Student · विद्यार्थी</option><option value="homemaker">Homemaker · गृहिणी/गृहस्थ</option><option value="not_working">Not working now · अभी काम नहीं</option><option value="retired">Retired · सेवानिवृत्त</option></select></label>
-     <label>Marital status <span lang="hi">· वैवाहिक स्थिति</span><select id="lq_marital"><option value="">—</option><option value="single">Single · अविवाहित</option><option value="married">Married · विवाहित</option><option value="divorced">Divorced · तलाक़शुदा</option><option value="widowed">Widowed · विधवा/विधुर</option></select></label>
      <label>Siblings <span lang="hi">· भाई-बहन</span><input id="lq_sib" type="number" min="0" max="15" inputmode="numeric" placeholder="—"></label>
-     <label>Children <span lang="hi">· संतान</span><input id="lq_kids" type="number" min="0" max="15" inputmode="numeric" placeholder="—"></label>
+     <label id="legacyChildrenBox" hidden>Children <span lang="hi">· संतान</span><input id="lq_kids" type="number" min="0" max="15" inputmode="numeric" placeholder="—"></label>
      <label>Health history <span lang="hi">· स्वास्थ्य</span><select id="lq_health"><option value="">—</option><option value="none">No major issue · कोई बड़ी समस्या नहीं</option><option value="ongoing">Ongoing condition · चल रही समस्या</option><option value="past_major">Past major illness/surgery · पहले बड़ी बीमारी/ऑपरेशन</option></select></label>
     </div>
-    <p class="vnote">Optional marriage matching (Ashtakoota + Mangal) uses the partner details above, included in the Life Book at ₹699. <span lang="hi">वैकल्पिक विवाह-मिलान (अष्टकूट + मंगल) ऊपर के साथी-विवरण से, जीवन-पुस्तक में ₹699 में शामिल।</span></p>
+    <p class="vnote">Optional marriage matching (Ashtakoota + Mangal) uses the partner details above, available for existing Life Book purchases. <span lang="hi">वैकल्पिक विवाह-मिलान (अष्टकूट + मंगल) ऊपर के साथी-विवरण से, पहले खरीदी गई जीवन-पुस्तक में उपलब्ध।</span></p>
     <details class="v7adv" id="v7adv"><summary>Advanced calculation options <span lang="hi">· उन्नत गणना विकल्प</span></summary>
      <p class="vnote">Defaults stay Lahiri ayanamsa, mean node, and a true sidereal year. Changing these rebuilds the same story with a different traditional convention. <span lang="hi">पूर्व-निर्धारित: लाहिरी अयनांश, मध्यम नोड, वास्तविक नाक्षत्र वर्ष।</span></p>
      <div class="lq">
@@ -500,9 +511,9 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
  </form>
  <section class="card mat free-tools" id="free-tools" aria-labelledby="free-tools-title"><h2 id="free-tools-title">Free tools · मुफ़्त उपकरण</h2><p class="vnote">Explore traditional calendar, chart insights, names and shareable resources. These do not provide professional advice.</p>   <nav class="toolstrip" aria-label="Free tools"><span><b>Explore free tools</b></span><a href="/tools#pan">Today’s Panchang</a><a href="/tools#ask">Ask your kundali</a><a href="/tools#car">Career finder</a><a href="/tools#card">Share card</a><a href="/tools#names">Baby names</a><a href="/tools#gems">Gemstone guide</a></nav></section>
  <section class="feat">
-  <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Complete Charts &amp; Life Book</b>Lagna, Navamsha, 12 houses, Dashas, Yogas, Shadbala, and plain-word chapters.</div>
+  <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Basic Kundali &amp; Life Diary</b>Clear explanations of life themes, strengths, challenges and timing.</div>
   <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>4 Language Modes</b>Read in English, हिंदी, conversational Hinglish, or Bilingual side by side.</div>
-  <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print-Ready A4 PDF</b>Clean page numbering, topic-head tabs, and instant PDF export.</div>
+  <div class="mat"><b class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print-Ready A4 PDF</b>Clear headings, readable pages, and PDF export.</div>
  </section>
 </main>
 <footer class="mat">
@@ -540,7 +551,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
   <div class="seg" role="radiogroup" aria-label="Report language" data-seg="lang2"><span class="thumb"></span>
    <button type="button" role="radio" aria-checked="true" data-v="en">EN</button><button type="button" role="radio" aria-checked="false" data-v="hi" lang="hi">हिं</button><button type="button" role="radio" aria-checked="false" data-v="hl">HL</button><button type="button" role="radio" aria-checked="false" data-v="bi">Both</button></div>
   <div class="seg vseg" role="radiogroup" aria-label="Report version" data-seg="ver2"><span class="thumb"></span>
-   <button type="button" role="radio" aria-checked="false" data-v="v8" aria-label="Life Diary">Diary</button><button type="button" role="radio" aria-checked="true" data-v="v6" aria-label="Complete Kundali Report">Complete Report</button><button type="button" role="radio" aria-checked="false" data-v="v7" aria-label="Life Book">Life Book</button></div>
+   <button type="button" role="radio" aria-checked="false" data-v="v8" aria-label="Life Diary">Diary</button><button type="button" role="radio" aria-checked="true" data-v="v6" aria-label="Basic Kundali / Janma Patrika">Basic Kundali</button></div>
   <button type="button" class="btn unlock" id="unlock" hidden aria-label="Unlock full report for ₹599"><span class="lbl-a" id="unl1">Unlock</span><span class="lbl-u" id="unl2"> full report</span><span class="lbl-a"> ·</span> <span id="unl3">₹599</span></button>
   <button type="button" class="btn" id="chartData" hidden aria-haspopup="dialog">Chart data</button>
   <button type="button" class="btn ic" id="findbtn" aria-label="Search the report" title="Search the report" aria-expanded="false" aria-controls="findbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
@@ -655,7 +666,12 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
     var place = cleanPlace(p.place) || cleanPlace(p);
     if (!place) return null;
     var o = { name: name, gender: gender, date: date, time: time, place: place };
-    if (withSure) o.time_sure = !!p.time_sure;
+    if (withSure) {
+      o.time_sure = !!p.time_sure;
+      var t = new Date(), adult = date <= [String(t.getFullYear() - 18).padStart(4, "0"), String(t.getMonth() + 1).padStart(2, "0"), String(t.getDate()).padStart(2, "0")].join("-");
+      var status = p.marital_status;
+      if (adult && ["unmarried","married","separated","divorced","widowed"].includes(status)) o.marital_status = status;
+    }
     if (p.manual) o.manual = true;
     if (p.clock === "calcutta" || p.clock === "bombay") o.clock = p.clock;
     if (p.called) o.called = String(p.called).slice(0, 40);
@@ -689,7 +705,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
       place: core.place,
       manual: !!rec.manual
     };
-    for (var field of ["clock", "called", "name_hi", "fold"]) {
+    for (var field of ["clock", "called", "name_hi", "fold", "marital_status"]) {
       if (core[field] != null) out[field] = core[field];
     }
     if (rec.partner) {
@@ -887,9 +903,30 @@ function fieldError(id,msg){const f=$(id);if(f){f.setAttribute("aria-invalid","t
 const err=m=>{revealFold(m);const e=$('err');e.textContent=m||'';e.classList.toggle('on',!!m)};
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)};
 function tzOf(s){s=String(s||'').trim();if(/^[+-]?\d+(\.\d+)?$/.test(s))return{tz:parseFloat(s)};const m=s.match(/^([+-])(\d{1,2}):(\d{2})$/);if(m)return{tz:(m[1]==='-'?-1:1)*(+m[2]+m[3]/60)};return{tz_name:s||'Asia/Kolkata'}}
+function adultBirth(date){
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date||'');
+ if(!m)return false;
+ const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),valid=new Date(Date.UTC(y,mo-1,d));
+ if(y<1900||valid.getUTCFullYear()!==y||valid.getUTCMonth()!==mo-1||valid.getUTCDate()!==d)return false;
+ const t=new Date(), cutoff=[String(t.getFullYear()-18).padStart(4,'0'),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');
+ return date<=cutoff;
+}
+const MARITAL_VALUES=new Set(['unspecified','unmarried','married','separated','divorced','widowed']);let maritalDate='';
+function maritalFor(date,status=$('marital_status').value){return adultBirth(date)&&MARITAL_VALUES.has(status)?status:'unspecified'}
+function refreshMarital(){
+ const date=$('date').value,adult=adultBirth(date),box=$('maritalBox'),field=$('marital_status');
+ if(date!==maritalDate){maritalDate=date;field.value='unspecified'}
+ box.hidden=!adult;field.disabled=!adult;
+ $('legacyChildrenBox').hidden=!adult;$('lq_kids').disabled=!adult;
+ if(!adult){field.value='unspecified';$('lq_kids').value='';}
+ const known=!!$('date').value && $('date').checkValidity();
+ $('partnerSwitch').hidden=st.ver==='v8'||(known&&!adult);
+ if($('partnerSwitch').hidden)setPartnerOpen(false);
+}
+$('date').addEventListener('input',refreshMarital);$('date').addEventListener('change',refreshMarital);
 function person(pre){const g=k=>$(pre+k).value.trim();const name=g('name'),date=g('date'),time=g('time');if(!name)fieldError(pre+'name',pre?'Enter the partner\'s name.':'Enter a name.');
  if(!date||!$(pre+'date').checkValidity())fieldError(pre+'date',pre?'Enter a valid partner date of birth.':'Enter a valid date of birth within the displayed range.');if(!time||!$(pre+'time').checkValidity())fieldError(pre+'time',pre?'Enter the partner\'s time of birth.':'Enter the time of birth.');
- const p={name,gender:st[pre+'gender'],date,time};if(g('fold'))p.fold=Number(g('fold'));if(!pre&&$('name_hi')&&$('name_hi').value.trim())p.name_hi=$('name_hi').value.trim().slice(0,80);if(!pre&&$('tsure')&&$('tsure').checked)p.time_sure=true;if(!pre&&$('clock')&&$('clock').value)p.clock=$('clock').value;if(!pre&&$('called')&&$('called').value.trim())p.called=$('called').value.trim().slice(0,40);const pl=st[pre+'place'];
+ const p={name,gender:st[pre+'gender'],date,time};if(!pre)p.marital_status=maritalFor(date);if(g('fold'))p.fold=Number(g('fold'));if(!pre&&$('name_hi')&&$('name_hi').value.trim())p.name_hi=$('name_hi').value.trim().slice(0,80);if(!pre&&$('tsure')&&$('tsure').checked)p.time_sure=true;if(!pre&&$('clock')&&$('clock').value)p.clock=$('clock').value;if(!pre&&$('called')&&$('called').value.trim())p.called=$('called').value.trim().slice(0,40);const pl=st[pre+'place'];
  if(!pre&&!$('manual').hidden){for(const field of ['lat','lon','tz'])if(!$(field).value.trim())fieldError(field,'Enter latitude, longitude and time zone or select a city.');const la=Number($('lat').value),lo=Number($('lon').value);if(!(Math.abs(la)<=66.5))fieldError('lat','Latitude must be between 66.5° S and 66.5° N.');if(!(Math.abs(lo)<=180))fieldError('lon','Longitude must be between 180° W and 180° E.');
   Object.assign(p,{lat:la,lon:lo,place:pl?pl.name:($('place').value.split(',')[0].trim()||'Birthplace'),country:pl?pl.country:''},tzOf($('tz').value));if(pl&&pl.place_hi)p.place_hi=pl.place_hi}
  else if(pl&&pl.tz_name)Object.assign(p,{lat:pl.lat,lon:pl.lon,tz_name:pl.tz_name,place:pl.name,country:pl.country,place_hi:pl.place_hi||undefined});
@@ -915,11 +952,11 @@ function setPartnerOpen(on,animate=false){
  pb.classList.toggle('on',st.partner);
  if(st.partner&&animate)pb._t=setTimeout(()=>pb.classList.add('open'),620);
 }
-setPartnerOpen(false);
+setPartnerOpen(false);refreshMarital();
 function clearPartnerFields(){['p_name','p_date','p_time'].forEach(id=>$(id).value='');if(segs.p_gender)segs.p_gender._set('F');if(places.p_place)places.p_place.restore(null)}
-function snapPerson(pre){const p=person(pre);const pl=st[pre+'place'];const tzVal=(!pre&&$('tz')&&!$('manual').hidden)?$('tz').value.trim():'';const rec={name:p.name,clock:p.clock,called:p.called,fold:p.fold,name_hi:p.name_hi||'',gender:p.gender,date:p.date,time:p.time,place:{name:p.place,lat:p.lat,lon:p.lon,tz_name:p.tz_name||tzVal||'',country:p.country||'',place_hi:p.place_hi,admin1:pl&&pl.admin1}};if(p.tz!=null){rec.place.tz=p.tz;delete rec.place.tz_name}if(!pre){rec.time_sure=!!p.time_sure;rec.manual=!$('manual').hidden}return rec}
+function snapPerson(pre){const p=person(pre);const pl=st[pre+'place'];const tzVal=(!pre&&$('tz')&&!$('manual').hidden)?$('tz').value.trim():'';const rec={name:p.name,clock:p.clock,called:p.called,fold:p.fold,name_hi:p.name_hi||'',gender:p.gender,date:p.date,time:p.time,place:{name:p.place,lat:p.lat,lon:p.lon,tz_name:p.tz_name||tzVal||'',country:p.country||'',place_hi:p.place_hi,admin1:pl&&pl.admin1}};if(p.tz!=null){rec.place.tz=p.tz;delete rec.place.tz_name}if(!pre){rec.time_sure=!!p.time_sure;rec.marital_status=p.marital_status;rec.manual=!$('manual').hidden}return rec}
 function snapAll(){const rec=snapPerson('');if(st.partner)rec.partner=snapPerson('p_');return rec}
-function fillProfile(pr){if(!pr)return;$('called').value=pr.called||'';$('clock').value=pr.clock||'';$('fold').value=pr.fold??'';$('p_fold').value=pr.partner?.fold??'';$('foldbox').hidden=pr.fold==null;$('p_foldbox').hidden=pr.partner?.fold==null;$('name').value=pr.name||'';if($('name_hi')){$('name_hi').value=pr.name_hi||'';$('name_hi').dataset.own=pr.name_hi?'1':'';$('name_hi').dataset.for=(pr.name||'').trim()}if(segs.gender)segs.gender._set(pr.gender==='F'?'F':'M');$('date').value=pr.date||'';$('time').value=pr.time||'';if($('tsure'))$('tsure').checked=!!pr.time_sure;if(places.place)places.place.restore(pr.place||null);if(pr.manual){$('manual').hidden=false;if(pr.place){$('lat').value=pr.place.lat;$('lon').value=pr.place.lon;$('tz').value=pr.place.tz_name||(pr.place.tz!=null?String(pr.place.tz):'Asia/Kolkata')}}else{$('manual').hidden=true}if(pr.partner){setPartnerOpen(true);$('p_name').value=pr.partner.name||'';if(segs.p_gender)segs.p_gender._set(pr.partner.gender==='F'?'F':'M');$('p_date').value=pr.partner.date||'';$('p_time').value=pr.partner.time||'';if(places.p_place)places.p_place.restore(pr.partner.place||null)}else{setPartnerOpen(false);clearPartnerFields()}if($('savelocal'))$('savelocal').checked=true;err('')}
+function fillProfile(pr){if(!pr)return;$('called').value=pr.called||'';$('clock').value=pr.clock||'';$('fold').value=pr.fold??'';$('p_fold').value=pr.partner?.fold??'';$('foldbox').hidden=pr.fold==null;$('p_foldbox').hidden=pr.partner?.fold==null;$('name').value=pr.name||'';if($('name_hi')){$('name_hi').value=pr.name_hi||'';$('name_hi').dataset.own=pr.name_hi?'1':'';$('name_hi').dataset.for=(pr.name||'').trim()}if(segs.gender)segs.gender._set(pr.gender==='F'?'F':'M');$('date').value=pr.date||'';$('time').value=pr.time||'';if($('tsure'))$('tsure').checked=!!pr.time_sure;if(places.place)places.place.restore(pr.place||null);if(pr.manual){$('manual').hidden=false;if(pr.place){$('lat').value=pr.place.lat;$('lon').value=pr.place.lon;$('tz').value=pr.place.tz_name||(pr.place.tz!=null?String(pr.place.tz):'Asia/Kolkata')}}else{$('manual').hidden=true}if(pr.partner){setPartnerOpen(true);$('p_name').value=pr.partner.name||'';if(segs.p_gender)segs.p_gender._set(pr.partner.gender==='F'?'F':'M');$('p_date').value=pr.partner.date||'';$('p_time').value=pr.partner.time||'';if(places.p_place)places.p_place.restore(pr.partner.place||null)}else{setPartnerOpen(false);clearPartnerFields()}refreshMarital();$('marital_status').value=maritalFor(pr.date,pr.marital_status||'unspecified');if($('savelocal'))$('savelocal').checked=true;err('')}
 function hideRename(){$('savedrenbox').hidden=true}
 function selectedId(){return $('savedpick').value||''}
 function renderSaved(){const list=Saved.list();const uns=(window.KV3Saved?Saved.listUnlocks():(typeof toks==='function'?toks().map(x=>({t:x.t,exp:x.exp,label:x.label||''})):[]));const pick=$('savedpick'),uid=pick.value;pick.textContent='';list.forEach(pr=>{const o=document.createElement('option');o.value=pr.id;o.textContent=pr.label+(pr.date?' · '+pr.date:'');pick.appendChild(o)});if(uid&&list.some(p=>p.id===uid))pick.value=uid;else if(list[0])pick.value=list[0].id;$('savedui').hidden=!list.length;$('savedwrap').hidden=!list.length&&!uns.length;const box=$('unlocksbox'),ul=$('unlockslist');box.hidden=!uns.length;ul.textContent='';const pd=typeof paidList==='function'?paidList():[];box.hidden=!uns.length&&!pd.length;if(pd.length)$('savedwrap').hidden=false;
@@ -940,13 +977,13 @@ const LT=['Planets, dashas and vargas','Panchang and yogas','Writing your readin
 /* V7: optional life events (birth-time check) and life questions; never stored */
 const EVK=[['marriage','Marriage · विवाह'],['job','First job / new job · नौकरी'],['child','Birth of a child · संतान का जन्म'],['property','Bought home, land or vehicle · घर/ज़मीन/वाहन'],['move','Moved city or abroad · स्थान-परिवर्तन/विदेश'],['education','Degree or exam result · शिक्षा/परीक्षा'],['parent','Loss of a parent · माता/पिता का निधन'],['health','Major illness or surgery · बड़ी बीमारी/ऑपरेशन']];
 const MONS=['Month · महीना','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function v7box(){const b=$('v7box');if(b)b.hidden=st.ver!=='v7';if(st.ver==='v7'&&$('evlist')&&!$('evlist').children.length)evAdd()}
+function v7box(){refreshMarital();const recovery=st.ver==='v7';$('recoveryNotice').hidden=!recovery;document.querySelectorAll('[data-seg=ver] button,[data-seg=ver2] button').forEach(b=>{if(recovery){b.setAttribute('aria-checked','false');b.tabIndex=0}});const b=$('v7box');if(b)b.hidden=st.ver!=='v7';if(st.ver==='v7'&&$('evlist')&&!$('evlist').children.length)evAdd()}
 function evAdd(){const L=$('evlist');if(!L||L.children.length>=6)return;const r=document.createElement('div');r.className='evrow';
  r.innerHTML='<select class="evk" aria-label="Event type">'+EVK.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select><input class="evy" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Year · वर्ष" aria-label="Year"><select class="evm" aria-label="Month">'+MONS.map((t,i)=>'<option value="'+(i||'')+'">'+t+'</option>').join('')+'</select><select class="evc" aria-label="How sure"><option value="sure">Sure · पक्का</option><option value="fairly" selected>Fairly · लगभग पक्का</option><option value="approx">Approx · अनुमान</option></select><button type="button" class="evx" aria-label="Remove event">×</button>';
  r.querySelector('.evx').onclick=()=>{r.remove();$('evadd').hidden=false};L.appendChild(r);$('evadd').hidden=L.children.length>=6}
 function v7extras(){const ev=[];document.querySelectorAll('#evlist .evrow').forEach(r=>{const y=parseInt(r.querySelector('.evy').value,10);if(!y)return;if(y<1800||y>2100)throw 'Check the year of each life event.';const m=parseInt(r.querySelector('.evm').value,10);ev.push(Object.assign(m?{kind:r.querySelector('.evk').value,year:y,month:m}:{kind:r.querySelector('.evk').value,year:y},{certainty:(r.querySelector('.evc')||{value:'fairly'}).value||'fairly'}))});
- const life={};const v=id=>$(id)?$(id).value.trim():'';if(v('lq_job'))life.job=v('lq_job');if(v('lq_marital'))life.marital=v('lq_marital');if(v('lq_health'))life.health=v('lq_health');
- const n=id=>{const x=v(id);if(x==='')return null;const k=parseInt(x,10);return isNaN(k)?null:Math.max(0,Math.min(15,k))};if(n('lq_sib')!==null)life.siblings=n('lq_sib');if(n('lq_kids')!==null)life.children=n('lq_kids');
+ const life={};const v=id=>$(id)?$(id).value.trim():'';if(v('lq_job'))life.job=v('lq_job');const status=maritalFor($('date').value);if(['unmarried','married','divorced','widowed'].includes(status))life.marital=status==='unmarried'?'single':status;if(v('lq_health'))life.health=v('lq_health');
+ const n=id=>{const x=v(id);if(x==='')return null;const k=parseInt(x,10);return isNaN(k)?null:Math.max(0,Math.min(15,k))};if(n('lq_sib')!==null)life.siblings=n('lq_sib');if(adultBirth($('date').value)&&n('lq_kids')!==null)life.children=n('lq_kids');
  return {events:ev.slice(0,6),life:Object.keys(life).length?life:null}}
 $('evadd')&&($('evadd').onclick=evAdd);
 /* birth-time check: a short questionnaire plus dated events, scored around the given time. Nothing is stored. */
@@ -991,7 +1028,7 @@ async function btCheck(){if(BT.busy)return;btErr('');let body;
   const keep=$('time').value;$('time').value=tt+':00';let p;try{p=person('')}finally{if(keep)$('time').value=keep}
   p.time=tt;delete p.time_sure;const answers={};(BT.qs||[]).forEach(q=>{const x=document.querySelector('input[name="btq_'+q.id+'"]:checked');if(x&&x.value)answers[q.id]=x.value});
   const events=btEvents();if(!Object.keys(answers).length&&!events.length)throw 'Answer at least one question or add one dated event. · कम से कम एक प्रश्न का उत्तर दें या एक घटना जोड़ें।';
-  body={...p,window:+$('btwin').value,answers,events}}
+  body={...p,window:+$('btwin').value,answers,events};delete body.marital_status}
  catch(m){btErr(typeof m==='string'?m:'Please check the details. · विवरण जाँचें।');return}
  BT.busy=true;const b=$('btgo');b.classList.add('busy');b.disabled=true;const lbl=b.innerHTML;b.textContent='Checking every minute… · जाँच हो रही है…';
  try{const r=await fetch('/api/birthtime/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -1030,6 +1067,7 @@ $('chartAsk').onclick=()=>{
  catch(e){$('chartPrivacy').textContent='Allow session storage to open this chart in Ask.'}
 };
 async function generate(regen){if(st.busy){st.genq=true;return}let body;try{err('');if(regen&&st.last)body={...st.last,lang:st.lang,ver:st.ver};else{body={...person(''),lang:st.lang,ver:st.ver};if(st.partner)body.partner=person('p_')}
+  body.marital_status=maritalFor(body.date,body.marital_status||'unspecified');
   if(!regen)st.bookOptions=null;
   const sameBook=regen&&st.last&&st.last.ver==='v7'&&st.ver==='v7';
   if(!sameBook){delete body.events;delete body.life;delete body.v7_calc;delete body.feedback;delete body.failed}
@@ -1189,15 +1227,15 @@ function toks(){try{const n=Date.now()/1000;return JSON.parse(localStorage.getIt
 function saveTok(t,exp){try{const a=toks().filter(x=>x.t!==t);const rec={t,exp};const lb=st.last&&st.last.name;if(lb)rec.label=String(lb).slice(0,80);a.unshift(rec);localStorage.setItem(TK,JSON.stringify(a.slice(0,12)))}catch(e){}}
 function H(){const h={'Content-Type':'application/json'};const a=toks();if(a.length)h['X-Unlock-Token']=a.map(x=>x.t).join(',');return h}
 const locked=()=>st.access!=='full';
-const PR={v6:'599',v7:'699',v8:'499'};   /* every version is its own paid product; the server price table (/api/pay/config) overrides these */
-const VN={v6:'Complete Kundali Report',v7:'Life Book',v8:'Life Diary'};
-const VD={v6:'Complete Kundali Report under 5 clean topic heads <span lang="hi">· 5 साफ़ खंडों में संपूर्ण जन्म-पत्रिका</span>',v7:'Straight answers, hard-time check, 10-year &amp; 12-month map <span lang="hi">· सीधे जवाब, कठिन समय की जाँच, 10 वर्ष व 12 महीने</span>',v8:'Your whole kundali in plain words, chapter by chapter <span lang="hi">· पूरी कुंडली सीधी भाषा में, अध्याय-दर-अध्याय</span>'};
-const wantProd=sel=>PR[sel]?sel:'v6';
+const PR={v6:'599',v8:'499'};   /* every version is its own paid product; the server price table (/api/pay/config) overrides these */
+const VN={v6:'Basic Kundali / Janma Patrika',v7:'Life Book (existing purchases)',v8:'Life Diary'};
+const VD={v6:'Traditional reading in clear everyday language, with optional partner matching <span lang="hi">· सरल जन्म-पत्रिका और वैकल्पिक विवाह-मिलान</span>',v7:'Straight answers, hard-time check, 10-year &amp; 12-month map <span lang="hi">· सीधे जवाब, कठिन समय की जाँच, 10 वर्ष व 12 महीने</span>',v8:'Your whole kundali in plain words, chapter by chapter <span lang="hi">· पूरी कुंडली सीधी भाषा में, अध्याय-दर-अध्याय</span>'};
+const wantProd=sel=>sel;
 function priceTags(){document.querySelectorAll('.vp[data-pr]').forEach(s=>{const v=PR[s.dataset.pr];if(v)s.textContent='· ₹'+v})}
-function setLock(){const L=locked();$('unlock').hidden=!L;const pr=wantProd(st.ver);
+function setLock(){const L=locked();$('unlock').hidden=!L||st.ver==='v7';const pr=st.ver==='v7'?'v6':wantProd(st.ver);
  $('unl1').textContent='Unlock';$('unl2').textContent=' full report';$('unl3').textContent=rs(PR[pr]);
  $('unlock').setAttribute('aria-label','Unlock '+VN[pr]+' full report for ₹'+PR[pr]);['pdf','listen'].forEach(id=>{$(id).classList.toggle('locked',L);$(id).setAttribute('aria-disabled',L?'true':'false')});
- $('listen').hidden=st.ver==='v6';$('pdf').title=L?'Unlock to download the PDF':(st.ver==='v6'?'Print or save as PDF':'');
+ $('pdf').hidden=st.ver==='v7'&&L;$('listen').hidden=st.ver==='v6'||(st.ver==='v7'&&L);$('pdf').title=L?'Unlock to download the PDF':(st.ver==='v6'?'Print or save as PDF':'');
  $('listen').title=L?'Unlock to listen':'Listen to summary'}
 st.pay={mode:'demo',test:true,methods:{upi:true,razorpay:false},demo:true,upi:{configured:false,ready:false},coupons:false};st.cp=null;st.ptab=null;st.q=null;st.cpcode='';st.paysel='v6';
 fetch('/api/pay/config').then(r=>r.json()).then(c=>{st.pay=c;if(c.prices)Object.assign(PR,c.prices);priceTags();setLock();payUI();upiPoll()}).catch(()=>payUI());
@@ -1215,7 +1253,7 @@ const rs=v=>'₹'+v;
 function payUI(){const c=st.pay,m=c.methods||{upi:false,razorpay:c.mode!=='demo'},demo=c.demo!=null?c.demo:c.mode==='demo',cp=st.cp,free=!!(cp&&cp.free);
  const q=st.q,lst=q?q.list:PR[wantProd(st.paysel)],fin=q?q.final:lst;
  $('prod').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.p===st.paysel));
- {$('ppinc').innerHTML=st.paysel==='v6'?'<span>Complete Kundali Report under 5 topic heads: plain summary, charts &amp; verification tables, 12 houses, 10-year timing, yogas &amp; PDF in English, Hindi, Hinglish and Bilingual · <span lang="hi">5 साफ़ खंडों में संपूर्ण जन्म-पत्रिका: सरल सार, कुंडलियाँ व तालिकाएँ, 12 भाव, 10-वर्षीय समय, योग और PDF — सभी भाषाओं में</span></span>':st.paysel==='v7'?'<span>The full Life Book: traditional reflections on 10 life questions, traditional interpretations of the current period, the next 10 years and 12 months, your numbers, a calendar of key dates and the birth-time check, in English, Hindi, Hinglish and bilingual, with PDF · <span lang="hi">पूरी जीवन-पुस्तक: जीवन के 10 सवालों की पारंपरिक व्याख्या, वर्तमान समय की पारंपरिक व्याख्या, अगले 10 वर्ष और 12 महीने, आपके अंक, मुख्य तिथियों का कैलेंडर और जन्म-समय जाँच, सभी भाषाओं में, PDF के साथ</span></span>':st.paysel==='v8'?'<span>The full Life Diary: traditional reflections, life chapters, 14 parts of life in detail, the next ten years year by year, your numbers and a calendar of key dates, in English, Hindi, Hinglish and bilingual, with PDF · <span lang="hi">पूरी जीवन-डायरी: पारंपरिक व्याख्या, जीवन के अध्याय, जीवन के 14 पक्ष विस्तार से, अगले दस वर्ष वर्ष-दर-वर्ष, आपके अंक और मुख्य तिथियों का कैलेंडर, सभी भाषाओं में, PDF के साथ</span></span>':'<span>Every section, all four report languages, PDF and audio · <span lang="hi">सभी खंड, चारों भाषाएँ, PDF और ऑडियो</span></span>';const pb=$('prod').querySelector('button');pb.dataset.p=st.paysel;pb.setAttribute('aria-checked','true');$('p4b').textContent=VN[st.paysel]+' · ₹'+PR[st.paysel];$('p4s').innerHTML=VD[st.paysel]}
+ {$('ppinc').innerHTML=st.paysel==='v6'?'<span>Basic Kundali / Janma Patrika: traditional reading in everyday words, five-year outlook, a short calculation note, optional partner matching and PDF in English, Hindi, Hinglish and Bilingual · <span lang="hi">सरल भाषा में जन्म-पत्रिका, पाँच साल का विवरण, गणना का संक्षिप्त आधार, वैकल्पिक विवाह-मिलान और PDF — सभी भाषाओं में</span></span>':st.paysel==='v8'?'<span>The full Life Diary: detailed life chapters, the next ten years and a calendar of traditional reflection periods, in English, Hindi, Hinglish and bilingual, with PDF · <span lang="hi">पूरी जीवन-डायरी: जीवन के विस्तृत अध्याय, अगले दस वर्षों का विवरण और पारंपरिक चिंतन अवधियों का कैलेंडर, सभी भाषाओं में, PDF के साथ</span></span>':'<span>Every section, all four report languages, PDF and audio · <span lang="hi">सभी खंड, चारों भाषाएँ, PDF और ऑडियो</span></span>';const pb=$('prod').querySelector('button');pb.dataset.p=st.paysel;pb.setAttribute('aria-checked','true');$('p4b').textContent=VN[st.paysel]+' · ₹'+PR[st.paysel];$('p4s').innerHTML=VD[st.paysel]}
  $('payh').textContent='Unlock the full report · पूरी पत्रिका';if(!st.ptab||(!m[st.ptab==='upi'?'upi':'razorpay']))st.ptab=m.upi?'upi':'rzp';
  $('tpill').hidden=!c.test;$('cpnf').hidden=!c.coupons;$('cpnmsg').hidden=!c.coupons;
  $('ppold').hidden=fin===lst;$('ppold').textContent=rs(lst);$('ppnow').textContent=rs(fin);$('ppnote').textContent=free?'free with coupon':(cp?'total with coupon '+cp.code:'total for one report')+' · incl. all taxes';
@@ -1283,7 +1321,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)upiPoll()}
 let payFocus;
 function setVer(v){v=(v==='v7'||v==='v8')?v:'v6';st.ver=v;segs.ver._set(v);segs.ver2._set(v);v7box()}
 let payOpening=false;
-async function openPay(){if(!st.last||modalOpen('pay')||payOpening)return;payOpening=true;const openingReport=st.last;payFocus=document.activeElement;st.paysel=wantProd(st.ver);st.q=null;payUI();try{await quote();payUI()}finally{payOpening=false}if(!modalOpen('sheet')||st.last!==openingReport)return;$('pay').classList.add('on');$('paybg').classList.add('on');syncModals();
+async function openPay(){if(!st.last||modalOpen('pay')||payOpening)return;if(st.ver==='v7'){toast('Life Book is retired. Existing paid reports remain available.');return;}payOpening=true;const openingReport=st.last;payFocus=document.activeElement;st.paysel=wantProd(st.ver);st.q=null;payUI();try{await quote();payUI()}finally{payOpening=false}if(!modalOpen('sheet')||st.last!==openingReport)return;$('pay').classList.add('on');$('paybg').classList.add('on');syncModals();
  setTimeout(()=>{const f=['payfree','paygo','paydemo','utr','paycancel'].map($).find(x=>x&&x.offsetParent);f&&f.focus({preventScroll:true})},60)}
 function closePay(){$('pay').classList.remove('on');$('paybg').classList.remove('on');syncModals();if(payFocus&&payFocus.isConnected)payFocus.focus()}
 $('payx').onclick=closePay;$('paycancel').onclick=closePay;$('paybg').onclick=closePay;$('unlock').onclick=openPay;
@@ -1310,6 +1348,7 @@ $('paygo').onclick=async()=>{if(needAgree())return;const b=$('paygo');busy(b,tru
     if(!v.ok||!j.token)throw 0;await unlocked(j.token,j.exp,'Payment received. Full report unlocked.',j.ver)}catch(e){toast('Payment could not be verified. If you were charged, contact us with the payment id.')}finally{busy(b,false)}}});
   rz.on('payment.failed',()=>{toast('Payment failed. No money was taken.');busy(b,false)});rz.open()}
  catch(e){toast('Could not start the payment. Please try again.');busy(b,false)}};
+  $('exitRecovery').onclick=()=>setVer('v6');
   const _vp=(location.pathname.replace(/\/+$/,"")||"/");
   setVer(_vp==="/v7"||_vp==="/lifebook"?"v7":_vp==="/v8"||_vp==="/diary"?"v8":"v6");
 })();

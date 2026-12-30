@@ -48,7 +48,7 @@ for v, slug in [("v6","report"),("v7","lifebook"),("v8","diary")]:
     with patch.object(app, "make_report", side_effect=AssertionError("full builder called for a preview")):
         preview = client.post("/api/report", json={**ny, "fold": 0, "ver": v})
         assert preview.status_code == 200 and preview.headers["x-kv3-access"] == "preview"
-        assert all('id="'+key+'"' in preview.text for key in ("janma","glance","kv3lock"))
+        assert ("no longer available" in preview.text if v == "v7" else all('id="'+key+'"' in preview.text for key in (("preview-guide","kv3lock") if v=="v6" else ("janma","glance","kv3lock"))))
         assert all('id="'+key+'"' not in preview.text for key in ("v7data","bhava","method","appendix"))
         assert "Checked by two independent calculations" not in preview.text
 

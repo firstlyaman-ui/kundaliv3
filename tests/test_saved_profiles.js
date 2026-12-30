@@ -30,6 +30,20 @@ const sample = () => ({
   place: { name: "Lucknow", lat: 26.8467, lon: 80.9462, tz_name: "Asia/Kolkata", country: "India", admin1: "Uttar Pradesh" }
 });
 
+check("optional marital context round trips, edits in place, and is omitted for children", () => {
+  const S = api.create(mem());
+  const a = S.upsert({...sample(), marital_status: "married"});
+  assert.equal(S.get(a.profile.id).marital_status, "married");
+  const b = S.upsert({...sample(), marital_status: "separated"});
+  assert.equal(b.profile.id, a.profile.id);
+  assert.equal(S.get(a.profile.id).marital_status, "separated");
+  const c = S.upsert({...sample(), marital_status: "unspecified"});
+  assert.equal(c.profile.id, a.profile.id);
+  assert.equal(S.get(a.profile.id).marital_status, undefined);
+  const child = S.upsert({...sample(), date: String(new Date().getFullYear()-5)+"-01-01", marital_status: "married"});
+  assert.equal(S.get(child.profile.id).marital_status, undefined);
+});
+
 check("empty list", () => {
   const S = api.create(mem());
   assert.deepStrictEqual(S.list(), []);

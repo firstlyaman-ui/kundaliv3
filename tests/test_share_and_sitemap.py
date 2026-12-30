@@ -20,7 +20,7 @@ check("robots.txt still keeps the API out", "Disallow: /api/" in r.text)
 sm = c.get("/sitemap.xml")
 locs = re.findall(r"<loc>([^<]+)</loc>", sm.text)
 check("sitemap is XML", sm.status_code == 200 and "xml" in sm.headers["content-type"])
-for p in ("", "/lifebook", "/diary", "/report", "/tools", "/privacy", "/terms"):
+for p in ("", "/diary", "/report", "/tools", "/privacy", "/terms"):
     check(f"sitemap lists {p or '/'}", f"http://testserver{p}" in locs)
 for u in locs:
     check(f"sitemap page opens: {u}", c.get(u.replace("http://testserver", "") or "/").status_code == 200)
@@ -35,7 +35,7 @@ check("WhatsApp button in the report bar and footer", 'id="wash"' in h and 'clas
 js = re.search(r"\(function\(\)\{const u=location\.origin\+'/';.*?\}\)\(\);", h, re.S)
 check("share text uses only the site address", js is not None and "st." not in js.group(0) and "name" not in js.group(0))
 order = re.findall(r'role="radio" aria-checked="(true|false)" data-v="(v[678])"><b>', h)
-check("cheapest product listed first", [v for _, v in order] == ["v8", "v6", "v7"], str(order))
+check("cheapest product listed first", [v for _, v in order] == ["v8", "v6"], str(order))
 check("Complete Report stays selected", dict((v, a) for a, v in order).get("v6") == "true")
 print("ALL PASS" if not fails else f"{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

@@ -1,8 +1,8 @@
 """Distinct accessible colors for report HTML and printing."""
 PALETTES = {
-    "v6": ("#F5F8FC", "#EAF0F8", "#284B70", "#B0C2D6"),  # mist blue
+    "v6": ("#F9F5ED", "#F2E9DB", "#69444B", "#C9B9A9"),  # traditional ivory and muted wine
     "v7": ("#F1F7F3", "#E6F2EC", "#246053", "#AEC7BC"),  # sage
-    "v8": ("#FBF6F0", "#F1E7DA", "#74492D", "#CFBAA9"),  # warm parchment
+    "v8": ("#F3F7F3", "#E7EFE8", "#315E53", "#B7C6B8"),  # calm sage and deep teal
 }
 
 def apply_report_palette(html, version):
@@ -40,19 +40,21 @@ def apply_report_palette(html, version):
   body :is(.chart,.cv-chart) svg{max-width:100%%;height:auto}
 }
 @media print{
-  :root{--paper:#fff;--card:#fff;--ink:#151515;--muted:#343434;--line:#aaa;--acc:#262626;--gold:#262626}
+  :root{--paper:#fff;--card:#fff;--ink:#151515;--muted:#343434;--line:#aaa;--acc:var(--report-accent);--gold:var(--report-accent)}
   html,body,body :is(.cover,.v7cover,.dy .cover,.sec,.sujhav,.verdict){background:#fff!important;box-shadow:none!important}
   body :is(.cover,.v7cover,.dy .cover,.sujhav,.verdict){border-color:#777!important}
   body .cover :is(.f1,.f2,.f3){border-color:#888!important}
   body table th{color:#151515!important;background:#fff!important;border-color:#777!important}
   body table td{border-color:#aaa!important}
-  body :is(.sec h2,.sec h3,.toc a,.cover h1,.cv-jp,.cv-saujanya .b1,.cv-private,.cover .brand,.v7cover .t1,.v7cover .br,.dy .chapno,h1.khand,.sujhav .l){color:#151515!important}
+  body :is(.sec h2,.sec h3,.toc a,.cover h1,.cv-jp,.cv-saujanya .b1,.cv-private,.cover .brand,.v7cover .t1,.v7cover .br,.dy .chapno,h1.khand,.sujhav .l){color:var(--report-accent)!important}
   body :is(h2.h .n,.gbadge){color:#151515!important;background:#fff!important;border:1px solid #777!important}
   body .orn{background:none!important;border-top:1px solid #aaa}
 }
 """ % (paper, tint, accent, border)
     if version == "v6":
         css += """
+@page{ @top-center{content:"ॐ";font:700 11pt Georgia,serif;width:auto;height:auto;line-height:1.1;margin:0;border:0;outline:0;background:transparent;vertical-align:middle;color:#69444B} }
+@page cover{ @top-center{content:none} }
 @media screen and (max-width:800px){
   html body > .cover{width:auto;height:auto;min-height:0;padding:3.2rem 2rem}
   .cover .in{position:relative;inset:auto}
@@ -63,6 +65,21 @@ def apply_report_palette(html, version):
   .cv-chart{max-width:100%}
   .cv-chart svg{max-width:100%;height:auto}
   .cv-saujanya{max-width:100%;margin-top:1.5rem}
+  .shloka-box,.qa,.howto{width:auto;max-width:100%;box-sizing:border-box}
+  .kv,.toc .cols{grid-template-columns:minmax(0,1fr)}
+  .kv>*,.cell,.charts>*{min-width:0}
+  .kvt td.k{white-space:normal;overflow-wrap:anywhere}
+  .kvt td.v{overflow-wrap:anywhere}
+  .grid3,.grid5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cellh{flex-wrap:wrap}
+  .glance,.gk,.gl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts.c3,.charts.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts svg,svg{max-width:100%;height:auto}
+  .sec{max-width:100%;min-width:0;box-sizing:border-box;overflow-x:auto;overscroll-behavior-inline:contain}
+  .sec table.d{max-width:100%;overflow-wrap:anywhere}
+  .sec table.d td,.sec table.d th{white-space:normal}
+  .sec td,.sec th{min-width:0}
 }
+@media screen and (max-width:500px){.grid3,.grid5{grid-template-columns:minmax(0,1fr)} .sec,.mangal,.toc,.pg-front:not(.cover){padding-inline:10px}}
 """
     return html.replace("</head>", f'<style id="report-palette">{css}</style></head>', 1)

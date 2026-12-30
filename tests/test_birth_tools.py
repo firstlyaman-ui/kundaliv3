@@ -10,7 +10,7 @@ import app
 from fastapi.testclient import TestClient
 from kundali import birth_tools as guide
 from kundali.engine import Chart, NAK, SIGNS, LORD
-from kundali.detail.gems5 import GEM
+EXPECTED_STONES = {"Sun":"Ruby","Moon":"Pearl","Mars":"Red coral","Mercury":"Emerald","Jupiter":"Yellow sapphire","Venus":"Diamond","Saturn":"Blue sapphire"}
 
 c = Chart("Sample", (2000,1,1,16,20,0), 5.5, 28.6139, 77.209, "Delhi")
 for idx in range(108):
@@ -24,7 +24,7 @@ for idx in range(108):
 for i, sign in enumerate(SIGNS):
     result = guide.gemstone(sign, 30*i+15)
     assert result["ruler"] == LORD[i]
-    assert result["stone"].casefold() == GEM[LORD[i]][1].casefold()
+    assert result["stone"].casefold() == EXPECTED_STONES[LORD[i]].casefold()
     assert len({s["publisher"] for s in result["sources"]}) == 4
 assert guide.gemstone("Gemini",60.002)["near_boundary"]
 refs = guide._SIGN_SOURCES

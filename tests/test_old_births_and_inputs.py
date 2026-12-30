@@ -18,7 +18,8 @@ for Y, M, D in ((1947, 8, 15), (1935, 11, 9), (1926, 1, 3)):      # ages 79, 91,
     c = inp(Y, M, D); comp = app.compute(c, NOW)
     for L in ("en", "hi"):
         try:
-            h = build_html_v6_all(c, L, NOW, comp)[0]; check(f"V6 collection builds for {Y} ({L})", len(h) > 100000)
+            h = build_html_v6_all(c, L, NOW, comp)[0]
+            check(f"V6 reading builds for {Y} ({L})", h.count('data-chart="D') == 2 and h.count('class="reading-chapter"') >= 19 and 'id="timing"' in h and "Traceback" not in h)
         except Exception as e:
             check(f"V6 collection builds for {Y} ({L})", False, repr(e)[:120])
         try:

@@ -263,13 +263,13 @@ tc = TestClient(_app.app)
 home = tc.get("/").text
 check("home has V7 advanced calculation options",
       'id="v7_ayanamsa"' in home and 'id="v7_node"' in home and 'id="v7_year"' in home and "Lahiri" in home)
-check("home still prices V7 at ₹699", "699" in home)
+check("V7 is absent from the new sale picker", 'data-v="v7"><b>' not in home)
 body = {**R, "ver": "v7", "lang": "en"}
 prev = tc.post("/api/report", json=body)
 check("V7 preview is 200 and gated", prev.status_code == 200 and prev.headers.get("X-KV3-Access") == "preview")
 pt = prev.text
 check("V7 preview keeps cover / glance / janma and hides appendix, verify, dasha table, feedback",
-      'id="glance"' in pt and 'id="janma"' in pt
+      'no longer available' in pt and 'id="janma"' not in pt
       and 'id="appendix"' not in pt and 'id="verify"' not in pt and 'id="dashatable"' not in pt
       and 'id="summary"' not in pt and 'id="feedback"' not in pt)
 # other versions still work
@@ -277,8 +277,8 @@ p3 = tc.post("/api/report", json={**R, "ver": "classic", "lang": "en"})
 check("classic report still builds", p3.status_code == 200 and len(p3.text) > 1000)
 # demo unlock + full has appendix
 d = tc.post("/api/pay/demo?product=v7", json=body)
-tok = (d.json() or {}).get("token") if d.status_code == 200 else None
-check("demo unlock for V7 in test mode", bool(tok), str(d.status_code) + " " + str(d.text)[:160])
+check("new demo unlock for retired V7 refused", d.status_code == 400)
+tok, _ = pay.issue_unlock(pay.bind_hash(ReportReq(**body)), "historic_paid", "v7")
 if tok:
     full = tc.post("/api/report", json=body, headers={"X-Unlock-Token": tok})
     # the rewritten Life Book has no jargon appendix: it answers questions, gives the 12-month plan and keeps the past-years check

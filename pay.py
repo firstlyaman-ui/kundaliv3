@@ -5,8 +5,9 @@ import os, hmac, hashlib, json, time, base64, secrets, logging
 import requests
 
 # Server-side price table (paise, tax-inclusive). The client never sends an amount or a product that is trusted.
-# Three products, each its own paid unlock:  "v6" = the complete kundali report,  "v7" = the life book,  "v8" = the life diary.
+# Historical prices retained for existing paid unlocks:  "v6" = the complete kundali report,  "v7" = the life book,  "v8" = the life diary.
 PRICES = {"v6": 59900, "v7": 69900, "v8": 49900}
+ON_SALE = ("v6", "v8")
 PRICE_PAISE = PRICES["v6"]
 SALE_VER = "v6"                                          # default product of the page and of /api/pay/config
 def canon(v):
@@ -96,7 +97,7 @@ def bind_hash(req) -> str:
 
 def bind_hash_v1(req) -> str:
     """Old keyed hash of the whole birth input, kept only so unlocks made before version 2 still open."""
-    d = req.model_dump(exclude={"lang", "ver", "time_sure", "events", "life", "feedback", "failed", "v7_calc"})
+    d = req.model_dump(exclude={"lang", "ver", "time_sure", "events", "life", "feedback", "failed", "v7_calc", "marital_status"})
     def canon(p):
         if not p: return None
         if p.get("fold") in (None, 0): p.pop("fold", None)
@@ -136,12 +137,12 @@ def sign_quote(product: str, paise: int, bh: str, coupon: str = ""):
     return _sign({"pr": product, "a": int(paise), "h": bh, "c": coupon or "", "exp": int(time.time()) + ORDER_TTL}, "quote")
 def open_quote(q: str):
     p = _open(q, "quote")
-    return p if p and p.get("pr") in PRICES and isinstance(p.get("a"), int) and 0 < p["a"] <= PRICES[p["pr"]] else None
+    return p if p and p.get("pr") in ON_SALE and isinstance(p.get("a"), int) and 0 < p["a"] <= PRICES[p["pr"]] else None
 
 def create_order(bh: str, amount_paise: int = PRICE_PAISE, coupon: str = "", product: str = "v6"):
     """amount_paise is always computed on the server (coupon applied there), never taken from the client."""
     receipt = "kv3_" + secrets.token_hex(10)
-    if product not in PRICES: raise ValueError("product")
+    if product not in ON_SALE: raise ValueError("product")
     notes = {"product": PRODUCT_LABEL.get(product, "Kundali report")}
     if coupon: notes["coupon"] = coupon
     r = requests.post("https://api.razorpay.com/v1/orders", auth=(key_id(), key_secret()), timeout=15,
@@ -174,5 +175,5 @@ def verify_webhook(raw: bytes, sig: str):
     want = hmac.new(s.encode(), raw, hashlib.sha256).hexdigest()
     return hmac.compare_digest(want, sig or "")
 
-PRODUCT_LABEL = {"v6": "kundali.lifebook complete report", "v7": "kundali.lifebook life book", "v8": "kundali.lifebook life diary"}
+PRODUCT_LABEL = {"v6": "kundali.lifebook basic kundali", "v7": "kundali.lifebook life book", "v8": "kundali.lifebook life diary"}
 

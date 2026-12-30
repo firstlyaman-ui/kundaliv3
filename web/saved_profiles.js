@@ -49,7 +49,12 @@
     var place = cleanPlace(p.place) || cleanPlace(p);
     if (!place) return null;
     var o = { name: name, gender: gender, date: date, time: time, place: place };
-    if (withSure) o.time_sure = !!p.time_sure;
+    if (withSure) {
+      o.time_sure = !!p.time_sure;
+      var t = new Date(), adult = date <= [String(t.getFullYear() - 18).padStart(4, "0"), String(t.getMonth() + 1).padStart(2, "0"), String(t.getDate()).padStart(2, "0")].join("-");
+      var status = p.marital_status;
+      if (adult && ["unmarried","married","separated","divorced","widowed"].includes(status)) o.marital_status = status;
+    }
     if (p.manual) o.manual = true;
     if (p.clock === "calcutta" || p.clock === "bombay") o.clock = p.clock;
     if (p.called) o.called = String(p.called).slice(0, 40);
@@ -83,7 +88,7 @@
       place: core.place,
       manual: !!rec.manual
     };
-    for (var field of ["clock", "called", "name_hi", "fold"]) {
+    for (var field of ["clock", "called", "name_hi", "fold", "marital_status"]) {
       if (core[field] != null) out[field] = core[field];
     }
     if (rec.partner) {
