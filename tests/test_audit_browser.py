@@ -51,7 +51,7 @@ def intercept(route):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(**({"executable_path":os.environ["KV3_CHROMIUM_EXECUTABLE"],"args":["--no-sandbox"]} if os.environ.get("KV3_CHROMIUM_EXECUTABLE") else {}))
+    browser = pw.chromium.launch()
     page = browser.new_page(viewport={"width":390,"height":844}, reduced_motion="reduce")
     page.set_default_timeout(15000)
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -104,16 +104,18 @@ with sync_playwright() as pw:
     page.reload()
     page.click("#unlockslist button")
     page.wait_for_selector("#sheet.on")
-    assert reports[-1]["v7_calc"] == stored["v7_calc"]
-    assert "life" not in reports[-1] and "events" not in reports[-1]
-    assert reports[-1]["ver"] == "v7"  # reopen existing original SKU
-    assert page.locator('[data-seg=ver2]').is_hidden()
-    with page.expect_response(origin+"/api/report"):
-        page.locator('[data-seg="lang2"] button[data-v="hi"]').click()
-    page.wait_for_selector("#load:not(.on)", state="attached")
-    assert reports[-1]["lang"] == "hi" and reports[-1]["ver"]=="v7"
-    assert reports[-1]["v7_calc"] == stored["v7_calc"]
-    assert "life" not in reports[-1] and "events" not in reports[-1]
+    for key in ("life","events","v7_calc"):
+        assert reports[-1][key] == stored[key]
+    for group, value in (("lang2", "hi"), ("ver2", "v6"), ("ver2", "v7")):
+        with page.expect_response(origin+"/api/report"):
+            page.locator(f'[data-seg="{group}"] button[data-v="{value}"]').click()
+        page.wait_for_selector("#load:not(.on)", state="attached")
+        assert reports[-1]["lang"] == "hi"
+        for key in ("life","events","v7_calc"):
+            if value == "v6":
+                assert key not in reports[-1]
+            else:
+                assert reports[-1][key] == stored[key]
     page.goto(origin+"/tools#pan")
     page.fill("#pplace","London")
     page.click("#pgo")

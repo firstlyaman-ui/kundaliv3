@@ -50,8 +50,7 @@ try:
     from playwright.sync_api import sync_playwright
     # Google Chrome where installed, otherwise the Chromium that Playwright downloads
     CHROME = dict(headless=True)
-    if os.environ.get("KV3_CHROMIUM_EXECUTABLE"): CHROME.update(executable_path=os.environ["KV3_CHROMIUM_EXECUTABLE"],args=["--no-sandbox"])
-    elif os.environ.get("KV3_USE_CHROME"): CHROME.update(channel="chrome", args=["--headless=new"])
+    if os.environ.get("KV3_USE_CHROME"): CHROME.update(channel="chrome", args=["--headless=new"])
 
     def fill_and_open(page, lang="en"):
         page.goto(base + "/", wait_until="domcontentloaded")
@@ -69,8 +68,7 @@ try:
         assert page.locator("#lat").input_value() == "26.8467"
         assert page.locator("#lon").input_value() == "80.9462"
         assert page.locator("#tz").input_value() == "Asia/Kolkata"
-        assert page.locator('[data-seg=ver]').is_hidden()
-        assert page.locator(".single-report").is_visible()
+        page.locator('[data-seg=ver] button[data-v=v7]').click()
         if lang != "en":
             page.locator(f'[data-seg=lang] button[data-v={lang}]').click()
         page.locator("#go").click()
@@ -106,12 +104,11 @@ try:
         browser = p.chromium.launch(**CHROME)
         context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         page = context.new_page()
-        page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
         fill_and_open(page, "en")
         page.wait_for_function(LOADED, timeout=120000)
         unlock(page)
         full = sheet(page)
-        check("demo unlock shows the full unified report", not full["lock"], str(full))
+        check("demo unlock shows the full Life Book", not full["lock"], str(full))
 
         # refresh: the same report opens again, unlocked, with nothing typed
         page.reload(wait_until="domcontentloaded")

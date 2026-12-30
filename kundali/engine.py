@@ -49,10 +49,6 @@ COMBUST_R = dict(Mercury=12,Venus=8)
 DIG_HI = {'exalted':'उच्च','debilitated':'नीच','moolatrikona':'मूलत्रिकोण','own':'स्वराशि','great friend':'अतिमित्र','friend':'मित्र','neutral':'सम','enemy':'शत्रु','great enemy':'अतिशत्रु'}
 
 def jd_ut(y,m,d,h,mi,s,tz): return swe.julday(y,m,d,h+mi/60+s/3600-tz)
-def datetime_jd(when, tz):
-    """Julian day of a naive chart-local datetime in its fixed UTC offset."""
-    return jd_ut(when.year, when.month, when.day, when.hour, when.minute,
-                 when.second + when.microsecond / 1e6, tz)
 def to_local(jd,tz=5.5):
     y,m,d,h = swe.revjul(jd+tz/24); return dt.datetime(y,m,d)+dt.timedelta(hours=h)
 def dms(x,sec=True):
@@ -370,15 +366,11 @@ class Chart:
     # ---- transits by exact root finding
     def ingresses(self,name,start,end,step=1.0):
         """start,end: datetime local. Returns [(datetime_local, from_sign, to_sign)] with bisection to <1 s."""
-        if step <= 0:
-            raise ValueError('Ingress step must be positive')
-        j=datetime_jd(start,self.tz)
-        je=datetime_jd(end,self.tz)
-        if j >= je:
-            return []
+        j=swe.julday(start.year,start.month,start.day,start.hour+start.minute/60)-self.tz/24
+        je=swe.julday(end.year,end.month,end.day)-self.tz/24
         f=lambda x:int(body(x,name)[0]//30); s0=f(j); res=[]
         while j<je:
-            j2=min(j+step,je); s1=f(j2)
+            j2=j+step; s1=f(j2)
             if s1!=s0:
                 lo,hi=j,j2
                 while hi-lo>1/86400/4:
@@ -389,7 +381,7 @@ class Chart:
             j=j2
         return res
     def lon_at(self,name,when):
-        return body(datetime_jd(when,self.tz),name)
+        j=swe.julday(when.year,when.month,when.day,when.hour+when.minute/60)-self.tz/24; return body(j,name)
     # ---- doshas / yogas (rule-based, cross-checkable)
     def kaal_sarp(self):
         r=self.pos['Rahu']; inside=[]; outside=[]

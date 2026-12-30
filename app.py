@@ -315,20 +315,12 @@ def _capture(request, inp, comp, sv, meta):
     return facts, snapshot, _chart_headers(request, snapshot, facts)
 
 
-def _unified(request):
-    """Fresh public UI opts into the new single report; old API clients remain compatible.
-    The presentation selection is intentionally not in chart or payment-token inputs."""
-    return bool(request and request.headers.get("X-KV3-Edition") == "unified")
-
-
 def _build(r: ReportReq, pages=None, *, request=None):
     L = r.lang if r.lang in ("en", "hi", "bi", "hl") else "en"
     inp = _inp(r)
     if r.partner: inp["partner"] = _inp(r.partner, partner=True)
     inp["time_sure"] = bool(getattr(r, "time_sure", False))
-    if _unified(request):
-        inp["v7_calc"] = dict(r.v7_calc) if r.v7_calc else None
-    elif r.ver in BOOKS:
+    if r.ver in BOOKS:
         inp["events"] = [e.model_dump() for e in (r.events or [])]
         inp["life"] = r.life.model_dump() if r.life else {}
         inp["feedback"] = [m.model_dump() for m in (r.feedback or [])]
@@ -482,26 +474,18 @@ def report(r: ReportReq, request: Request):
     grants = _grants(request, r); sv = _serve_ver(r.ver, grants)
     full = _is_full(sv, grants)
     inp, L, now, comp = _build(r, request=request)
-    unified = _unified(request)
-    if sv == "v7" and full and not unified:
+    if sv == "v7" and full:
         inp = _v7_feedback(inp, r, request)
     have = ",".join(sorted(grants)) if grants else "none"
     headers = {**NOSTORE, "X-KV3-Access": "full" if full else "preview", "X-KV3-Have": have, "X-KV3-Ver": sv,
                "Access-Control-Expose-Headers": "X-KV3-Access, X-KV3-Have, X-KV3-Ver, X-KV3-Snapshot, X-KV3-As-Of"}
-    if unified:
-        from kundali.unified.report import build_unified
-        html, meta = build_unified(inp, L, now, comp, preview=not full, price=pay.PRICES[sv] // 100, product=sv)
-        if full:
-            facts, snapshot, pins = _capture(request, inp, comp, sv, meta)
-            headers.update(pins)
+    if full:
+        html, meta = make_report(sv, inp, L, now, comp)
+        facts, snapshot, pins = _capture(request, inp, comp, sv, meta)
+        headers.update(pins)
     else:
-        if full:
-            html, meta = make_report(sv, inp, L, now, comp)
-            facts, snapshot, pins = _capture(request, inp, comp, sv, meta)
-            headers.update(pins)
-        else:
-            html = _with_unlock(make_preview(sv, inp, L, now, comp), L, sv)
-        html = html.replace("</head>", PRINT_FIX + WATERMARK + "</head>", 1)
+        html = _with_unlock(make_preview(sv, inp, L, now, comp), L, sv)
+    html = html.replace("</head>", PRINT_FIX + WATERMARK + "</head>", 1)
     if full and request.headers.get("X-KV3-Chart-Data") == "1":
         from routes.tools import chart_context
         return JSONResponse({"html": html, "snapshot": snapshot.model_dump(mode="json"),
@@ -523,20 +507,15 @@ def pdf(r: ReportReq, request: Request):
         return JSONResponse({"error": "server_pdf_unavailable", "hint": "use_client_print"}, 501, headers=NOSTORE)
     from kundali.pdf_local import build_pdf
     inp, L, now, comp = _build(r, request=request); sv = _serve_ver(r.ver, _grants(request, r))
-    unified = _unified(request)
-    if sv == "v7" and not unified: inp = _v7_feedback(inp, r, request)
+    if sv == "v7": inp = _v7_feedback(inp, r, request)
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "r.pdf")
         pins = {}
         def _pdf_builder(i_, l_, n_, c_, pg=None):
-            if unified:
-                from kundali.unified.report import build_unified
-                h_, r_ = build_unified(i_, l_, n_, c_)
-            else:
-                h_, r_ = make_report(sv, i_, l_, n_, c_, pg)
+            h_, r_ = make_report(sv, i_, l_, n_, c_, pg)
             pins.update(_capture(request, i_, c_, sv, r_)[2])
             return h_, r_
-        build_pdf(inp, L, now, comp, out, ver=sv, head_extra="" if unified else WATERMARK, builder=_pdf_builder)
+        build_pdf(inp, L, now, comp, out, ver=sv, head_extra=WATERMARK, builder=_pdf_builder)
         data = open(out, "rb").read()
     fn = re.sub(r"[^A-Za-z0-9]+", "_", inp["name_en"]).strip("_") + f"_Kundali_{sv.upper()}_{L.upper()}.pdf"
     return Response(data, media_type="application/pdf",
@@ -571,19 +550,14 @@ def v7_feedback(body: V7FeedbackReq, request: Request):
 @app.post("/api/v7/calendar")
 def v7_calendar(r: ReportReq, request: Request):
     """Download an .ics calendar of upcoming windows and favourable months. Paid Life Book or Life Diary only."""
-    unified = _unified(request)
-    if pay.canon(r.ver) not in BOOKS and not unified:
+    if pay.canon(r.ver) not in BOOKS:
         return JSONResponse({"error": "not_v7"}, 400, headers=NOSTORE)
     if not _unlocked(request, r):
         return JSONResponse({"error": "locked", "detail": "Unlock the book to download the calendar."}, 402, headers=NOSTORE)
     inp, L, now, comp = _build(r, request=request)
     sv = pay.canon(r.ver)
-    if unified:
-        from kundali.unified.report import build_unified
-        html, R = build_unified(inp, L, now, comp)
-    else:
-        if sv == "v7": inp = _v7_feedback(inp, r, request)
-        html, R = make_report(sv, inp, L, now, comp)
+    if sv == "v7": inp = _v7_feedback(inp, r, request)
+    html, R = make_report(sv, inp, L, now, comp)
     pins = _capture(request, inp, comp, sv, R)[2]
     del html, inp, comp
     ics = getattr(R, "ics", None) or "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
@@ -709,7 +683,7 @@ def robots(request: Request):
     return Response("User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /licence\nDisallow: /license\n"
                     f"Sitemap: {_site(request)}/sitemap.xml\n", media_type="text/plain", headers={"Cache-Control": "public, max-age=3600"})
 
-SITEMAP_PATHS = ("/", "/report", "/tools", "/terms", "/privacy", "/refund", "/contact")
+SITEMAP_PATHS = ("/", "/lifebook", "/diary", "/report", "/tools", "/terms", "/privacy", "/refund", "/contact")
 
 @app.get("/sitemap.xml", include_in_schema=False)
 def sitemap(request: Request):
@@ -720,7 +694,7 @@ def sitemap(request: Request):
 
 
 PRODUCT_META = {
-    "/report": ("Kundali · Life & Timing", "One chart-based reading with planetary evidence, life questions, Vimshottari periods and solar-return years."),
+    "/report": ("Complete Kundali Report", "Explore your Vedic birth chart, divisional charts, planetary strengths, yogas and Vimshottari periods."),
     "/lifebook": ("Your Life Book", "Read about work, relationships and upcoming life periods with optional birth-time and calculation settings."),
     "/diary": ("Your Life Diary", "Follow the chapters of your birth chart in a personal letter, from early life through later years."),
 }
@@ -748,7 +722,7 @@ def _serve_app_html(request: Request):
     from html import escape
     base = escape(_site(request), quote=True)
     path = request.url.path.rstrip("/")
-    path = "/report" if path in ("/v6", "/v7", "/v8", "/lifebook", "/diary") else path
+    path = {"/v6": "/report", "/v7": "/lifebook", "/v8": "/diary"}.get(path, path)
     h = HOME_HTML
     if path in PRODUCT_META:
         title, intro = PRODUCT_META[path]
