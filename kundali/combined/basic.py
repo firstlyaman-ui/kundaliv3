@@ -198,7 +198,9 @@ def _outlook(R, topics):
                      'These are the periods falling within the next five years. Where a period extends beyond the report window, only the part inside it is shown. Only the principal themes are selected for each period. They indicate what to consider, not guaranteed events.'))
     last_shown = set()
     for (start, end), items in sorted(grouped.items()):
-        content += f'<section class="reading-period"><h3 class="basic-date">{R.lg.d(start)} – {R.lg.d(end)}</h3>'
+        from ..books.plain_reading import period_age_pair
+        age = _t(R,*period_age_pair(R.F.c.local, start, end))
+        content += f'<section class="reading-period"><h3 class="basic-date">{R.lg.d(start)} – {R.lg.d(end)} · {age}</h3>'
         # Show the strongest chart-linked themes. Prefer fresh themes on ties.
         ranked = sorted(items, key=lambda item: (-item[5], item[1] in last_shown))
         highlighted = ranked[:5]

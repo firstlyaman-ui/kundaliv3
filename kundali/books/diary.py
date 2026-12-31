@@ -211,7 +211,9 @@ def render(inp, L, now, E, F, R=None, *, preview=False, topics=None):
             for words, keys in readings.items():
                 head = (", ".join(titles[k][0] for k in keys), ", ".join(titles[k][1] for k in keys))
                 bits.append(f'<p><b>{label(head)}: </b>{P(*words)}</p>')
-            year_blocks.append(f'<div class="period"><h3 class="date">{label(datepair(start,end))}</h3>{"".join(bits)}</div>')
+            from .plain_reading import period_age_pair
+            age = label(period_age_pair(birth,start,end))
+            year_blocks.append(f'<div class="period"><h3 class="date">{label(datepair(start,end))} · {age}</h3>{"".join(bits)}</div>')
         if not grouped:
             year_blocks.append(para(("इस गणना में आगे के लिए अलग विषय तय करने के पर्याप्त संकेत नहीं हैं।",
                                      "The available calculation does not identify distinct themes for the years ahead.")))
