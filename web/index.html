@@ -413,6 +413,20 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
     #form .btn:active,.hero-actions .btn:active,.free-tools .toolstrip a:active{transform:none!important}
   }
 }
+
+/* Guided form navigation, without altering form validation or report content. */
+#form .kv-route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;position:relative;isolation:isolate;padding:5px;margin:0 0 20px;border:1px solid var(--line2);border-radius:16px;background:var(--paper2)}
+#form .kv-route a{min-height:58px;display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:12px;text-decoration:none;color:var(--ink2);font-size:13px;line-height:1.25;font-weight:650;position:relative;z-index:1;min-width:0}
+#form .kv-route a[aria-current=step]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+#form .kv-route strong{width:30px;height:30px;border-radius:10px;background:var(--card);border:1px solid var(--line2);display:grid;place-items:center;flex:none;font:750 13px var(--sans);color:var(--acc)}
+#form .kv-route a[aria-current=step] strong{background:var(--acc);border-color:transparent;color:var(--acc-ink)}
+#form .kv-route a span{display:block;min-width:0;overflow-wrap:anywhere}
+#form .kv-route a small{display:block;font-weight:500;color:var(--muted);font-size:10.5px;line-height:1.35}
+#form .kv-route [aria-current=step] small{color:var(--ink2)}
+.kv-stage-target{scroll-margin-top:calc(var(--kv-header-height,72px) + 18px)}
+@media(max-width:720px){#form .kv-route a{min-height:64px;padding:6px 3px;flex-direction:column;justify-content:center;text-align:center;font-size:12px;gap:4px}#form .kv-route strong{width:24px;height:24px;border-radius:8px}#form .kv-route small{display:none}#form .kv-route{margin-bottom:15px}}
+@media(prefers-reduced-motion:reduce){#form .kv-route a{transition:none!important;transform:none!important}}
+
 </style></head>
 <body>
 <a class="skip" href="#main">Skip to the form · फ़ॉर्म पर जाएँ</a>
@@ -440,7 +454,12 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
    <div class="hero-actions"><a class="btn primary" href="#form">Start your free preview</a><a class="btn" href="#free-tools">Explore free tools</a></div>
  </section>
  <form class="card mat" id="form" novalidate autocomplete="off">
-  <h2 class="h2ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="stage-num" aria-hidden="true">01</span> Birth details</h2><p class="vnote stage-note">Enter the birth date, exact local time and birthplace. Display name and gender stay as required by the current report format.</p>
+  <nav class="kv-route" aria-label="Jump to form section">
+    <a href="#kv-birth" aria-current="step"><strong aria-hidden="true">01</strong><span>Birth details<small lang="hi">जन्म विवरण</small></span></a>
+    <a href="#kv-optional"><strong aria-hidden="true">02</strong><span>Optional info<small lang="hi">वैकल्पिक जानकारी</small></span></a>
+    <a href="#kv-report"><strong aria-hidden="true">03</strong><span>Choose report<small lang="hi">रिपोर्ट चुनें</small></span></a>
+  </nav>
+  <h2 class="h2ico kv-stage-target" id="kv-birth" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="stage-num" aria-hidden="true">01</span> Birth details</h2><p class="vnote stage-note">Enter the birth date, exact local time and birthplace. Display name and gender stay as required by the current report format.</p>
   <div class="savedbox" id="savedwrap" hidden>
    <button type="button" class="link" id="eraseDevice">Remove personal data from this browser · इस ब्राउज़र से निजी डेटा हटाएँ</button>
    <div id="savedui" hidden>
@@ -491,7 +510,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
      <div class="f w4"><label for="called">Name you are called by <span class="opt">(optional, for numerology)</span></label><input id="called" maxlength="40" placeholder="e.g. Rohu" autocomplete="off"></div>
     </div></details>
   </div>
-  <div class="stage-label"><span class="stage-num" aria-hidden="true">02</span><h2>Optional information</h2></div>
+  <div class="stage-label kv-stage-target" id="kv-optional" tabindex="-1"><span class="stage-num" aria-hidden="true">02</span><h2>Optional information</h2></div>
   <div class="f w12" id="maritalBox" hidden style="margin-top:14px">
     <label for="marital_status">Marital status <span lang="hi">· वैवाहिक स्थिति</span> <span class="opt">(optional · वैकल्पिक)</span></label>
     <select id="marital_status" aria-describedby="maritalHint" autocomplete="off">
@@ -516,7 +535,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--k-red)
    <div class="f w12"><label for="p_place">Place of birth</label><input id="p_place" placeholder="Search a city or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p_sug">
     <div class="sug glass" id="p_sug" role="listbox"></div><div class="coords" id="p_coords"><span class="hint">Pick a place from the list.</span></div></div>
   </div></div>
-  <div class="vpick"><div class="stage-label"><span class="stage-num" aria-hidden="true">03</span><h2>Choose your report</h2></div><span class="lbl" id="vl">Report version <span lang="hi">· रिपोर्ट संस्करण</span></span>
+  <div class="vpick"><div class="stage-label kv-stage-target" id="kv-report" tabindex="-1"><span class="stage-num" aria-hidden="true">03</span><h2>Choose your report</h2></div><span class="lbl" id="vl">Report version <span lang="hi">· रिपोर्ट संस्करण</span></span>
    <div class="vlist" role="radiogroup" aria-labelledby="vl" data-seg="ver">
     <button type="button" role="radio" aria-checked="false" data-v="v8"><b>Life Diary <span lang="hi">· जीवन-डायरी</span> <span class="vp" data-pr="v8">· ₹499</span></b><span class="report-kicker">DETAILED LIFE READING</span><small>Detailed chapters on personality, work, money, family and relationships, with traditional timing for the next ten years. <span lang="hi">जीवन के क्षेत्रों की अध्याय-दर-अध्याय पारंपरिक व्याख्या और अगले दस वर्ष का वर्षवार विवरण।</span></small></button>
     <button type="button" role="radio" aria-checked="true" data-v="v6"><b>Basic Kundali / Janma Patrika <span lang="hi">· संपूर्ण जन्म-पत्रिका</span> <span class="vp" data-pr="v6">· ₹599</span></b><span class="report-kicker">TRADITIONAL BIRTH REPORT</span><small>A traditional birth report explained in everyday words, covering personality, important life themes and timing. A short note explains the calculation basis. Optional partner matching is included. <span lang="hi">व्यक्तित्व, जीवन के महत्वपूर्ण विषय और समय की सरल व्याख्या। गणना का संक्षिप्त आधार और वैकल्पिक विवाह-मिलान भी शामिल है।</span></small></button>
@@ -890,6 +909,46 @@ function segInit(seg){const k=seg.dataset.seg,th=seg.querySelector('.thumb'),bs=
  seg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;if(!bs.length)return;e.preventDefault();const i=Math.max(0,bs.findIndex(x=>x.getAttribute('aria-checked')==='true'));const next=e.key==='Home'?0:e.key==='End'?bs.length-1:(i+(['ArrowRight','ArrowDown'].includes(e.key)?1:bs.length-1))%bs.length;const n=bs[next];n.click();n.focus()});
  new ResizeObserver(place).observe(seg);const checked=bs.find(b=>b.getAttribute('aria-checked')==='true')||bs[0];if(checked)seg._set(checked.dataset.v);return seg}
 const segs={};document.querySelectorAll('[data-seg]').forEach(s=>segs[s.dataset.seg]=segInit(s));
+
+/* UI-only section navigation and selection feedback through Web Animations.
+   No write to birth information, report state, payment or storage. */
+(()=>{
+ const links=[...document.querySelectorAll('.kv-route a')],stages=links.map(link=>document.getElementById(link.hash.slice(1)));
+ if(links.length!==3||stages.some(el=>!el))return;
+ let current=0,animation=null,frame=0;
+ const bar=$('bar'),form=$('form');
+ const measureHeader=()=>{form.style.setProperty('--kv-header-height',Math.ceil(bar.getBoundingClientRect().height)+'px')};
+ measureHeader();
+ if(window.ResizeObserver)new ResizeObserver(measureHeader).observe(bar);
+ else addEventListener('resize',measureHeader,{passive:true});
+ const stop=()=>{animation?.cancel();animation=null;};
+ const highlight=(i,motion=true)=>{
+   if(i===current)return;current=i;stop();
+   links.forEach((link,j)=>{if(i===j)link.setAttribute('aria-current','step');else link.removeAttribute('aria-current')});
+   const target=links[i];if(motion&&!RM.matches&&target.animate)animation=target.animate([{transform:'scale(.96)'},{transform:'scale(1.015)',offset:.65},{transform:'scale(1)'}],{duration:330,easing:'cubic-bezier(.22,1,.36,1)'});
+ };
+ const update=()=>{frame=0;
+   const edge=bar.getBoundingClientRect().bottom+36;
+   let index=0;stages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=edge)index=i});
+   highlight(index,false);
+ };
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+ addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});
+ links.forEach((link,i)=>link.addEventListener('click',event=>{
+   event.preventDefault();measureHeader();highlight(i);
+   stages[i].focus({preventScroll:true});stages[i].scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'});
+ }));
+ RM.addEventListener?.('change',e=>{if(e.matches)stop()});
+ const reports=document.querySelector('#form [data-seg=ver]');
+ let activeReport=reports?.querySelector('[aria-checked=true]'),reportMotion=null;
+ if(reports&&window.MutationObserver)new MutationObserver(()=>{
+   const picked=reports.querySelector('[aria-checked=true]');if(!picked||picked===activeReport)return;activeReport=picked;
+   reportMotion?.cancel();reportMotion=null;
+   if(!RM.matches&&picked.animate)reportMotion=picked.animate([{transform:'scale(.985)'},{transform:'scale(1.008)',offset:.6},{transform:'scale(1)'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
+ }).observe(reports,{attributes:true,subtree:true,attributeFilter:['aria-checked']});
+ RM.addEventListener?.('change',e=>{if(e.matches)reportMotion?.cancel()});
+})();
+
 segs.lang.addEventListener('change',e=>{segs.lang2._set(e.detail)});
 segs.lang2.addEventListener('change',e=>{segs.lang._set(e.detail);if(st.last)generate(true)});
 segs.ver.addEventListener('change',e=>{segs.ver2._set(e.detail);v7box();if(st.last)generate(true)});
