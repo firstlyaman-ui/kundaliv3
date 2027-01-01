@@ -915,7 +915,7 @@ const segs={};document.querySelectorAll('[data-seg]').forEach(s=>segs[s.dataset.
 (()=>{
  const links=[...document.querySelectorAll('.kv-route a')],stages=links.map(link=>document.getElementById(link.hash.slice(1)));
  if(links.length!==3||stages.some(el=>!el))return;
- let current=0,animation=null,frame=0;
+ let current=0,animation=null,frame=0,chosenByJump=false;
  const bar=$('bar'),form=$('form');
  const measureHeader=()=>{form.style.setProperty('--kv-header-height',Math.ceil(bar.getBoundingClientRect().height)+'px')};
  measureHeader();
@@ -928,14 +928,19 @@ const segs={};document.querySelectorAll('[data-seg]').forEach(s=>segs[s.dataset.
    const target=links[i];if(motion&&!RM.matches&&target.animate)animation=target.animate([{transform:'scale(.96)'},{transform:'scale(1.015)',offset:.65},{transform:'scale(1)'}],{duration:330,easing:'cubic-bezier(.22,1,.36,1)'});
  };
  const update=()=>{frame=0;
-   const edge=bar.getBoundingClientRect().bottom+36;
+   if(chosenByJump)return; // A deliberate jump stays selected until the visitor scrolls manually.
+   const edge=Math.max(48,bar.getBoundingClientRect().bottom+36,innerHeight*.35);
    let index=0;stages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=edge)index=i});
+   if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)index=stages.length-1;
    highlight(index,false);
  };
  const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});
+ const manual=()=>{chosenByJump=false;};
+ addEventListener('wheel',manual,{passive:true});addEventListener('touchstart',manual,{passive:true});
+ addEventListener('keydown',e=>{if(['PageDown','PageUp','Home','End','ArrowDown','ArrowUp',' '].includes(e.key)&&!e.target.closest('input,textarea,select,button,a'))manual()});
  links.forEach((link,i)=>link.addEventListener('click',event=>{
-   event.preventDefault();measureHeader();highlight(i);
+   event.preventDefault();chosenByJump=true;measureHeader();highlight(i);
    stages[i].focus({preventScroll:true});stages[i].scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'});
  }));
  RM.addEventListener?.('change',e=>{if(e.matches)stop()});
